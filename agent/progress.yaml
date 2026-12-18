@@ -10,13 +10,13 @@ project:
     \  M95 COMPLETE — ADR-30/31 name privacy + progress split (PR #15).\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
-  path: agent/design/local.github-privacy-adr29.md
-  date: '2026-08-29'
-  to_executor: cursor-grok
+  path: agent/reports/handoff-cursor-repo-sync-open-prs-2026-11-28.md
+  date: "2026-11-28"
+  to_executor: cursor
   from_executor: cursor-grok
-  git_commit: 05f59c193228dbab320488198aa72b36c9ac6e46
+  git_commit: 6f7f71f1e5c8bcd24702297ec5697351e1d4ceaf
   status: completed
-  completed_date: '2026-08-29'
+  completed_date: "2026-12-18"
 milestones:
   M44:
     name: Feedback-Driven Improvements (v6.9.0)
