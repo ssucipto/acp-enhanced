@@ -1,7 +1,7 @@
 - date: 2026-12-18
   executor: cursor
   branch: develop
-  tasks_completed: []
+  tasks: []
   done:
     - audit-145-local-remote-sync-recheck
     - fast-forward-local-mainline
@@ -23,7 +23,7 @@
 - date: 2026-11-28
   executor: cursor-grok
   branch: develop
-  tasks_completed: []
+  tasks: []
   done:
     - acp-status-m95-idle
     - audit-144-local-remote-sync
