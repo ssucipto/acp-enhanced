@@ -1,3 +1,47 @@
+- date: 2026-12-18
+  executor: cursor
+  branch: develop
+  tasks: []
+  done:
+    - audit-145-local-remote-sync-recheck
+    - fast-forward-local-mainline
+    - pr-18-merged-develop
+    - pr-19-retargeted-conflicts-resolved-merged-develop
+    - release-develop-to-mainline
+  deferred:
+    - local-integrity-e2e-6-failures-macos → investigate (memory-scan + IG-37; also fail on clean develop; CI green)
+    - weekly-review-integrity → overdue-since-2026-09-03
+    - monthly-dependency-audit → overdue-since-2026-09-26
+    - aikido-m76-m77 → adr-19
+  key_fact: >
+    PR 19 conflicted with PR 18 in pattern-scan/taint-scan; resolution keeps
+    both the cygpath argv conversion and the CR-strip line. GitHub macOS
+    runners were out of capacity (job never acquired), so the macOS e2e leg
+    was cancelled, not failed. gh default account is rygandev01; use
+    GH_TOKEN=$(gh auth token --user ssucipto) for this repo.
+
+- date: 2026-11-28
+  executor: cursor-grok
+  branch: develop
+  tasks: []
+  done:
+    - acp-status-m95-idle
+    - audit-144-local-remote-sync
+    - handoff-repo-sync-open-prs
+  deferred:
+    - fast-forward-local-mainline → local-ref-only
+    - pr-18-integrity-windows → draft-finish-then-merge-develop
+    - pr-19-scanner-msys → retarget-develop-after-pr-18
+    - weekly-review-integrity → overdue-since-2026-09-03
+    - monthly-dependency-audit → overdue-since-2026-09-26
+    - aikido-m76-m77 → adr-19
+  key_fact: >
+    Local develop matches GitHub develop and GitHub mainline at
+    6f7f71f1. Local mainline ref a51b191a is 14 behind and unused.
+    PR 18 is a draft into develop. PR 19 is open into mainline and
+    must be retargeted after PR 18 because both edit pattern-scan
+    and taint-scan. No branch named main.
+
 - date: 2026-08-30
   executor: cursor-grok
   branch: develop
