@@ -43,11 +43,17 @@ if [[ ! -e "$TARGET" ]]; then
   exit 2
 fi
 
-combined=$(ACP_TARGET="$TARGET" python3 "${SCRIPT_DIR}/acp.pattern-scan.py" 2>&1)
+# MSYS/Git-Bash: native python.exe cannot read /d/... argv paths (a bash
+# python3 shim forwards them unconverted; observed 2026-11-15). cygpath is
+# Windows-only, so the conversion no-ops on Linux/macOS.
+py_script="${SCRIPT_DIR}/acp.pattern-scan.py"
+command -v cygpath &>/dev/null && py_script="$(cygpath -w "$py_script")"
+combined=$(ACP_TARGET="$TARGET" python3 "$py_script" 2>&1)
+combined="${combined//$''/}"
 
 while IFS= read -r line; do
   [[ -z "$line" || "$line" == ACP_FINDING_COUNT=* ]] && continue
-  if [[ "$line" =~ ^([^:]+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
+  if [[ "$line" =~ ^(.+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
     ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"
   fi
 done <<< "$(echo "$combined" | grep -v '^ACP_FINDING_COUNT=' || true)"
