@@ -3,6 +3,22 @@
   branch: feature/m96-parity-hardening
   tasks: [route-244]
   done:
+    - task-410-acp-help
+    - task-411-preferences
+    - task-412-fr-dr-naming
+    - task-413-driver-overrides
+  deferred:
+    - task-414-to-419 → route-244
+    - yaml-parser-reads-indented-comment-with-second-hash-as-key → route-244
+  key_fact: >
+    Changing a tracked YAML file needs its block refreshed in the parser snapshot
+    using the parser from e3c17495^ (the sha in the test header no longer exists).
+
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
     - task-406-to-408-bash32-pipefail-and-script-bindings
     - task-409-install-and-version-update-pipeline
   deferred:
