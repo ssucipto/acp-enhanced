@@ -603,6 +603,7 @@ should_install_file() {
 add_package_to_manifest "$PACKAGE_NAME" "$REPO_URL" "$PACKAGE_VERSION" "$COMMIT_HASH"
 
 # Batch copy all files (skip scripts — handled via script-command binding below)
+INSTALLED_COMMANDS=()
 for dir in "${_AFTI_DIRS[@]}"; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
 
@@ -707,7 +708,7 @@ fi
 
 if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
     echo "Resolving script dependencies..."
-    echo "  Installed commands: ${INSTALLED_COMMANDS[*]}"
+    echo "  Installed commands: ${INSTALLED_COMMANDS[*]-}"
 
     # Collect required scripts from installed commands using YAML parser
     REQUIRED_SCRIPTS=()
