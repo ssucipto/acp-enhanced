@@ -134,7 +134,7 @@ def main() -> int:
             if p.is_file() and not any(x in p.parts for x in SKIP):
                 scan(p, findings)
     for path, line, rule, msg in findings:
-        print(f"{path}:{line}:{rule}:{msg}")
+        print(f"{path.as_posix()}:{line}:{rule}:{msg}")
     return 0
 
 

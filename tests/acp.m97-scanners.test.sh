@@ -85,6 +85,19 @@ for s in unicode-scan entropy-scan pattern-scan taint-scan network-whitelist-val
   assert_equals "2" "$?" "$s rejects an unknown flag"
 done
 
+print_test_header "Path lists are converted for Windows Python"
+mkdir -p "$WORK/bin"
+printf '#!/bin/sh\n[ "$1" = -m ] && [ "$2" = -f ] && sed "s|^/fake|%s|"\n' "$WORK" > "$WORK/bin/cygpath"
+chmod +x "$WORK/bin/cygpath"
+case "${OSTYPE:-}" in msys*|cygwin*) ;; *)
+  assert_equals "$WORK/key.ts" "$(PATH="$WORK/bin:$PATH" bash -c 'source "$1"; echo /fake/key.ts | acp_native_paths' _ "$S/acp.python-compat.sh")" "stdin paths go through cygpath" ;;
+esac
+assert_contains "$(python3 -c 'import sys; sys.dont_write_bytecode=True
+import pathlib, re
+for p in pathlib.Path(sys.argv[1]).glob("acp.*-scan.py"):
+    if re.search(r"str\(path\)|print\(f.\{path\}", p.read_text(encoding="utf-8")): print("BACKSLASH", p.name)
+print("checked")' "$S" | head -1)" "checked" "scanners print forward slashes"
+
 print_test_header "Copied shell blocks are reported (CH-05)"
 assert_contains "$(bash "$S/acp.review-scan.sh" "$WORK/sh" 2>&1)" "CH-05" "duplicate block in two scripts"
 

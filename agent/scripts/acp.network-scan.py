@@ -31,15 +31,15 @@ def scan(path: Path, hosts: list) -> None:
         for match in URL.finditer(line):
             domain = match.group(1)
             if IPV4.match(domain):
-                print(f"{path}:{i}:IG-02:raw IP address: {match.group(0)}")
+                print(f"{path.as_posix()}:{i}:IG-02:raw IP address: {match.group(0)}")
             elif not approved(domain, hosts):
-                print(f"{path}:{i}:IG-01:non-whitelisted domain: {domain}")
+                print(f"{path.as_posix()}:{i}:IG-01:non-whitelisted domain: {domain}")
         if DECODED.search(line):
-            print(f"{path}:{i}:IG-03:base64-decoded string in network call")
+            print(f"{path.as_posix()}:{i}:IG-03:base64-decoded string in network call")
         if CALL.search(line) and CATCH.search(previous):
-            print(f"{path}:{i}:IG-06:outbound call after catch block (exfil-on-error)")
+            print(f"{path.as_posix()}:{i}:IG-06:outbound call after catch block (exfil-on-error)")
         if DNS_ENV.search(line):
-            print(f"{path}:{i}:IG-05:DNS lookup from environment variable")
+            print(f"{path.as_posix()}:{i}:IG-05:DNS lookup from environment variable")
         previous = line
 
 

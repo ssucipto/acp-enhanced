@@ -18,7 +18,7 @@ found = {}
 
 
 def add(path, line, rule, message, severity):
-    found.setdefault((str(path), line, rule), (message, severity))
+    found.setdefault((Path(path).as_posix(), line, rule), (message, severity))
 
 
 def builtin(path):
@@ -77,8 +77,8 @@ def main():
         builtin(path)
     zizmor(load(sys.argv[2] if len(sys.argv) > 2 else "-"))
     actionlint(load(sys.argv[3] if len(sys.argv) > 3 else "-"))
-    for (path, line, rule), (message, severity) in sorted(found.items()):
-        print(f"{path}\t{line}\t{rule}\t{severity}\t{message}")
+    for (name, line, rule), (message, severity) in sorted(found.items()):
+        print(f"{name}\t{line}\t{rule}\t{severity}\t{message}")
     return 0
 
 

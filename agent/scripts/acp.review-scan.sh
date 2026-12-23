@@ -775,7 +775,7 @@ scan_shell_duplicates() {
   while IFS=$'\t' read -r out_file line_num rule message severity; do
     [[ -n "$out_file" ]] || continue
     emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
-  done < <(printf '%s\n' "${SCANNED_FILES[@]}" | { grep '\.sh$' || true; } | python3 "${SCRIPT_DIR}/acp.review-shell-dup.py")
+  done < <(printf '%s\n' "${SCANNED_FILES[@]}" | { grep '\.sh$' || true; } | acp_native_paths | python3 "${SCRIPT_DIR}/acp.review-shell-dup.py")
 }
 
 scan_path() {
