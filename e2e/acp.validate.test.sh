@@ -50,4 +50,6 @@ assert_not_contains "${VALIDATE_OUT}" "YAMLException" "No YAML parse errors on p
 assert_not_contains "${VALIDATE_OUT}" "TypeError" "No TypeScript runtime errors"
 assert_not_contains "${VALIDATE_OUT}" "Cannot find module" "No module-not-found errors"
 
+assert_contains "$(cat "${PROJECT_ROOT}/agent/commands/acp.validate.md")" "Legacy identifiers" "validate accepts legacy R<N>/D<N>"
+
 print_test_summary

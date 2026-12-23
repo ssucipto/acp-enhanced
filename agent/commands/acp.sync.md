@@ -136,29 +136,32 @@ Markers are the source of truth. When a file carries both a marker AND a prose f
 
 Fields that remain in prose (not superseded, do NOT strip): `**Namespace**`, `**Version**`, `**Created**` (immutable), `**Design Reference**`, `**Estimated Time**`, `**Duration**`, `**Goal**`, `**Concept**`, `**Purpose**`, `**Category**`, `**Type**`, `**Sources**`, `**Total Terms**`.
 
-**Pass C — Backfill D-IDs in legacy designs**:
+**Legacy identifiers**: `FR<N>` and `DR<N>` are canonical. Documents written earlier use `R<N>`, `D<N>`,
+`requirements:`, `decisions:` and a `## Spec Coverage` section. Accept those as equivalents and do not report them as errors.
 
-Designs created before v5.41.0 don't have D-IDs. Tasks can't claim `incorporates:` against them, so the validate Probe 2 falls back to a holistic check. Backfilling D-IDs restores exact traceability.
+**Pass C — Backfill DR-IDs in legacy designs**:
 
-- For each design file in the marker inventory (kind: design) whose marker has no `decisions:` field OR whose body contains no D-ID patterns (`**D\d+[:\s*]` or `### D\d+:`):
+Designs created before v5.41.0 don't have DR-IDs. Tasks can't claim `incorporates:` against them, so the validate Probe 2 falls back to a holistic check. Backfilling DR-IDs restores exact traceability.
+
+- For each design file in the marker inventory (kind: design) whose marker has no `design_requirements:` field OR whose body contains no DR-ID patterns (`**(DR|D)\d+[:\s*]` or `### (DR|D)\d+:`):
   1. Read the design file.
   2. Identify candidate atomic units: headings under `## Key Decisions`, fenced code blocks (SQL, TS, Python, YAML), standalone tables, definition paragraphs introduced by `**Term**:`, or short `### SubHeading` sections that contain a single atomic idea.
-  3. For each candidate, propose a D-ID label and a short title derived from the content (e.g. `D2: user_study_list table` for a SQL block following a "Data Model" heading).
-  4. Display a list of proposed D-ID additions:
+  3. For each candidate, propose a DR-ID label and a short title derived from the content (e.g. `DR2: user_study_list table` for a SQL block following a "Data Model" heading).
+  4. Display a list of proposed DR-ID additions:
      ```
      Design: agent/design/acp-commands-design.md (instance designs are local-only — ADR-29)
-       D1: Use SM-2 for vocab scheduling (from ### heading)
-       D2: user_study_list table (from SQL block)
-       D3: Attention score formula (from code paragraph)
-       D4: Letter frequency mapping (from table)
+       DR1: Use SM-2 for vocab scheduling (from ### heading)
+       DR2: user_study_list table (from SQL block)
+       DR3: Attention score formula (from code paragraph)
+       DR4: Letter frequency mapping (from table)
        ...
      Apply all / edit / skip all?
      ```
-  5. On approval: insert D-ID labels into the design body at the identified locations, and update the marker's `decisions:` field with the resulting range or list.
+  5. On approval: insert DR-ID labels into the design body at the identified locations, and update the marker's `design_requirements:` field with the resulting range or list.
   6. On edit: let the user remove specific candidates from the proposal before applying.
   7. Never silently writes.
 
-**Expected Outcome**: Every marker-eligible file has a marker (or was explicitly skipped) AND contains no superseded prose frontmatter fields AND (for designs) has D-IDs on atomic units where applicable.
+**Expected Outcome**: Every marker-eligible file has a marker (or was explicitly skipped) AND contains no superseded prose frontmatter fields AND (for designs) has DR-IDs on atomic units where applicable.
 
 **If no files need any pass**: skip silently.
 
@@ -167,9 +170,9 @@ Designs created before v5.41.0 don't have D-IDs. Tasks can't claim `incorporates
 Source the spec requirement surface from the marker stream (Step 1.3) instead of re-reading every spec file.
 
 **Actions**:
-- From `specs:` in the Step 1.3 inventory, extract each spec's `requirements:` field (e.g., `R1..R30` or `R1, R3, R7`).
-- Expand range notation: `R1..R30` → `R1, R2, ..., R30`.
-- Build the requirement inventory: `{ spec_path → [R1, R2, ..., R<N>] }`.
+- From `specs:` in the Step 1.3 inventory, extract each spec's `functional_requirements:` field (e.g., `FR1..FR30` or `FR1, FR3, FR7`).
+- Expand range notation: `FR1..FR30` → `FR1, FR2, ..., FR30`.
+- Build the requirement inventory: `{ spec_path → [FR1, FR2, ..., FR<N>] }`.
 - For behavior scenarios and test names, fall back to reading the `## Behavior Table` and `## Tests` sections of each spec file — markers don't carry these (by design; they'd balloon). Only open each spec once, not per-task.
 
 **Expected Outcome**: Complete spec requirement inventory keyed by spec path.
@@ -181,17 +184,17 @@ Determine which spec requirements are claimed by which tasks, and flag unclaimed
 **Actions**:
 - From `tasks:` in the Step 1.3 inventory, extract each task's `spec:` and `covers:` fields.
 - Skip tasks with no `covers:` (they claim no spec requirements).
-- Build the claims inventory: `{ spec_path → { R<N>: [task_paths] } }`.
-- Compare against the requirement inventory from Step 1.5. Classify each R<N> as:
+- Build the claims inventory: `{ spec_path → { FR<N>: [task_paths] } }`.
+- Compare against the requirement inventory from Step 1.5. Classify each FR<N> as:
   - **Claimed** — at least one task's `covers:` field contains it
-  - **Unclaimed** — in the spec's `requirements:` but no task claims it
+  - **Unclaimed** — in the spec's `functional_requirements:` but no task claims it
   - **Duplicated** — claimed by more than one task (possibly intentional; flag for review)
 - Classify each claimed requirement further using the `code:` inventory from Step 1.3:
-  - **Implemented** — at least one code marker's `implements:` field contains this R<N> AND references the same spec
+  - **Implemented** — at least one code marker's `implements:` field contains this FR<N> AND references the same spec
   - **Unimplemented** — claimed by a completed task (`status: complete`) but no code marker implements it
   - **Partial** — claimed by a task and some but not all sub-clauses are covered by code markers (judgment call; flag for review)
 
-**Expected Outcome**: Traceability map of spec R<N> → task claims → code implementation status, derived from marker data in one pass.  
+**Expected Outcome**: Traceability map of spec FR<N> → task claims → code implementation status, derived from marker data in one pass.  
 
 ### 2. Read Task Documents
 
@@ -256,9 +259,9 @@ Identify discrepancies between docs and code.
   - **Glossary artifacts**: Check for new terms in code not in glossary, verify existing definitions
   - **Reference artifacts**: Verify config tables, standards, schemas match current code
 - **Compare spec requirements with implementation** (using the claims map from Step 1.6):
-  - **Unclaimed requirements**: R<N> exists in `agent/specs/` but no task claims it in Spec Coverage. This is a *planning gap* — either a task should be created, or the requirement should be explicitly marked as deferred/out-of-scope in the spec itself.
-  - **Unimplemented claims**: R<N> claimed by a completed task but no implementation found in code. This is *completion drift* — the task was marked done without satisfying the claim.
-  - **Partial claims**: R<N> has some implementation but not all MUST clauses are satisfied.
+  - **Unclaimed requirements**: FR<N> exists in `agent/specs/` but no task claims it in Functional Requirements Covered. This is a *planning gap* — either a task should be created, or the requirement should be explicitly marked as deferred/out-of-scope in the spec itself.
+  - **Unimplemented claims**: FR<N> claimed by a completed task but no implementation found in code. This is *completion drift* — the task was marked done without satisfying the claim.
+  - **Partial claims**: FR<N> has some implementation but not all MUST clauses are satisfied.
   - **Drifted implementations**: Implementation exists and differs from the spec's MUST language (e.g., spec says "must use formula X", code uses formula Y).
   - **Stale requirements**: Requirement text in spec no longer matches current behavior (spec itself needs updating).
 
@@ -439,14 +442,14 @@ Comparing documentation vs reality...
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Spec traceability (agent/specs/ ↔ task Spec Coverage ↔ code)...
+Spec traceability (agent/specs/ ↔ task Functional Requirements Covered ↔ code)...
 ✓ 18/23 requirements claimed by tasks and implemented
 ⚠️  3 unclaimed requirements (planning gap):
-  - local.gamification.md R20 (Help System) — no task claims it
-  - local.gamification.md R24 (Loot Boxes) — deferred to M11 per notes
-  - local.gamification.md R30 (Notification Limits) — no task claims it
+  - local.gamification.md FR20 (Help System) — no task claims it
+  - local.gamification.md FR24 (Loot Boxes) — deferred to M11 per notes
+  - local.gamification.md FR30 (Notification Limits) — no task claims it
 ❌ 2 unimplemented claims (completion drift):
-  - task-18 claims R12 but letter frequency enforcement not found in code
+  - task-18 claims FR12 but letter frequency enforcement not found in code
   - task-21 claims R18a but voice_id is a placeholder, not real ElevenLabs ID
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
