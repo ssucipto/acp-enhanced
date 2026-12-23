@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Git Bash on Windows, imitated: native Python writes CRLF in a legacy code page,
+# Git Bash on Windows, imitated (on Windows itself, the real tools are used): native Python writes CRLF in a legacy code page,
 # sha256sum marks files with "*", and path-like arguments are rewritten. Runs everywhere; no Windows needed.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -9,6 +9,7 @@ SCRIPTS="${ACP_TEST_SCRIPTS:-${PROJECT_ROOT}/agent/scripts}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin"
+case "${OSTYPE:-}" in msys*|cygwin*) ;; *)
 REAL_PYTHON="$(command -v python3)"
 cat > "$WORK/bin/python3" <<EOF
 #!/bin/bash
@@ -23,6 +24,7 @@ cat > "$WORK/bin/sha256sum" <<'EOF'
 for f in "$@"; do printf '%s *%s\n' "$(openssl dgst -sha256 < "$f" | awk '{ print $NF }')" "$f"; done
 EOF
 chmod +x "$WORK/bin/"*
+;; esac
 win() { PATH="$WORK/bin:$PATH" OSTYPE=msys bash "$@" 2>&1; }
 
 print_test_header "upgrade guard reads its register"
