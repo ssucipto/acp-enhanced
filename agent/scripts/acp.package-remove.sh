@@ -57,6 +57,12 @@ if [ -z "$PACKAGE_NAME" ]; then
     exit 1
 fi
 
+if [ "$PACKAGE_NAME" = "acp-core" ]; then
+    echo "${RED}Error: acp-core cannot be removed as a package${NC}" >&2
+    echo "To uninstall ACP, run: ./agent/scripts/acp.uninstall.sh" >&2
+    exit 1
+fi
+
 echo "${BLUE}📦 ACP Package Remover${NC}"
 echo "========================================"
 echo ""

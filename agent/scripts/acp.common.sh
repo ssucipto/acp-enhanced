@@ -716,6 +716,31 @@ compare_versions() {
     fi
 }
 
+# Print the first X.Y.Z on stdin that follows the given prefix pattern.
+_acp_semver_after() {
+    sed -nE "s/^$1([0-9]+\.[0-9]+\.[0-9]+).*/\1/p" | head -n1
+}
+
+# Installed ACP version: manifest.yaml, then AGENTS.md, then legacy AGENT.md.
+# Prints nothing when none of them has one. Usage: acp_local_version [project_dir]
+acp_local_version() {
+    local dir="${1:-.}" version=""
+    if [ -f "$dir/agent/manifest.yaml" ]; then
+        version="$(awk '
+            /^  acp-core:/ { on = 1; next }
+            on && /^ ? ?[^ ]/ { exit }
+            on && $1 == "package_version:" { print $2; exit }
+        ' "$dir/agent/manifest.yaml" | tr -d "\"'\r" | _acp_semver_after '')"
+    fi
+    if [ -z "$version" ] && [ -f "$dir/AGENTS.md" ]; then
+        version="$(_acp_semver_after '> v' < "$dir/AGENTS.md")"
+    fi
+    if [ -z "$version" ] && [ -f "$dir/AGENT.md" ]; then
+        version="$(_acp_semver_after '\*\*Version\*\*: *' < "$dir/AGENT.md")"
+    fi
+    printf '%s' "$version"
+}
+
 # Check if file was modified locally
 # Usage: is_file_modified "package_name" "file_type" "filename"
 # Returns: 0 if modified, 1 if not modified
@@ -2261,9 +2286,14 @@ EOF
     fi
 
     if grep -q '^  acp-core:' "$manifest" 2>/dev/null; then
-        awk -v ver="$version" -v dt="$update_date" '
+        local has_source=0
+        awk '/^  acp-core:/ { on = 1; next } on && /^ ? ?[^ ]/ { exit } on && /^    source:/ { found = 1 } END { exit !found }' \
+            "$manifest" && has_source=1
+        awk -v ver="$version" -v dt="$update_date" -v src="$source_url" -v has_source="$has_source" '
             /^packages:[[:space:]]*\{\}/ { print "packages:"; next }  # repair older installs
-            /^  acp-core:/ { in_core=1 }
+            /^  acp-core:/ { in_core=1; print; if (!has_source) print "    source: " src; next }
+            in_core && /^ ? ?[^ ]/ { in_core=0 }  # next package or top-level key
+            in_core && /^    source:/ { print "    source: " src; next }
             in_core && /^    package_version:/ { sub(/package_version: .*/, "package_version: " ver) }
             in_core && /^    updated_at:/ { sub(/updated_at: .*/, "updated_at: " dt); in_core=0 }
             { print }

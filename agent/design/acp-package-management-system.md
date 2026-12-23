@@ -915,7 +915,7 @@ dependencies:
 
 ```bash
 # 1. Initialize ACP
-curl -fsSL https://raw.githubusercontent.com/prmichaelsen/agent-context-protocol/mainline/scripts/acp.install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
 
 # 2. Install packages
 @acp.package-install https://github.com/prmichaelsen/acp-firebase.git

@@ -1,6 +1,6 @@
 ---
 mode: agent
-description: "Update ACP files (AGENT.md, templates, scripts) to the latest version"
+description: "Update ACP files (AGENTS.md, commands, templates, scripts) to the latest version"
 ---
 
 # ACP Command: /acp-version-update

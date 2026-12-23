@@ -2187,7 +2187,7 @@ export function validateGitTagsExist(): ValidationError[] {
   const version = idMatch[1];
   try {
     const output = execSync(`git tag --list "v${version}"`, {
-      cwd: process.cwd(),
+      cwd: getRepoRoot(),
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     }).trim();
@@ -2425,30 +2425,61 @@ const DESTRUCTIVE_INSTALL_UPDATE_PATTERNS: Array<{ pattern: RegExp; message: str
     pattern: /find\s+["']?\$TEMP_DIR\/agent\/commands["']?[^;]*-exec\s+cp/,
     message: "blind find commands -exec cp — copy acp.* and git.* only",
   },
+  {
+    pattern: /^[^#\n]*\bcp\s+(-\S+\s+)*["']?\$\{?(TEMP_DIR|ACP_UPSTREAM_ROOT)\}?["']?\/["']?AGENTS\.md|acp_copy_framework_file\s+["']?AGENTS\.md/m,
+    message: "blind overwrite of AGENTS.md — use acp_sync_consumer_agents_md()",
+  },
 ];
 
-export function validateInstallUpdateSafety(): ValidationError[] {
+const INSTALL_UPDATE_SCRIPTS = [
+  "agent/scripts/acp.version-update.sh",
+  "agent/scripts/acp.install.sh",
+  "scripts/acp-bootstrap.sh",
+];
+
+export function validateInstallUpdateSafety(options: { repoRoot?: string } = {}): ValidationError[] {
   const errors: ValidationError[] = [];
-  const targets = [
-    "agent/scripts/acp.version-update.sh",
-    "agent/scripts/acp.install.sh",
-  ];
-  for (const rel of targets) {
-    const full = path.join(process.cwd(), rel);
+  const repoRoot = options.repoRoot ?? getRepoRoot();
+  for (const rel of INSTALL_UPDATE_SCRIPTS) {
+    const full = path.join(repoRoot, rel);
     if (!existsSync(full)) continue;
     const content = readFileSync(full, "utf8");
-    if (content.includes("acp_copy_framework_file") || content.includes("acp_merge_manifest_acp_core")) {
-      // expected — still scan for forbidden patterns
-    }
     for (const { pattern, message } of DESTRUCTIVE_INSTALL_UPDATE_PATTERNS) {
       if (pattern.test(content)) {
-        errors.push({
-          file: rel,
-          line: 0,
-          message,
-          severity: "error",
-        });
+        errors.push({ file: rel, line: 0, message, severity: "error" });
       }
+    }
+  }
+  return errors;
+}
+
+/** Install, update and version checks must only ever fetch from ssucipto/acp-enhanced. */
+export function validateUpdateSourceIsolation(repoRoot: string = getRepoRoot()): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const scripts = [
+    ...INSTALL_UPDATE_SCRIPTS,
+    "agent/scripts/acp.version-check-for-updates.sh",
+    "agent/scripts/acp.common.sh",
+  ];
+  for (const rel of scripts) {
+    const full = path.join(repoRoot, rel);
+    if (!existsSync(full)) {
+      errors.push({ file: rel, line: 0, message: "missing — cannot check its update source", severity: "error" });
+      continue;
+    }
+    const content = readFileSync(full, "utf8");
+    const repos = content.matchAll(/(?:raw\.githubusercontent\.com\/|github\.com[/:])([\w.-]+\/[\w-]*(?:agent-context-protocol|acp-enhanced)[\w-]*)/g);
+    for (const match of repos) {
+      if (match[1] === "ssucipto/acp-enhanced") continue;
+      errors.push({
+        file: rel,
+        line: content.slice(0, match.index).split("\n").length,
+        message: `references ${match[1]} — updates must come from ssucipto/acp-enhanced`,
+        severity: "error",
+      });
+    }
+    if (!content.includes("ssucipto/acp-enhanced")) {
+      errors.push({ file: rel, line: 0, message: "does not name ssucipto/acp-enhanced as its source", severity: "error" });
     }
   }
   return errors;
@@ -2594,9 +2625,9 @@ function runCommandE2eCoverageValidation(): boolean {
 }
 
 function runInstallUpdateSafetyValidation(): boolean {
-  const errors = validateInstallUpdateSafety();
+  const errors = [...validateInstallUpdateSafety(), ...validateUpdateSourceIsolation()];
   if (errors.length === 0) {
-    console.log("✅ Install/update safety: no destructive blind-copy patterns");
+    console.log("✅ Install/update safety: no destructive blind copies; updates come only from ssucipto/acp-enhanced");
     return true;
   }
   for (const err of errors) {

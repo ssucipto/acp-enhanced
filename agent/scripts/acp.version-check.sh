@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # ACP Version Check Script
-# Extracts and displays the current ACP version from AGENT.md
+# Displays the installed ACP version (agent/manifest.yaml, AGENTS.md or AGENT.md)
 #
-# Exit codes: 0 success | 1 missing AGENT.md or parse error | 2 reserved
+# Exit codes: 0 success | 1 no version found | 2 reserved
 
 set -euo pipefail
 trap 'echo "[acp.version-check] Error on line $LINENO" >&2; exit 1' ERR
@@ -25,29 +25,20 @@ else
     NC=''
 fi
 
-# Prefer AGENTS.md; fall back to legacy AGENT.md
-if [ -f "AGENTS.md" ]; then
-    ENTRY="AGENTS.md"
-    VERSION=$(sed -nE 's/^> v([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' AGENTS.md | head -n1)
-elif [ -f "AGENT.md" ]; then
-    ENTRY="AGENT.md"
-    VERSION=""
-else
-    echo "Error: AGENTS.md or AGENT.md not found in current directory"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/acp.common.sh"
+
+VERSION="$(acp_local_version)"
+if [ -z "$VERSION" ]; then
+    echo "Error: no ACP version found in agent/manifest.yaml, AGENTS.md or AGENT.md"
     echo "This script should be run from your project root."
     exit 1
 fi
-
-if [ -z "$VERSION" ] && [ -f "AGENT.md" ]; then
-    ENTRY="AGENT.md"
-    VERSION=$(grep -m 1 "^\*\*Version\*\*:" AGENT.md | sed 's/.*: //' || true)
+CREATED=""
+STATUS=""
+if [ -f AGENT.md ]; then
+    CREATED=$(grep -m 1 "^\*\*Created\*\*:" AGENT.md | sed 's/.*: //' || true)
+    STATUS=$(grep -m 1 "^\*\*Status\*\*:" AGENT.md | sed 's/.*: //' || true)
 fi
-if [ -z "$VERSION" ]; then
-    echo "Error: could not read a version from ${ENTRY}"
-    exit 1
-fi
-CREATED=$(grep -m 1 "^\*\*Created\*\*:" "$ENTRY" | sed 's/.*: //' || true)
-STATUS=$(grep -m 1 "^\*\*Status\*\*:" "$ENTRY" | sed 's/.*: //' || true)
 
 # Display version information
 echo "${BLUE}📦 ACP Version Information${NC}"

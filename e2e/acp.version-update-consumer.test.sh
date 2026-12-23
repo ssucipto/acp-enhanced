@@ -121,5 +121,49 @@ echo "# My own agent notes" > "$C/AGENTS.md"
 update_consumer "$C" >/dev/null
 assert_equals "# My own agent notes" "$(cat "$C/AGENTS.md.pre-acp.bak")" "original AGENTS.md saved"
 
+print_test_header "C7 — update check goes from 1 to 0 after updating; old source URL is migrated"
+C="$(new_consumer)"
+sed 's/^> v[0-9.]*/> v6.0.0/' "${PROJECT_ROOT}/AGENTS.md" > "$C/AGENTS.md"
+cat > "$C/agent/manifest.yaml" << 'EOF'
+packages:
+  acp-core:
+    source: https://github.com/prmichaelsen/agent-context-protocol.git
+    package_version: 6.0.0
+  mine:
+    source: https://example.com/mine.git
+    package_version: 1.0.0
+    updated_at: 2020-01-01T00:00:00Z
+manifest_version: 1.0.0
+last_updated: null
+EOF
+check() { (cd "$C" && ACP_UPSTREAM_ROOT="${PROJECT_ROOT}" bash "${PROJECT_ROOT}/agent/scripts/acp.version-check-for-updates.sh" --silent); }
+check
+assert_equals "1" "$?" "update available before"
+update_consumer "$C" >/dev/null
+check
+assert_equals "0" "$?" "up to date immediately after"
+manifest="$(cat "$C/agent/manifest.yaml")"
+assert_contains "$manifest" "source: https://github.com/ssucipto/acp-enhanced.git" "acp-core source migrated"
+assert_not_contains "$manifest" "prmichaelsen" "old source gone"
+assert_contains "$manifest" "  mine:
+    source: https://example.com/mine.git
+    package_version: 1.0.0
+    updated_at: 2020-01-01T00:00:00Z" "other package untouched"
+
+print_test_header "C8 — package commands refuse acp-core"
+BEFORE="$(cd "$C" && find . -type f -exec cksum {} + | sort)"
+out="$(cd "$C" && bash "${PROJECT_ROOT}/agent/scripts/acp.package-update.sh" acp-core --yes 2>&1; echo "EXIT:$?")"
+assert_contains "$out" "acp.version-update.sh" "package-update points to version-update"
+assert_contains "$out" "EXIT:1" "package-update exits 1"
+out="$(cd "$C" && bash "${PROJECT_ROOT}/agent/scripts/acp.package-remove.sh" acp-core --yes 2>&1; echo "EXIT:$?")"
+assert_contains "$out" "acp.uninstall.sh" "package-remove points to uninstall"
+assert_contains "$out" "EXIT:1" "package-remove exits 1"
+sed '/^  mine:/,/updated_at/d' "$C/agent/manifest.yaml" > "$C/m" && mv "$C/m" "$C/agent/manifest.yaml"
+out="$(cd "$C" && bash "${PROJECT_ROOT}/agent/scripts/acp.package-update.sh" --all --yes 2>&1; echo "EXIT:$?")"
+assert_contains "$out" "Skipping acp-core" "--all skips acp-core"
+assert_contains "$out" "EXIT:0" "--all exits 0"
+assert_equals "$(printf '%s\n' "$BEFORE" | grep -v manifest.yaml)" \
+    "$(cd "$C" && find . -type f -exec cksum {} + | sort | grep -v manifest.yaml)" "no file touched"
+
 print_test_summary "acp.version-update-consumer.test.sh"
 exit $?
