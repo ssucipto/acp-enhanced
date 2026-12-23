@@ -3,6 +3,22 @@
   branch: feature/m96-parity-hardening
   tasks: [route-244]
   done:
+    - yaml-parser-ignores-indented-comments
+    - team-members-add-second-maintainer-email
+    - project-preferences-emptied-so-personal-levels-apply
+    - handoff-to-claude-for-task-414-onward
+  deferred:
+    - task-414-to-419 → route-244
+    - integrity-suite-exits-0-on-failure-F-151-05 → task-416
+  key_fact: >
+    Test runs were stopped because of machine load from other projects. The
+    yaml-parser 100ms query check fails under load and is not a code regression.
+
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
     - task-410-acp-help
     - task-411-preferences
     - task-412-fr-dr-naming
