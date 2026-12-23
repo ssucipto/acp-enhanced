@@ -293,6 +293,35 @@
       42	scalar	name	Run E2E tests (parallel)	      41	
       43	scalar	run	bash run-e2e-tests.sh --parallel 4 --skip-network	      41	
 @@COUNT 44
+@@FILE .github/workflows/network-tests.yaml
+0	map		root	-1	       1,       2,       7,       9,      12
+       1	scalar	name	Network Tests	0	
+       2	map	on		0	       3,       6
+       3	array	schedule		       2	       4
+       4	map			       3	       5
+       5	scalar	cron	'17 3 * * 1'	       4	
+       6	map	workflow_dispatch		       2	
+       7	map	permissions		0	       8
+       8	scalar	contents	read	       7	
+       9	map	concurrency		0	      10,      11
+      10	scalar	group	${{ github.workflow }}	       9	
+      11	scalar	cancel-in-progress	true	       9	
+      12	map	jobs		0	      13
+      13	map	network		      12	      14,      15,      16
+      14	scalar	runs-on	ubuntu-latest	      13	
+      15	scalar	timeout-minutes	30	      13	
+      16	array	steps		      13	      17,      21,      24
+      17	map			      16	      18,      19
+      18	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      17	
+      19	map	with		      17	      20
+      20	scalar	persist-credentials	false	      19	
+      21	map			      16	      22,      23
+      22	scalar	name	Configure git for tests	      21	
+      23	scalar	run			      21	
+      24	map			      16	      25,      26
+      25	scalar	name	Run network suites	      24	
+      26	scalar	run	bash run-e2e-tests.sh --only-network	      24	
+@@COUNT 27
 @@FILE agent/benchmarks/fixtures/integrity/manifest.yaml
 0	map		root	-1	       1
        1	array	fixtures		0	       2,       7,      12,      17,      22

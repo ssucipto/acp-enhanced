@@ -1029,7 +1029,7 @@ files:
     sha256: "0a5277586a126a81980996988c8448e7e3331a643d66a14994a63e8414291c3b"
     last_verified: "2026-12-23"
   - path: "agent/scripts/acp.manifest-hash.sh"
-    sha256: "dcb4318fb0055006311d6c684b22e266e256aa4e4d0d5c163c3eff059e694ad2"
+    sha256: "b772ed9f409e5508c1374ac78c3f0f2f74a7faaac5529792257d5e1b73118bbb"
     last_verified: "2026-12-23"
   - path: "agent/scripts/acp.memory-scan.sh"
     sha256: "3feea9d6fcdbf0fa69ecc3f61f617c43e0ea8f1012e2338caad4c518b8ca61fc"

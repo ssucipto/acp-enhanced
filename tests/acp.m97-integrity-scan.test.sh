@@ -84,6 +84,17 @@ assert_equals "1" "$RC" "a new finding fails"
 assert_contains "$OUT" "src/new.js:1 IG-21" "names the new finding"
 assert_not_contains "$OUT" "src/a.js" "old findings stay quiet"
 
+print_test_header "The full scan, with every scanner, works with a baseline"
+rm "$R/src/new.js"
+bash "$R/agent/scripts/acp.manifest-hash.sh" --generate >/dev/null 2>&1
+bash "$R/agent/scripts/acp.integrity-scan.sh" --write-baseline "$WORK/full.json" >/dev/null 2>&1
+bash "$R/agent/scripts/acp.integrity-scan.sh" --ci --baseline "$WORK/full.json" >/dev/null 2>&1
+assert_equals "0" "$?" "unchanged repository passes"
+echo "# changed" >> "$R/agent/scripts/acp.pr.sh"
+OUT="$(bash "$R/agent/scripts/acp.integrity-scan.sh" --ci --baseline "$WORK/full.json" 2>&1)"; RC=$?
+assert_equals "1" "$RC" "a tampered script fails"
+assert_contains "$OUT" "acp.pr.sh IG-42" "names the tampered script"
+
 print_test_header "A broken scanner is never reported as clean"
 printf '#!/usr/bin/env bash\nexit 3\n' > "$R/agent/scripts/acp.taint-scan.sh"
 OUT="$(scan)"; RC=$?

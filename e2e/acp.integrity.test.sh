@@ -62,15 +62,15 @@ print_test_header "S2 — code-integrity.md skill file exists"
 assert_file_exists "${SKILL_FILE}" "code-integrity.md skill file exists"
 assert_contains "$(cat "${SKILL_FILE}")" "LLM/Script Boundary Rule" "Boundary Rule present"
 
-print_test_header "S3 — integrity-rules.md wiki exists with 70 rules"
+print_test_header "S3 — integrity-rules.md wiki exists with 71 rules"
 assert_file_exists "${WIKI_FILE}" "integrity-rules.md wiki exists"
 RULE_COUNT=$(grep -cE '^\| IG-[0-9]+' "${WIKI_FILE}" 2>/dev/null | head -1 || echo "0")
 RULE_COUNT="${RULE_COUNT//[^0-9]/}"
 echo "  Rules documented: ${RULE_COUNT}"
 [ "${RULE_COUNT}" -ge 65 ]
 assert_true "At least 65 rules in wiki (actual: ${RULE_COUNT})" $?
-[ "${RULE_COUNT}" -eq 70 ]
-assert_true "Exactly 70 rules in wiki (actual: ${RULE_COUNT})" $?
+[ "${RULE_COUNT}" -eq 71 ]
+assert_true "Exactly 71 rules in wiki (actual: ${RULE_COUNT})" $?
 
 print_test_header "S4 — network_whitelist.yml exists with schema"
 assert_file_exists "${WHITELIST_FILE}" "network_whitelist.yml exists"
@@ -254,21 +254,27 @@ assert_contains "${dep_clean}" "EXIT:0" "dependency-diff on fixtures exits 0 und
 
 print_test_header "B20 — False-positive baseline: zero CRITICAL/HIGH on clean framework paths"
 # Scanner-specific baselines — entropy on YAML config can false-positive on long quoted strings
-declare -A SCANNER_BASELINES
-SCANNER_BASELINES[acp.entropy-scan.sh]="${INTEGRITY_FIXTURE_DIR}/entropy-clean.ts"
-SCANNER_BASELINES[acp.unicode-scan.sh]="${INTEGRITY_FIXTURE_DIR}/unicode-clean.ts ${PROJECT_ROOT}/agent/core/identity.yml"
-SCANNER_BASELINES[acp.network-whitelist-validate.sh]="${INTEGRITY_FIXTURE_DIR}/network-ig01-good.js"
-SCANNER_BASELINES[acp.pattern-scan.sh]="${INTEGRITY_FIXTURE_DIR}/exfil-ig07-good.js ${INTEGRITY_FIXTURE_DIR}/persist-ig21-good.js"
+scanner_baselines() {
+  case "$1" in
+    acp.entropy-scan.sh) printf '%s\n' "${INTEGRITY_FIXTURE_DIR}/entropy-clean.ts" ;;
+    acp.unicode-scan.sh) printf '%s\n' "${INTEGRITY_FIXTURE_DIR}/unicode-clean.ts" "${PROJECT_ROOT}/agent/core/identity.yml" ;;
+    acp.network-whitelist-validate.sh) printf '%s\n' "${INTEGRITY_FIXTURE_DIR}/network-ig01-good.js" ;;
+    acp.pattern-scan.sh) printf '%s\n' "${INTEGRITY_FIXTURE_DIR}/exfil-ig07-good.js" "${INTEGRITY_FIXTURE_DIR}/persist-ig21-good.js" ;;
+  esac
+}
+baselines_checked=0
 baseline_failed=false
 for scanner in acp.entropy-scan.sh acp.unicode-scan.sh acp.network-whitelist-validate.sh acp.pattern-scan.sh; do
-  for bp in ${SCANNER_BASELINES[$scanner]}; do
+  while IFS= read -r bp; do
+    baselines_checked=$((baselines_checked + 1))
     out=$(bash "${PROJECT_ROOT}/agent/scripts/${scanner}" --ci "$bp" 2>&1 || true)
     if echo "$out" | grep -qE '^\[(CRITICAL|HIGH)\]'; then
       echo "  FAIL: ${scanner} on ${bp}: $(echo "$out" | grep -E '^\[(CRITICAL|HIGH)\]' | head -1)"
       baseline_failed=true
     fi
-  done
+  done <<< "$(scanner_baselines "$scanner")"
 done
+assert_equals "6" "$baselines_checked" "all six clean files were scanned"
 assert_true "False-positive baseline: 0 CRITICAL/HIGH on clean paths" "$([ "$baseline_failed" = false ] && echo 0 || echo 1)"
 
 print_test_header "B21 — manifest.yaml fixture matrix file exists"
