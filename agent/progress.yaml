@@ -4918,10 +4918,10 @@ tasks:
   - id: task-417
     name: "Preserve consumer AGENTS.md Who You Are & identity.yml, remove acp-bootstrap.sh rogue heredocs, & sync all 10 AE specialty groups"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-417-fork-specialty-preservation-agents-merge-and-bootstrap.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 4
     notes: ''

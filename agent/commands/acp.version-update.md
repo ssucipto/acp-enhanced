@@ -33,10 +33,12 @@
 
 | Tier | Behavior | Examples |
 |------|----------|----------|
-| **A — Never overwrite** | Create-if-absent only | `agent/progress.yaml`, `agent/memory/*`, `agent/routing/tasks/route-*.md`, third-party `agent/commands/{ns}.*.md` (ns ≠ acp, git), `agent/commands/local.*.md`, `agent/wiki/local.*.md` |
-| **B — Preserve if customized** | Skip when local ≠ upstream SHA | `agent/core/identity.yml`, `agent/wiki/domain.yml`, `agent/routing/taxonomy.yml`, `agent/skills/local.*.md` |
+| **A — Never overwrite** | Create-if-absent only | `agent/progress.yaml`, `agent/upstream-delta.yml`, `agent/preferences/acp.default.yaml`, `agent/memory/*`, `agent/routing/tasks/route-*.md`, third-party `agent/commands/{ns}.*.md` (ns ≠ acp, git), `agent/commands/local.*.md`, `agent/wiki/local.*.md` |
+| **B — Preserve if customized** | Skip when local ≠ upstream SHA | `agent/core/identity.yml`, `agent/wiki/domain.yml`, `agent/routing/taxonomy.yml`, `agent/skills/local.*.md`, `agent/configurables/{ci,pr,smoke}.yml` |
 | **C — Always refresh** | Framework artifacts | `agent/commands/acp.*.md`, `agent/scripts/*.sh`, `AGENTS.md`, `agent/schemas/*` — **not** `local.*` commands or wiki |
 | **D — Merge only** | acp-core block in manifest | `agent/manifest.yaml` — other packages untouched |
+
+**Your project's identity is yours**: in `AGENTS.md` only the protocol text is refreshed; your `## Who You Are` section is kept, and `CLAUDE.md` / `.github/copilot-instructions.md` become identical copies where they exist. `identity.yml` and `network_whitelist.yml` are created from neutral templates when absent and never replaced, not even with `--force`. Older installers copied ACP Enhanced's own identity into projects: an untouched copy is replaced with the template, an edited one is reported.
 
 > **Pre-v6.24.0**: Commit before updating. Older scripts blind-overwrote core files.
 

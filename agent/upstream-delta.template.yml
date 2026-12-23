@@ -22,7 +22,7 @@
 #     risk: optional severity note
 
 acp_core_version: 0.0.0
-upstream: https://github.com/prmichaelsen/agent-context-protocol
+upstream: https://github.com/ssucipto/acp-enhanced
 last_reviewed: 2026-08-14
 
 collisions: []

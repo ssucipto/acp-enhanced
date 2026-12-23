@@ -30,7 +30,7 @@ cp "${PROJECT_ROOT}/agent/scripts/acp.version-update.sh" "${TMPDIR_ROOT}/agent/s
 cp "${PROJECT_ROOT}/agent/scripts/acp.cursor-commands-sync.sh" "${TMPDIR_ROOT}/agent/scripts/" 2>/dev/null || true
 chmod +x "${TMPDIR_ROOT}/agent/scripts/"*.sh 2>/dev/null || true
 
-grep "^\*\*Version\*\*:" "${PROJECT_ROOT}/AGENTS.md" > /dev/null
+grep -q '^> v[0-9]' "${PROJECT_ROOT}/AGENTS.md" || { echo "AGENTS.md has no version header" >&2; exit 1; }
 cp "${PROJECT_ROOT}/AGENTS.md" "${TMPDIR_ROOT}/AGENTS.md"
 
 # Customized identity (must survive)

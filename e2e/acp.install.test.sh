@@ -118,6 +118,32 @@ missing_scripts="$(awk '/^    - name: /{cmd=$3} /^        - (acp|git)\./{print c
     done)"
 assert_equals "" "$missing_scripts" "no command is missing a bound script"
 
+# M96 task-417: a fresh consumer never inherits ACP Enhanced's own identity
+assert_contains "$(cat "$FRESH/agent/core/identity.yml")" "YOUR_PROJECT_NAME" "identity comes from the neutral template"
+assert_equals "" "$(grep -rlE '@gmail\.com|^repo:.*ssucipto/acp-enhanced' "$FRESH/agent/core" || true)" "no maintainer email or ACP repo in agent/core"
+assert_not_contains "$(cat "$FRESH/AGENTS.md")" "This project is the ACP protocol itself" "AGENTS.md has a neutral Who You Are"
+for mirror in CLAUDE.md .github/copilot-instructions.md; do
+    cmp -s "$FRESH/AGENTS.md" "$FRESH/$mirror"
+    assert_true "$mirror identical to AGENTS.md" "$?"
+done
+self_repo_files="$(find "$FRESH/agent" -name 'acp.m9[45]-*' -o -name 'm95-*' -o -name 'acp.private-pack.sh' -o -name 'upstream-delta.yml')"
+assert_equals "" "$self_repo_files" "no self-repo tools shipped"
+assert_equals "packages:" "$(grep '^packages' "$FRESH/agent/manifest.yaml")" "manifest is valid YAML (no 'packages: {}' with children)"
+
+# Reinstalling over a customized project keeps the project's own content
+printf 'runner: "mine.sh"\n' > "$FRESH/agent/configurables/smoke.yml"
+awk '/^You are an AI coding assistant/ { print "You work on Acme."; next } { print }' "$FRESH/AGENTS.md" > "$FRESH/a" && mv "$FRESH/a" "$FRESH/AGENTS.md"
+ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$FRESH" -y >"$INSTALL_LOG" 2>&1
+assert_true "reinstall exits 0" "$?"
+assert_contains "$(cat "$FRESH/AGENTS.md")" "You work on Acme." "reinstall keeps Who You Are"
+assert_contains "$(cat "$FRESH/agent/configurables/smoke.yml")" "mine.sh" "reinstall keeps smoke.yml"
+
+NOOC="$(mktemp -d)"
+ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$NOOC" --no-opencode -y >"$INSTALL_LOG" 2>&1
+[ ! -d "$NOOC/.opencode" ]
+assert_true "--no-opencode installs no opencode wrappers" "$?"
+rm -rf "$NOOC"
+
 EXP="$(mktemp -d)"
 ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$EXP" --experimental -y >"$INSTALL_LOG" 2>&1
 assert_true "experimental install exits 0" "$?"

@@ -36,6 +36,7 @@ echo ""
 TARGET_DIR="$(pwd)"
 INSTALL_EXPERIMENTAL=false
 GENERATE_PROMPTS=false
+GENERATE_OPENCODE=true
 while [ $# -gt 0 ]; do
     case "$1" in
         --target)
@@ -46,9 +47,10 @@ while [ $# -gt 0 ]; do
             ;;
         --experimental) INSTALL_EXPERIMENTAL=true ;;
         --generate-prompts) GENERATE_PROMPTS=true ;;
+        --no-opencode) GENERATE_OPENCODE=false ;;
         -y|--yes) ;;
         -h|--help)
-            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--yes]"
+            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--no-opencode] [--yes]"
             exit 0
             ;;
         *)
@@ -65,16 +67,16 @@ echo ""
 # Backup + overwrite warning
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo "${BLUE}  Tier C — framework files refreshed:${NC}"
-echo "    • AGENTS.md, CLAUDE.md, copilot-instructions.md"
+echo "    • AGENTS.md, CLAUDE.md, copilot-instructions.md (your 'Who You Are' section is kept)"
 echo "    • agent/commands/acp.*.md, agent/commands/git.*.md, agent/scripts/*.sh"
 echo ""
 echo "${BLUE}  Tier B — preserved if customized:${NC}"
 echo "    • agent/core/*.yml, agent/wiki/*, agent/routing/taxonomy.yml"
-echo "    • agent/skills/local.*.md"
+echo "    • agent/skills/local.*.md, agent/configurables/{ci,pr,smoke}.yml"
 echo ""
 echo "${BLUE}  Tier A — never overwritten:${NC}"
 echo "    • agent/memory/*, agent/design/*, agent/milestones/*, agent/progress.yaml"
-echo "    • agent/preferences/, agent/configurables/"
+echo "    • agent/preferences/acp.default.yaml"
 echo ""
 echo "  💡 Backup customized files before continuing:"
 echo "    cp AGENTS.md AGENTS.md.bak"
@@ -108,6 +110,10 @@ echo ""
 
 export TEMP_DIR
 . "$TEMP_DIR/agent/scripts/acp.common.sh"
+if ! command -v acp_sync_consumer_core >/dev/null 2>&1; then
+    # The upstream helpers predate this installer: use the ones beside it.
+    . "$(dirname "${BASH_SOURCE[0]:-$0}")/acp.common.sh"
+fi
 init_colors
 export ACP_DIFF_ONLY=false ACP_FORCE=false ACP_PRESERVE_PROJECT_CORE=false ACP_YES=true
 
@@ -245,9 +251,11 @@ mkdir -p "$TARGET_DIR/agent/wiki"
 # Copy static config files (tier-aware — preserve customized Tier B on reinstall)
 (
     cd "$TARGET_DIR"
-    for _f in identity.yml constraints.yml routing.yml; do
+    acp_sync_consumer_core
+    for _f in constraints.yml routing.yml; do
         acp_copy_framework_file "agent/core/${_f}" B
     done
+    acp_sync_framework_assets
     if [ -d "$TEMP_DIR/agent/skills" ]; then
         for _skill_file in "$TEMP_DIR/agent/skills/"*.md; do
             [ -e "$_skill_file" ] || continue
@@ -256,12 +264,6 @@ mkdir -p "$TARGET_DIR/agent/wiki"
                 local.*) continue ;;
             esac
             acp_copy_framework_file "agent/skills/${_skill_basename}" C
-        done
-    fi
-    if [ -d "$TEMP_DIR/agent/wiki" ]; then
-        for _wf in "$TEMP_DIR/agent/wiki/"*; do
-            [ -e "$_wf" ] || continue
-            acp_copy_framework_file "agent/wiki/$(basename "$_wf")" B
         done
     fi
     if [ -d "$TEMP_DIR/agent/routing" ]; then
@@ -293,39 +295,6 @@ echo ""
 # Copy files
 echo "Installing ACP files..."
 
-# Copy template files (only .template.md files from these directories)
-find "$TEMP_DIR/agent/design" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/design/" \;
-find "$TEMP_DIR/agent/milestones" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/milestones/" \;
-find "$TEMP_DIR/agent/patterns" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/patterns/" \;
-find "$TEMP_DIR/agent/tasks" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/tasks/" \;
-find "$TEMP_DIR/agent/clarifications" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/clarifications/" \;
-
-# Copy specs template
-if [ -d "$TEMP_DIR/agent/specs" ]; then
-    find "$TEMP_DIR/agent/specs" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/specs/" \;
-fi
-
-# Copy artifact templates
-if [ -d "$TEMP_DIR/agent/artifacts" ]; then
-    find "$TEMP_DIR/agent/artifacts" -maxdepth 1 -name "*.template.md" -exec cp {} "$TARGET_DIR/agent/artifacts/" \;
-fi
-
-# Copy drafts template (idempotent — only if absent)
-if [ -d "$TEMP_DIR/agent/drafts" ] && [ ! -f "$TARGET_DIR/agent/drafts/draft.template.md" ]; then
-    cp "$TEMP_DIR/agent/drafts/draft.template.md" "$TARGET_DIR/agent/drafts/draft.template.md" 2>/dev/null || true
-fi
-
-# Copy configurables (preference schemas and runtime config)
-if [ -d "$TEMP_DIR/agent/configurables" ]; then
-    mkdir -p "$TARGET_DIR/agent/configurables"
-    find "$TEMP_DIR/agent/configurables" -maxdepth 1 \( -name "*.yaml" -o -name "*.yml" \) -exec cp {} "$TARGET_DIR/agent/configurables/" \;
-fi
-for _preset in batch-planning interactive-planning rapid-prototyping; do
-    [ ! -f "$TEMP_DIR/agent/preferences/acp.${_preset}.yaml" ] \
-        || cp "$TEMP_DIR/agent/preferences/acp.${_preset}.yaml" "$TARGET_DIR/agent/preferences/"
-done
-[ ! -f "$TEMP_DIR/agent/driver.template.yaml" ] || cp "$TEMP_DIR/agent/driver.template.yaml" "$TARGET_DIR/agent/"
-
 # Copy benchmark runner scripts
 if [ -d "$TEMP_DIR/agent/benchmarks/runner" ]; then
     find "$TEMP_DIR/agent/benchmarks/runner" -maxdepth 1 -type f -exec cp {} "$TARGET_DIR/agent/benchmarks/runner/" \;
@@ -335,16 +304,6 @@ fi
 # Copy benchmark suite scenarios
 if [ -d "$TEMP_DIR/agent/benchmarks/suite" ]; then
     cp -r "$TEMP_DIR/agent/benchmarks/suite/"* "$TARGET_DIR/agent/benchmarks/suite/" 2>/dev/null || true
-fi
-
-# Copy index template files
-if [ -d "$TEMP_DIR/agent/index" ]; then
-    find "$TEMP_DIR/agent/index" -maxdepth 1 -name "*.template.yaml" -exec cp {} "$TARGET_DIR/agent/index/" \;
-fi
-
-# Copy bundled index files (e.g. acp.core.yaml)
-if [ -d "$TEMP_DIR/agent/index" ]; then
-    find "$TEMP_DIR/agent/index" -maxdepth 1 -name "*.yaml" ! -name "*.template.yaml" ! -name "local.*" -exec cp {} "$TARGET_DIR/agent/index/" \;
 fi
 
 # Copy command template
@@ -362,21 +321,6 @@ if [ -d "$TEMP_DIR/agent/commands" ]; then
     done
 fi
 
-# Copy progress template
-if [ -f "$TEMP_DIR/agent/progress.template.yaml" ]; then
-    cp "$TEMP_DIR/agent/progress.template.yaml" "$TARGET_DIR/agent/"
-fi
-
-# Copy manifest template
-if [ -f "$TEMP_DIR/agent/manifest.template.yaml" ]; then
-    cp "$TEMP_DIR/agent/manifest.template.yaml" "$TARGET_DIR/agent/"
-fi
-
-# Copy package template
-if [ -f "$TEMP_DIR/agent/package.template.yaml" ]; then
-    cp "$TEMP_DIR/agent/package.template.yaml" "$TARGET_DIR/agent/"
-fi
-
 # Create initial manifest.yaml if it doesn't exist
 if [ ! -f "$TARGET_DIR/agent/manifest.yaml" ]; then
     cat > "$TARGET_DIR/agent/manifest.yaml" << 'EOF'
@@ -388,20 +332,12 @@ packages: {}
 manifest_version: 1.0.0
 last_updated: null
 EOF
+    # Recorded so that later updates keep the choice
+    [ "$GENERATE_OPENCODE" = true ] || printf '\nscaffold:\n  generate_opencode: false\n' >> "$TARGET_DIR/agent/manifest.yaml"
 fi
 
-# Copy schemas (command-e2e-coverage.yaml describes this repo's own tests)
-if [ -d "$TEMP_DIR/agent/schemas" ]; then
-    find "$TEMP_DIR/agent/schemas" -maxdepth 1 -name "*.yaml" ! -name "command-e2e-coverage.yaml" -exec cp {} "$TARGET_DIR/agent/schemas/" \;
-fi
-
-# Entry docs (tier C) — prefer AGENTS.md; keep AGENT.md for legacy consumers
-if [ -f "$TEMP_DIR/AGENTS.md" ]; then
-    cp "$TEMP_DIR/AGENTS.md" "$TARGET_DIR/"
-    cp "$TARGET_DIR/AGENTS.md" "$TARGET_DIR/CLAUDE.md" 2>/dev/null || true
-    mkdir -p "$TARGET_DIR/.github"
-    cp "$TARGET_DIR/AGENTS.md" "$TARGET_DIR/.github/copilot-instructions.md" 2>/dev/null || true
-fi
+# Entry docs — prefer AGENTS.md; keep AGENT.md for legacy consumers
+acp_sync_consumer_agents_md "$TEMP_DIR" "$TARGET_DIR" true
 if [ -f "$TEMP_DIR/AGENT.md" ]; then
     cp "$TEMP_DIR/AGENT.md" "$TARGET_DIR/"
 fi
@@ -467,7 +403,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
         done
 
         if [ "$FALLBACK_COPY_ALL" = true ]; then
-            find "$TEMP_DIR/agent/scripts" -maxdepth 1 \( -name "*.sh" -o -name "*.py" -o -name "*.ps1" \) -exec cp {} "$TARGET_DIR/agent/scripts/" \;
+            acp_copy_all_scripts "$TARGET_DIR"
             chmod +x "$TARGET_DIR/agent/scripts"/*.sh 2>/dev/null || true
             echo "${GREEN}✓${NC} Installed all scripts (fallback)"
         else
@@ -475,7 +411,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
         fi
     else
         # Direct install mode (no package.yaml) - copy all scripts
-        find "$TEMP_DIR/agent/scripts" -maxdepth 1 -name "*.sh" -exec cp {} "$TARGET_DIR/agent/scripts/" \;
+        acp_copy_all_scripts "$TARGET_DIR"
         chmod +x "$TARGET_DIR/agent/scripts"/*.sh 2>/dev/null || true
         echo "${GREEN}✓${NC} Installed all scripts"
     fi
