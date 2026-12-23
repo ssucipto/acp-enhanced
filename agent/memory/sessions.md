@@ -3,6 +3,22 @@
   branch: feature/m96-parity-hardening
   tasks: [route-244]
   done:
+    - audit-152-of-m96-implementation
+    - task-420-honest-exit-codes-and-complete-installs
+    - upgrade-from-6.40.0-simulated-three-routes
+    - full-regression-94-of-94-suites
+  deferred:
+    - npm-major-upgrades-F-152-07 → next milestone
+    - windows-and-network-ci-coverage-F-152-08 → next milestone
+  key_fact: >
+    The first update from an old release runs the OLD updater. Test upgrades
+    from the released version, not only with the new scripts.
+
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
     - task-414-command-doc-cleanup
     - task-416-integrity-manifest-four-surfaces-and-honest-suites
     - task-417-consumer-content-preserved-on-install-and-update
