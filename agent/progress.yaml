@@ -586,11 +586,11 @@ milestones:
     name: Upstream v7.2.3+ parity, fork specialty preservation, source isolation, & zero-shortcut hardening
     priority: 5
     status: in_progress
-    progress: 41
+    progress: 47
     started: '2026-12-23'
     completed: null
     estimated_weeks: 2.5
-    tasks_completed: 7
+    tasks_completed: 8
     tasks_total: 17
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
@@ -4848,10 +4848,10 @@ tasks:
   - id: task-410
     name: "Port /acp-help command (76 user commands, 13 categories) & synchronize command counts"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-410-port-acp-help-and-sync-command-counts.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 3
     notes: ''

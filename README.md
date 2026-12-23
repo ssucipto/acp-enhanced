@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-6.40.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-92%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
-[![Commands](https://img.shields.io/badge/commands-73%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
+[![Commands](https://img.shields.io/badge/commands-74%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Visualizer](https://img.shields.io/badge/visualizer-v1.5.0-6e47ff)](https://github.com/ssucipto/ACPEnhanced-Visual)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![Fork](https://img.shields.io/badge/fork%20of-prmichaelsen%2Facp-orange)](https://github.com/prmichaelsen/agent-context-protocol)
@@ -32,7 +32,7 @@ The framework layer solves a specific problem: as your project grows, the AI age
 | `agent/routing/` | Task taxonomy, routing rules, cost ledger, task files |
 | `agent/memory/` | Session log, lessons learned, patterns, architectural decisions |
 | `agent/wiki/` | Reference docs loaded section-by-section (never all at once) |
-| `agent/commands/` | 73 self-documenting slash commands (`/acp-init`, `/acp-ci`, `/acp-pr`, `/acp-smoke`, `/acp-review`, `/acp-integrity`, `/acp-audit`, etc.) |
+| `agent/commands/` | 74 self-documenting slash commands (`/acp-help`, `/acp-init`, `/acp-ci`, `/acp-pr`, `/acp-smoke`, `/acp-review`, `/acp-integrity`, `/acp-audit`, etc.) |
 | `agent/scripts/` | 59 bash scripts + TypeScript tooling for dispatch and validation |
 
 > 🖥️ **Companion Tool**: [**ACP Enhanced Visualizer**](https://github.com/ssucipto/ACPEnhanced-Visual) (v1.5.0) — a full-featured local web dashboard that brings your `agent/progress.yaml` to life. Monitors milestones, tasks, sessions, ADRs, lessons, patterns, packages, and audit reports — all from a single interactive UI. **Multi-project tab support, GitHub remote read, and zero-config `npx acp-visualizer` CLI.** [See full feature list below →](#visualize-your-project)
@@ -118,13 +118,13 @@ This catches the most common AI coding mistake: letting the agent commit directl
 
 ## Slash Commands
 
-ACP Enhanced registers **73 slash commands** across two tools — available after bootstrapping:
+ACP Enhanced registers **74 slash commands** across two tools — available after bootstrapping:
 
 | Tool | How to invoke | Source files |
 |---|---|---|
 | VS Code Copilot | `/acp-*` — autocomplete in Copilot Chat | `.github/prompts/*.prompt.md` |
 | opencode | `/acp-*` — autocomplete in opencode TUI | `.opencode/commands/*.md` |
-| Any other agent | Tell your agent: *"Read and execute `agent/commands/acp.init.md`"* | `agent/commands/*.md` (73 acp.* commands) |
+| Any other agent | Tell your agent: *"Read and execute `agent/commands/acp.init.md`"* | `agent/commands/*.md` (74 acp.* commands) |
 
 ```text
 /acp-init          /acp-proceed       /acp-plan          /acp-status
@@ -136,7 +136,7 @@ ACP Enhanced registers **73 slash commands** across two tools — available afte
 
 > VS Code Copilot requires agent/chat mode enabled. The `.github/prompts/` directory is created by `acp-bootstrap.sh` automatically.  
 > opencode requires the `.opencode/commands/` directory, also created by `acp-bootstrap.sh` automatically.  
-> **Note**: All 73 `acp.*` commands (plus 2 `git.*`) are available in `agent/commands/*.md`, `.github/prompts/*.prompt.md`, and `.opencode/commands/*.md`. Framework-layer commands (`/acp-route`, `/acp-commit`, `/acp-decide`, `/acp-cost-report`, `/acp-memory-sync`, `/acp-wiki-update`, `/acp-review`, `/acp-integrity`, `/acp-ci`, `/acp-pr`, `/acp-smoke`) are fully documented command files — invoke them via VS Code Copilot, opencode, or by asking any agent to read the corresponding `agent/commands/acp.*.md` file.  
+> **Note**: All 74 `acp.*` commands (plus 2 `git.*`) are available in `agent/commands/*.md`, `.github/prompts/*.prompt.md`, and `.opencode/commands/*.md`. Framework-layer commands (`/acp-route`, `/acp-commit`, `/acp-decide`, `/acp-cost-report`, `/acp-memory-sync`, `/acp-wiki-update`, `/acp-review`, `/acp-integrity`, `/acp-ci`, `/acp-pr`, `/acp-smoke`) are fully documented command files — invoke them via VS Code Copilot, opencode, or by asking any agent to read the corresponding `agent/commands/acp.*.md` file.  
 > **Cross-agent handoff**: See [`agent/wiki/cross-agent-handoff.md`](agent/wiki/cross-agent-handoff.md) for executor vs cross-repo modes, `/acp-receive`, and git drift checks.  
 > **CodeRabbit (optional)**: See [`agent/wiki/coderabbit-integration.md`](agent/wiki/coderabbit-integration.md) — off by default; ACP is fully functional without it. **M81 (ADR-22)** ships findings-import (`bash agent/scripts/acp.findings-import.sh --input …`) + starter `.coderabbit.yaml` template. Aikido / M76 / M77 remain gated (ADR-19).  
 > **Local CI / PR (M86)**: `/acp-ci` predicts GitHub Actions locally; `/acp-pr` opens PRs only after those gates. Optional `/acp-smoke` is device preflight (`--host`; unconfigured exits 2) — not a CI step. Fork upgrades: `agent/upstream-delta.yml` + upgrade-guard HARD-fail on version-update.
@@ -255,8 +255,8 @@ Weekly: `/acp-cost-report` — reviews ledger, suggests taxonomy corrections, re
 | Memory | None — every session starts cold | sessions.md + lessons.md + ADRs + patterns |
 | Task routing | None | Taxonomy-based routing to skill files |
 | Mistake learning | None | Correction log appended per task type |
-| VS Code commands | Manual file reference | 73 slash commands with autocomplete |
-| opencode support | None | 73 slash commands in `.opencode/commands/` |
+| VS Code commands | Manual file reference | 74 slash commands with autocomplete |
+| opencode support | None | 74 slash commands in `.opencode/commands/` |
 | Preferences | None | 4-level hierarchy (project > workspace > user > default) |
 | Project registry | None | Global `~/.acp/projects.yaml` for multi-project tracking |
 | Cost tracking | None | Per-task token + USD ledger via dispatch |
@@ -1109,9 +1109,10 @@ project-root/
 ├── CLAUDE.md                       # Symlink → AGENT.md (Claude Code)
 ├── .github/
 │   ├── copilot-instructions.md     # Symlink → AGENT.md (GitHub Copilot)
-│   └── prompts/                    # 73 slash command prompts (*.prompt.md)
-├── .opencode/commands/             # 73 slash commands for opencode TUI
-├── .cursor/commands/               # 73 slash commands for Cursor Agent (auto-generated)
+│   └── prompts/                    # 76 slash command prompts (*.prompt.md)
+├── .opencode/commands/             # 76 slash commands for opencode TUI
+├── .cursor/commands/               # 76 slash commands for Cursor Agent (auto-generated)
+├── .claude/commands/               # 76 slash commands for Claude Code (auto-generated)
 ├── agent/                          # Agent context directory
 │   ├── core/                       # Layer 1: always loaded, cached
 │   │   ├── identity.yml            # Project identity + stack
@@ -1143,7 +1144,7 @@ project-root/
 │   │   ├── rules.md                # Routing rules + conventions
 │   │   ├── ledger.md               # Cost + token tracking
 │   │   └── tasks/                  # Generated route files
-│   ├── commands/                   # 75 command docs (73 acp.* + 2 git.*)
+│   ├── commands/                   # 76 command docs (74 acp.* + 2 git.*)
 │   ├── scripts/                    # 59 bash scripts + TypeScript tools
 │   ├── design/                     # Design documents
 │   ├── milestones/                 # Keepers + template (instance bodies local, ADR-28)
