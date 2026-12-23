@@ -14,6 +14,9 @@ tiers:
       - agent/milestones/**
       - agent/routing/tasks/route-*.md
       - agent/commands/{third-party}.*.md
+      - agent/commands/local.*.md
+      - .cursor/commands/{third-party}-*.md
+      - agent/preferences/acp.default.yaml
     notes: Third-party command namespaces (not acp, git) are tier A on update.
 
   B:
@@ -38,6 +41,17 @@ tiers:
       - agent/commands/acp.*.md
       - agent/commands/git.*.md
       - agent/scripts/*.sh
+      - agent/scripts/*.py
+      - agent/scripts/*.ps1
+      - agent/configurables/*.yaml
+      - agent/configurables/*.yml
+      - agent/preferences/acp.batch-planning.yaml
+      - agent/preferences/acp.interactive-planning.yaml
+      - agent/preferences/acp.rapid-prototyping.yaml
+      - .cursor/commands/{acp,git}-*.md
+      - .claude/commands/{acp,git}-*.md
+      - .github/prompts/{acp,git}-*.prompt.md
+      - .opencode/commands/{acp,git}-*.md
       - agent/schemas/**
       - agent/routing/tasks/route-template.md
 

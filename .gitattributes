@@ -8,3 +8,7 @@
 # Normalize TS and config files for cross-platform tooling (tsc, vitest, npm)
 *.ts   text eol=lf
 *.json text eol=lf
+
+# Script back-ends run by bash wrappers (M96)
+*.py  text eol=lf
+*.ps1 text eol=lf

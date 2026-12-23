@@ -10,7 +10,7 @@
 **Created**: 2026-08-14  
 **Last Updated**: 2026-08-29  
 **Status**: Active  
-**Scripts**: `agent/scripts/acp.pr.sh`, `agent/scripts/acp.ci.sh`  
+**Scripts**: acp.pr.sh, acp.ci.sh, acp.common.sh, acp.yaml-parser.sh  
 
 ---
 

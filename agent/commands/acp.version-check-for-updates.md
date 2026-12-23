@@ -7,7 +7,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-02-16  
 **Status**: Active  
-**Scripts**: acp.version-check-for-updates.sh  
+**Scripts**: acp.version-check-for-updates.sh, acp.common.sh, acp.dupehound.sh, acp.preferences.sh, acp.pref-resolve.py, acp.yaml-parser.sh  
 
 ---
 

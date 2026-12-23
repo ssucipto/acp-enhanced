@@ -5926,3 +5926,14 @@ carryovers:
     fix_applied_date: null
     verified_in_audit: null
     escalated_to: null
+  - audit_id: 151
+    finding_id: F-151-06
+    severity: high
+    file: agent/scripts/acp.package-install.sh
+    finding: "Empty REQUIRED_SCRIPTS array under set -u aborts command script installation on macOS Bash 3.2; init_manifest also failed with no agent/ directory"
+    description: "Fixed in task-408 with guarded expansion and mkdir -p; pre-existing before M96."
+    fix_target: "M96"
+    status: pending
+    fix_applied_date: null
+    verified_in_audit: null
+    escalated_to: null

@@ -597,7 +597,10 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
   if (!existsSync(scriptsDir) || !existsSync(packagePath)) return errors;
 
   const pkg = yaml.load(readFileSync(packagePath, "utf-8")) as {
-    contents?: { scripts?: { name: string }[] };
+    contents?: {
+      scripts?: { name: string }[];
+      commands?: { name: string; scripts?: string[] }[];
+    };
   };
   const registered = new Set((pkg.contents?.scripts ?? []).map((s) => s.name));
 
@@ -611,7 +614,7 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
     }
   }
 
-  const onDisk = readdirSync(scriptsDir).filter((f) => f.endsWith(".sh"));
+  const onDisk = readdirSync(scriptsDir).filter((f) => /\.(sh|py|ps1)$/.test(f));
   for (const script of onDisk) {
     if (!registered.has(script)) {
       errors.push({
@@ -629,6 +632,24 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
         message: `${manifestKey} not listed in integrity-manifest.yaml`,
         severity: "warning",
       });
+    }
+  }
+
+  for (const command of pkg.contents?.commands ?? []) {
+    for (const bound of command.scripts ?? []) {
+      const problem = !registered.has(bound)
+        ? "is not in contents.scripts"
+        : !existsSync(path.join(scriptsDir, bound))
+          ? "does not exist in agent/scripts/"
+          : null;
+      if (problem) {
+        errors.push({
+          file: packagePath,
+          line: 0,
+          message: `${command.name} binds script ${bound}, which ${problem}`,
+          severity: "error",
+        });
+      }
     }
   }
 
@@ -696,9 +717,8 @@ function runInstructionAndPackageChecks(): boolean {
 // Exits 0 if valid, exits 1 with errors if not.
 // ============================================================
 
-const AGENT_DIR = ".agent";
-const TAXONOMY_PATH = path.join(AGENT_DIR, "routing", "taxonomy.yml");
-const CONFIG_PATH = path.join(AGENT_DIR, "routing", "config.yml");
+const TAXONOMY_PATH = repoPath("agent", "routing", "taxonomy.yml");
+const CONFIG_PATH = repoPath("agent", "routing", "config.yml");
 
 const REQUIRED_FIELDS = [
   "id",
@@ -717,7 +737,7 @@ function loadYaml<T>(filePath: string): T | null {
   return yaml.load(readFileSync(filePath, "utf-8")) as T;
 }
 
-function validateTaskFile(taskFilePath: string): string[] {
+export function validateTaskFile(taskFilePath: string): string[] {
   const errors: string[] = [];
 
   if (!existsSync(taskFilePath)) {
@@ -735,12 +755,15 @@ function validateTaskFile(taskFilePath: string): string[] {
   }
 
   // ── id format ────────────────────────────────────────────
-  if (meta.id && !/^task-\d{3,}$/.test(String(meta.id))) {
-    errors.push(`Invalid id format: "${meta.id}" — expected "task-NNN" (e.g. task-001)`);
+  if (meta.id && !/^(task|route)-\d{3,}$/.test(String(meta.id))) {
+    errors.push(`Invalid id format: "${meta.id}" — expected "task-NNN" or "route-NNN"`);
   }
 
   // ── created date ─────────────────────────────────────────
-  if (meta.created && !/^\d{4}-\d{2}-\d{2}$/.test(String(meta.created))) {
+  // YAML parses an unquoted YYYY-MM-DD into a Date.
+  const created =
+    meta.created instanceof Date ? meta.created.toISOString().slice(0, 10) : String(meta.created);
+  if (meta.created && !/^\d{4}-\d{2}-\d{2}$/.test(created)) {
     errors.push(`Invalid created date: "${meta.created}" — expected YYYY-MM-DD`);
   }
 

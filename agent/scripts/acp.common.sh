@@ -110,6 +110,7 @@ source_yaml_parser() {
 # Usage: init_manifest
 init_manifest() {
     if [ ! -f "agent/manifest.yaml" ]; then
+        mkdir -p agent
         cat > agent/manifest.yaml << 'EOF'
 # ACP Package Manifest
 # Tracks installed packages and their versions

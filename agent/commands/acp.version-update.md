@@ -7,7 +7,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-07-15  
 **Status**: Active  
-**Scripts**: acp.version-update.sh, acp.common.sh  
+**Scripts**: acp.version-update.sh, acp.common.sh, acp.upgrade-guard.sh, acp.dupehound.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh  
 
 ---
 

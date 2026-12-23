@@ -47,6 +47,15 @@ scan_out="$(/bin/bash "$SCRIPTS/acp.meta-scan.sh" "$WORK/scan" 2>&1)"
 assert_contains "$scan_out" "real.md" "normal file scanned"
 assert_not_contains "$scan_out" "state.md" "driver state skipped"
 
+print_test_header "package install resolves command scripts under Bash 3.2 (F-151-06)"
+mkdir -p "$WORK/pkg/agent/commands" "$WORK/pkg/agent/scripts" "$WORK/consumer"
+printf 'name: demo\nversion: 1.0.0\ndescription: d\nauthor: a\ncontents:\n  commands:\n    - name: demo.run.md\n      description: r\n      scripts:\n        - demo.run.sh\n  scripts:\n    - name: demo.run.sh\n      description: s\n' > "$WORK/pkg/package.yaml"
+printf '# Command: run\n' > "$WORK/pkg/agent/commands/demo.run.md"
+printf '#!/bin/bash\n' > "$WORK/pkg/agent/scripts/demo.run.sh"
+(cd "$WORK/consumer" && HOME="$WORK/home" /bin/bash "$SCRIPTS/acp.package-install.sh" --repo "$WORK/pkg" -y >"$WORK/pkg.log" 2>&1)
+assert_true "install exits 0" "$?"
+assert_file_exists "$WORK/consumer/agent/scripts/demo.run.sh" "bound script installed"
+
 print_test_header "optimized installer runs under Bash 3.2"
 /bin/bash -n "$SCRIPTS/acp.package-install-optimized.sh"
 assert_true "parses" "$?"

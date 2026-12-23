@@ -9,7 +9,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-06-15  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.yaml-validate.sh, acp.meta-scan.sh, acp.driver-yaml.sh, acp.common.sh, acp.yaml-parser.sh  
 
 ---
 

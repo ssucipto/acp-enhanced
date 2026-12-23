@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
-import { writeFileSync, mkdtempSync, rmSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from "fs";
 import { execSync } from "child_process";
 import { fileURLToPath } from "url";
 import { tmpdir } from "os";
@@ -25,6 +25,7 @@ import {
   validateSchemaListEntries,
   assertRepoRoot,
   validateParityCheck,
+  validateTaskFile,
   validateMetaMarkerSyntax,
   validateInstructionFileHash,
   validatePackageYamlVersion,
@@ -507,6 +508,56 @@ describe("validateParityCheck wrapper delegation (M96)", () => {
       expect(errors.filter((e) => e.message.includes("does not delegate"))).toHaveLength(4);
     });
   }
+});
+
+describe("validateScriptRegistration bindings (M96)", () => {
+  const fixture = (bound: string, onDisk: string) => {
+    const root = mkdtempSync(path.join(testDir, "bind-"));
+    mkdirSync(path.join(root, "agent", "scripts"), { recursive: true });
+    writeFileSync(path.join(root, "agent", "scripts", onDisk), "", "utf-8");
+    writeFileSync(
+      path.join(root, "package.yaml"),
+      `contents:\n  commands:\n    - name: acp.demo.md\n      scripts: [${bound}]\n  scripts:\n    - name: acp.demo.py\n`,
+      "utf-8"
+    );
+    return root;
+  };
+
+  it("accepts a registered binding", () => {
+    expect(validateScriptRegistration(fixture("acp.demo.py", "acp.demo.py"))).toEqual([]);
+  });
+
+  it("rejects an unregistered .ps1 and an unknown binding", () => {
+    const messages = validateScriptRegistration(fixture("acp.gone.sh", "acp.extra.ps1")).map((e) => e.message);
+    expect(messages.some((m) => m.includes("acp.extra.ps1 not registered"))).toBe(true);
+    expect(messages.some((m) => m.includes("binds script acp.gone.sh"))).toBe(true);
+  });
+});
+
+describe("validateTaskFile route files (M96)", () => {
+  const write = (id: string, executor: string) => {
+    const file = path.join(testDir, `${id}-${executor}.md`);
+    writeFileSync(
+      file,
+      `---\nid: ${id}\ntitle: t\ntask_type: upstream-sync\nexecutor: ${executor}\ncomplexity: high\ntokens_est: 1\ncreated: "2026-12-19"\n---\n`,
+      "utf-8"
+    );
+    return file;
+  };
+
+  it("accepts a route id with a known executor", () => {
+    expect(validateTaskFile(write("route-244", "claude-sonnet"))).toEqual([]);
+  });
+
+  it("accepts an unquoted YAML date", () => {
+    const file = write("route-246", "claude-sonnet");
+    writeFileSync(file, readFileSync(file, "utf-8").replace('"2026-12-19"', "2026-12-19"), "utf-8");
+    expect(validateTaskFile(file)).toEqual([]);
+  });
+
+  it("rejects an unknown executor", () => {
+    expect(validateTaskFile(write("route-245", "nobody")).some((m) => m.includes("Unknown executor"))).toBe(true);
+  });
 });
 
 describe("validateInstructionFileHash (M72)", () => {
