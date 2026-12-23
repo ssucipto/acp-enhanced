@@ -13,7 +13,7 @@ active_handoff:
   to_executor: claude
   from_executor: claude
   git_commit: 3076cedc768cf15d54de2ff46a5a965bffe2d232
-  status: active
+  status: completed
 milestones:
   M44:
     name: Feedback-Driven Improvements (v6.9.0)
@@ -583,12 +583,12 @@ milestones:
   M96:
     name: Upstream v7.2.3+ parity, fork specialty preservation, source isolation, & zero-shortcut hardening
     priority: 5
-    status: in_progress
-    progress: 65
+    status: completed
+    progress: 100
     started: '2026-12-23'
-    completed: null
+    completed: '2026-12-23'
     estimated_weeks: 2.5
-    tasks_completed: 11
+    tasks_completed: 17
     tasks_total: 17
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
@@ -4936,10 +4936,10 @@ tasks:
   - id: task-419
     name: "Bump v6.41.0, re-stamp integrity-manifest.yaml, pass zero-warning /acp-ci --full proof, & close all 46 carryovers"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-419-v6410-release-zero-warning-ci-and-closure.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2.5
     notes: ''
