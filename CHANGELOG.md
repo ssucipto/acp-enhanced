@@ -9,18 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+---
 
+## [6.41.0] — 2026-12-23
+
+### Added
+- **`/acp-help`** — lists every command by category, or summarizes one.
+- **Preference presets** — `acp.rapid-prototyping`, `acp.interactive-planning` and `acp.batch-planning` now ship.
+- **`driver.yaml` step overrides** — skip a named workflow step for a command.
+- **`acp.install.sh --no-opencode`** — skip the OpenCode wrappers.
+- **Source isolation check** — `acp-validate` rejects any update source other than `ssucipto/acp-enhanced`.
+
+### Changed
+- **Installs and updates keep your content.** The `## Who You Are` section of `AGENTS.md`, edited core files, and edited `ci.yml`, `pr.yml` and `smoke.yml` are preserved. New installs start from a neutral `identity.yml`, not a copy of this repo's.
+- **`acp.version-check-for-updates.sh`** — compares versions numerically and exits `2`, not `1`, when it cannot check.
+- **`acp.package-update.sh` and `acp.package-remove.sh`** refuse `acp-core`; use `/acp-version-update` or `acp.uninstall.sh`.
+- **Specs and designs use `FR<N>` and `DR<N>`.** `R<N>` and `D<N>` are still accepted.
+- **`agent/integrity-manifest.yaml`** covers all four IDE wrapper directories, and verification takes about 0.2s instead of 20s.
+- **Preference generation** takes well under a second instead of more than a minute.
+- **Routing** — retired `gemini-2.0-flash-exp` replaced; model ids and prices corrected against OpenRouter.
+- **`/acp-audit`**: state that ADR-27 applies to the ACP Enhanced repo; a consumer project may track its own reports.
+
+### Fixed
+- **Invalid `agent/manifest.yaml`** on fresh installs. Updates repair existing files.
+- **`acp-bootstrap.sh --team-size solo`** no longer crashes.
+- **YAML parser** — an indented comment containing a second `#` is no longer read as a key.
+- **`acp.package-search.sh`** — uses each repository's default branch and shows its description.
+- **Eight test suites** always exited `0`; they now fail when a check fails.
+- **Command docs** — removed contradictions, legacy paths and `@` invocations.
 - **`acp.version-update.sh`**: deliver `*.py` and `*.ps1` from `agent/scripts/`, not only `*.sh`. Projects on 6.40.0 reported that version while `acp.pattern-scan.py`, `acp.taint-scan.py` and `acp.review-rule-overrides.py` were missing.
 - **`package.yaml`**: list the three Python back-ends under `/acp-integrity`, so a fresh install delivers them.
 - **`acp.integrity-output.sh`**: strip the carriage return from Python output on Windows. `--baseline` matched nothing and `rule_overrides` were silently ignored.
 - **`acp.pattern-scan.sh`, `acp.taint-scan.sh`, `acp.entropy-scan.sh`, `acp.unicode-scan.sh`, `acp.integrity-output.sh`**: accept a Windows path in scanner output. The `C:` colon made the wrappers drop every finding on an absolute path, which reported a false clean.
 - **`acp.memory-scan.sh`**: read the project root from the environment, print UTF-8 and use POSIX paths. The scan failed on Git Bash, where a `/c/...` path reached Python.
 - **`acp.dependency-diff.sh`**: IG-31 and IG-32 now recognise `bun.lock`, `bun.lockb` and `pnpm-lock.yaml`. Dependency names and paths are passed through the environment, not pasted into Python source.
-
-### Changed
-
-- **`/acp-audit`**: state that ADR-27 applies to the ACP Enhanced repo; a consumer project may track its own reports.
 
 ---
 

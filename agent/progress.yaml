@@ -1,13 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.40.0
+  version: 6.41.0
   started: 2026-02-16
   status: active
-  current_milestone: M95
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.40.0 on mainline\n\
-    \  (ADR-29: instance designs/patterns/routes/specs/index and IP_REGISTER\n\
-    \  local including history; protocol keepers stay).\n\
-    \  M95 COMPLETE — ADR-30/31 name privacy + progress split (PR #15).\n\
+  current_milestone: M96
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.41.0.\n\
+    \  M96 — upstream v7.2.3+ parity, consumer preservation, update-source isolation.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
