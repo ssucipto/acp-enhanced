@@ -1855,6 +1855,37 @@ get_current_project_path() {
 # Callers must export TEMP_DIR (upstream clone root) or set ACP_UPSTREAM_ROOT.
 # Control flags (export before copy): ACP_DIFF_ONLY, ACP_FORCE, ACP_PRESERVE_PROJECT_CORE, ACP_YES
 
+acp_scaffold_flag_is() {
+    local manifest="$1" key="$2" value="$3"
+    [ -f "$manifest" ] && grep -qE "^[[:space:]]*${key}:[[:space:]]*${value}([[:space:]]|#|$)" "$manifest"
+}
+
+# Regenerate the IDE wrapper surfaces a project has enabled, from its command docs.
+# Usage: acp_sync_enabled_wrappers <target_dir> [force_prompts] [force_opencode]
+acp_sync_enabled_wrappers() {
+    local target="$1" force_prompts="${2:-false}" force_opencode="${3:-false}"
+    local manifest="$1/agent/manifest.yaml"
+    local surfaces="cursor-commands claude-commands" surface script
+
+    if [ "$force_opencode" = true ] || [ -d "$target/.opencode/commands" ] \
+        || ! acp_scaffold_flag_is "$manifest" generate_opencode false; then
+        surfaces="$surfaces opencode-commands"
+    fi
+    if [ "$force_prompts" = true ] || [ -d "$target/.github/prompts" ] \
+        || acp_scaffold_flag_is "$manifest" generate_prompts true; then
+        surfaces="$surfaces github-prompts"
+    fi
+
+    for surface in $surfaces; do
+        script="$target/agent/scripts/acp.${surface}-sync.sh"
+        if [ ! -f "$script" ]; then
+            echo "Warning: ${script} missing; wrapper surface not generated" >&2
+            continue
+        fi
+        bash "$script" || echo "Warning: ${surface} sync failed" >&2
+    done
+}
+
 acp_upstream_root() {
     echo "${TEMP_DIR:-${ACP_UPSTREAM_ROOT:-}}"
 }

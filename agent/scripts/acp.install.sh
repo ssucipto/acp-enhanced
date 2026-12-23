@@ -32,8 +32,32 @@ echo "${GREEN}Agent Context Protocol (ACP) Installer${NC}"
 echo "========================================"
 echo ""
 
-# Use current directory
+# Options
 TARGET_DIR="$(pwd)"
+INSTALL_EXPERIMENTAL=false
+GENERATE_PROMPTS=false
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --target)
+            [ $# -ge 2 ] || { echo "--target needs a directory" >&2; exit 1; }
+            mkdir -p "$2"
+            TARGET_DIR="$(cd "$2" && pwd)"
+            shift
+            ;;
+        --experimental) INSTALL_EXPERIMENTAL=true ;;
+        --generate-prompts) GENERATE_PROMPTS=true ;;
+        -y|--yes) ;;
+        -h|--help)
+            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--yes]"
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
 
 echo "Installing ACP to: $TARGET_DIR"
 echo ""
@@ -65,24 +89,37 @@ if [ -d "$TARGET_DIR/agent" ]; then
     echo ""
 fi
 
-# Create temporary directory
-TEMP_DIR=$(mktemp -d)
-trap "rm -rf $TEMP_DIR" EXIT
-
-echo "Cloning ACP repository..."
-if ! git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
-    echo "${RED}Error: Failed to clone repository${NC}"
-    echo "Please check your internet connection and try again."
-    exit 1
+# Upstream source: local directory (offline) or git clone
+if [ -n "${ACP_UPSTREAM_ROOT:-}" ]; then
+    TEMP_DIR="$(cd "$ACP_UPSTREAM_ROOT" && pwd)"
+    echo "Using offline upstream: ${TEMP_DIR}"
+else
+    TEMP_DIR=$(mktemp -d)
+    trap 'rm -rf "$TEMP_DIR"' EXIT
+    echo "Cloning ACP repository..."
+    if ! git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+        echo "${RED}Error: Failed to clone repository${NC}"
+        echo "Please check your internet connection and try again."
+        exit 1
+    fi
+    echo "${GREEN}✓${NC} Repository cloned"
 fi
-
-echo "${GREEN}✓${NC} Repository cloned"
 echo ""
 
 export TEMP_DIR
 . "$TEMP_DIR/agent/scripts/acp.common.sh"
 init_colors
 export ACP_DIFF_ONLY=false ACP_FORCE=false ACP_PRESERVE_PROJECT_CORE=false ACP_YES=true
+
+# True when package.yaml marks the command experimental.
+acp_is_experimental_command() {
+    [ -f "$1" ] || return 1
+    awk -v name="$2" '
+        $1 == "-" && $2 == "name:" { current = ($3 == name); next }
+        current && $1 == "experimental:" && $2 == "true" { found = 1 }
+        END { exit !found }
+    ' "$1"
+}
 
 # ── Legacy .agent/ migration ──────────────────────────────────────────────────
 # Detect ACP < 6.x layout and auto-merge user-state files into agent/ before
@@ -234,23 +271,6 @@ mkdir -p "$TARGET_DIR/agent/wiki"
         acp_copy_framework_file "agent/routing/tasks/route-template.md" C
     fi
 )
-if [ -d "$TEMP_DIR/.opencode/commands" ]; then
-    mkdir -p "$TARGET_DIR/.opencode/commands"
-    cp "$TEMP_DIR/.opencode/commands/"*.md "$TARGET_DIR/.opencode/commands/" 2>/dev/null || true
-fi
-# Generate Cursor slash commands (.cursor/commands/) from installed command docs
-if [ -f "$TARGET_DIR/agent/scripts/acp.cursor-commands-sync.sh" ]; then
-    echo "Generating Cursor slash commands..."
-    chmod +x "$TARGET_DIR/agent/scripts/acp.cursor-commands-sync.sh"
-    (cd "$TARGET_DIR" && bash agent/scripts/acp.cursor-commands-sync.sh)
-fi
-# Generate Claude Code slash commands (.claude/commands/) from installed command docs
-if [ -f "$TARGET_DIR/agent/scripts/acp.claude-commands-sync.sh" ]; then
-    echo "Generating Claude Code slash commands..."
-    chmod +x "$TARGET_DIR/agent/scripts/acp.claude-commands-sync.sh"
-    (cd "$TARGET_DIR" && bash agent/scripts/acp.claude-commands-sync.sh)
-fi
-
 # Create user-state files only if absent (never overwrite existing state)
 _create_if_absent() {
     local file="$1"; local content="$2"
@@ -295,10 +315,12 @@ if [ -d "$TEMP_DIR/agent/drafts" ] && [ ! -f "$TARGET_DIR/agent/drafts/draft.tem
     cp "$TEMP_DIR/agent/drafts/draft.template.md" "$TARGET_DIR/agent/drafts/draft.template.md" 2>/dev/null || true
 fi
 
-# Copy configurables (preference schema definitions)
+# Copy configurables (preference schemas and runtime config)
 if [ -d "$TEMP_DIR/agent/configurables" ]; then
-    find "$TEMP_DIR/agent/configurables" -maxdepth 1 -name "acp.*.yaml" -exec cp {} "$TARGET_DIR/agent/configurables/" \;
+    mkdir -p "$TARGET_DIR/agent/configurables"
+    find "$TEMP_DIR/agent/configurables" -maxdepth 1 \( -name "*.yaml" -o -name "*.yml" \) -exec cp {} "$TARGET_DIR/agent/configurables/" \;
 fi
+[ ! -f "$TEMP_DIR/agent/driver.template.yaml" ] || cp "$TEMP_DIR/agent/driver.template.yaml" "$TARGET_DIR/agent/"
 
 # Copy benchmark runner scripts
 if [ -d "$TEMP_DIR/agent/benchmarks/runner" ]; then
@@ -328,6 +350,10 @@ cp "$TEMP_DIR/agent/commands/command.template.md" "$TARGET_DIR/agent/commands/"
 if [ -d "$TEMP_DIR/agent/commands" ]; then
     for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
         [ -e "$_cmd" ] || continue
+        if [ "$INSTALL_EXPERIMENTAL" != true ] \
+            && acp_is_experimental_command "$TEMP_DIR/package.yaml" "$(basename "$_cmd")"; then
+            continue
+        fi
         cp "$_cmd" "$TARGET_DIR/agent/commands/"
     done
 fi
@@ -360,9 +386,9 @@ last_updated: null
 EOF
 fi
 
-# Copy schemas
-if [ -f "$TEMP_DIR/agent/schemas/package.schema.yaml" ]; then
-    cp "$TEMP_DIR/agent/schemas/package.schema.yaml" "$TARGET_DIR/agent/schemas/"
+# Copy schemas (command-e2e-coverage.yaml describes this repo's own tests)
+if [ -d "$TEMP_DIR/agent/schemas" ]; then
+    find "$TEMP_DIR/agent/schemas" -maxdepth 1 -name "*.yaml" ! -name "command-e2e-coverage.yaml" -exec cp {} "$TARGET_DIR/agent/schemas/" \;
 fi
 
 # Entry docs (tier C) — prefer AGENTS.md; keep AGENT.md for legacy consumers
@@ -395,99 +421,54 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
             chmod +x "$TARGET_DIR/agent/scripts/acp.common.sh"
         fi
         
-        # Source YAML parser for querying
-        if [ -f "$TARGET_DIR/agent/scripts/acp.yaml-parser.sh" ]; then
-            . "$TARGET_DIR/agent/scripts/acp.yaml-parser.sh"
-            yaml_parse "$TEMP_DIR/package.yaml"
-        fi
-        
-        # Find all NON-experimental commands and collect their scripts
-        PACKAGE_COMMANDS=()
+        # One awk pass over package.yaml: the scripts bound to selected commands,
+        # minus experimental scripts unless --experimental was given.
         REQUIRED_SCRIPTS=()
-        cmd_index=0
-        MAX_ITERATIONS=200  # safety cap — prevents infinite loop on Windows Git Bash
-        while true; do
-            if [ "$cmd_index" -gt "$MAX_ITERATIONS" ]; then
-                echo "ERROR: yaml_query loop exceeded $MAX_ITERATIONS iterations — falling back to copy-all" >&2
-                break 2  # break out of outer loop, fall through to copy-all path
-            fi
-            cmd_name=$(yaml_query ".contents.commands[$cmd_index].name" 2>/dev/null || echo "")
-            if [ -z "$cmd_name" ] || [ "$cmd_name" = "null" ]; then
-                break
-            fi
+        while IFS= read -r script; do
+            REQUIRED_SCRIPTS+=("$script")
+        done < <(awk -v with_exp="$INSTALL_EXPERIMENTAL" '
+            /^  commands:/ { section = "c"; next }
+            /^  scripts:/  { section = "s"; next }
+            /^  [a-z_]+:/  { section = ""; next }
+            /^[a-z]/       { section = "" }
+            $1 == "-" && $2 == "name:" { item = $3; if (section == "c") cmds[++nc] = item; in_list = 0; next }
+            section != "" && $1 == "experimental:" && $2 == "true" { experimental[item] = 1; next }
+            section == "c" && $1 == "scripts:" { in_list = 1; next }
+            section == "c" && in_list && $1 == "-" { bound[item] = bound[item] " " $2; next }
+            section == "c" && NF && $1 !~ /^#/ { in_list = 0 }
+            END {
+                for (i = 1; i <= nc; i++) {
+                    if (experimental[cmds[i]] && with_exp != "true") continue
+                    n = split(bound[cmds[i]], list, " ")
+                    for (j = 1; j <= n; j++) {
+                        if (seen[list[j]]++) continue
+                        if (experimental[list[j]] && with_exp != "true") continue
+                        print list[j]
+                    }
+                }
+            }
+        ' "$TEMP_DIR/package.yaml")
 
-            # Check if command is experimental
-            is_exp=$(yaml_query ".contents.commands[$cmd_index].experimental" 2>/dev/null || echo "false")
-            if [ "$is_exp" != "true" ]; then
-                PACKAGE_COMMANDS+=("$cmd_name")
+        FALLBACK_COPY_ALL=false
+        if [ ${#REQUIRED_SCRIPTS[@]} -eq 0 ]; then
+            echo "WARN: no script bindings read from package.yaml — copying all scripts" >&2
+            FALLBACK_COPY_ALL=true
+        fi
 
-                # Collect scripts for this command
-                script_index=0
-                SCRIPT_MAX=50  # safety cap
-                while true; do
-                    if [ "$script_index" -gt "$SCRIPT_MAX" ]; then
-                        echo "WARN: script loop exceeded $SCRIPT_MAX — breaking" >&2
-                        break
-                    fi
-                    script=$(yaml_query ".contents.commands[$cmd_index].scripts[$script_index]" 2>/dev/null || echo "")
-                    if [ -z "$script" ] || [ "$script" = "null" ]; then
-                        break
-                    fi
-
-                    # Add to required scripts (with deduplication)
-                    already_added=false
-                    for existing in "${REQUIRED_SCRIPTS[@]}"; do
-                        if [ "$existing" = "$script" ]; then
-                            already_added=true
-                            break
-                        fi
-                    done
-
-                    if [ "$already_added" = false ]; then
-                        REQUIRED_SCRIPTS+=("$script")
-                    fi
-
-                    script_index=$((script_index + 1))
-                done
-            fi
-
-            cmd_index=$((cmd_index + 1))
-        done
-        
-        # Install required scripts (excluding common.sh and yaml-parser.sh already copied)
-        for script in "${REQUIRED_SCRIPTS[@]}"; do
-            if [ "$script" = "acp.common.sh" ] || [ "$script" = "acp.yaml-parser.sh" ]; then
-                continue  # Already copied
-            fi
-
-            if [ -f "$TEMP_DIR/agent/scripts/$script" ]; then
-                # Check if script is experimental by finding it in contents.scripts
-                is_exp="false"
-                script_check_index=0
-                SCRIPT_CHK_MAX=100  # safety cap
-                while true; do
-                    if [ "$script_check_index" -gt "$SCRIPT_CHK_MAX" ]; then
-                        echo "WARN: script check loop exceeded $SCRIPT_CHK_MAX" >&2
-                        break
-                    fi
-                    s_name=$(yaml_query ".contents.scripts[$script_check_index].name" 2>/dev/null || echo "")
-                    if [ -z "$s_name" ] || [ "$s_name" = "null" ]; then
-                        break
-                    fi
-                    if [ "$s_name" = "$script" ]; then
-                        is_exp=$(yaml_query ".contents.scripts[$script_check_index].experimental" 2>/dev/null || echo "false")
-                        break
-                    fi
-                    script_check_index=$((script_check_index + 1))
-                done
-                if [ "$is_exp" != "true" ]; then
-                    cp "$TEMP_DIR/agent/scripts/$script" "$TARGET_DIR/agent/scripts/"
-                    chmod +x "$TARGET_DIR/agent/scripts/$script"
-                fi
-            fi
+        for script in ${REQUIRED_SCRIPTS[@]+"${REQUIRED_SCRIPTS[@]}"}; do
+            case "$script" in acp.common.sh|acp.yaml-parser.sh) continue ;; esac  # already copied
+            [ -f "$TEMP_DIR/agent/scripts/$script" ] || continue
+            cp "$TEMP_DIR/agent/scripts/$script" "$TARGET_DIR/agent/scripts/"
+            case "$script" in *.sh|*.py) chmod +x "$TARGET_DIR/agent/scripts/$script" ;; esac
         done
 
-        echo "${GREEN}✓${NC} Installed ${#REQUIRED_SCRIPTS[@]} required script(s)"
+        if [ "$FALLBACK_COPY_ALL" = true ]; then
+            find "$TEMP_DIR/agent/scripts" -maxdepth 1 \( -name "*.sh" -o -name "*.py" -o -name "*.ps1" \) -exec cp {} "$TARGET_DIR/agent/scripts/" \;
+            chmod +x "$TARGET_DIR/agent/scripts"/*.sh 2>/dev/null || true
+            echo "${GREEN}✓${NC} Installed all scripts (fallback)"
+        else
+            echo "${GREEN}✓${NC} Installed ${#REQUIRED_SCRIPTS[@]} required script(s)"
+        fi
     else
         # Direct install mode (no package.yaml) - copy all scripts
         find "$TEMP_DIR/agent/scripts" -maxdepth 1 -name "*.sh" -exec cp {} "$TARGET_DIR/agent/scripts/" \;
@@ -498,7 +479,7 @@ fi
 
 # Clean up deprecated scripts (from versions < 2.0.0)
 init_colors
-cleanup_deprecated_scripts
+(cd "$TARGET_DIR" && cleanup_deprecated_scripts)
 
 echo "${GREEN}✓${NC} All files installed"
 echo ""
@@ -507,12 +488,23 @@ echo ""
 echo "Creating manifest..."
 _ver_file="AGENTS.md"
 [ -f "$TARGET_DIR/AGENTS.md" ] || _ver_file="AGENT.md"
-ACP_VERSION=$(grep -m1 "^\*\*Version\*\*:" "$TARGET_DIR/$_ver_file" 2>/dev/null | sed 's/.*: *//' | tr -d '\r')
+ACP_VERSION=$(grep -m1 "^\*\*Version\*\*:" "$TARGET_DIR/$_ver_file" 2>/dev/null | sed 's/.*: *//' | tr -d '\r' || true)
 if [ -z "$ACP_VERSION" ]; then
-    ACP_VERSION=$(grep -m1 '^> v' "$TARGET_DIR/$_ver_file" 2>/dev/null | sed 's/^> v//' | cut -d' ' -f1 | tr -d '\r')
+    ACP_VERSION=$(grep -m1 '^> v' "$TARGET_DIR/$_ver_file" 2>/dev/null | sed 's/^> v//' | cut -d' ' -f1 | tr -d '\r' || true)
 fi
 [ -n "$ACP_VERSION" ] || ACP_VERSION="unknown"
 acp_install_manifest_acp_core "$TARGET_DIR" "$ACP_VERSION"
+
+echo "Generating IDE command wrappers..."
+if command -v acp_sync_enabled_wrappers >/dev/null 2>&1; then
+    acp_sync_enabled_wrappers "$TARGET_DIR" "$GENERATE_PROMPTS"
+else
+    # The upstream helpers predate this installer: run the sync scripts it shipped.
+    for _sync in cursor-commands claude-commands; do
+        [ -f "$TARGET_DIR/agent/scripts/acp.${_sync}-sync.sh" ] || continue
+        (cd "$TARGET_DIR" && bash "agent/scripts/acp.${_sync}-sync.sh") || echo "Warning: ${_sync} sync failed" >&2
+    done
+fi
 
 echo "${GREEN}✓${NC} Updated manifest.yaml (tracking acp-core v${ACP_VERSION})"
 echo ""
@@ -541,8 +533,8 @@ echo "Type '${GREEN}/acp-init${NC}' to get started."
 echo ""
 
 # Post-install verification
-_CMD_COUNT=$(find agent/commands -maxdepth 1 -name "acp.*.md" 2>/dev/null | wc -l | tr -d ' ')
-_SCRIPT_COUNT=$(find agent/scripts -maxdepth 1 -name "*.sh" 2>/dev/null | wc -l | tr -d ' ')
+_CMD_COUNT=$(find "$TARGET_DIR/agent/commands" -maxdepth 1 -name "acp.*.md" 2>/dev/null | wc -l | tr -d ' ')
+_SCRIPT_COUNT=$(find "$TARGET_DIR/agent/scripts" -maxdepth 1 -name "*.sh" 2>/dev/null | wc -l | tr -d ' ')
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo "${BLUE}  Post-Install Verification${NC}"
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

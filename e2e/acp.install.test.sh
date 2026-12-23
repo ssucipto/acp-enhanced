@@ -82,6 +82,57 @@ check_consumer_gitignore "project-create" "${PROJECT_ROOT}/agent/commands/acp.pr
     '# Environment files' ".gitignore"
 
 # ---------------------------------------------------------------------------
+# M96 task-409: offline fresh install from a different working directory
+# ---------------------------------------------------------------------------
+FRESH="$(mktemp -d)"
+git -C "$FRESH" init -q
+INSTALL_LOG="$(mktemp)"
+(cd "$(mktemp -d)" && ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" \
+    --target "$FRESH" --generate-prompts -y >"$INSTALL_LOG" 2>&1)
+assert_true "fresh offline install exits 0" "$?"
+
+command_count="$(find "$FRESH/agent/commands" -name 'acp.*.md' -o -name 'git.*.md' | grep -vc '\.template\.md')"
+[ "$command_count" -ge 40 ]
+assert_true "fresh install has ${command_count} command docs" "$?"
+for surface in .cursor/commands .claude/commands .opencode/commands .github/prompts; do
+    wrapper_count="$(find "$FRESH/$surface" -type f 2>/dev/null | wc -l | tr -d ' ')"
+    [ "$wrapper_count" -eq "$command_count" ]
+    assert_true "${surface}: ${wrapper_count} wrappers match ${command_count} commands" "$?"
+done
+
+assert_file_exists "$FRESH/agent/schemas/task.schema.yaml" "runtime schema copied"
+assert_file_exists "$FRESH/agent/configurables/acp.configurables.yaml" "configurables copied"
+assert_file_exists "$FRESH/agent/driver.template.yaml" "driver template copied"
+[ ! -f "$FRESH/agent/schemas/command-e2e-coverage.yaml" ]
+assert_true "self-repo test schema not shipped" "$?"
+[ ! -f "$FRESH/agent/commands/acp.project-list.md" ]
+assert_true "experimental command skipped by default" "$?"
+
+# Every script bound to an installed command is present
+missing_scripts="$(awk '/^    - name: /{cmd=$3} /^        - (acp|git)\./{print cmd, $2} /^  scripts:/{exit}' "$PROJECT_ROOT/package.yaml" \
+    | while read -r cmd script; do
+        [ -f "$FRESH/agent/commands/$cmd" ] && [ ! -f "$FRESH/agent/scripts/$script" ] && echo "$cmd:$script"
+    done)"
+assert_equals "" "$missing_scripts" "no command is missing a bound script"
+
+EXP="$(mktemp -d)"
+ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$EXP" --experimental -y >"$INSTALL_LOG" 2>&1
+assert_true "experimental install exits 0" "$?"
+assert_file_exists "$EXP/agent/commands/acp.project-list.md" "experimental command installed with flag"
+assert_file_exists "$EXP/agent/scripts/acp.project-list.sh" "experimental script installed with flag"
+# Upstream older than this installer (no wrapper helper) must still install
+OLD_UP="$(mktemp -d)"
+cp -R "$PROJECT_ROOT/agent" "$PROJECT_ROOT/package.yaml" "$PROJECT_ROOT/AGENTS.md" "$OLD_UP/"
+sed 's/^acp_sync_enabled_wrappers()/_absent_helper()/' "$PROJECT_ROOT/agent/scripts/acp.common.sh" \
+    >"$OLD_UP/agent/scripts/acp.common.sh"
+SKEW="$(mktemp -d)"
+ACP_UPSTREAM_ROOT="$OLD_UP" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$SKEW" -y >"$INSTALL_LOG" 2>&1
+assert_true "install from older upstream exits 0" "$?"
+assert_file_exists "$SKEW/.claude/commands/acp-init.md" "older upstream still gets wrappers"
+
+rm -rf "$FRESH" "$EXP" "$OLD_UP" "$SKEW" "$INSTALL_LOG"
+
+# ---------------------------------------------------------------------------
 # Print summary
 # ---------------------------------------------------------------------------
 echo ""

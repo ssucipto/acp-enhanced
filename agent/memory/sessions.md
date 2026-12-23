@@ -3,6 +3,20 @@
   branch: feature/m96-parity-hardening
   tasks: [route-244]
   done:
+    - task-406-to-408-bash32-pipefail-and-script-bindings
+    - task-409-install-and-version-update-pipeline
+  deferred:
+    - task-410-to-419 → route-244
+  key_fact: >
+    The installer sources acp.common.sh from the cloned upstream, so it can be
+    newer than its helpers; calls to new helpers need a fallback until mainline
+    ships them.
+
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
     - task-403-meta-markers-and-commit-schema
     - task-404-four-surface-wrapper-sync-and-delegation-check
     - task-405-consumer-gitignore-leakage
