@@ -5372,8 +5372,8 @@ carryovers:
     finding: "11 corrupted /acp-meta.* marker references across 6 command specs break acp.meta-scan.sh"
     description: "Bulk @acp. -> /acp- replacement mutated @acp.meta.<kind> into /acp-meta.<kind> in acp.validate.md:344, acp.task-create.md:228,289,420,463, acp.spec.md:221,245, acp.design-create.md:188, acp.pattern-create.md:197, and acp.clarification-create.md:292,318."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5383,8 +5383,8 @@ carryovers:
     finding: "Missing acp.help.md command (upstream v7.2.2) causes dangling /acp-help ref + stale count at acp.init.md:700"
     description: "Port agent/commands/acp.help.md adapted to AE's 75 user commands across 13 categories, sync all 5 IDE wrapper surfaces, and update acp.init.md:700 from 61 to 75 commands."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5394,8 +5394,8 @@ carryovers:
     finding: "acp.commit.md:105 YAML template uses tasks_completed: instead of tasks:"
     description: "AGENTS.md:214 and scripts/acp-validate.ts require tasks: on session entries; acp.commit.md:105,238 still instruct agents to emit tasks_completed:."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5405,8 +5405,8 @@ carryovers:
     finding: "AE self-repo ADR-28/29 .gitignore rules leaked into consumer projects and packages"
     description: "acp.project-create.md:300-342, acp.install.sh:181-205, and acp.package-create.sh:816-828 write agent/milestones/**, agent/tasks/**, IP_REGISTER.md, and feedback doc ignores into consumer .gitignore files."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5416,8 +5416,8 @@ carryovers:
     finding: "macOS BSD / Bash 3.2 incompatibilities in acp.common.sh, acp.package-validate.sh, acp.projects-restore.sh, and acp.package-install-optimized.sh"
     description: "GNU grep -oP in acp.common.sh:1038,1062,1086; GNU xargs -r basename -a in acp.package-validate.sh:838,840; empty clone_args[@] under set -u in acp.projects-restore.sh:135; Bash 4+ declare -A/-n in acp.package-install-optimized.sh."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5427,8 +5427,8 @@ carryovers:
     finding: "set -euo pipefail ((count++)) traps, global manifest path split, and broken positional acp.package-install.sh self-tests"
     description: "((0++)) exits 1 in acp.package-info.sh:270,275,280 and acp.package-update.sh:359-467; acp.package-{info,remove,update}.sh use ~/.acp/manifest.yaml instead of ~/.acp/agent/manifest.yaml; acp.package-{publish,validate}.sh omit --repo when calling acp.package-install.sh."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5438,8 +5438,8 @@ carryovers:
     finding: "AGENTS.md fallback missing in version/project/uninstall scripts + unguarded fetch_remote_file under set -e"
     description: "acp.version-check.sh:29, acp.version-check-for-updates.sh:38,61, acp.project-info.sh:216, and acp.uninstall.sh:39,77 only check AGENT.md and not AGENTS.md."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5449,8 +5449,8 @@ carryovers:
     finding: "Port upstream FR<N> / DR<N> / design_requirements: / functional_requirements: convention across 6 commands + templates"
     description: "Align acp.spec.md, acp.design-create.md, acp.task-create.md, acp.sync.md, acp.validate.md, acp.proceed.md, and spec/design/task/pattern templates with FR<N> and DR<N> while retaining legacy R<N>/D<N> probe support."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5460,8 +5460,8 @@ carryovers:
     finding: "5 preferences declared in acp.configurables.yaml are unwired in acp.task-create, acp.validate, acp.proceed, and acp.plan"
     description: "Wire task.create.granularity & task.create.auto_number into acp.task-create.md, validation.auto_fix.enabled & validation.strict_mode.enabled into acp.validate.md, git.auto_commit.enabled into acp.proceed.md, and plan.batch.auto_confirm branching into acp.plan.md."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5471,8 +5471,8 @@ carryovers:
     finding: "Add --exclude-dir=drivers to acp.meta-scan.sh:115 (upstream v7.1.0 DR16)"
     description: "Prevents acp.meta-scan.sh from recursing into driver-owned agent/drivers/ directory."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5482,8 +5482,8 @@ carryovers:
     finding: "Optional UX enhancement: add --note / --directive flags to /acp-index add for M18 path: null entries"
     description: "M18 inline entries are supported in validate/init/plan/proceed, but /acp-index add still requires a file path."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5493,8 +5493,8 @@ carryovers:
     finding: "Internal doc drift in acp.validate.md:594,960, acp.report.md:414, acp.init.md:24,29, and acp.audit.md:469"
     description: "acp.validate.md:594 references nonexistent overrides: key in driver.yaml; acp.report.md:414 contradicts ADR-27; acp.init.md --skip table omits patterns; stale footers."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5504,8 +5504,8 @@ carryovers:
     finding: "Inherited upstream paths/URLs, package-acp.install.sh typo, stale footers, and legacy @acp-* prose examples"
     description: "Clean up /home/prmichaelsen/... and upstream curl URLs in acp.package-create.md:242,760,875, acp.project-create.md:185, acp.package-install.md:573,591 typo, and remaining @acp-* strings."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 146
@@ -5515,8 +5515,8 @@ carryovers:
     finding: "Refresh upstream-delta.yml and local.upstream-parity-matrix.md baseline from v7.2.1 to v7.2.3+ (144892e)"
     description: "Update upstream tracking artifacts with audit-146 classifications (acp.help PORT, FR/DR PARTIAL, scry-spec & 46-command M19 rollout DEFER)."
     fix_target: "upstream-parity-sync"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5526,8 +5526,8 @@ carryovers:
     finding: "20 IDE wrapper files across .github/prompts and .opencode/commands do not delegate to agent/commands/; acp-init wrappers overwrite agent/wiki/*"
     description: "10 .github/prompts/*.prompt.md and 10 .opencode/commands/*.md files lack canonical agent/commands/<stem>.md delegation; acp-init wrappers run an obsolete wiki-overwrite prompt. validateParityCheck() only checked filename existence and lacked sync scripts for those 2 surfaces."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5537,8 +5537,8 @@ carryovers:
     finding: "Naive grep -c '@acp\\.' in e2e/acp.command-docs.test.sh:119 caused /acp-meta.* shortcut corruption (+ 12th hit at AGENT.md:81)"
     description: "Exclude @acp\\.meta\\. in e2e/acp.command-docs.test.sh:119 before restoring all 12 @acp.meta.* occurrences (6 command docs + AGENT.md:81), and add a banning check for /acp-meta. in scripts/acp-validate.ts."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5548,8 +5548,8 @@ carryovers:
     finding: "Fresh acp.install.sh runs wrapper sync before copying commands/scripts, omits .github/prompts and 15 schemas, has invalid break 2, and checks CWD"
     description: "acp.install.sh:251-261 runs before :338/:389 (producing 0 .cursor/.claude wrappers on fresh install), never copies .github/prompts/ (also missing in acp.version-update.sh), installs experimental commands without scripts, copies only package.schema.yaml, has invalid break 2 (:421), and checks CWD (:553)."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5559,8 +5559,8 @@ carryovers:
     finding: "5 shipped .py/.ps1 scripts unregistered in package.yaml & install-tier-registry.yaml + 8 commands missing scripts: bindings"
     description: "Register acp.pref-resolve.py, acp.review-scan-ts.py, and 3 acp.exec-host.windows*.ps1 in package.yaml & install-tier-registry.yaml; extend validateScriptRegistration() (:535) to .py/.ps1; populate scripts: for plan, validate, sync, review, preferences-*, version-*, and smoke."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5570,8 +5570,8 @@ carryovers:
     finding: "3 M6 presets advertised in acp.plan.md are missing on disk, --preset acp.batch-planning double-prefixes acp.acp.*, and load_preset() only echoes path"
     description: "Ship tracked preset files (acp.batch-planning.yaml, acp.interactive-planning.yaml, acp.rapid-prototyping.yaml) with agent/.gitignore negation + install/update copy, strip duplicate namespace prefix in _pref_preset_file, and make load_preset emit/resolve preset values."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5581,8 +5581,8 @@ carryovers:
     finding: "Three-way mismatch on overrides: in agent/driver.yaml across pattern doc, acp.validate.md:594, driver.schema.yaml, and acp.driver-yaml.sh"
     description: "Scope driver_list() to drivers: block, add overrides: support (driver_workflow_override + driver_override_commands + driver_validate) and schema/template entries matching local.workflow-override-directive.md and acp.validate.md:594."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5592,8 +5592,8 @@ carryovers:
     finding: "local.main.template.yaml:30 still uses removed M18 kind: requirements and acp.validate.md:544 lacks deprecated-alias warning rule"
     description: "Update local.main.template.yaml comment (:12) and entry (:30) to kind: design + note/directive enum, and add requirements -> design deprecation warning rule to acp.validate.md:544."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5603,8 +5603,8 @@ carryovers:
     finding: "Upstream acp.help.md lacks ## Steps / ## Verification required by ci-validate.sh + stale command counts in README.md and acp.common.sh"
     description: "Author acp.help.md with AE-required ## Steps and ## Verification sections, register in command-e2e-coverage.yaml & package.yaml, restamp integrity-manifest.yaml, update display_available_commands() (:1472-1555), and update 73/75 -> 74/76 counts in README.md & AGENT.md."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 147
@@ -5614,8 +5614,8 @@ carryovers:
     finding: "local.upstream-parity-matrix.md:158-159 falsely claimed FR-IDs and DR-IDs were HAVE; upstream-delta.yml leaves 24 diverged files unguarded"
     description: "Rewrite local.upstream-parity-matrix.md for AE v6.41.0 vs UP v7.2.3+ (all 77 AE commands & all scripts) and expand agent/upstream-delta.yml sentinels across all diverged shared commands and scripts."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5625,8 +5625,8 @@ carryovers:
     finding: "acp.preferences.sh generate acp yaml executes 211 full bash YAML AST parses (1 yaml_get_array + 14 prefs x 15 yaml_get subshells; ~75.8s single-sample local run) and emits invalid '''' YAML on empty string defaults"
     description: "Delegate generate_preferences and get_preference_source to acp.pref-resolve.py (single pass), parse configurables once in pure-bash fallback, fix empty-string quoting, and assert strict YAML parse + >=5-run idle mean <500ms in E2E."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5636,8 +5636,8 @@ carryovers:
     finding: "Single-file route validator in scripts/acp-validate.ts:620,658 hardcodes legacy .agent path and rejects route-NNN IDs (masked invalid executor in route-244.md)"
     description: "Fix AGENT_DIR to 'agent' and allow ^(task|route)-\\d{3,}$ in scripts/acp-validate.ts:620-665; set route-244.md executor to claude-sonnet matching taxonomy.yml."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5647,8 +5647,8 @@ carryovers:
     finding: "e2e/acp.tier3-memory-knowledge.test.sh:82 hardcodes 61 tier-3 commands over a dynamic glob and will fail CI when acp.help.md is added"
     description: "Update TIER3_COUNT assertion in e2e/acp.tier3-memory-knowledge.test.sh from 61 to 62 and add acp.help hint check in task-410."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5658,8 +5658,8 @@ carryovers:
     finding: "Un-ignoring preferences/acp.default.yaml in agent/.gitignore would leak local /acp-preferences-set overrides in self-repo (ADR-29/31 regression)"
     description: "Keep preferences/acp.default.yaml gitignored under preferences/* while negating only the 3 shipped presets; add CB-2 assertions in tests/acp.m94-gitignore.test.sh and optional backup support in acp.private-pack.sh."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5669,8 +5669,8 @@ carryovers:
     finding: "Shortcut S-09: e2e/acp.integrity.test.sh:122 runs manifest-hash.sh --generate in-place before B23 --verify, masking 14 live IG-42 mismatches on develop; 3 IDE wrapper dirs unhashed, memory-scan.sh requires PyYAML on macOS, and --verify runs 1 full bash yaml_parse + N awk scans (~12.2s single-sample)"
     description: "Use --output <tmpfile> in B5 and run B23 --verify --ci before any mutating step, enforce SHA-256 verification in acp-validate.ts, add .claude/commands, .github/prompts, and .opencode/commands to TRACKED_DIRS in acp.manifest-hash.sh, add stdlib fallback to acp.memory-scan.sh when PyYAML is absent, and replace O(N^2) bash yaml_parse + awk loop in manifest-hash.sh with single-pass awk verification."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5680,8 +5680,8 @@ carryovers:
     finding: "Ambiguous 74 vs 76 wrapper count on .github/prompts and .opencode/commands left 4 broken git-* wrappers unvalidated by validateParityCheck()"
     description: "Lock all 4 IDE wrapper surfaces to 76 wrappers (74 acp-* + 2 git-*) and validate git-* presence, non-orphan status, and canonical agent/commands/git.<stem>.md delegation across all 4 surfaces."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5691,8 +5691,8 @@ carryovers:
     finding: ".gitattributes lacks *.py / *.ps1 LF rules and install-tier-registry.yaml Tier C omits .py/.ps1 scripts, configurables, presets, and 4 wrapper dirs"
     description: "Add *.py and *.ps1 text eol=lf rules to .gitattributes and expand install-tier-registry.yaml Tier C/A path globs in task-408/409/411."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5702,8 +5702,8 @@ carryovers:
     finding: "route-244.md omitted 18 affected test/config/wiki files and agent/index/acp.core.yaml lacks acp.help.md + has stale Key Design Decisions text (:116)"
     description: "Expand route-244.md files_affected to complete coverage and update agent/index/acp.core.yaml in task-410 and task-412."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 148
@@ -5713,8 +5713,8 @@ carryovers:
     finding: "scripts/acp-validate.ts emits 12 staleness warnings across taxonomy.yml (195d), routing/config.yml (222d, missing upstream-sync in use_for), and local IP_REGISTER.md"
     description: "Refresh taxonomy.yml and routing/config.yml verification dates + claude-sonnet use_for in task-415 and sync local IP_REGISTER.md in task-419 so acp-validate.ts exits with 0 errors and 0 warnings."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5724,8 +5724,8 @@ carryovers:
     finding: "Shortcut S-11: acp.install.sh:379 and acp.version-update.sh:183 blind-copy self-repo AGENTS.md as Tier C, wiping consumer '## Who You Are' customizations; direct acp.install.sh seeds self-repo identity.yml"
     description: "Implement acp_sync_consumer_agents_md in acp.common.sh to preserve consumer '## Who You Are' (or emit neutral consumer header on fresh install) while refreshing Context Loading Protocol + syncing CLAUDE.md and copilot-instructions.md; use neutral consumer templates for initial identity.yml and network_whitelist.yml."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5735,8 +5735,8 @@ carryovers:
     finding: "acp.version-check-for-updates.sh crashes without AGENT.md (exit 2), loops 'updates available' forever after acp.version-update.sh (which updates AGENTS.md only), exits 1 on curl error under set -e, and uses /tmp/AGENT.md.latest"
     description: "Rewrite acp.version-check-for-updates.sh to compare semantic versions (manifest.yaml acp-core -> AGENTS.md -> AGENT.md vs ssucipto/acp-enhanced mainline package.yaml/AGENTS.md), support ACP_UPSTREAM_ROOT, use mktemp, guard curl/wget to exit 2 on network failure, and refresh AGENT.md in acp.version-update.sh when present."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5746,8 +5746,8 @@ carryovers:
     finding: "Shortcut S-12: scripts/acp-bootstrap.sh:690-1335 embeds 640 lines of stale heredocs writing 57 prompts including the destructive wiki-overwriting acp-init.prompt.md"
     description: "Remove hardcoded prompt heredocs from scripts/acp-bootstrap.sh and invoke all 4 canonical wrapper sync scripts (cursor, claude, github-prompts when enabled, opencode when enabled) after [7/8] installs agent/commands and agent/scripts."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5757,8 +5757,8 @@ carryovers:
     finding: "acp.package-update.sh iterates over acp-core without tier safety or upgrade-guard, acp.package-remove.sh allows removing acp-core, and acp_merge_manifest_acp_core never migrates existing acp-core.source URLs"
     description: "Skip acp-core in acp.package-update.sh all-packages loop (directing explicit acp-core updates to /acp-version-update), block acp-core removal in acp.package-remove.sh, and update source: to https://github.com/ssucipto/acp-enhanced.git in acp_merge_manifest_acp_core."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5768,8 +5768,8 @@ carryovers:
     finding: "acp.version-update.sh omits 10 AE specialty template/config/index/preset groups, treats AE reference wiki docs as Tier B, and copies self-repo m94/m95/private-pack scripts into consumer repos"
     description: "Refresh specs/clarifications/artifacts/drafts/index/driver/upstream-delta templates, acp.core.yaml, configurables, M6 presets, AE reference wiki docs (Tier C), and create-if-absent network_whitelist.yml during acp.version-update.sh while excluding self-repo-only scripts (m94-purge-paths, m95-name-scan, private-pack) and m95-name-deny.b64."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5779,8 +5779,8 @@ carryovers:
     finding: "acp.package-search.sh:129 hardcodes /main/package.yaml (breaking mainline repos), stale prmichaelsen curl URLs remain in blog/design docs, and acp-validate.ts lacks an update-source repo guard"
     description: "Use GitHub API default_branch in acp.package-search.sh, update stale curl install URLs in blog-00001 and acp-package-management-system.md to ssucipto/acp-enhanced, and add validateUpdateSourceIsolation() in scripts/acp-validate.ts."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5790,8 +5790,8 @@ carryovers:
     finding: "acp.version-update.md and acp.version-check-for-updates.md omit --force in Arguments, describe legacy 1.0.3 AGENT.md-only flows, and omit .py/.ps1/presets/4-surface wrappers/AGENTS.md merge"
     description: "Modernize acp.version-update.md and acp.version-check-for-updates.md for ACP Enhanced v6.41.0 tier table, ssucipto/acp-enhanced update source, semver check-for-updates, --force flag, and /acp-* invocations."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 149
@@ -5801,8 +5801,8 @@ carryovers:
     finding: "Missing E2E coverage for ssucipto/acp-enhanced source pinning, consumer AGENTS.md '## Who You Are' preservation, check-for-updates 1->0 convergence, and acp-core package guard"
     description: "Add end-to-end assertions in e2e/acp.version-update-preserve.test.sh, e2e/acp.version.test.sh, e2e/acp.bootstrap.test.sh, and e2e/acp.bootstrap-preserve.test.sh proving ssucipto/acp-enhanced isolation, consumer AGENTS.md section merge, check-for-updates convergence without AGENT.md, manifest source migration, and acp-core guard in package-update/remove."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 150
@@ -5812,8 +5812,8 @@ carryovers:
     finding: "Shortcut S-13: validateInstallUpdateSafety() (scripts/acp-validate.ts:2301) uses process.cwd() instead of getRepoRoot(), making it a 100% silent no-op in CI (cd scripts && npx tsx acp-validate.ts) and bun test since M68"
     description: "Replace process.cwd() with options.repoRoot ?? getRepoRoot() in validateInstallUpdateSafety() and validateGitTagsExist(), add scripts/acp-bootstrap.sh + blind AGENTS.md overwrite patterns, and add negative fixture unit tests in scripts/acp-validate.test.ts."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 150
@@ -5823,8 +5823,8 @@ carryovers:
     finding: "Removing [6b/8] from scripts/acp-bootstrap.sh without pre-Step-7 mkdir -p .opencode/commands breaks BUG-045-02 offline E2E check, and acp-bootstrap.sh / acp.install.sh lack ACP_UPSTREAM_ROOT offline test support"
     description: "Keep mkdir -p .opencode/commands (and .github/prompts when enabled) prior to Step [7/8] in scripts/acp-bootstrap.sh and add ACP_UPSTREAM_ROOT local source support to both acp.install.sh and scripts/acp-bootstrap.sh."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 150
@@ -5834,8 +5834,8 @@ carryovers:
     finding: "e2e/acp.version-update-preserve.test.sh:33 has a dead '**Version**:' grep on AGENTS.md and copies self-repo AGENTS.md into a consumer fixture"
     description: "Fix line 33 to match '> vX.Y.Z' and test both custom consumer '## Who You Are' preservation and legacy v6.40.0 leaked self-repo '## Who You Are' healing."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 150
@@ -5845,8 +5845,8 @@ carryovers:
     finding: "acp.version-check.sh and acp.version-check-for-updates.sh rewrite must preserve exact legacy exit codes (0/1/2) and 'ACP is installed' output asserted in e2e/acp.version.test.sh:39-93"
     description: "Lock exact exit-code matrix (0 up-to-date/installed, 1 update-available or missing in version-check, 2 missing/network error in version-check-for-updates) and 'ACP is installed' confirmation string."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 150
@@ -5856,8 +5856,8 @@ carryovers:
     finding: "task-409 and task-417 overlapped on wrapper sync in acp.install.sh / acp.version-update.sh and needed alignment with consumer scaffold.generate_prompts: false opt-in"
     description: "Centralize wrapper sync gating in acp_sync_enabled_wrappers() so .cursor/commands and .claude/commands always sync, .opencode/commands syncs unless disabled, and .github/prompts syncs when already present or --generate-prompts / scaffold.generate_prompts: true is set."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 150
@@ -5867,8 +5867,8 @@ carryovers:
     finding: "New agent/core/identity.template.yml and network_whitelist.template.yml sit inside IG-42 TRACKED_DIRS and require explicit Tier C registration"
     description: "Register agent/core/identity.template.yml and agent/core/network_whitelist.template.yml as Tier C templates in install-tier-registry.yaml (keeping identity.yml and network_whitelist.yml Tier B) and include in IG-42 manifest restamp."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5878,8 +5878,8 @@ carryovers:
     finding: "Fresh install copies self-repo identity.yml (maintainer email, AE repo:) into consumers, which would defeat the planned identity.yml-based acp_is_self_repo"
     description: "Detect self-repo by git remote, create consumer identity.yml from template, heal existing leaks (task-417)."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5889,8 +5889,8 @@ carryovers:
     finding: "Blocking manifest validation from task-416 would fail on task-417/418 edits because restamp is only planned in task-419"
     description: "Restamp in the same commit as any tracked-file edit after task-416."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5900,8 +5900,8 @@ carryovers:
     finding: "task-415 writes sentinels and matrix before task-417/418 rewrite the same files"
     description: "Run task-415 after task-418."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5911,8 +5911,8 @@ carryovers:
     finding: "Task docs have an unpassable rg check (406), overstated wrapper count (404) and stale fixed dates (419)"
     description: "Apply the task Amendments sections."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5922,8 +5922,8 @@ carryovers:
     finding: "Suite exits 0 although B24 fails (IG-37: commits 235fa94, 2d932f6, 7343436 have an author not in team_members)"
     description: "Make the suite exit non-zero on failed assertions and resolve the IG-37 author finding (task-416)."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5933,8 +5933,8 @@ carryovers:
     finding: "Empty REQUIRED_SCRIPTS array under set -u aborts command script installation on macOS Bash 3.2; init_manifest also failed with no agent/ directory"
     description: "Fixed in task-408 with guarded expansion and mkdir -p; pre-existing before M96."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 151
@@ -5944,7 +5944,7 @@ carryovers:
     finding: "Installer aborts at the manifest step because AGENTS.md has no **Version**: line and grep fails under pipefail"
     description: "Fixed in task-409 (FG-1 guard) with an offline fresh-install E2E. Present on the released mainline installer."
     fix_target: "M96"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null

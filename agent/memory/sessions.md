@@ -3,6 +3,25 @@
   branch: feature/m96-parity-hardening
   tasks: [route-244]
   done:
+    - task-414-command-doc-cleanup
+    - task-416-integrity-manifest-four-surfaces-and-honest-suites
+    - task-417-consumer-content-preserved-on-install-and-update
+    - task-418-version-compare-and-update-source-lock
+    - task-415-upstream-sentinels-wiki-and-routing-prices
+    - task-419-v6.41.0-gates-green
+    - package-installer-legacy-files-abort-fixed
+  deferred:
+    - weekly-review-and-integrity-scan-overdue → next session
+    - windows-coverage-for-update-and-bootstrap-suites → next session
+  key_fact: >
+    Timing checks (parser 100ms, unicode scan 5s, vitest 5s) fail under machine
+    load; rerun them alone before treating them as regressions.
+
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
     - yaml-parser-ignores-indented-comments
     - team-members-add-second-maintainer-email
     - project-preferences-emptied-so-personal-levels-apply

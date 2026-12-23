@@ -634,4 +634,14 @@
     `## Context Loading Protocol`..EOF.
   priority: high
 
-
+- date: 2026-12-23
+  task_type: bash-script-fix
+  trigger: bash-script-create, bash-script-fix
+  mistake: >
+    acp.package-install.sh aborted on an unset variable but exited 0, and its
+    failing test was filed as "known, predates M96" instead of being diagnosed.
+  correction: >
+    On Bash 3.2, `$?` is 0 inside an EXIT trap after a `set -u` abort. Scripts
+    with an EXIT trap need an explicit finished flag. Diagnose a failing test
+    before calling it known.
+  priority: high
