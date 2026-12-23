@@ -65,8 +65,9 @@ ig_parse_common_args() {
   ig_load_rule_overrides
 }
 
+# Text goes in on stdin: Git Bash rewrites arguments that look like paths.
 ig_json_escape() {
-  python3 -c 'import json,sys; print(json.dumps(sys.argv[1])[1:-1], end="")' "${1:-}"
+  printf '%s' "${1:-}" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.buffer.read().decode("utf-8", "surrogateescape"))[1:-1], end="")'
 }
 
 # Split a buffer of concatenated JSON objects onto one line each, indented two
@@ -98,12 +99,7 @@ ig_hash_text() {
     printf '%s' "$text" | shasum -a 256 | awk '{print $1}'
     return 0
   fi
-  python3 - "$text" <<'PY'
-import hashlib
-import sys
-
-print(hashlib.sha256(sys.argv[1].encode("utf-8")).hexdigest())
-PY
+  printf '%s' "$text" | python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'
 }
 
 ig_read_source_line() {

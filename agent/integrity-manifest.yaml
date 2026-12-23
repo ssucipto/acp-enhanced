@@ -1011,7 +1011,7 @@ files:
     sha256: "3d921b03ab52823ada141c99d5f34df7288a3f920f1abfd6f3419016515e8cf5"
     last_verified: "2026-12-23"
   - path: "agent/scripts/acp.integrity-output.sh"
-    sha256: "31199f955b4e6d269892c99bd1ea50e4c6b0fa321688ea5b78224986d3e18157"
+    sha256: "c7d75cf362c4d3f00f7d9c6ef2fc340832ea9e08c9c82e660450a7f9cffbde40"
     last_verified: "2026-12-23"
   - path: "agent/scripts/acp.m94-purge-paths.sh"
     sha256: "0b1645bedf8c806ffffae535c98c9f691e4146473cd02b4c151c89d78cfb564b"

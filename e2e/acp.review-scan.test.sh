@@ -453,10 +453,10 @@ try { other(); } catch (e) {}
 TSEOF
 ( cd "$B36_DIR" && bash "$SCAN" --write-baseline bl.json . >/dev/null 2>&1 ) || true
 B36_LINES="$(python3 -c "
-import json
-d = json.load(open('${B36_DIR}/bl.json'))
+import json, sys
+d = json.load(sys.stdin)
 print(','.join(str(e.get('line')) for e in d['entries'] if e.get('rule') == 'EH-02'))
-" 2>/dev/null || echo ERROR)"
+" < "${B36_DIR}/bl.json" 2>/dev/null || echo ERROR)"
 assert_equals "3" "$B36_LINES" "baseline records only the un-suppressed EH-02 (line 3, not line 2)"
 rm -rf "$B36_DIR"
 

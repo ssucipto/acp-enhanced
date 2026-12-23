@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Windows (Git Bash)**
   - `/acp-review --ci` passed when it found critical problems in TypeScript, and the upgrade guard and `/acp-ci --doctor` failed.
   - Package installs recorded no checksums, so `/acp-package-update` treated every file as edited and skipped it.
+  - `/acp-review --baseline` never suppressed a recorded finding.
   - Packages are cloned without line-ending conversion.
 - **Legacy `.agent/`** — files that were not migrated were deleted. The folder is now kept as `.agent.pre-acp.bak`.
 - **Dependency and provenance scans** could miss matches in large commits.
