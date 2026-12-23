@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.41.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.42.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-92%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Commands](https://img.shields.io/badge/commands-74%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
@@ -271,9 +271,9 @@ Weekly: `/acp-cost-report` — reviews ledger, suggests taxonomy corrections, re
 | Install | `curl \| bash` from original repo | Single bootstrap script from this fork |
 | Light mode | Full protocol every session | Default ~200-token light mode; full mode for architecture sessions |
 | Skill invocation | None | 9 skills invocable via `@{skill-name}` in chat |
-| Code review | None | `/acp-review` — 64-rule quality + security enforcement (OWASP, MASVS); `--diff` vs `--pr-diff` are distinct |
+| Code review | None | `/acp-review` — 87-rule quality + security enforcement (OWASP, MASVS); `--diff` vs `--pr-diff` are distinct |
 | Local CI / PR / device | None | `/acp-ci` local gate predictor; `/acp-pr` delegates gates only; optional `/acp-smoke --host` exec-host preflight (unconfigured exits 2) |
-| Code integrity | None | `/acp-integrity` v1.0 — 55-rule trust scan with 6 deterministic bash scripts |
+| Code integrity | None | `/acp-integrity` — 71-rule trust scan; `acp.integrity-scan.sh` runs every scripted check |
 | Scheduled audits | None | `recurring_tasks` in progress.yaml + Step 4.5 session-start due check |
 | Parallel tasks | None | `task_type: parallel` with DAG sub-tasks + orchestrator-workers |
 | Command discovery | Manual doc reading | Post-command suggestions with "when to use" descriptions |
@@ -336,7 +336,7 @@ Automated periodic review cadence with session-start surfacing.
 #### M56 — /acp-integrity v1.0 (v6.12.0, June 2026)
 AI code integrity and malicious-pattern detection with deterministic scanners.
 
-- **55 rules** in v1.0 (15 deferred to v2.0 / M58) — Unicode injection, entropy, network whitelist, git provenance, dependency diff, manifest hash
+- **71 rules**, scripted and agent-judged — Unicode injection, entropy, network whitelist, git provenance, dependency diff, manifest hash
 - **6 bash scripts** — `acp.unicode-scan.sh`, `acp.entropy-scan.sh`, `acp.network-whitelist-validate.sh`, `acp.git-provenance.sh`, `acp.dependency-diff.sh`, `acp.manifest-hash.sh`
 - **LLM/Script Boundary Rule** — deterministic checks run in bash, not LLM reasoning
 - E2E test: `e2e/acp.integrity.test.sh` (26 assertions)
@@ -344,7 +344,7 @@ AI code integrity and malicious-pattern detection with deterministic scanners.
 #### M55 — /acp-review (v6.11.0, June 2026)
 Standards-based code quality and security review command.
 
-- **64 rules** (54 core + 10 Appendix A) across TypeScript, OWASP Top 10:2025, OWASP MASVS v2.0, API conventions, and ACP self-review (SH/YM/ACP)
+- **87 rules** (77 core + 10 Appendix A) across TypeScript, OWASP Top 10:2025, OWASP MASVS v2.0, API conventions, and ACP self-review (SH/YM/ACP)
 - **`--self`**, **`--diff`**, **`--carryover`**, **`--ci`** modes for ACP Enhanced self-review and CI integration
 - **`acp.review-scan.sh`** — deterministic Phase 1 checks (EH-02, SC-01, TS-01, SH-01)
 - E2E test: `e2e/acp.review.test.sh` (49 assertions)
@@ -883,8 +883,8 @@ This will:
 - **`/acp-smoke`** - Optional device preflight (`--host` overrides `ACP_EXEC_HOST`; unconfigured exits 2; not a CI step)
 - **`acp.findings-import.sh`** - Import CodeRabbit findings JSON → carryovers when `coderabbit_active` (script; no slash command)
 - **`/acp-audit`** - Deep-dive investigation into `agent/reports/` (local; ADR-27). Not a PR review and not a CodeRabbit replacement
-- **`/acp-review`** - Standards-based code quality and security review (64 rules); optional `--pr-diff` agent pass (not Phase 1 `--diff`)
-- **`/acp-integrity`** - AI code integrity scan — Unicode, entropy, supply chain (55 rules v1.0)
+- **`/acp-review`** - Standards-based code quality and security review (87 rules); optional `--pr-diff` agent pass (not Phase 1 `--diff`)
+- **`/acp-integrity`** - AI code integrity scan — Unicode, entropy, supply chain (71 rules)
 - **`/acp-report`** - Generate session report
 - **`/acp-index`** - Manage the key file index (list, add, remove, explore, show)
 

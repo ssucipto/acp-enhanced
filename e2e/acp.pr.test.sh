@@ -30,6 +30,17 @@ else
 fi
 assert_contains "$(cat "${PR_SH}")" "acp.ci.sh" "delegates to acp.ci.sh"
 
+# acp.pr.sh refuses to run from the production branch, so the checked-out branch must not matter.
+PR_REPO="$(mktemp -d)"
+trap 'rm -rf "${PR_REPO}"' EXIT
+mkdir -p "${PR_REPO}/agent" "${PR_REPO}/.github"
+cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/configurables" "${PROJECT_ROOT}/agent/core" "${PR_REPO}/agent/"
+cp -R "${PROJECT_ROOT}/.github/workflows" "${PR_REPO}/.github/"
+( cd "${PR_REPO}" && git init -q && git checkout -q -b develop && git add -A \
+  && git -c user.name=test -c user.email=test@example.com commit -q -m init ) >/dev/null 2>&1
+assert_true "temporary repository on develop" $?
+PR_SH="${PR_REPO}/agent/scripts/acp.pr.sh"
+
 print_test_header "B1 — --help"
 HELP="$(bash "${PR_SH}" --help 2>&1)"
 assert_contains "${HELP}" "strict-local" "mentions strict-local"
@@ -62,10 +73,10 @@ assert_contains "$(cat "${PROJECT_ROOT}/agent/templates/coderabbit.yaml.template
 print_test_header "S5 — inline local_gates array fail-closed (D11)"
 INLINE_PR="$(mktemp "${TMPDIR:-/tmp}/acp-pr-inline.XXXXXX.yml")"
 printf '%s\n' 'local_gates: [ci-validate]' 'coderabbit_exclude_globs: []' > "${INLINE_PR}"
-if ACP_PR_CONFIG="${INLINE_PR}" bash "${PR_SH}" --dry-run --skip-push --skip-local >/tmp/acp-pr-inline.out 2>&1; then INLINE_RC=0; else INLINE_RC=$?; fi
+if ACP_PR_CONFIG="${INLINE_PR}" bash "${PR_SH}" --dry-run --skip-push --skip-local >"${PR_REPO}/inline.out" 2>&1; then INLINE_RC=0; else INLINE_RC=$?; fi
 rm -f "${INLINE_PR}"
 assert_equals "2" "${INLINE_RC}" "inline local_gates exit 2"
-assert_contains "$(cat /tmp/acp-pr-inline.out)" "block list" "must be a block list"
+assert_contains "$(cat "${PR_REPO}/inline.out")" "block list" "must be a block list"
 
 print_test_header "S6 — extra local_gates dry-run prints extra step (FG-6)"
 EXTRA_PR="$(mktemp "${TMPDIR:-/tmp}/acp-pr-extra.XXXXXX.yml")"
@@ -75,5 +86,11 @@ rm -f "${EXTRA_PR}"
 assert_contains "${EXTRA_OUT}" "extra step" "prints extra step"
 assert_contains "${EXTRA_OUT}" "ci-validate" "names the extra gate"
 assert_contains "${EXTRA_OUT}" "not verification" "FG-6 banner on extras"
+
+print_test_header "S7 — refuses to run from the production branch"
+( cd "${PR_REPO}" && git checkout -q -b mainline )
+PROD_OUT="$(bash "${PR_SH}" --dry-run --skip-push --skip-local 2>&1)"; PROD_RC=$?
+assert_true "production branch exits non-zero" "$([ "${PROD_RC}" -ne 0 ] && echo 0 || echo 1)"
+assert_contains "${PROD_OUT}" "production branch" "names the reason"
 
 print_suite_summary

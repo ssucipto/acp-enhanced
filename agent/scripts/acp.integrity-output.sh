@@ -5,21 +5,15 @@
 # Contract: [SEVERITY] file:line ruleID — message
 # --ci exits 1 only on CRITICAL or HIGH findings (not MEDIUM/LOW).
 
-# Python on Windows writes CRLF and cannot print every UTF-8 character. Bash would
-# read "HIGH\r" and match nothing.
-case "${OSTYPE:-}" in
-  msys*|cygwin*)
-    if command -v python3 >/dev/null 2>&1; then
-      python3() { ( set -o pipefail; PYTHONUTF8=1 command python3 "$@" | tr -d '\r' ); }
-    fi
-    ;;
-esac
+# shellcheck source=acp.python-compat.sh
+source "$(dirname "${BASH_SOURCE[0]}")/acp.python-compat.sh"
 
 # shellcheck disable=SC2034
 IG_JSON_MODE="${IG_JSON_MODE:-false}"
 IG_CI_MODE="${IG_CI_MODE:-false}"
 IG_BASELINE_FILE="${IG_BASELINE_FILE:-}"
 IG_WRITE_BASELINE_FILE="${IG_WRITE_BASELINE_FILE:-}"
+IG_SARIF_FILE=""
 IG_FINDINGS_TOTAL=0
 IG_FINDINGS_CRITICAL=0
 IG_FINDINGS_HIGH=0
@@ -40,7 +34,9 @@ IG_RULE_OVERRIDES_LOADED=false
 IG_PREFS_ROOT="${IG_PREFS_ROOT:-}"
 IG_RULE_OVERRIDE_LOADER="${IG_RULE_OVERRIDE_LOADER:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/acp.review-rule-overrides.py}"
 
+# Flags may come before or after paths. Everything else goes back to the caller.
 ig_parse_common_args() {
+  local rest=()
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --ci) IG_CI_MODE=true; shift ;;
@@ -55,11 +51,16 @@ ig_parse_common_args() {
         IG_WRITE_BASELINE_FILE="$2"
         shift 2
         ;;
-      *) break ;;
+      --sarif)
+        [[ $# -ge 2 ]] || { echo "Error: --sarif requires a file path" >&2; exit 2; }
+        IG_SARIF_FILE="$2"
+        shift 2
+        ;;
+      *) rest+=("$1"); shift ;;
     esac
   done
   # Return remaining args via global (caller re-parses)
-  IG_REMAINING_ARGS=("$@")
+  IG_REMAINING_ARGS=(${rest[@]+"${rest[@]}"})
   # Preload rule overrides once per scanner invocation (M84 / F-105-01).
   # Must run after args are parsed but before any `while read` emit loops.
   ig_load_rule_overrides
@@ -67,6 +68,12 @@ ig_parse_common_args() {
 
 # Text goes in on stdin: Git Bash rewrites arguments that look like paths.
 ig_json_escape() {
+  # Plain ASCII without quotes or backslashes needs no escaping, and no process.
+  local LC_ALL=C
+  if [[ "${1:-}" != *[!\ -~]* && "${1:-}" != *[\"\\]* ]]; then
+    printf '%s' "${1:-}"
+    return 0
+  fi
   printf '%s' "${1:-}" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.buffer.read().decode("utf-8", "surrogateescape"))[1:-1], end="")'
 }
 
@@ -268,7 +275,7 @@ ig_rule_severity() {
   case "$rule" in
     IG-01|IG-02|IG-03|IG-04|IG-07|IG-08|IG-09|IG-13|IG-14|IG-15|IG-16|IG-20|IG-21|IG-22|IG-26|IG-38|IG-39|IG-40|IG-43|IG-45|IG-46|IG-47|IG-51|IG-52|IG-57|IG-58|IG-59|IG-60|IG-61|IG-64|IG-65)
       echo "CRITICAL" ;;
-    IG-05|IG-06|IG-10|IG-11|IG-12|IG-17|IG-18|IG-19|IG-23|IG-24|IG-25|IG-27|IG-28|IG-29|IG-33|IG-36|IG-37|IG-41|IG-42|IG-44|IG-48|IG-49|IG-50|IG-62|IG-63|IG-66|IG-67|IG-68|IG-69|IG-70)
+    IG-05|IG-06|IG-10|IG-11|IG-12|IG-17|IG-18|IG-19|IG-23|IG-24|IG-25|IG-27|IG-28|IG-29|IG-33|IG-36|IG-37|IG-41|IG-42|IG-44|IG-48|IG-49|IG-50|IG-62|IG-63|IG-66|IG-67|IG-68|IG-69|IG-70|IG-71)
       echo "HIGH" ;;
     IG-30|IG-31|IG-32|IG-34|IG-35|IG-55)
       echo "MEDIUM" ;;
@@ -296,9 +303,10 @@ ig_record_finding() {
     LOW) IG_FINDINGS_LOW=$((IG_FINDINGS_LOW + 1)) ;;
   esac
 
-  if [[ "$IG_JSON_MODE" == "true" ]]; then
+  if [[ "$IG_JSON_MODE" == "true" || -n "$IG_SARIF_FILE" ]]; then
     IG_JSON_BUFFER+="{\"severity\":\"$(ig_json_escape "$severity")\",\"file\":\"$(ig_json_escape "$file")\",\"line\":${line},\"rule\":\"$(ig_json_escape "$rule")\",\"message\":\"$(ig_json_escape "$message")\"},"
-  else
+  fi
+  if [[ "$IG_JSON_MODE" != "true" ]]; then
     if [[ -n "$file" && "$line" != "0" ]]; then
       printf '[%s] %s:%s %s — %s\n' "$severity" "$file" "$line" "$rule" "$message"
     elif [[ -n "$file" ]]; then
@@ -429,6 +437,10 @@ ig_finalize_scan() {
 
   if [[ "$IG_JSON_MODE" == "true" ]]; then
     ig_print_json_payload
+  fi
+  if [[ -n "$IG_SARIF_FILE" ]]; then
+    IG_JSON_MODE=true ig_print_json_payload \
+      | python3 "$(dirname "${BASH_SOURCE[0]}")/acp.findings-format.py" sarif --tool "acp-${scanner_name}" - > "$IG_SARIF_FILE"
   fi
 
   ig_write_baseline_file

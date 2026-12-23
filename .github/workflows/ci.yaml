@@ -13,6 +13,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # ── Syntax & Structure Validation ─────────────────────────────
   validate:
@@ -20,28 +23,52 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Fetch git tags (version consistency)
         run: git fetch --tags --force origin
 
       - name: Install Python yaml parser
         run: |
-          python3 -m pip install --quiet pyyaml
+          python3 -m pip install --quiet pyyaml==6.0.3
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install TypeScript tooling
         run: |
-          cd scripts && npm install --silent --ignore-scripts
+          cd scripts && npm ci --silent --ignore-scripts
 
       - name: Run acp-validate.ts (command structure + parity)
         run: cd scripts && npx tsx acp-validate.ts
 
       - name: M95 encoded name-scan (HEAD, ADR-30)
         run: bash agent/scripts/acp.m95-name-scan.sh
+
+      - name: Install workflow linters (pinned, checksum verified)
+        run: |
+          mkdir -p "$RUNNER_TEMP/linters" && cd "$RUNNER_TEMP/linters"
+          curl -fsSLO https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          curl -fsSLO https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          sha256sum -c - <<'SUMS'
+          8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint_1.7.12_linux_amd64.tar.gz
+          3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  zizmor-x86_64-unknown-linux-gnu.tar.gz
+          SUMS
+          tar xzf actionlint_1.7.12_linux_amd64.tar.gz actionlint
+          tar xzf zizmor-x86_64-unknown-linux-gnu.tar.gz zizmor
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Scan workflows (zizmor + actionlint)
+        run: bash agent/scripts/acp.workflow-scan.sh --require-tools --ci
+
+      - name: Scan the repository for integrity findings
+        run: bash agent/scripts/acp.integrity-scan.sh --ci --baseline agent/integrity-baseline.json --skip git-provenance
+
+      - name: Scan the repository against review rules
+        run: bash agent/scripts/acp.review-scan.sh --self --ci
 
       - name: Run review corpus measurement + perf gate (M83, M85 task-303)
         run: bash agent/scripts/acp.review-measure.sh --ci
@@ -58,6 +85,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
@@ -78,6 +107,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Configure git for tests
         run: |
@@ -92,11 +123,11 @@ jobs:
           fi
 
       - name: Install Python yaml parser
-        run: python3 -m pip install --quiet pyyaml
+        run: python3 -m pip install --quiet pyyaml==6.0.3
 
       - name: Install Node.js dependencies
         run: |
-          cd scripts && npm install --silent --ignore-scripts
+          cd scripts && npm ci --silent --ignore-scripts
 
       - name: Run integrity gateway E2E (M64 route-184)
         run: bash e2e/acp.integrity.test.sh
@@ -113,11 +144,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Run npm audit
         run: |
           cd scripts && npm audit --audit-level=high
-        continue-on-error: true
 
       - name: Run secret scan (trufflehog)
         uses: trufflesecurity/trufflehog@84a2b33c9f891494db6ebe02f2a55b19cdf38f25 # v3 (latest main, 2026-06-12)

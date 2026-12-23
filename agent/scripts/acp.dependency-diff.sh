@@ -28,6 +28,7 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: acp.dependency-diff.sh [--ci] [--json] [project_root]"
       exit 0
       ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
     *) PROJECT_ROOT="$1"; shift ;;
   esac
 done
@@ -69,7 +70,7 @@ for key in ['postinstall', 'preinstall']:
 
   SECURITY_PACKAGES="jsonwebtoken|bcrypt|passport|helmet|cors|crypto|auth|session|jwt|oauth"
   while IFS= read -r line; do
-    pkg=$(echo "$line" | sed -n 's/.*"\([^"]*\)".*/\1/p')
+    pkg=$(echo "$line" | sed -n 's/^[^"]*"\([^"]*\)".*/\1/p')
     version=$(echo "$line" | sed -n 's/.*"[^"]*"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
     if echo "$version" | grep -qE '^[\^~]' 2>/dev/null; then
       ig_emit_finding "$PACKAGE_JSON" "0" "IG-30" "unpinned security package: ${pkg}@${version}"

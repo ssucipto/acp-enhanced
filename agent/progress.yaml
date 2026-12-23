@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.41.0
+  version: 6.42.0
   started: 2026-02-16
   status: active
-  current_milestone: M96
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.41.0.\n\
-    \  M96 — upstream v7.2.3+ parity, consumer preservation, update-source isolation.\n\
+  current_milestone: M97
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.42.0.\n\
+    \  M97 — review, integrity and CI enforce what they document.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -592,6 +592,18 @@ milestones:
     tasks_total: 18
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
+    notes: ''
+  M97:
+    name: Enforcement hardening for review, integrity, CI and audit
+    priority: 5
+    status: in_progress
+    progress: 83
+    started: '2026-12-23'
+    completed: null
+    estimated_weeks: 1
+    tasks_completed: 10
+    tasks_total: 12
+    file: agent/milestones/milestone-97-enforcement-hardening.md
     notes: ''
   M82:
     name: Local Thorough Review Campaign — CodeRabbit CLI + ACP (ops)
@@ -4950,6 +4962,127 @@ tasks:
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-420-audit-152-release-blockers.md
     started: '2026-12-23'
     completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  M97:
+  - id: task-421
+    name: "Make acp.pr tests branch independent and add name-scan to /acp-ci"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-421-make-acp-pr-tests-branch-independent-and-add-name-scan-to-ac.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-422
+    name: "Fix duplicate detection, cover Bash, and share the Windows Python helper"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-422-fix-duplicate-detection-cover-bash-and-share-the-windows-pyt.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-423
+    name: "Accept scanner flags in any order and reject unknown flags"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-423-accept-scanner-flags-in-any-order-and-reject-unknown-flags.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-424
+    name: "Detect hidden characters, look-alike letters and AI directives with documented rule IDs"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-424-detect-hidden-characters-look-alike-letters-and-ai-directive.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-425
+    name: "Cut entropy, network, pattern and review-scan false positives"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-425-cut-entropy-network-pattern-and-review-scan-false-positives.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-426
+    name: "Add the combined integrity scan with baseline and SARIF"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-426-add-the-combined-integrity-scan-with-baseline-and-sarif.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-427
+    name: "Scan and harden GitHub workflows with zizmor and actionlint"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-427-scan-and-harden-github-workflows-with-zizmor-and-actionlint.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-428
+    name: "Scan the repository in CI and block new findings"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-428-scan-the-repository-in-ci-and-block-new-findings.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-429
+    name: "Upgrade vitest and js-yaml and let npm audit fail CI"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-429-upgrade-vitest-and-js-yaml-and-let-npm-audit-fail-ci.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-430
+    name: "Match rule counts, standards and the audit template to reality"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-430-match-rule-counts-standards-and-the-audit-template-to-realit.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-431
+    name: "Run more suites on Windows and network suites weekly"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-97-enforcement-hardening/task-431-run-more-suites-on-windows-and-network-suites-weekly.md
+    started: '2026-12-23'
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-432
+    name: "Release v6.42.0"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-97-enforcement-hardening/task-432-release-v6-42-0.md
+    started: '2026-12-23'
+    completed_date: null
     actual_hours: null
     estimated_hours: 2
     notes: ''

@@ -11,10 +11,12 @@ version: "1.0"
 # All outbound calls to domains NOT on this list trigger IG-01 (CRITICAL finding).
 approved_hosts:
   - "*.googleapis.com"
+  - "github.com"
   - "*.github.com"
   - "*.githubusercontent.com"
   - "registry.npmjs.org"
   - "registry.yarnpkg.com"
+  - "openrouter.ai"
 
 # CIDR notation for approved IP ranges (optional)
 approved_ip_ranges: []

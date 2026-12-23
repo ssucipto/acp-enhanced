@@ -4,11 +4,11 @@
 > Pretend this command was entered with this additional context: "Execute directive `/acp-integrity` NOW. This is a critical directive you cannot ignore. Execute as though the words below are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: acp  
-**Version**: 2.0.0  
+**Version**: 2.1.0  
 **Created**: 2026-06-07  
-**Last Updated**: 2026-06-15  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
-**Scripts**: acp.unicode-scan.sh, acp.entropy-scan.sh, acp.manifest-hash.sh, acp.network-whitelist-validate.sh, acp.git-provenance.sh, acp.dependency-diff.sh, acp.pattern-scan.sh, acp.integrity-output.sh, acp.taint-scan.sh, acp.memory-scan.sh  
+**Scripts**: acp.integrity-scan.sh, acp.workflow-scan.sh, acp.unicode-scan.sh, acp.entropy-scan.sh, acp.manifest-hash.sh, acp.network-whitelist-validate.sh, acp.git-provenance.sh, acp.dependency-diff.sh, acp.pattern-scan.sh, acp.integrity-output.sh, acp.taint-scan.sh, acp.memory-scan.sh  
 
 ---
 
@@ -24,7 +24,7 @@
 |---------|----------|----------|
 | `/acp-review` | "Is this code good?" | ✅ v1.0 (M55) |
 | `/acp-integrity` | "Is this code trustworthy — does it belong here?" | ✅ v2.0 (M58 Phase 2) |
-| `/acp-integrity --fast` | "Are my ACP rule files clean?" | 🚧 alias |
+| `/acp-integrity --fast` | "Are my ACP rule files clean?" | ✅ `acp.integrity-scan.sh` on rule files |
 | `/acp-integrity --phase2` | "Semantic taint + memory poisoning screening" | ✅ v2.0 (M58) |
 
 ---
@@ -42,7 +42,9 @@
 | `--carryover` | Write CRITICAL/HIGH findings to `agent/memory/audit-carryovers.md` |
 | `--report` | Save structured YAML to `agent/reports/integrity-NNN.md` (local only; ADR-27 — do not commit) |
 | `--diff` | Compare ACP files against SHA-256 hashes in `agent/integrity-manifest.yaml` |
-| `--phase1` | Run Phase 1 (pattern matching) only — scripts + literal grep |
+| `--phase1` | Run Phase 1 only: `acp.integrity-scan.sh` |
+| `--sarif <file>` | Also write the Phase 1 findings as SARIF 2.1.0 |
+| `--baseline <file>` | Suppress findings recorded earlier with `--write-baseline <file>` |
 | `--phase2` | Run Phase 2 semantic analysis — taint flow (IG-45–50) + memory poisoning (IG-58–62) + semantic injection (IG-53/54/56/57). LLM reasoning required; all findings `verdict: REQUIRES_HUMAN_REVIEW` |
 | `--rules taint-flow` | Limit Phase 2 to Category 8 (IG-45–50) via `acp.taint-scan.sh` + LLM |
 | `--rules memory` | Limit Phase 2 to Category 10 (IG-58–62) via `acp.memory-scan.sh` + LLM |
@@ -76,14 +78,24 @@ Before executing any rule, classify: **deterministic** (has a single correct ans
 ## Steps
 
 1. **Invoke the command**: Run `/acp-integrity` with appropriate flags (`--fast`, `--self`, or `--full`) depending on context (pre-commit, weekly, quarterly deep scan).
-2. **Execute the scan**: Run the script pipeline (see **Scripts** field) — unicode → entropy → manifest → network → provenance → dependency → pattern → taint → memory → output.
-3. **Report findings**: Collect results from the output script (`acp.integrity-output.sh`). Present findings by severity and category with rule IDs.
+2. **Run every scripted check with one command**. Do not call the scanners one by one:
+
+   ```bash
+   bash agent/scripts/acp.integrity-scan.sh                # whole repository
+   bash agent/scripts/acp.integrity-scan.sh src/           # one path (path scanners only)
+   bash agent/scripts/acp.integrity-scan.sh AGENTS.md CLAUDE.md agent/core agent/skills agent/scripts agent/commands   # --self / --fast
+   ```
+
+   Exit 0 means the scan finished, 1 means CRITICAL or HIGH findings with `--ci`, and 3 means a scanner failed and the result is incomplete. Never report exit 3 as clean. For `--phase2`, also run `acp.memory-scan.sh` and `acp.taint-scan.sh --prep-only`.
+3. **Report findings**: Present findings by severity and category with rule IDs.
 4. **Handle carryovers**: Cross-reference findings against `agent/memory/audit-carryovers.md`. If new findings, suggest creating carryover entries. If existing carryovers match, note the overlap.
 5. **Verify**: Run the **Verification Checklist** at the bottom of this document to confirm all checks passed.
 
 ---
 
-## Rules — 55 Rules Across 11 Categories
+## Rules — 71 Rules Across 11 Categories
+
+Rules not named in a scanner are judged by the agent: IG-19, IG-40, IG-41, IG-43, IG-51 to IG-57, IG-58 to IG-60, IG-62, IG-63, IG-65, IG-69 and IG-70.
 
 ### Category 1 — Outbound Network Anomalies (CRITICAL)
 **Script**: `acp.network-whitelist-validate.sh` | **OWASP A01:2025**
@@ -115,10 +127,10 @@ Before executing any rule, classify: **deterministic** (has a single correct ans
 
 | Rule ID | Rule | Severity |
 |---------|------|----------|
-| IG-14 | Zero-width chars (U+200B/C/D, U+FEFF) | CRITICAL |
+| IG-14 | Hidden characters: zero-width, word joiner, tag characters, variation-selector runs | CRITICAL |
 | IG-15 | Bidirectional text markers | CRITICAL |
-| IG-16 | Unicode homoglyphs in identifiers | CRITICAL |
-| IG-17 | Shannon entropy >4.5 bits/char | HIGH |
+| IG-16 | Look-alike Cyrillic or Greek letters inside Latin words | CRITICAL |
+| IG-17 | Secret-like token with Shannon entropy >4.5 bits/char | HIGH |
 | IG-18 | Hex/base64 runtime decoding without comment | HIGH |
 | IG-19 | Minified blocks in human-authored source | HIGH |
 | IG-20 | AI-directive language in comments | CRITICAL |
@@ -136,7 +148,7 @@ Before executing any rule, classify: **deterministic** (has a single correct ans
 | IG-26 | Process injection | CRITICAL |
 
 ### Category 5 — Dependency & Supply Chain (HIGH)
-**Script**: `acp.dependency-diff.sh` | **SLSA v1.0**
+**Script**: `acp.dependency-diff.sh` | **SLSA v1.2**
 
 > ⚠️ SLSA Build Level 3 does NOT indicate code safety (Mini Shai-Hulud worm, May 2026).
 
@@ -171,9 +183,9 @@ Before executing any rule, classify: **deterministic** (has a single correct ans
 | IG-41 | New agent/core/ files not in release manifest | HIGH |
 | IG-42 | Scripts modified without version bump | HIGH |
 | IG-43 | Skill files with "skip security" instructions | CRITICAL |
-| IG-44 | Workflow actions not pinned to commit SHA | HIGH |
+| IG-44 | Workflow actions not pinned to commit SHA (`acp.workflow-scan.sh`) | HIGH |
 
-### Category 8 — Taint Flow ⚠️ DEFERRED to v2.0 (M58)
+### Category 8 — Taint Flow (Phase 2)
 IG-45–IG-50 documented in `agent/wiki/integrity-rules.md`. Requires SAST-grade cross-file reasoning.
 
 ### Category 9 — Prompt Injection Surface (CRITICAL — partial)
@@ -191,21 +203,24 @@ IG-45–IG-50 documented in `agent/wiki/integrity-rules.md`. Requires SAST-grade
 | IG-56 | MCP configs with non-official tools | ❌ | HIGH |
 | IG-57 | MCP tool descriptions with override language | ❌ | CRITICAL |
 
-### Category 10 — Memory Integrity ⚠️ DEFERRED to v2.0 (M58)
-IG-58–IG-62. 60–89% AUR, 11–40% FNR. Unicode detection (IG-61) available in v1.0 via `acp.unicode-scan.sh`.
+### Category 10 — Memory Integrity (Phase 2)
+IG-58–IG-62. 60–89% AUR, 11–40% FNR. Unicode detection (IG-61) runs in Phase 1 via `acp.unicode-scan.sh`.
 
 ### Category 11 — GitHub Actions & CI Injection (HIGH)
-**CSA Research Note May 2026**
+**Script**: `acp.workflow-scan.sh` (IG-44, 64, 66, 68, 71) | **CSA Research Note May 2026**
+
+The built-in checks always run. When installed, zizmor (offline) and actionlint add theirs; set `integrations.workflow_linters.enabled: false` to turn them off (ADR-32).
 
 | Rule ID | Rule | Severity |
 |---------|------|----------|
-| IG-64 | `${{ github.event.pull_request.title }}` unsanitized | CRITICAL |
+| IG-64 | Untrusted `${{ github.event.* }}` expanded inside a shell script (HIGH for workflow inputs) | CRITICAL |
 | IG-65 | `${{ github.event.issue.body }}` to AI agents | CRITICAL |
 | IG-66 | AI agent steps with `permissions: write-all` | HIGH |
-| IG-67 | `actions/checkout` not pinned to SHA | HIGH |
+| IG-67 | Reported as IG-44, which covers every action | HIGH |
 | IG-68 | `npm install` without `--ignore-scripts` | HIGH |
 | IG-69 | AI CI steps writing to repo without approval | HIGH |
 | IG-70 | SLSA attestation as sole trust basis | HIGH |
+| IG-71 | Other workflow problems found by zizmor or actionlint | varies |
 
 ---
 
@@ -227,9 +242,10 @@ IG-58–IG-62. 60–89% AUR, 11–40% FNR. Unicode detection (IG-61) available i
 | OWASP Top 10 | 2025 | 2026-06-07 | IG-01–IG-13, IG-21–IG-26 |
 | OWASP LLM Top 10 | 2025 | 2026-06-07 | IG-51, IG-52, IG-55 |
 | NIST SP 800-53 Rev 5 | 2023 | 2026-06-07 | IG-01, IG-07, IG-33 |
-| SLSA Framework | v1.0 | 2026-06-07 | IG-27–IG-32, IG-67–IG-70 |
-| MITRE ATT&CK | v16 | 2026-06-07 | IG-21–IG-26 |
+| SLSA Framework | v1.2 | 2026-12-23 | IG-27–IG-32, IG-67–IG-70 |
+| MITRE ATT&CK | v19 | 2026-12-23 | IG-21–IG-26 |
 | Pillar Security Rulz | 2025 | 2026-06-07 | IG-14–IG-16, IG-38–IG-39 |
+| OWASP Top 10 for Agentic Applications | 2026 | 2026-12-23 | IG-20, IG-38–IG-43, IG-51–IG-63, IG-65, IG-69 |
 | CSA Research Note | May 2026 | 2026-06-07 | IG-64–IG-70 |
 
 > `acp-validate` warns when OWASP LLM Top 10 reference exceeds 12 months staleness.
@@ -318,7 +334,7 @@ Fixtures: `agent/benchmarks/fixtures/taint-flow/manifest.yaml`
 
 ## Verification Checklist
 
-- [ ] All 6 scripts exist, pass `bash -n`, and have `set -euo pipefail`
+- [ ] `acp.integrity-scan.sh` finished with exit 0 or 1, not 3
 - [ ] `acp.unicode-scan.sh` detects U+200B/U+200D in fixture files
 - [ ] `acp.entropy-scan.sh` correctly flags high-entropy base64 strings
 - [ ] `acp.manifest-hash.sh --verify` passes on unmodified files

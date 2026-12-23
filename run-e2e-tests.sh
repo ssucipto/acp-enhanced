@@ -16,6 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # ── Argument Parsing ─────────────────────────────────────────────
 FILTER=""
 SKIP_NETWORK=false
+ONLY_NETWORK=false
 PARALLEL=0
 
 while [[ $# -gt 0 ]]; do
@@ -26,6 +27,7 @@ while [[ $# -gt 0 ]]; do
             echo "Options:"
             echo "  --parallel [N]    Run N tests concurrently (default: CPU count)"
             echo "  --skip-network    Skip tests marked ACP_NETWORK_TEST=true"
+            echo "  --only-network    Run only tests marked ACP_NETWORK_TEST=true"
             echo "  --help, -h        Show this help"
             echo ""
             echo "Filter: substring match on test filename (e.g. 'sessions')"
@@ -55,6 +57,9 @@ while [[ $# -gt 0 ]]; do
             ;;
         --skip-network)
             SKIP_NETWORK=true; shift
+            ;;
+        --only-network)
+            ONLY_NETWORK=true; shift
             ;;
         --*)
             echo "Unknown flag: $1 (use --help for usage)" >&2
@@ -93,9 +98,9 @@ skipped=0
 timed_out=0
 failed_tests=()
 
-# Windows Git Bash: yaml_query / project-registry / version-update-preserve
-# suites hang indefinitely (route-099 class). Per e2e-tests.yaml: skip
-# non-portable suites rather than burn the 180s timeout x N and fail the matrix job.
+# Windows Git Bash: the project registry and session suites hang (route-099 class).
+# Skip them rather than spend the timeout on each. The parser, preference, integrity,
+# bootstrap and update suites run there since M97.
 _acp_is_windows() {
     case "$(uname -s 2>/dev/null)" in
         MINGW*|MSYS*|CYGWIN*) return 0 ;;
@@ -106,21 +111,13 @@ _acp_is_windows() {
 _acp_windows_skip_suite() {
     local name="$1"
     case "$name" in
-        acp.yaml-parser.test.sh|\
-        acp.preferences.test.sh|\
-        acp.preferences-validate.test.sh|\
-        acp.preferences-preset.test.sh|\
         acp.project-info.test.sh|\
         acp.project-list.test.sh|\
         acp.project-remove.test.sh|\
         acp.project-set.test.sh|\
         acp.project-update.test.sh|\
         acp.project-workflow.test.sh|\
-        acp.sessions.test.sh|\
-        acp.bootstrap-preserve.test.sh|\
-        acp.version-update-preserve.test.sh|\
-        acp.integrity.test.sh|\
-        acp.yaml-parser-equivalence.test.sh)
+        acp.sessions.test.sh)
             return 0 ;;
         *) return 1 ;;
     esac
@@ -137,6 +134,7 @@ for test_file in "$SCRIPT_DIR"/e2e/*.test.sh "$SCRIPT_DIR"/tests/*.test.sh; do
 
     [[ -n "$FILTER" ]] && [[ "$test_name" != *"$FILTER"* ]] && continue
     [[ "$SKIP_NETWORK" == "true" ]] && grep -q "^# ACP_NETWORK_TEST=true" "$test_file" 2>/dev/null && continue
+    [[ "$ONLY_NETWORK" == "true" ]] && ! grep -q "^# ACP_NETWORK_TEST=true" "$test_file" 2>/dev/null && continue
     if _acp_is_windows && _acp_windows_skip_suite "$test_name"; then
         printf "  %-50s ⏭  SKIP (Windows non-portable — yaml/project hang)\n" "$test_name"
         skipped=$((skipped + 1))

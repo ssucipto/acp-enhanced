@@ -7,7 +7,7 @@ fixtures:
     negative: entropy-clean.ts
 
   - script: acp.unicode-scan.sh
-    rule: IG-16
+    rule: IG-14
     positive: unicode-hidden.ts
     negative: unicode-clean.ts
 

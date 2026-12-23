@@ -59,68 +59,21 @@ Unlike [`/acp-project-info`](acp.project-info.md:1) which displays information, 
     /acp-projects-restore    Restore projects from git origins
 ```
 
-### 1. Parse Arguments
+### 1. Run the Script
 
-Extract project name and update options.
+The script validates the values, updates the registry and its timestamps, and reports what changed. Do not edit `~/.acp/projects.yaml` by hand.
 
-**Actions**:
-- Parse project name (required)
-- Parse update flags (--status, --description, --type, --git-origin, --git-branch, etc.)
-- Validate at least one update option provided
+```bash
+bash agent/scripts/acp.project-update.sh <project-name> --status paused --add-tag backend
+```
 
-**Expected Outcome**: Arguments parsed successfully  
+**Expected Outcome**: Registry updated, with the number of changes reported  
 
-### 2. Validate Project Exists
+### 2. Report
 
-Check that the project is in the registry.
+Show the script's output. If it exits non-zero, show its error and stop; nothing was changed.
 
-**Actions**:
-- Load registry with `yaml_parse()`
-- Check project exists with `yaml_has_key()`
-- Show error if not found
-
-**Expected Outcome**: Project found in registry  
-
-### 3. Validate Update Values
-
-Check that provided values are valid.
-
-**Actions**:
-- Validate status is one of: active, archived, paused
-- Validate other fields as needed
-- Show errors for invalid values
-
-**Expected Outcome**: All values validated  
-
-### 4. Apply Updates
-
-Update registry with new values.
-
-**Actions**:
-- Update status (if provided)
-- Update description (if provided)
-- Update type (if provided)
-- Update git_origin (if provided)
-- Update git_branch (if provided)
-- Add tags (if provided)
-- Remove tags (if provided)
-- Add related projects (if provided)
-- Remove related projects (if provided)
-- Update last_modified timestamp
-- Update registry last_updated timestamp
-
-**Expected Outcome**: All updates applied to AST  
-
-### 5. Write Changes
-
-Save updated registry to disk.
-
-**Actions**:
-- Write changes with `yaml_write()`
-- Report number of updates applied
-- Show success message
-
-**Expected Outcome**: Registry updated on disk  
+**Expected Outcome**: User knows what was updated  
 
 ---
 

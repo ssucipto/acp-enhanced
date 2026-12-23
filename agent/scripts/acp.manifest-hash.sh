@@ -49,7 +49,8 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: acp.manifest-hash.sh --generate|--verify [--output path] [--ci] [--json] [--file path]"
       exit 0
       ;;
-    *) shift ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
+    *) echo "Error: unexpected argument: $1" >&2; exit 2 ;;
   esac
 done
 

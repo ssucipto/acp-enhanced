@@ -28,12 +28,15 @@ else
 fi
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --since) SINCE="$2"; shift 2 ;;
+    --since)
+      [[ $# -ge 2 ]] || { echo "Error: --since requires a number" >&2; exit 2; }
+      SINCE="$2"; shift 2 ;;
     -h|--help)
       echo "Usage: acp.git-provenance.sh [--ci] [--json] [--since N]"
       exit 0
       ;;
-    *) shift ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
+    *) echo "Error: unexpected argument: $1 (this scan reads the current repository)" >&2; exit 2 ;;
   esac
 done
 

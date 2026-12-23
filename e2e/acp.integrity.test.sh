@@ -29,7 +29,8 @@ print_test_header "B23b — one changed byte on any tracked surface raises IG-42
 TAMPER_ROOT="$(mktemp -d)"
 mkdir -p "${TAMPER_ROOT}/agent/core" "${TAMPER_ROOT}/agent/scripts" "${TAMPER_ROOT}/.cursor/commands" \
   "${TAMPER_ROOT}/.claude/commands" "${TAMPER_ROOT}/.github/prompts" "${TAMPER_ROOT}/.opencode/commands"
-cp "${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" "${PROJECT_ROOT}/agent/scripts/acp.integrity-output.sh" "${TAMPER_ROOT}/agent/scripts/"
+cp "${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" "${PROJECT_ROOT}/agent/scripts/acp.integrity-output.sh" \
+  "${PROJECT_ROOT}/agent/scripts/acp.python-compat.sh" "${TAMPER_ROOT}/agent/scripts/"
 TAMPER_FILES=(agent/scripts/x.sh .cursor/commands/x.md .claude/commands/x.md .github/prompts/x.prompt.md .opencode/commands/x.md)
 for f in "${TAMPER_FILES[@]}"; do echo "original" > "${TAMPER_ROOT}/${f}"; done
 bash "${TAMPER_ROOT}/agent/scripts/acp.manifest-hash.sh" --generate >/dev/null 2>&1

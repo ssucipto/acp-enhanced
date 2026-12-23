@@ -29,6 +29,7 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: acp.pattern-scan.sh [--ci] [--json] [file|dir]"
       exit 0
       ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
 done
@@ -49,7 +50,7 @@ fi
 py_script="${SCRIPT_DIR}/acp.pattern-scan.py"
 command -v cygpath &>/dev/null && py_script="$(cygpath -w "$py_script")"
 combined=$(ACP_TARGET="$TARGET" python3 "$py_script" 2>&1)
-combined="${combined//$''/}"
+combined="${combined//$'\r'/}"
 
 while IFS= read -r line; do
   [[ -z "$line" || "$line" == ACP_FINDING_COUNT=* ]] && continue

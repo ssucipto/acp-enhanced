@@ -24,7 +24,7 @@
       22	scalar		"github-actions"	      20	
 @@COUNT 23
 @@FILE .github/workflows/benchmark.yaml
-0	map		root	-1	       1,       2,      38
+0	map		root	-1	       1,       2,      38,      40
        1	scalar	name	ACP Benchmark Suite	0	
        2	map	on		0	       3
        3	map	workflow_dispatch		       2	       4
@@ -62,44 +62,44 @@
       35	scalar		'1'	      34	
       36	scalar		'3'	      34	
       37	scalar		'5'	      34	
-      38	map	jobs		0	      39
-      39	map	benchmark		      38	      40,      41,      42
-      40	scalar	runs-on	ubuntu-latest	      39	
-      41	scalar	timeout-minutes	120	      39	
-      42	array	steps		      39	      43,      46,      51,      54,      59,      64,      71,      75,      83
-      43	map			      42	      44,      45
-      44	scalar	name	Checkout repository	      43	
-      45	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      43	
-      46	map			      42	      47,      48,      49
-      47	scalar	name	Setup Node.js	      46	
-      48	scalar	uses	actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 	      46	
-      49	map	with		      46	      50
-      50	scalar	node-version	'20'	      49	
-      51	map			      42	      52,      53
-      52	scalar	name	Install jq	      51	
-      53	scalar	run	sudo apt-get install -y jq	      51	
-      54	map			      42	      55,      56,      58
-      55	scalar	name	Install Claude CLI	      54	
-      56	map	env		      54	      57
-      57	scalar	ANTHROPIC_API_KEY	${{ secrets.ANTHROPIC_API_KEY }}	      56	
-      58	scalar	run			      54
-      59	map			      42	      60,      61,      63
-      60	scalar	name	Configure Claude authentication	      59	
-      61	map	env		      59	      62
-      62	scalar	ANTHROPIC_API_KEY	${{ secrets.ANTHROPIC_API_KEY }}	      61	
-      63	scalar	run			      59
-      64	map			      42	      65,      66,      68,      69,      70
-      65	scalar	name	Run benchmark suite	      64	
-      66	map	env		      64	      67
-      67	scalar	ANTHROPIC_API_KEY	${{ secrets.ANTHROPIC_API_KEY }}	      66	
-      68	scalar	run			      64
-      69	scalar	echo "Running	bash agent/benchmarks/runner/run-benchmark.sh $ARGS"	      64	
-      70	scalar	timeout-minutes	90	      64	
-      71	map			      42	      72,      73,      74
+      38	map	permissions		0	      39
+      39	scalar	contents	read	      38	
+      40	map	jobs		0	      41
+      41	map	benchmark		      40	      42,      43,      44
+      42	scalar	runs-on	ubuntu-latest	      41	
+      43	scalar	timeout-minutes	120	      41	
+      44	array	steps		      41	      45,      50,      55,      58,      61,      71,      75,      83
+      45	map			      44	      46,      47,      48
+      46	scalar	name	Checkout repository	      45	
+      47	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      45	
+      48	map	with		      45	      49
+      49	scalar	persist-credentials	false	      48	
+      50	map			      44	      51,      52,      53
+      51	scalar	name	Setup Node.js	      50	
+      52	scalar	uses	actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 	      50	
+      53	map	with		      50	      54
+      54	scalar	node-version	'22'	      53	
+      55	map			      44	      56,      57
+      56	scalar	name	Install jq	      55	
+      57	scalar	run	sudo apt-get install -y jq	      55	
+      58	map			      44	      59,      60
+      59	scalar	name	Install Claude CLI	      58	
+      60	scalar	run			      58	
+      61	map			      44	      62,      63,      68,      69,      70
+      62	scalar	name	Run benchmark suite	      61	
+      63	map	env		      61	      64,      65,      66,      67
+      64	scalar	TASK	${{ inputs.task }}	      63	
+      65	scalar	MODE	${{ inputs.mode }}	      63	
+      66	scalar	RUNS	${{ inputs.runs }}	      63	
+      67	scalar	ANTHROPIC_API_KEY	${{ secrets.ANTHROPIC_API_KEY }}	      63	
+      68	scalar	run			      61	
+      69	scalar	echo "Running	bash agent/benchmarks/runner/run-benchmark.sh ${ARGS[*]}"	      61	
+      70	scalar	timeout-minutes	90	      61	
+      71	map			      44	      72,      73,      74
       72	scalar	name	Generate report index	      71	
       73	scalar	if	always()	      71	
-      74	scalar	run			      71
-      75	map			      42	      76,      77,      78,      79
+      74	scalar	run			      71	
+      75	map			      44	      76,      77,      78,      79
       76	scalar	name	Upload benchmark reports	      75	
       77	scalar	if	always()	      75	
       78	scalar	uses	actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 	      75	
@@ -107,16 +107,20 @@
       80	scalar	name	benchmark-reports-${{ github.run_number }}	      79	
       81	scalar	path	agent/benchmarks/reports/	      79	
       82	scalar	retention-days	90	      79	
-      83	map			      42	      84,      85,      86,      87,      88,      89
+      83	map			      44	      84,      85,      86,      90,      91,      92,      93
       84	scalar	name	Post summary	      83	
       85	scalar	if	always()	      83	
-      86	scalar	run			      83
-      87	scalar	echo "**Task**	${{ github.event.inputs.task }}" >> $GITHUB_STEP_SUMMARY	      83	
-      88	scalar	echo "**Mode**	${{ github.event.inputs.mode }}" >> $GITHUB_STEP_SUMMARY	      83	
-      89	scalar	echo "**Runs**	${{ github.event.inputs.runs }}" >> $GITHUB_STEP_SUMMARY	      83	
-@@COUNT 90
+      86	map	env		      83	      87,      88,      89
+      87	scalar	TASK	${{ inputs.task }}	      86	
+      88	scalar	MODE	${{ inputs.mode }}	      86	
+      89	scalar	RUNS	${{ inputs.runs }}	      86	
+      90	scalar	run			      83	
+      91	scalar	echo "**Task**	${TASK}" >> "$GITHUB_STEP_SUMMARY"	      83	
+      92	scalar	echo "**Mode**	${MODE}" >> "$GITHUB_STEP_SUMMARY"	      83	
+      93	scalar	echo "**Runs**	${RUNS}" >> "$GITHUB_STEP_SUMMARY"	      83	
+@@COUNT 94
 @@FILE .github/workflows/ci.yaml
-0	map		root	-1	       1,       2,      10,      13
+0	map		root	-1	       1,       2,      10,      13,      15
        1	scalar	name	CI Checks	0	
        2	map	on		0	       3,       6
        3	map	push		       2	       4
@@ -129,99 +133,122 @@
       10	map	concurrency		0	      11,      12
       11	scalar	group	${{ github.workflow }}-${{ github.ref }}	      10	
       12	scalar	cancel-in-progress	true	      10	
-      13	map	jobs		0	      14,      49,      61,      88
-      14	map	validate		      13	      15,      16,      17
-      15	scalar	runs-on	ubuntu-latest	      14	
-      16	scalar	timeout-minutes	10	      14	
-      17	array	steps		      14	      18,      20,      23,      26,      31,      34,      37,      40,      43,      46
-      18	map			      17	      19
-      19	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      18	
-      20	map			      17	      21,      22
-      21	scalar	name	Fetch git tags (version consistency)	      20	
-      22	scalar	run	git fetch --tags --force origin	      20	
-      23	map			      17	      24,      25
-      24	scalar	name	Install Python yaml parser	      23	
-      25	scalar	run	|	      23	
-      26	map			      17	      27,      28,      29
-      27	scalar	name	Setup Node.js	      26	
-      28	scalar	uses	actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 	      26	
-      29	map	with		      26	      30
-      30	scalar	node-version	'20'	      29	
-      31	map			      17	      32,      33
-      32	scalar	name	Install TypeScript tooling	      31	
-      33	scalar	run	|	      31	
-      34	map			      17	      35,      36
-      35	scalar	name	Run acp-validate.ts (command structure + parity)	      34	
-      36	scalar	run	cd scripts && npx tsx acp-validate.ts	      34	
-      37	map			      17	      38,      39
-      38	scalar	name	M95 encoded name-scan (HEAD, ADR-30)	      37	
-      39	scalar	run	bash agent/scripts/acp.m95-name-scan.sh	      37	
-      40	map			      17	      41,      42
-      41	scalar	name	Run review corpus measurement + perf gate (M83, M85 task-303)	      40	
-      42	scalar	run	bash agent/scripts/acp.review-measure.sh --ci	      40	
-      43	map			      17	      44,      45
-      44	scalar	name	Run TS unit tests (vitest — M59 dispatch + M61 validate)	      43	
-      45	scalar	run	cd scripts && npm test	      43	
-      46	map			      17	      47,      48
-      47	scalar	name	Validate YAML syntax and command docs	      46	
-      48	scalar	run	bash scripts/ci-validate.sh	      46	
-      49	map	shellcheck		      13	      50,      51,      52
-      50	scalar	runs-on	ubuntu-latest	      49	
-      51	scalar	timeout-minutes	5	      49	
-      52	array	steps		      49	      53,      55,      58
-      53	map			      52	      54
-      54	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      53	
-      55	map			      52	      56,      57
-      56	scalar	name	Install shellcheck	      55	
-      57	scalar	run	sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck	      55	
-      58	map			      52	      59,      60
-      59	scalar	name	Run shellcheck on scoped shell scripts (M72 D7)	      58	
-      60	scalar	run	|	      58	
-      61	map	e2e-smoke		      13	      62,      63,      64
-      62	scalar	runs-on	ubuntu-latest	      61	
-      63	scalar	timeout-minutes	15	      61	
-      64	array	steps		      61	      65,      67,      70,      73,      76,      79,      82,      85
-      65	map			      64	      66
-      66	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      65	
-      67	map			      64	      68,      69
-      68	scalar	name	Configure git for tests	      67	
-      69	scalar	run	|	      67	
-      70	map			      64	      71,      72
-      71	scalar	name	Generate manifest.yaml from template	      70	
-      72	scalar	run	|	      70	
-      73	map			      64	      74,      75
-      74	scalar	name	Install Python yaml parser	      73	
-      75	scalar	run	python3 -m pip install --quiet pyyaml	      73	
-      76	map			      64	      77,      78
-      77	scalar	name	Install Node.js dependencies	      76	
-      78	scalar	run	|	      76	
-      79	map			      64	      80,      81
-      80	scalar	name	Run integrity gateway E2E (M64 route-184)	      79	
-      81	scalar	run	bash e2e/acp.integrity.test.sh	      79	
-      82	map			      64	      83,      84
-      83	scalar	name	Run integrity Phase 2 E2E (M58 route-158)	      82	
-      84	scalar	run	bash e2e/acp.integrity-v2.test.sh	      82	
-      85	map			      64	      86,      87
-      86	scalar	name	Run E2E smoke tests	      85	
-      87	scalar	run	bash run-e2e-tests.sh --skip-network	      85	
-      88	map	supply-chain		      13	      89,      90,      91
-      89	scalar	runs-on	ubuntu-latest	      88	
-      90	scalar	timeout-minutes	10	      88	
-      91	array	steps		      88	      92,      94,      98
-      92	map			      91	      93
-      93	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      92	
-      94	map			      91	      95,      96,      97
-      95	scalar	name	Run npm audit	      94	
-      96	scalar	run	|	      94	
-      97	scalar	continue-on-error	true	      94	
-      98	map			      91	      99,     100,     101
-      99	scalar	name	Run secret scan (trufflehog)	      98	
-     100	scalar	uses	trufflesecurity/trufflehog@84a2b33c9f891494db6ebe02f2a55b19cdf38f25 	      98	
-     101	map	with		      98	     102
-     102	scalar	extra_args	--only-verified	     101	
-@@COUNT 103
+      13	map	permissions		0	      14
+      14	scalar	contents	read	      13	
+      15	map	jobs		0	      16,      67,      81,     110
+      16	map	validate		      15	      17,      18,      19
+      17	scalar	runs-on	ubuntu-latest	      16	
+      18	scalar	timeout-minutes	10	      16	
+      19	array	steps		      16	      20,      24,      27,      30,      35,      38,      41,      44,      49,      52,      55,      58,      61,      64
+      20	map			      19	      21,      22
+      21	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      20	
+      22	map	with		      20	      23
+      23	scalar	persist-credentials	false	      22	
+      24	map			      19	      25,      26
+      25	scalar	name	Fetch git tags (version consistency)	      24	
+      26	scalar	run	git fetch --tags --force origin	      24	
+      27	map			      19	      28,      29
+      28	scalar	name	Install Python yaml parser	      27	
+      29	scalar	run			      27	
+      30	map			      19	      31,      32,      33
+      31	scalar	name	Setup Node.js	      30	
+      32	scalar	uses	actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 	      30	
+      33	map	with		      30	      34
+      34	scalar	node-version	'22'	      33	
+      35	map			      19	      36,      37
+      36	scalar	name	Install TypeScript tooling	      35	
+      37	scalar	run			      35	
+      38	map			      19	      39,      40
+      39	scalar	name	Run acp-validate.ts (command structure + parity)	      38	
+      40	scalar	run	cd scripts && npx tsx acp-validate.ts	      38	
+      41	map			      19	      42,      43
+      42	scalar	name	M95 encoded name-scan (HEAD, ADR-30)	      41	
+      43	scalar	run	bash agent/scripts/acp.m95-name-scan.sh	      41	
+      44	map			      19	      45,      46,      47,      48
+      45	scalar	name	Install workflow linters (pinned, checksum verified)	      44	
+      46	scalar	run			      44	
+      47	scalar	curl -fsSLO https	//github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz	      44	
+      48	scalar	curl -fsSLO https	//github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz	      44	
+      49	map			      19	      50,      51
+      50	scalar	name	Scan workflows (zizmor + actionlint)	      49	
+      51	scalar	run	bash agent/scripts/acp.workflow-scan.sh --require-tools --ci	      49	
+      52	map			      19	      53,      54
+      53	scalar	name	Scan the repository for integrity findings	      52	
+      54	scalar	run	bash agent/scripts/acp.integrity-scan.sh --ci --baseline agent/integrity-baseline.json --skip git-provenance	      52	
+      55	map			      19	      56,      57
+      56	scalar	name	Scan the repository against review rules	      55	
+      57	scalar	run	bash agent/scripts/acp.review-scan.sh --self --ci	      55	
+      58	map			      19	      59,      60
+      59	scalar	name	Run review corpus measurement + perf gate (M83, M85 task-303)	      58	
+      60	scalar	run	bash agent/scripts/acp.review-measure.sh --ci	      58	
+      61	map			      19	      62,      63
+      62	scalar	name	Run TS unit tests (vitest — M59 dispatch + M61 validate)	      61	
+      63	scalar	run	cd scripts && npm test	      61	
+      64	map			      19	      65,      66
+      65	scalar	name	Validate YAML syntax and command docs	      64	
+      66	scalar	run	bash scripts/ci-validate.sh	      64	
+      67	map	shellcheck		      15	      68,      69,      70
+      68	scalar	runs-on	ubuntu-latest	      67	
+      69	scalar	timeout-minutes	5	      67	
+      70	array	steps		      67	      71,      75,      78
+      71	map			      70	      72,      73
+      72	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      71	
+      73	map	with		      71	      74
+      74	scalar	persist-credentials	false	      73	
+      75	map			      70	      76,      77
+      76	scalar	name	Install shellcheck	      75	
+      77	scalar	run	sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck	      75	
+      78	map			      70	      79,      80
+      79	scalar	name	Run shellcheck on scoped shell scripts (M72 D7)	      78	
+      80	scalar	run			      78	
+      81	map	e2e-smoke		      15	      82,      83,      84
+      82	scalar	runs-on	ubuntu-latest	      81	
+      83	scalar	timeout-minutes	15	      81	
+      84	array	steps		      81	      85,      89,      92,      95,      98,     101,     104,     107
+      85	map			      84	      86,      87
+      86	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      85	
+      87	map	with		      85	      88
+      88	scalar	persist-credentials	false	      87	
+      89	map			      84	      90,      91
+      90	scalar	name	Configure git for tests	      89	
+      91	scalar	run			      89	
+      92	map			      84	      93,      94
+      93	scalar	name	Generate manifest.yaml from template	      92	
+      94	scalar	run			      92	
+      95	map			      84	      96,      97
+      96	scalar	name	Install Python yaml parser	      95	
+      97	scalar	run	python3 -m pip install --quiet pyyaml==6.0.3	      95	
+      98	map			      84	      99,     100
+      99	scalar	name	Install Node.js dependencies	      98	
+     100	scalar	run			      98	
+     101	map			      84	     102,     103
+     102	scalar	name	Run integrity gateway E2E (M64 route-184)	     101	
+     103	scalar	run	bash e2e/acp.integrity.test.sh	     101	
+     104	map			      84	     105,     106
+     105	scalar	name	Run integrity Phase 2 E2E (M58 route-158)	     104	
+     106	scalar	run	bash e2e/acp.integrity-v2.test.sh	     104	
+     107	map			      84	     108,     109
+     108	scalar	name	Run E2E smoke tests	     107	
+     109	scalar	run	bash run-e2e-tests.sh --skip-network	     107	
+     110	map	supply-chain		      15	     111,     112,     113
+     111	scalar	runs-on	ubuntu-latest	     110	
+     112	scalar	timeout-minutes	10	     110	
+     113	array	steps		     110	     114,     118,     121
+     114	map			     113	     115,     116
+     115	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	     114	
+     116	map	with		     114	     117
+     117	scalar	persist-credentials	false	     116	
+     118	map			     113	     119,     120
+     119	scalar	name	Run npm audit	     118	
+     120	scalar	run			     118	
+     121	map			     113	     122,     123,     124
+     122	scalar	name	Run secret scan (trufflehog)	     121	
+     123	scalar	uses	trufflesecurity/trufflehog@84a2b33c9f891494db6ebe02f2a55b19cdf38f25 	     121	
+     124	map	with		     121	     125
+     125	scalar	extra_args	--only-verified	     124	
+@@COUNT 126
 @@FILE .github/workflows/e2e-tests.yaml
-0	map		root	-1	       1,       2,      11,      14
+0	map		root	-1	       1,       2,      11,      14,      16
        1	scalar	name	E2E Tests	0	
        2	map	on		0	       3,       7
        3	map	push		       2	       4
@@ -235,33 +262,37 @@
       11	map	concurrency		0	      12,      13
       12	scalar	group	${{ github.workflow }}-${{ github.ref }}	      11	
       13	scalar	cancel-in-progress	true	      11	
-      14	map	jobs		0	      15
-      15	map	e2e		      14	      16,      17,      18,      22,      25
-      16	scalar	runs-on	${{ matrix.os }}	      15	
-      17	scalar	timeout-minutes	30	      15	
-      18	map	strategy		      15	      19,      20
-      19	scalar	fail-fast	false	      18	
-      20	map	matrix		      18	      21
-      21	scalar	os	[ubuntu-latest, macos-latest, windows-latest]	      20	
-      22	map	defaults		      15	      23
-      23	map	run		      22	      24
-      24	scalar	shell	bash	      23	
-      25	array	steps		      15	      26,      28,      31,      34,      37
-      26	map			      25	      27
-      27	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      26	
-      28	map			      25	      29,      30
-      29	scalar	name	Configure git for tests	      28	
-      30	scalar	run			      28
-      31	map			      25	      32,      33
-      32	scalar	name	Generate manifest.yaml from template	      31	
-      33	scalar	run			      31
-      34	map			      25	      35,      36
-      35	scalar	name	Install Node.js dependencies	      34	
-      36	scalar	run			      34
-      37	map			      25	      38,      39
-      38	scalar	name	Run E2E tests (parallel)	      37	
-      39	scalar	run	bash run-e2e-tests.sh --parallel 4 --skip-network	      37	
-@@COUNT 40
+      14	map	permissions		0	      15
+      15	scalar	contents	read	      14	
+      16	map	jobs		0	      17
+      17	map	e2e		      16	      18,      19,      20,      24,      27
+      18	scalar	runs-on	${{ matrix.os }}	      17	
+      19	scalar	timeout-minutes	45	      17	
+      20	map	strategy		      17	      21,      22
+      21	scalar	fail-fast	false	      20	
+      22	map	matrix		      20	      23
+      23	scalar	os	[ubuntu-latest, macos-latest, windows-latest]	      22	
+      24	map	defaults		      17	      25
+      25	map	run		      24	      26
+      26	scalar	shell	bash	      25	
+      27	array	steps		      17	      28,      32,      35,      38,      41
+      28	map			      27	      29,      30
+      29	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 	      28	
+      30	map	with		      28	      31
+      31	scalar	persist-credentials	false	      30	
+      32	map			      27	      33,      34
+      33	scalar	name	Configure git for tests	      32	
+      34	scalar	run			      32	
+      35	map			      27	      36,      37
+      36	scalar	name	Generate manifest.yaml from template	      35	
+      37	scalar	run			      35	
+      38	map			      27	      39,      40
+      39	scalar	name	Install Node.js dependencies	      38	
+      40	scalar	run			      38	
+      41	map			      27	      42,      43
+      42	scalar	name	Run E2E tests (parallel)	      41	
+      43	scalar	run	bash run-e2e-tests.sh --parallel 4 --skip-network	      41	
+@@COUNT 44
 @@FILE agent/benchmarks/fixtures/integrity/manifest.yaml
 0	map		root	-1	       1
        1	array	fixtures		0	       2,       7,      12,      17,      22
@@ -272,7 +303,7 @@
        6	scalar	negative	entropy-clean.ts	       2	
        7	map			       1	       8,       9,      10,      11
        8	scalar	script	acp.unicode-scan.sh	       7	
-       9	scalar	rule	IG-16	       7	
+       9	scalar	rule	IG-14	       7	
       10	scalar	positive	unicode-hidden.ts	       7	
       11	scalar	negative	unicode-clean.ts	       7	
       12	map			       1	      13,      14,      15,      16
@@ -1299,115 +1330,154 @@
      171	scalar	type	string	     167	
 @@COUNT 172
 @@FILE agent/configurables/ci.yml
-0	map		root	-1	       1,       2,       3,      26
+0	map		root	-1	       1,       2,       3,      34
        1	scalar	workflow	.github/workflows/ci.yaml	0	
-       2	scalar	node_ci_version	"20"	0	
-       3	map	tiers		0	       4,       8,      15
+       2	scalar	node_ci_version	"22"	0	
+       3	map	tiers		0	       4,       8,      19
        4	array	static		       3	       5,       6,       7
        5	scalar		ci-validate	       4	
        6	scalar		npm-test	       4	
        7	scalar		validate-ts	       4	
-       8	array	fast		       3	       9,      10,      11,      12,      13,      14
+       8	array	fast		       3	       9,      10,      11,      12,      13,      14,      15,      16,      17,      18
        9	scalar		ci-validate	       8	
       10	scalar		npm-test	       8	
       11	scalar		validate-ts	       8	
-      12	scalar		review-measure	       8	
-      13	scalar		integrity-v2-e2e	       8	
-      14	scalar		integrity-e2e	       8	
-      15	array	full		       3	      16,      17,      18,      19,      20,      21,      22,      23,      24,      25
-      16	scalar		ci-validate	      15	
-      17	scalar		npm-audit	      15	
-      18	scalar		npm-test	      15	
-      19	scalar		validate-ts	      15	
-      20	scalar		review-measure	      15	
-      21	scalar		integrity-v2-e2e	      15	
-      22	scalar		integrity-e2e	      15	
-      23	scalar		shellcheck	      15	
-      24	scalar		e2e-smoke	      15	
-      25	scalar		e2e-matrix	      15	
-      26	map	steps		0	      27,      35,      44,      52,      60,      68,      76,      84,      92,     100
-      27	map	ci-validate		      26	      28,      29,      30,      31,      32,      33,      34
-      28	scalar	description	"YAML syntax + command docs (scripts/ci-validate.sh)"	      27	
-      29	scalar	command	ci-validate	      27	
-      30	scalar	ci_job	validate	      27	
-      31	scalar	cost_rank	10	      27	
-      32	scalar	ci_rank	40	      27	
-      33	scalar	tools	[bash, python3]	      27	
-      34	array	output_contains		      27	
-      35	map	npm-audit		      26	      36,      37,      38,      39,      40,      41,      42,      43
-      36	scalar	description	"npm audit --audit-level=high (CI continue-on-error → allow_skip)"	      35	
-      37	scalar	command	npm-audit	      35	
-      38	scalar	ci_job	supply-chain	      35	
-      39	scalar	cost_rank	20	      35	
-      40	scalar	ci_rank	90	      35	
-      41	scalar	tools	[npm]	      35	
-      42	scalar	allow_skip	true	      35	
-      43	array	output_contains		      35	
-      44	map	integrity-v2-e2e		      26	      45,      46,      47,      48,      49,      50,      51
-      45	scalar	description	"Integrity Phase 2 E2E (e2e/acp.integrity-v2.test.sh)"	      44	
-      46	scalar	command	integrity-v2-e2e	      44	
-      47	scalar	ci_job	e2e-smoke	      44	
-      48	scalar	cost_rank	30	      44	
-      49	scalar	ci_rank	70	      44	
-      50	scalar	tools	[bash]	      44	
-      51	array	output_contains		      44	
-      52	map	npm-test		      26	      53,      54,      55,      56,      57,      58,      59
-      53	scalar	description	"TypeScript unit tests (vitest in scripts/)"	      52	
-      54	scalar	command	npm-test	      52	
-      55	scalar	ci_job	validate	      52	
-      56	scalar	cost_rank	40	      52	
-      57	scalar	ci_rank	30	      52	
-      58	scalar	tools	[node, npm]	      52	
-      59	array	output_contains		      52	
-      60	map	validate-ts		      26	      61,      62,      63,      64,      65,      66,      67
-      61	scalar	description	"Run scripts/acp-validate.ts (command structure + parity)"	      60	
-      62	scalar	command	validate-ts	      60	
-      63	scalar	ci_job	validate	      60	
-      64	scalar	cost_rank	50	      60	
-      65	scalar	ci_rank	10	      60	
-      66	scalar	tools	[node, npm, npx]	      60	
-      67	array	output_contains		      60	
-      68	map	review-measure		      26	      69,      70,      71,      72,      73,      74,      75
-      69	scalar	description	"Review corpus measurement + perf gate (M83/M85)"	      68	
-      70	scalar	command	review-measure	      68	
-      71	scalar	ci_job	validate	      68	
-      72	scalar	cost_rank	60	      68	
-      73	scalar	ci_rank	20	      68	
-      74	scalar	tools	[bash]	      68	
-      75	array	output_contains		      68	
-      76	map	integrity-e2e		      26	      77,      78,      79,      80,      81,      82,      83
-      77	scalar	description	"Integrity gateway E2E (e2e/acp.integrity.test.sh)"	      76	
-      78	scalar	command	integrity-e2e	      76	
-      79	scalar	ci_job	e2e-smoke	      76	
-      80	scalar	cost_rank	70	      76	
-      81	scalar	ci_rank	60	      76	
-      82	scalar	tools	[bash]	      76	
-      83	array	output_contains		      76	
-      84	map	shellcheck		      26	      85,      86,      87,      88,      89,      90,      91
-      85	scalar	description	"shellcheck --severity=error on agent/scripts scripts e2e tests"	      84	
-      86	scalar	command	shellcheck	      84	
-      87	scalar	ci_job	shellcheck	      84	
-      88	scalar	cost_rank	80	      84	
-      89	scalar	ci_rank	50	      84	
-      90	scalar	tools	[shellcheck]	      84	
-      91	array	output_contains		      84	
-      92	map	e2e-smoke		      26	      93,      94,      95,      96,      97,      98,      99
-      93	scalar	description	"run-e2e-tests.sh --skip-network (CI e2e-smoke job body)"	      92	
-      94	scalar	command	e2e-smoke	      92	
-      95	scalar	ci_job	e2e-smoke	      92	
-      96	scalar	cost_rank	90	      92	
-      97	scalar	ci_rank	80	      92	
-      98	scalar	tools	[bash]	      92	
-      99	array	output_contains		      92	
-     100	map	e2e-matrix		      26	     101,     102,     103,     104,     105,     106,     107
-     101	scalar	description	"Local stand-in for e2e-tests.yaml matrix (run-e2e-tests.sh --skip-network; OS matrix is CI-only)"	     100	
-     102	scalar	command	e2e-matrix	     100	
-     103	scalar	ci_job	e2e	     100	
-     104	scalar	cost_rank	100	     100	
-     105	scalar	ci_rank	100	     100	
-     106	scalar	tools	[bash]	     100	
-     107	array	output_contains		     100	
-@@COUNT 108
+      12	scalar		name-scan	       8	
+      13	scalar		workflow-scan	       8	
+      14	scalar		integrity-scan	       8	
+      15	scalar		review-scan	       8	
+      16	scalar		review-measure	       8	
+      17	scalar		integrity-v2-e2e	       8	
+      18	scalar		integrity-e2e	       8	
+      19	array	full		       3	      20,      21,      22,      23,      24,      25,      26,      27,      28,      29,      30,      31,      32,      33
+      20	scalar		ci-validate	      19	
+      21	scalar		npm-audit	      19	
+      22	scalar		npm-test	      19	
+      23	scalar		validate-ts	      19	
+      24	scalar		name-scan	      19	
+      25	scalar		workflow-scan	      19	
+      26	scalar		integrity-scan	      19	
+      27	scalar		review-scan	      19	
+      28	scalar		review-measure	      19	
+      29	scalar		integrity-v2-e2e	      19	
+      30	scalar		integrity-e2e	      19	
+      31	scalar		shellcheck	      19	
+      32	scalar		e2e-smoke	      19	
+      33	scalar		e2e-matrix	      19	
+      34	map	steps		0	      35,      43,      51,      59,      67,      75,      83,      91,      99,     107,     115,     123,     131,     139
+      35	map	ci-validate		      34	      36,      37,      38,      39,      40,      41,      42
+      36	scalar	description	"YAML syntax + command docs (scripts/ci-validate.sh)"	      35	
+      37	scalar	command	ci-validate	      35	
+      38	scalar	ci_job	validate	      35	
+      39	scalar	cost_rank	10	      35	
+      40	scalar	ci_rank	40	      35	
+      41	scalar	tools	[bash, python3]	      35	
+      42	array	output_contains		      35	
+      43	map	npm-audit		      34	      44,      45,      46,      47,      48,      49,      50
+      44	scalar	description	"npm audit --audit-level=high"	      43	
+      45	scalar	command	npm-audit	      43	
+      46	scalar	ci_job	supply-chain	      43	
+      47	scalar	cost_rank	20	      43	
+      48	scalar	ci_rank	90	      43	
+      49	scalar	tools	[npm]	      43	
+      50	array	output_contains		      43	
+      51	map	integrity-v2-e2e		      34	      52,      53,      54,      55,      56,      57,      58
+      52	scalar	description	"Integrity Phase 2 E2E (e2e/acp.integrity-v2.test.sh)"	      51	
+      53	scalar	command	integrity-v2-e2e	      51	
+      54	scalar	ci_job	e2e-smoke	      51	
+      55	scalar	cost_rank	30	      51	
+      56	scalar	ci_rank	70	      51	
+      57	scalar	tools	[bash]	      51	
+      58	array	output_contains		      51	
+      59	map	npm-test		      34	      60,      61,      62,      63,      64,      65,      66
+      60	scalar	description	"TypeScript unit tests (vitest in scripts/)"	      59	
+      61	scalar	command	npm-test	      59	
+      62	scalar	ci_job	validate	      59	
+      63	scalar	cost_rank	40	      59	
+      64	scalar	ci_rank	30	      59	
+      65	scalar	tools	[node, npm]	      59	
+      66	array	output_contains		      59	
+      67	map	validate-ts		      34	      68,      69,      70,      71,      72,      73,      74
+      68	scalar	description	"Run scripts/acp-validate.ts (command structure + parity)"	      67	
+      69	scalar	command	validate-ts	      67	
+      70	scalar	ci_job	validate	      67	
+      71	scalar	cost_rank	50	      67	
+      72	scalar	ci_rank	10	      67	
+      73	scalar	tools	[node, npm, npx]	      67	
+      74	array	output_contains		      67	
+      75	map	name-scan		      34	      76,      77,      78,      79,      80,      81,      82
+      76	scalar	description	"Encoded name scan of HEAD (agent/scripts/acp.m95-name-scan.sh)"	      75	
+      77	scalar	command	name-scan	      75	
+      78	scalar	ci_job	validate	      75	
+      79	scalar	cost_rank	15	      75	
+      80	scalar	ci_rank	15	      75	
+      81	scalar	tools	[bash, git]	      75	
+      82	array	output_contains		      75	
+      83	map	workflow-scan		      34	      84,      85,      86,      87,      88,      89,      90
+      84	scalar	description	"GitHub Actions checks; adds zizmor and actionlint when installed"	      83	
+      85	scalar	command	workflow-scan	      83	
+      86	scalar	ci_job	validate	      83	
+      87	scalar	cost_rank	16	      83	
+      88	scalar	ci_rank	16	      83	
+      89	scalar	tools	[bash, python3]	      83	
+      90	array	output_contains		      83	
+      91	map	integrity-scan		      34	      92,      93,      94,      95,      96,      97,      98
+      92	scalar	description	"All scripted integrity checks; blocks findings not in agent/integrity-baseline.json"	      91	
+      93	scalar	command	integrity-scan	      91	
+      94	scalar	ci_job	validate	      91	
+      95	scalar	cost_rank	35	      91	
+      96	scalar	ci_rank	17	      91	
+      97	scalar	tools	[bash, python3]	      91	
+      98	array	output_contains		      91	
+      99	map	review-scan		      34	     100,     101,     102,     103,     104,     105,     106
+     100	scalar	description	"Scripted review rules on this repository (acp.review-scan.sh --self --ci)"	      99	
+     101	scalar	command	review-scan	      99	
+     102	scalar	ci_job	validate	      99	
+     103	scalar	cost_rank	65	      99	
+     104	scalar	ci_rank	18	      99	
+     105	scalar	tools	[bash, python3]	      99	
+     106	array	output_contains		      99	
+     107	map	review-measure		      34	     108,     109,     110,     111,     112,     113,     114
+     108	scalar	description	"Review corpus measurement + perf gate (M83/M85)"	     107	
+     109	scalar	command	review-measure	     107	
+     110	scalar	ci_job	validate	     107	
+     111	scalar	cost_rank	60	     107	
+     112	scalar	ci_rank	20	     107	
+     113	scalar	tools	[bash]	     107	
+     114	array	output_contains		     107	
+     115	map	integrity-e2e		      34	     116,     117,     118,     119,     120,     121,     122
+     116	scalar	description	"Integrity gateway E2E (e2e/acp.integrity.test.sh)"	     115	
+     117	scalar	command	integrity-e2e	     115	
+     118	scalar	ci_job	e2e-smoke	     115	
+     119	scalar	cost_rank	70	     115	
+     120	scalar	ci_rank	60	     115	
+     121	scalar	tools	[bash]	     115	
+     122	array	output_contains		     115	
+     123	map	shellcheck		      34	     124,     125,     126,     127,     128,     129,     130
+     124	scalar	description	"shellcheck --severity=error on agent/scripts scripts e2e tests"	     123	
+     125	scalar	command	shellcheck	     123	
+     126	scalar	ci_job	shellcheck	     123	
+     127	scalar	cost_rank	80	     123	
+     128	scalar	ci_rank	50	     123	
+     129	scalar	tools	[shellcheck]	     123	
+     130	array	output_contains		     123	
+     131	map	e2e-smoke		      34	     132,     133,     134,     135,     136,     137,     138
+     132	scalar	description	"run-e2e-tests.sh --skip-network (CI e2e-smoke job body)"	     131	
+     133	scalar	command	e2e-smoke	     131	
+     134	scalar	ci_job	e2e-smoke	     131	
+     135	scalar	cost_rank	90	     131	
+     136	scalar	ci_rank	80	     131	
+     137	scalar	tools	[bash]	     131	
+     138	array	output_contains		     131	
+     139	map	e2e-matrix		      34	     140,     141,     142,     143,     144,     145,     146
+     140	scalar	description	"Local stand-in for e2e-tests.yaml matrix (run-e2e-tests.sh --skip-network; OS matrix is CI-only)"	     139	
+     141	scalar	command	e2e-matrix	     139	
+     142	scalar	ci_job	e2e	     139	
+     143	scalar	cost_rank	100	     139	
+     144	scalar	ci_rank	100	     139	
+     145	scalar	tools	[bash]	     139	
+     146	array	output_contains		     139	
+@@COUNT 147
 @@FILE agent/configurables/pr.yml
 0	map		root	-1	       1,       2
        1	array	local_gates		0	
@@ -1465,7 +1535,7 @@
       44	scalar	description	"CI check: npm install --ignore-scripts for supply-chain isolation (ADR-20)"	      42	
       45	map			      35	      46,      47
       46	scalar	task_id	post-milestone-sweep	      45	
-      47	scalar	description	"Run post-milestone sweep after /acp-proceed --complete (acp.post-milestone-sweep.sh)"	      45	
+      47	scalar	description	"Check deliverables after /acp-proceed --complete (ACP Enhanced repo: acp.post-milestone-sweep.sh)"	      45	
       48	map	context_budget		0	      49,      50,      51,      52
       49	scalar	layer1_max_tokens	500	      48	
       50	scalar	layer2_max_tokens	1000	      48	
@@ -1581,7 +1651,7 @@
       32	scalar	test_coverage	every command must have an E2E test file	      31	
       33	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
       34	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-      35	scalar	version	6.41.0	0	
+      35	scalar	version	6.42.0	0	
       36	map	git_workflow		0	      37,      38,      39
       37	scalar	default_working_branch	develop	      36	
       38	scalar	production_branch	mainline	      36	
@@ -1600,19 +1670,21 @@
        9	scalar	reviewed_by	""	0	
 @@COUNT 10
 @@FILE agent/core/network_whitelist.yml
-0	map		root	-1	       1,       2,       8,       9,      10,      11
+0	map		root	-1	       1,       2,      10,      11,      12,      13
        1	scalar	version	"1.0"	0	
-       2	array	approved_hosts		0	       3,       4,       5,       6,       7
+       2	array	approved_hosts		0	       3,       4,       5,       6,       7,       8,       9
        3	scalar		"*.googleapis.com"	       2	
-       4	scalar		"*.github.com"	       2	
-       5	scalar		"*.githubusercontent.com"	       2	
-       6	scalar		"registry.npmjs.org"	       2	
-       7	scalar		"registry.yarnpkg.com"	       2	
-       8	array	approved_ip_ranges		0	
-       9	scalar	dynamic_hosts_allowed	false	0	
-      10	scalar	last_reviewed	"2026-08-30"	0	
-      11	scalar	reviewed_by	"suryo.sucipto@gmail.com"	0	
-@@COUNT 12
+       4	scalar		"github.com"	       2	
+       5	scalar		"*.github.com"	       2	
+       6	scalar		"*.githubusercontent.com"	       2	
+       7	scalar		"registry.npmjs.org"	       2	
+       8	scalar		"registry.yarnpkg.com"	       2	
+       9	scalar		"openrouter.ai"	       2	
+      10	array	approved_ip_ranges		0	
+      11	scalar	dynamic_hosts_allowed	false	0	
+      12	scalar	last_reviewed	"2026-08-30"	0	
+      13	scalar	reviewed_by	"suryo.sucipto@gmail.com"	0	
+@@COUNT 14
 @@FILE agent/core/routing.yml
 0	map		root	-1	       1,       5,      41,      50
        1	map	session		0	       2,       3,       4

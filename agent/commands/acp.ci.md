@@ -26,7 +26,7 @@
 | Flag | Aliases | Description |
 |------|---------|-------------|
 | `--static` | | Cheapest gates: ci-validate, npm-test, validate-ts (~seconds) |
-| `--fast` | | **Default**: T0+T1 — static + review-measure + integrity e2e. **No** shellcheck, **no** full e2e-smoke (~tens of seconds–~2 min) |
+| `--fast` | | **Default**: T0+T1 — static + name, workflow, integrity and review scans of the repository + review-measure + integrity e2e. **No** shellcheck, **no** full e2e-smoke (~tens of seconds–~2 min) |
 | `--full` | | CI-equivalent: adds shellcheck (~40s), e2e-smoke (~4.5+ min), npm-audit, e2e-matrix. Opt-in only. |
 | `--only ID[,ID]` | | Explicit step list, ignoring tiers (unknown id → non-zero) |
 | `--dry-run` | | Print the plan without executing gates (FG-6: not verification) |
@@ -36,7 +36,7 @@
 **Cost guidance**: default `/acp-ci` stays interactive; `--full` matches multi-minute CI e2e-smoke.
 
 **Step ids** (from `agent/configurables/ci.yml`):  
-`validate-ts` `review-measure` `npm-test` `ci-validate` `shellcheck` `integrity-e2e` `integrity-v2-e2e` `e2e-smoke` `npm-audit` `e2e-matrix`
+`validate-ts` `name-scan` `workflow-scan` `integrity-scan` `review-scan` `review-measure` `npm-test` `ci-validate` `shellcheck` `integrity-e2e` `integrity-v2-e2e` `e2e-smoke` `npm-audit` `e2e-matrix`
 
 ---
 
