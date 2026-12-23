@@ -206,6 +206,20 @@ Add a file to `agent/index/local.main.yaml`.
 
 ---
 
+#### Inline entries: `add --note` / `add --directive`
+
+```
+/acp-index add --note "<text>" --applies <commands> [--weight <w>]
+/acp-index add --directive "<text>" --applies <commands> [--weight <w>]
+```
+
+Append an entry with `path: null` to `agent/index/local.main.yaml`: `kind: note` or `kind: directive`,
+`description:` set to `<text>`, `applies:` from `--applies` (fully qualified, e.g. `acp.proceed`), and
+`weight:` from `--weight` (0.0-1.0, default 0.6). Ask for a one-line `rationale`. No file check is needed.
+The index limits below still apply.
+
+---
+
 ### Subcommand: `remove <path>`
 
 Remove a file from `agent/index/local.main.yaml`.

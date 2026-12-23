@@ -586,11 +586,11 @@ milestones:
     name: Upstream v7.2.3+ parity, fork specialty preservation, source isolation, & zero-shortcut hardening
     priority: 5
     status: in_progress
-    progress: 59
+    progress: 65
     started: '2026-12-23'
     completed: null
     estimated_weeks: 2.5
-    tasks_completed: 10
+    tasks_completed: 11
     tasks_total: 17
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
@@ -4878,10 +4878,10 @@ tasks:
   - id: task-413
     name: "Reconcile driver overrides: contract & complete M18 index enhancements"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-413-driver-overrides-reconciliation-and-m18-index.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 3
     notes: ''

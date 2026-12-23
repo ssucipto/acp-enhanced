@@ -43,3 +43,11 @@ properties:
           description: "Optional environment variables to inject into the driver call"
           additionalProperties:
             type: string
+  overrides:
+    type: object
+    description: "Optional map of command (acp.<name>) to step overrides"
+    additionalProperties:
+      type: object
+      additionalProperties:
+        type: string
+        enum: [skip]
