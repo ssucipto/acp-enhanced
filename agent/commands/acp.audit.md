@@ -221,6 +221,7 @@ Create a structured report capturing findings efficiently.
 
 **Audit**: #{N}  
 **Date**: {date}  
+**Commit audited**: {short hash}  
 **Subject**: {subject description}  
 
 ## Summary
@@ -235,9 +236,9 @@ Create a structured report capturing findings efficiently.
 
 ## Key Findings
 
-| Finding | Location | Notes |
-|---------|----------|-------|
-| {finding} | file:line | {context} |
+| ID | Severity | Confidence | Finding | Evidence |
+|----|----------|------------|---------|----------|
+| F-{N}-01 | critical/high/medium/low | high/medium/low | {finding} | file:line, or the command run and its result |
 
 ## Key Decisions
 
@@ -255,6 +256,10 @@ Create a structured report capturing findings efficiently.
 |------|--------|---------|
 | {date} | {short hash} | {message} |
 
+## Limits
+
+- {what was not checked, and why}
+
 ## Recommendations
 
 1. {recommendation}
@@ -267,7 +272,22 @@ After the report is created, check if any findings are actionable and unresolved
 - For each finding that requires a follow-up fix in a future session:
   - Append an entry to the `carryovers:` list in `agent/memory/audit-carryovers.md`
   - Set `status: pending`, `fix_applied_date: null`, `verified_in_audit: null`
-  - If `agent/memory/audit-carryovers.md` does not exist, create it using the schema at the top of this command's Steps section as a guide
+  - If `agent/memory/audit-carryovers.md` does not exist, create it with this shape:
+
+```yaml
+carryovers:
+  - audit_id: {N}
+    finding_id: F-{N}-01
+    severity: high           # critical | high | medium | low
+    file: path/to/file
+    finding: "one-line description"
+    description: "more detail"
+    fix_target: "what to change"
+    status: pending          # pending | in-progress | fixed
+    fix_applied_date: null
+    verified_in_audit: null
+    escalated_to: null
+```
 - If all findings are informational only (no action required) → skip this write silently
 
 **Expected Outcome**: Actionable unresolved findings written to audit-carryovers.md for future session pickup
@@ -301,6 +321,8 @@ Next steps:
 - [ ] Investigation covered relevant files across the project
 - [ ] Report created in `agent/reports/audit-{N}-{subject-slug}.md`
 - [ ] Report uses tables and structured data, not walls of prose
+- [ ] Every finding has a severity, a confidence and evidence; confidence is high only when it was run or read directly
+- [ ] Commit audited and limits stated
 - [ ] Code pointers use `file:line` format
 - [ ] Git history included where relevant
 - [ ] If `--pre-impl`: Steps 3b phases completed and readiness verdict included in report

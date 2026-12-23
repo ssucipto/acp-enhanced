@@ -15,7 +15,7 @@
 # Do NOT add dynamic content (dates, task IDs) to step ids or sentinels.
 
 workflow: .github/workflows/ci.yaml
-node_ci_version: "20"
+node_ci_version: "22"
 
 # ── Tiers ────────────────────────────────────────────────────────────────
 # static: cheapest syntax/unit gates (T0)
@@ -32,6 +32,10 @@ tiers:
     - ci-validate
     - npm-test
     - validate-ts
+    - name-scan
+    - workflow-scan
+    - integrity-scan
+    - review-scan
     - review-measure
     - integrity-v2-e2e
     - integrity-e2e
@@ -40,6 +44,10 @@ tiers:
     - npm-audit
     - npm-test
     - validate-ts
+    - name-scan
+    - workflow-scan
+    - integrity-scan
+    - review-scan
     - review-measure
     - integrity-v2-e2e
     - integrity-e2e
@@ -66,13 +74,12 @@ steps:
     output_contains: []
 
   npm-audit:
-    description: "npm audit --audit-level=high (CI continue-on-error → allow_skip)"
+    description: "npm audit --audit-level=high"
     command: npm-audit
     ci_job: supply-chain
     cost_rank: 20
     ci_rank: 90
     tools: [npm]
-    allow_skip: true
     output_contains: []
 
   integrity-v2-e2e:
@@ -100,6 +107,42 @@ steps:
     cost_rank: 50
     ci_rank: 10
     tools: [node, npm, npx]
+    output_contains: []
+
+  name-scan:
+    description: "Encoded name scan of HEAD (agent/scripts/acp.m95-name-scan.sh)"
+    command: name-scan
+    ci_job: validate
+    cost_rank: 15
+    ci_rank: 15
+    tools: [bash, git]
+    output_contains: []
+
+  workflow-scan:
+    description: "GitHub Actions checks; adds zizmor and actionlint when installed"
+    command: workflow-scan
+    ci_job: validate
+    cost_rank: 16
+    ci_rank: 16
+    tools: [bash, python3]
+    output_contains: []
+
+  integrity-scan:
+    description: "All scripted integrity checks; blocks findings not in agent/integrity-baseline.json"
+    command: integrity-scan
+    ci_job: validate
+    cost_rank: 35
+    ci_rank: 17
+    tools: [bash, python3]
+    output_contains: []
+
+  review-scan:
+    description: "Scripted review rules on this repository (acp.review-scan.sh --self --ci)"
+    command: review-scan
+    ci_job: validate
+    cost_rank: 65
+    ci_rank: 18
+    tools: [bash, python3]
     output_contains: []
 
   review-measure:

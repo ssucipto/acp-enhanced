@@ -663,3 +663,14 @@
   mistake: "Ran the CodeRabbit CLI when the developer asked for a CodeRabbit-style review."
   correction: "CodeRabbit-style means the agent's own review (/acp-review --pr-diff). Do not run the CodeRabbit service unless the developer asks for the service itself."
   priority: high
+
+- date: 2026-12-23
+  task_type: script-write
+  mistake: "A bulk edit script read shell files with newline translation and turned a raw carriage return inside a $'...' string into a newline, so two scanners merged all findings into one line"
+  correction: "Open files with newline='' when editing them from Python, write $'\\r' instead of a raw carriage return, and test scanners with two findings, not one"
+  priority: high
+- date: 2026-12-23
+  task_type: test-write
+  mistake: "Audit rules were documented and assumed to work; running them against known attack samples showed several detected nothing"
+  correction: "Every scripted rule needs a sample it must catch and ordinary text it must ignore"
+  priority: high

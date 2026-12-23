@@ -13,7 +13,7 @@
 
 ---
 
-**Purpose**: Enforce code quality, security, and consistency standards across a project's codebase using a structured **64-rule** ruleset (54 core + 10 Appendix A) aligned to OWASP Top 10:2025, OWASP MASVS v2.0, TypeScript strict mode, and industry best practices. Optional `--pr-diff` is an agent pass on `git diff <base>...HEAD`, not Phase 1 `--diff`.  
+**Purpose**: Enforce code quality, security, and consistency standards across a project's codebase using a structured **87-rule** ruleset (77 core + 10 Appendix A) aligned to OWASP Top 10:2025, OWASP MASVS v2.0, TypeScript strict mode, and industry best practices. Optional `--pr-diff` is an agent pass on `git diff <base>...HEAD`, not Phase 1 `--diff`.  
 **Category**: Code Quality / Security  
 **Frequency**: Per sprint, per PR, or pre-commit  
 
@@ -40,14 +40,14 @@ For Python, Go, Rust, or other languages, the structural review framework (outpu
 
 When the project contains `agent/commands/` — i.e., an ACP-enhanced project self-reviewing — Appendix A (ACP Self-Review Rules) automatically activates. Use `--self` to scan the standard ACP Enhanced paths without relying on `src/`.
 
-> **Phase 1 Gate Policy (M70/M83)**: deterministic enforcement is now split across three shipped surfaces: **42 built-in scanner rules** in `acp.review-scan.sh` (EH, SC, TS, AP, NC, CH, SH, YM, and ACP deterministic subsets), **1 optional local-analyzer rule** (`SH-03` via `shellcheck` when installed), and **2 ACP structure rules** enforced by `/acp-validate` (`YM-03`, `ACP-02`). **Phase 2** agent review remains **required** for the other **19 semantic rules**. CI may run Phase 1 only; do not claim "64/64 automated."
+> **Phase 1 Gate Policy (M70/M83)**: deterministic enforcement is now split across three shipped surfaces: **43 built-in scanner rules** in `acp.review-scan.sh` (EH, SC, TS, AP, NC, CH, SH, YM, and ACP deterministic subsets), **1 optional local-analyzer rule** (`SH-03` via `shellcheck` when installed), and **2 ACP structure rules** enforced by `/acp-validate` (`YM-03`, `ACP-02`). **Phase 2** agent review remains **required** for the other **41 semantic rules**. CI may run Phase 1 only; do not claim "64/64 automated."
 
 | Phase | Rules | Executor | CI gate? |
 |-------|-------|----------|----------|
-| **Phase 1a** | 42 built-in deterministic | `acp.review-scan.sh` | Optional pre-merge |
+| **Phase 1a** | 43 built-in deterministic | `acp.review-scan.sh` | Optional pre-merge |
 | **Phase 1b** | 1 optional deterministic (`SH-03`) | `acp.review-scan.sh` + local analyzer | Optional pre-merge |
 | **Phase 1c** | 2 ACP structural (`YM-03`, `ACP-02`) | `/acp-validate` | Optional pre-merge |
-| **Phase 2** | 19 semantic | Agent (`/acp-review`) | Required before release |
+| **Phase 2** | 41 semantic | Agent (`/acp-review`) | Required before release |
 
 ## Phase 1 Measurement
 
@@ -91,7 +91,7 @@ Regenerate with `bash agent/scripts/acp.review-measure.sh --ci` — the timing l
 | Appendix A (ACP self-review) | **10** | SH, YM, ACP |
 | **Total distinct rule IDs** | **64** | v1.0.0 |
 
-> **19 semantic rules** still require Phase 2 agent review. CI may run Phase 1 only; do not claim **64/64** automated enforcement.
+> **41 semantic rules** still require Phase 2 agent review. CI may run Phase 1 only; do not claim **64/64** automated enforcement.
 
 ## Rule Ownership
 
@@ -99,8 +99,8 @@ Regenerate with `bash agent/scripts/acp.review-measure.sh --ci` — the timing l
 
 | Surface | Owns | Notes |
 |---------|------|-------|
-| `acp.review-scan.sh` | **42 built-in** Phase 1 rules across EH, SC, TS, AP, NC, CH, SH, YM, and ACP families; **optional `SH-03`** via `shellcheck` | Full rule-id list: `agent/wiki/coderabbit-policy-map-lite.md` § Phase 1 |
-| `/acp-review` agent pass | **19 semantic** review rules | Release gate; covers A06 design review and the bulk of MASVS / code-health reasoning |
+| `acp.review-scan.sh` | **43 built-in** Phase 1 rules across EH, SC, TS, AP, NC, CH, SH, YM, and ACP families; **optional `SH-03`** via `shellcheck` | Full rule-id list: `agent/wiki/coderabbit-policy-map-lite.md` § Phase 1 |
+| `/acp-review` agent pass | **41 semantic** review rules | Release gate; covers A06 design review and the bulk of MASVS / code-health reasoning |
 | `/acp-validate` | `YM-03`, `ACP-02` | ACP framework structure and parity checks; automated, but not part of the scanner |
 | `/acp-integrity` | OWASP A08:2025 integrity and provenance ownership | Tampering, hidden Unicode, exfiltration, dependency trust, and other `IG-*` checks belong to the trust surface |
 
@@ -191,13 +191,13 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 |---------|------|----------|-------|---------|
 | EH-01 | Every `async` function must have `try/catch` or explicit `.catch()` handler | HIGH | ALL | **Y** |
 | EH-02 | `catch` blocks must not be empty — must log, rethrow, or return typed error | HIGH | ALL | **Y** |
-| EH-03 | `catch(e) { console.log(e) }` without rethrow is a swallowed error | HIGH | ALL | N |
-| EH-04 | `Promise.all()` must have `.catch()` or be inside `try/catch` | HIGH | ALL | N |
+| EH-03 | `catch(e) { console.log(e) }` without rethrow is a swallowed error | HIGH | ALL | **Y** |
+| EH-04 | `Promise.all()` must have `.catch()` or be inside `try/catch` | HIGH | ALL | **Y** |
 | EH-05 | Error responses must use consistent shape: `{ code: string, message: string, details?: unknown }` | MEDIUM | ALL | N |
 | EH-06 | Route handlers must call `next(err)` or return error response — never silent `return` | MEDIUM | WEB | N |
-| EH-07 | `finally` blocks must not contain `return` — masks thrown errors | MEDIUM | ALL | N |
-| EH-08 | Custom error classes must extend `Error`, set `this.name`, pass `options.cause` | LOW | ALL | N |
-| EH-09 | Global unhandled rejection handler registered: `process.on('unhandledRejection', ...)` | HIGH | WEB | N |
+| EH-07 | `finally` blocks must not contain `return` — masks thrown errors | MEDIUM | ALL | **Y** |
+| EH-08 | Custom error classes must extend `Error`, set `this.name`, pass `options.cause` | LOW | ALL | **Y** |
+| EH-09 | Global unhandled rejection handler registered: `process.on('unhandledRejection', ...)` | HIGH | WEB | **Y** |
 | EH-10 | React error boundaries at top-level and around each major feature boundary | HIGH | WEB/MOB | N |
 | EH-11 | Mobile: all network calls handle offline/timeout states — never assume connectivity | HIGH | MOB | N |
 
@@ -210,17 +210,17 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 |---------|------|----------|-------|---------|
 | TS-01 | No `any` in function parameters, return types, or variable declarations | HIGH | ALL | **Y** |
 | TS-02 | All exported functions must have explicit return type annotations | HIGH | ALL | **Y** |
-| TS-03 | `as any` casts require inline comment explaining why | MEDIUM | ALL | N |
-| TS-04 | `!` non-null assertions require inline comment explaining guarantee | MEDIUM | ALL | N |
-| TS-05 | Use `interface` for extensible shapes; `type` for unions, intersections | LOW | ALL |
-| TS-06 | Use `const enum` or union literals — avoid plain `enum` for tree-shaking | LOW | ALL |
-| TS-07 | `unknown` preferred over `any` in catch clauses: `catch (e: unknown)` | MEDIUM | ALL |
-| TS-08 | `strictNullChecks` — no implicit null/undefined access without guard | HIGH | ALL |
-| TS-09 | Use `zod` or equivalent for runtime validation at all API boundaries | HIGH | ALL |
-| TS-10 | Use `satisfies` operator (TS 4.9+) for config objects | LOW | ALL |
-| TS-11 | Use branded/nominal types for domain IDs: `UserId`, `OrderId` | MEDIUM | ALL |
-| TS-12 | Generate types from source of truth: OpenAPI → types, Prisma schema → types | MEDIUM | ALL |
-| TS-13 | Enable `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` | MEDIUM | ALL |
+| TS-03 | `as any` casts require inline comment explaining why | MEDIUM | ALL | **Y** |
+| TS-04 | `!` non-null assertions require inline comment explaining guarantee | MEDIUM | ALL | **Y** |
+| TS-05 | Use `interface` for extensible shapes; `type` for unions, intersections | LOW | ALL | N |
+| TS-06 | Use `const enum` or union literals — avoid plain `enum` for tree-shaking | LOW | ALL | **Y** |
+| TS-07 | `unknown` preferred over `any` in catch clauses: `catch (e: unknown)` | MEDIUM | ALL | **Y** |
+| TS-08 | `strictNullChecks` — no implicit null/undefined access without guard | HIGH | ALL | **Y** |
+| TS-09 | Use `zod` or equivalent for runtime validation at all API boundaries | HIGH | ALL | N |
+| TS-10 | Use `satisfies` operator (TS 4.9+) for config objects | LOW | ALL | N |
+| TS-11 | Use branded/nominal types for domain IDs: `UserId`, `OrderId` | MEDIUM | ALL | N |
+| TS-12 | Generate types from source of truth: OpenAPI → types, Prisma schema → types | MEDIUM | ALL | N |
+| TS-13 | Enable `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` | MEDIUM | ALL | **Y** |
 
 ---
 
@@ -230,14 +230,14 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 | Rule ID | Rule | Severity | Scope | Phase 1 |
 |---------|------|----------|-------|---------|
 | NC-01 | Variables and functions: `camelCase` | MEDIUM | ALL | **Y** |
-| NC-02 | Classes, interfaces, type aliases, React components: `PascalCase` | MEDIUM | ALL | N |
-| NC-03 | Module-level immutable constants: `UPPER_SNAKE_CASE` | LOW | ALL |
-| NC-04 | File names: `kebab-case.ts` for modules; `PascalCase.tsx` for React components | LOW | ALL |
-| NC-05 | Boolean variables use prefix: `is`, `has`, `can`, `should`, `will` | LOW | ALL |
-| NC-06 | No single-character variable names outside `for` loop indices | LOW | ALL |
-| NC-07 | No abbreviations in exported identifiers (`usr` → `user`, `cfg` → `config`) | LOW | ALL |
-| NC-08 | Event handlers: prefix `handle` (internal) or `on` (prop) | LOW | WEB/MOB |
-| NC-09 | Custom hooks must begin with `use` prefix | MEDIUM | WEB/MOB |
+| NC-02 | Classes, interfaces, type aliases, React components: `PascalCase` | MEDIUM | ALL | **Y** |
+| NC-03 | Module-level immutable constants: `UPPER_SNAKE_CASE` | LOW | ALL | N |
+| NC-04 | File names: `kebab-case.ts` for modules; `PascalCase.tsx` for React components | LOW | ALL | **Y** |
+| NC-05 | Boolean variables use prefix: `is`, `has`, `can`, `should`, `will` | LOW | ALL | N |
+| NC-06 | No single-character variable names outside `for` loop indices | LOW | ALL | **Y** |
+| NC-07 | No abbreviations in exported identifiers (`usr` → `user`, `cfg` → `config`) | LOW | ALL | N |
+| NC-08 | Event handlers: prefix `handle` (internal) or `on` (prop) | LOW | WEB/MOB | N |
+| NC-09 | Custom hooks must begin with `use` prefix | MEDIUM | WEB/MOB | **Y** |
 
 ---
 
@@ -248,31 +248,31 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 |---------|------|----------|-------|---------|
 | AP-01 | Success responses use consistent envelope: `{ data: T, meta?: M }` | HIGH | WEB | **Y** |
 | AP-02 | Error responses use: `{ error: { code: string, message: string, details?: unknown } }` | HIGH | WEB | N |
-| AP-03 | HTTP status codes must be semantically correct — no `200` with `{ error: ... }` | HIGH | WEB |
-| AP-04 | Paginated responses include `{ data: T[], meta: { page, pageSize, total } }` | MEDIUM | WEB |
-| AP-05 | No raw database model objects in API responses — use DTOs / response mappers | MEDIUM | ALL |
-| AP-06 | Timestamp fields in responses are ISO 8601: `2026-06-07T09:00:00Z` | LOW | ALL |
-| AP-07 | Public API endpoints must enforce rate limiting — document via `X-RateLimit-*` headers | HIGH | WEB |
-| AP-08 | API versioning must be explicit — path prefix `/v1/` or header `Accept-Version` | MEDIUM | WEB |
-| AP-09 | Auth tokens sent in `Authorization: Bearer <token>` — never in query string | HIGH | ALL |
+| AP-03 | HTTP status codes must be semantically correct — no `200` with `{ error: ... }` | HIGH | WEB | N |
+| AP-04 | Paginated responses include `{ data: T[], meta: { page, pageSize, total } }` | MEDIUM | WEB | N |
+| AP-05 | No raw database model objects in API responses — use DTOs / response mappers | MEDIUM | ALL | N |
+| AP-06 | Timestamp fields in responses are ISO 8601: `2026-06-07T09:00:00Z` | LOW | ALL | N |
+| AP-07 | Public API endpoints must enforce rate limiting — document via `X-RateLimit-*` headers | HIGH | WEB | N |
+| AP-08 | API versioning must be explicit — path prefix `/v1/` or header `Accept-Version` | MEDIUM | WEB | N |
+| AP-09 | Auth tokens sent in `Authorization: Bearer <token>` — never in query string | HIGH | ALL | **Y** |
 
 ---
 
 ### Category 5 — Code Health & Dead Code (MEDIUM priority)
 **Standard**: SonarQube code smell taxonomy, Clean Code (Robert C. Martin)
 
-| Rule ID | Rule | Severity | Scope |
-|---------|------|----------|-------|
-| CH-01 | No `TODO` or `FIXME` without linked task ID: `// TODO: task-042` | MEDIUM | ALL |
-| CH-02 | Commented-out code blocks removed unless preceded by `// KEEP:` with reason | MEDIUM | ALL |
-| CH-03 | Functions exceeding 50 lines reviewed for decomposition | MEDIUM | ALL |
-| CH-04 | Cognitive complexity > 10 per function flagged (SonarQube threshold) | MEDIUM | ALL |
-| CH-05 | No duplicate code blocks > 10 lines — extract to shared utility | LOW | ALL |
-| CH-06 | `console.log` / `console.debug` must not appear in production code paths | LOW | ALL |
-| CH-07 | Unused imports must be removed | LOW | ALL |
-| CH-08 | Unused exported functions annotated `// @deprecated` or removed | LOW | ALL |
-| CH-09 | Interactive elements have accessible labels: `aria-label` (web) or `accessibilityLabel` (mobile) | MEDIUM | WEB/MOB |
-| CH-10 | User-visible strings not hardcoded inline — use i18n keys for multi-locale apps | LOW | WEB/MOB |
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| CH-01 | No `TODO` or `FIXME` without linked task ID: `// TODO: task-042` | MEDIUM | ALL | **Y** |
+| CH-02 | Commented-out code blocks removed unless preceded by `// KEEP:` with reason | MEDIUM | ALL | N |
+| CH-03 | Functions exceeding 50 lines reviewed for decomposition | MEDIUM | ALL | **Y** |
+| CH-04 | Cognitive complexity > 10 per function flagged (SonarQube threshold) | MEDIUM | ALL | N |
+| CH-05 | No duplicate code blocks > 10 lines — extract to shared utility | MEDIUM | ALL | **Y** |
+| CH-06 | `console.log` / `console.debug` must not appear in production code paths | LOW | ALL | **Y** |
+| CH-07 | Unused imports must be removed | LOW | ALL | **Y** |
+| CH-08 | Unused exported functions annotated `// @deprecated` or removed | LOW | ALL | N |
+| CH-09 | Interactive elements have accessible labels: `aria-label` (web) or `accessibilityLabel` (mobile) | MEDIUM | WEB/MOB | N |
+| CH-10 | User-visible strings not hardcoded inline — use i18n keys for multi-locale apps | LOW | WEB/MOB | N |
 
 ---
 
@@ -291,58 +291,58 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 | Rule ID | Rule | Severity | Scope | Phase 1 |
 |---------|------|----------|-------|---------|
 | SC-02 | All user-supplied input validated before use — `zod` schemas or equivalent | HIGH | ALL | N |
-| SC-03 | `eval()`, `new Function()`, `setTimeout(string)`, `dangerouslySetInnerHTML` without sanitisation forbidden | HIGH | WEB |
-| SC-04 | Database queries use parameterised inputs or ORMs — no string concatenation | HIGH | WEB |
+| SC-03 | `eval()`, `new Function()`, `setTimeout(string)`, `dangerouslySetInnerHTML` without sanitisation forbidden | HIGH | WEB | **Y** |
+| SC-04 | Database queries use parameterised inputs or ORMs — no string concatenation | HIGH | WEB | N |
 
 #### 6c — Access Control (OWASP A01:2025)
 
-| Rule ID | Rule | Severity | Scope |
-|---------|------|----------|-------|
-| SC-06 | Every API route accessing user data must verify requesting user is authorised | CRITICAL | WEB |
-| SC-07 | Admin-only routes must check role before processing — never rely on obscure URLs | CRITICAL | WEB |
-| SC-08 | CORS configuration must not use wildcard `*` in production | HIGH | WEB |
-| SC-09 | SSRF — outbound URL targets from user input validated against allowlist | HIGH | WEB |
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| SC-06 | Every API route accessing user data must verify requesting user is authorised | CRITICAL | WEB | N |
+| SC-07 | Admin-only routes must check role before processing — never rely on obscure URLs | CRITICAL | WEB | N |
+| SC-08 | CORS configuration must not use wildcard `*` in production | HIGH | WEB | **Y** |
+| SC-09 | SSRF — outbound URL targets from user input validated against allowlist | HIGH | WEB | N |
 
 #### 6d — Security Misconfiguration (OWASP A02:2025)
 
-| Rule ID | Rule | Severity | Scope |
-|---------|------|----------|-------|
-| SC-10 | Environment variables accessed via validated config module — not `process.env` directly | MEDIUM | ALL |
-| SC-11 | HTTP security headers required in production: `CSP`, `X-Frame-Options`, `HSTS` | HIGH | WEB |
-| SC-12 | Default credentials and example configs removed before production deployment | CRITICAL | ALL |
-| SC-13 | Error responses must not expose stack traces, internal paths, or DB schema | HIGH | ALL |
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| SC-10 | Environment variables accessed via validated config module — not `process.env` directly | MEDIUM | ALL | **Y** |
+| SC-11 | HTTP security headers required in production: `CSP`, `X-Frame-Options`, `HSTS` | HIGH | WEB | N |
+| SC-12 | Default credentials and example configs removed before production deployment | CRITICAL | ALL | N |
+| SC-13 | Error responses must not expose stack traces, internal paths, or DB schema | HIGH | ALL | **Y** |
 
 #### 6e — Supply Chain (OWASP A03:2025)
 
-| Rule ID | Rule | Severity | Scope |
-|---------|------|----------|-------|
-| SC-14 | No dependencies with known HIGH/CRITICAL CVEs — enforce via `npm audit --audit-level=high` | HIGH | ALL |
-| SC-15 | Lock files committed and kept in sync for reproducible builds. Phase 1 raises SC-15 when no lockfile exists, or when one exists but is **untracked and not gitignored** (an accident that breaks `npm ci`). A deliberately gitignored lockfile is exempt — framework/protocol projects where lockfiles are development-only (M55 G-001). Outside a git work tree the rule asserts nothing. | HIGH | ALL |
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| SC-14 | No dependencies with known HIGH/CRITICAL CVEs — enforce via `npm audit --audit-level=high` | HIGH | ALL | **Y** |
+| SC-15 | Lock files committed and kept in sync for reproducible builds. Phase 1 raises SC-15 when no lockfile exists, or when one exists but is **untracked and not gitignored** (an accident that breaks `npm ci`). A deliberately gitignored lockfile is exempt — framework/protocol projects where lockfiles are development-only (M55 G-001). Outside a git work tree the rule asserts nothing. | HIGH | ALL | **Y** |
 
 #### 6f — Cryptography (OWASP A04:2025)
 
-| Rule ID | Rule | Severity | Scope |
-|---------|------|----------|-------|
-| SC-16 | Passwords hashed with `bcrypt`, `argon2`, or `scrypt` — never `md5`, `sha1`, `sha256` | CRITICAL | ALL |
-| SC-17 | Sensitive data at rest uses platform-appropriate encryption — AES-256-GCM minimum | HIGH | ALL |
-| SC-18 | TLS 1.2+ enforced on all network communication — no HTTP fallback in production | HIGH | ALL |
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| SC-16 | Passwords hashed with `bcrypt`, `argon2`, or `scrypt` — never `md5`, `sha1`, `sha256` | CRITICAL | ALL | **Y** |
+| SC-17 | Sensitive data at rest uses platform-appropriate encryption — AES-256-GCM minimum | HIGH | ALL | N |
+| SC-18 | TLS 1.2+ enforced on all network communication — no HTTP fallback in production | HIGH | ALL | **Y** |
 
 #### 6g — Mobile Security (OWASP MASVS v2.0)
 
-| Rule ID | MASVS Control | Rule | Severity | Scope |
-|---------|--------------|------|----------|-------|
-| SC-19 | MASVS-STORAGE | No sensitive data in `AsyncStorage` unencrypted — use `expo-secure-store` | CRITICAL | MOB |
-| SC-20 | MASVS-PLATFORM | Deep links validate incoming URL scheme and parameters before acting | HIGH | MOB |
-| SC-21 | MASVS-NETWORK | Certificate pinning for critical APIs (bare workflow / custom dev client only) | HIGH | MOB |
-| SC-22 | MASVS-CODE | Secrets/API keys not embedded in app bundle — use runtime config or secrets service | CRITICAL | MOB |
-| SC-23 | MASVS-AUTH | Biometric auth uses platform APIs (`LocalAuthentication`) — not custom | HIGH | MOB |
+| Rule ID | MASVS Control | Rule | Severity | Scope | Phase 1 |
+|---------|--------------|------|----------|-------|---------|
+| SC-19 | MASVS-STORAGE | No sensitive data in `AsyncStorage` unencrypted — use `expo-secure-store` | CRITICAL | MOB | N |
+| SC-20 | MASVS-PLATFORM | Deep links validate incoming URL scheme and parameters before acting | HIGH | MOB | N |
+| SC-21 | MASVS-NETWORK | Certificate pinning for critical APIs (bare workflow / custom dev client only) | HIGH | MOB | N |
+| SC-22 | MASVS-CODE | Secrets/API keys not embedded in app bundle — use runtime config or secrets service | CRITICAL | MOB | N |
+| SC-23 | MASVS-AUTH | Biometric auth uses platform APIs (`LocalAuthentication`) — not custom | HIGH | MOB | N |
 
 #### 6h — Security Logging (OWASP A09:2025)
 
-| Rule ID | Rule | Severity | Scope |
-|---------|------|----------|-------|
-| SC-24 | Auth events (login, failure, logout, password reset) logged with timestamp + user ID | HIGH | ALL |
-| SC-25 | Failed authorisation attempts logged and alertable | HIGH | ALL |
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| SC-24 | Auth events (login, failure, logout, password reset) logged with timestamp + user ID | HIGH | ALL | N |
+| SC-25 | Failed authorisation attempts logged and alertable | HIGH | ALL | N |
 
 ---
 
@@ -419,8 +419,8 @@ full codebase, all rules           → Composer 2.5
 ## Steps
 
 1. **Invoke the command**: Run `/acp-review` with the desired rule set (`--rules <category>`, `--self`, or default).
-2. **Run Phase 1 scanner** (optional, recommended for CI): `bash agent/scripts/acp.review-scan.sh [--ci] [path]` — 42 built-in deterministic rules across EH, SC, TS, AP, NC, CH, SH, YM, and ACP families, plus optional `SH-03` via `shellcheck`.
-3. **Scan the codebase**: The agent examines project files against the 64-rule framework aligned to OWASP Top 10:2025 and TypeScript strict mode.
+2. **Run Phase 1 scanner** (optional, recommended for CI): `bash agent/scripts/acp.review-scan.sh [--ci] [--sarif file] [path]` — 43 built-in deterministic rules across EH, SC, TS, AP, NC, CH, SH, YM, and ACP families, plus optional `SH-03` via `shellcheck`.
+3. **Scan the codebase**: The agent examines project files against the 87-rule framework aligned to OWASP Top 10:2025 and TypeScript strict mode.
 4. **Produce findings**: Generate a structured findings report with rule IDs, severities (CRITICAL/HIGH/MEDIUM/LOW), file locations, and fix suggestions.
 5. **Prioritize fixes**: CRITICAL and HIGH findings should be addressed before commit. MEDIUM findings before PR merge. LOW findings tracked for next sprint.
 6. **Verify**: Run the **Verification Checklist** at the bottom of this document to confirm the review completed correctly.
@@ -541,7 +541,7 @@ When CodeRabbit (or another LLM review) has **posted comments**, bucket them in 
 
 `SC-01` keeps a small always-on fallback for structured prefixes and obvious secret assignments, then layers optional `gitleaks` findings on top when `integrations.gitleaks.enabled` is `auto`/`true` and the local binary is present. The scanner also reuses `acp.entropy-scan.sh --review-sc01` for high-entropy secret-like assignments; entropy complements prefix patterns and does not replace them.
 
-`CH-05` is delegated to `dupehound` when `integrations.dupehound.enabled` is `auto`/`true` and the local binary is present. Findings are emitted as `CH-05 / MEDIUM`; in `--ci` they stay non-blocking because only CRITICAL/HIGH findings fail the scanner.
+`CH-05` is delegated to `dupehound` when `integrations.dupehound.enabled` is `auto`/`true` and the local binary is present. It compares the branch with the default working branch (or the latest commit when already on it) and says so when there is nothing to compare. dupehound cannot read Bash, so `acp.review-shell-dup.py` finds blocks of 8 or more lines copied between shell scripts. Findings are emitted as `CH-05 / MEDIUM`; in `--ci` they stay non-blocking because only CRITICAL/HIGH findings fail the scanner.
 
 When an optional analyzer is absent, the scanner stays silent and that rule remains a Phase 2/manual review concern.
 
@@ -606,15 +606,15 @@ Auto-activated when `agent/commands/` is detected in the project root.
 | Rule ID | Rule | Severity | Phase 1 |
 |---------|------|----------|---------|
 | SH-01 | All `.sh` files use `set -euo pipefail` with `trap ERR` | HIGH | **Y** |
-| SH-02 | No BSD/GNU sed incompatibility — `sed -i ''` on macOS only | HIGH | N |
-| SH-03 | No unquoted variables in scripts (delegated to `shellcheck` when available) | MEDIUM |
-| SH-04 | No `trap cleanup EXIT` inside sourced functions (subshell inheritance risk) | CRITICAL |
-| YM-01 | All YAML files parse cleanly — no unquoted `{}` braces in flow sequences | HIGH |
-| YM-02 | All Markdown frontmatter parses as valid YAML | MEDIUM |
-| YM-03 | Version fields consistent across 8+ version-bearing files | HIGH |
-| ACP-01 | Command docs have `🤖 Agent Directive` header | MEDIUM |
-| ACP-02 | Every command has an E2E test file | MEDIUM |
-| ACP-03 | Scripts follow naming convention `acp.{name}.sh` | LOW |
+| SH-02 | No BSD/GNU sed incompatibility — `sed -i ''` on macOS only | HIGH | **Y** |
+| SH-03 | No unquoted variables in scripts (delegated to `shellcheck` when available) | MEDIUM | **Y** |
+| SH-04 | No `trap cleanup EXIT` inside sourced functions (subshell inheritance risk) | CRITICAL | **Y** |
+| YM-01 | All YAML files parse cleanly — no unquoted `{}` braces in flow sequences | HIGH | **Y** |
+| YM-02 | All Markdown frontmatter parses as valid YAML | MEDIUM | **Y** |
+| YM-03 | Version fields consistent across 8+ version-bearing files | HIGH | validate |
+| ACP-01 | Command docs have `🤖 Agent Directive` header | MEDIUM | **Y** |
+| ACP-02 | Every command has an E2E test file | MEDIUM | validate |
+| ACP-03 | Scripts follow naming convention `acp.{name}.sh` | LOW | **Y** |
 
 ---
 
@@ -632,7 +632,7 @@ Auto-activated when `agent/commands/` is detected in the project root.
 
 ## Verification Checklist
 
-- [ ] All 64 rules documented (54 core + 10 Appendix A) with rule IDs, severities, and scopes
+- [ ] All 87 rules documented (77 core + 10 Appendix A) with rule IDs, severities, and scopes
 - [ ] Output format spec included with example YAML
 - [ ] Quality gates documented (8 rules)
 - [ ] Executor selection guide with disqualification rationale

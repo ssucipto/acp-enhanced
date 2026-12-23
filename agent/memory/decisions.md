@@ -276,3 +276,11 @@
 **Decision:** Option C. This is a **later ADR** allowed by ADR-28’s DO-NOT-re-open clause (it does not restore instance milestone/task **bodies**). Validators and E2E must pass on a clone that lacks `progress.local.yaml`. Private-pack includes `progress.local.yaml`. Do not `git add -f` the local file.  
 **Consequences:** M95 task order: gitignore/validator scaffolding **before** moving notes; regenerate yaml-parser golden TSV in the same wave. Historical blobs of `progress.yaml` still exist (compact ledger archaeology) but must not contain field-feedback names after the ADR-30 rewrite.  
 **DO NOT re-open** unless the repository is made private **and** a new ADR restores full dogfood notes to the tracked file.
+
+## ADR-32 | 2026-12-23 | zizmor and actionlint join the local analyzer class; CI blocks new findings
+**Status:** Accepted
+**Context:** ADR-23 allows shellcheck, gitleaks and dupehound as local analyzers. Audit 154 showed that ACP reported a workflow with known injection problems as clean, and that CI tested the scanners without scanning the repository.
+**Options considered:** (1) Write our own workflow rules only. (2) Require zizmor and actionlint. (3) Small built-in checks that always run, plus both tools when installed.
+**Decision:** Option 3. Both tools meet the ADR-23 tests: read-only, and offline because ACP always runs zizmor with `--offline`. `integrations.workflow_linters.enabled: false` turns them off. ACP never downloads them; our own GitHub workflow installs pinned, checksum-verified releases. CI and `/acp-ci` fail on CRITICAL or HIGH findings that are not in `agent/integrity-baseline.json`, which holds only deliberate test samples. Commit provenance rules stay out of that gate because they judge history that cannot be changed.
+**Consequences:** A new finding must be fixed, or suppressed inline with a reason, before merge. Adding a baseline entry for non-test code needs a recorded reason.
+**DO NOT re-open** unless one of the tools needs network access in normal use.

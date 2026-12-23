@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# acp.python-compat.sh — make python3 output usable by Bash on Windows
+# Sourced helper library for scripts that read python3 output; it sets no shell options.
+
+# Python on Windows writes CRLF and cannot print every UTF-8 character. Bash would
+# read "HIGH\r" and match nothing.
+case "${OSTYPE:-}" in
+  msys*|cygwin*)
+    if command -v python3 >/dev/null 2>&1; then
+      python3() { ( set -o pipefail; PYTHONUTF8=1 command python3 "$@" | tr -d '\r' ); }
+    fi
+    ;;
+esac

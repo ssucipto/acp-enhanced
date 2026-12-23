@@ -73,37 +73,44 @@ _dupehound_default_branch() {
   echo "${branch:-develop}"
 }
 
+# The branch's own upstream is not a base: after a push it equals HEAD, and the
+# check would compare nothing.
 dupehound_diff_base() {
-  local root default_branch upstream
+  local root default_branch ref head
   if [[ -n "${ACP_DUPEHOUND_DIFF_BASE:-}" ]]; then
     echo "${ACP_DUPEHOUND_DIFF_BASE}"
     return 0
   fi
   root="$(_dupehound_repo_root)"
   default_branch="$(_dupehound_default_branch)"
-  upstream="$(git -C "$root" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
-  if [[ -n "$upstream" ]]; then
-    echo "$upstream"
-    return 0
-  fi
-  if git -C "$root" show-ref --verify --quiet "refs/remotes/origin/${default_branch}"; then
-    echo "origin/${default_branch}"
-    return 0
-  fi
-  if git -C "$root" show-ref --verify --quiet "refs/heads/${default_branch}"; then
-    echo "${default_branch}"
-    return 0
-  fi
-  if git -C "$root" rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+  head="$(git -C "$root" rev-parse --verify -q HEAD)" || return 1
+  for ref in "refs/remotes/origin/${default_branch}" "refs/heads/${default_branch}" refs/remotes/origin/HEAD; do
+    if git -C "$root" rev-parse --verify -q "${ref}^{commit}" >/dev/null; then
+      # On the default branch itself, check the latest commit or merge.
+      [[ "$(git -C "$root" rev-parse "${ref}^{commit}")" == "$head" ]] && break
+      ref="${ref#refs/remotes/}"
+      echo "${ref#refs/heads/}"
+      return 0
+    fi
+  done
+  if git -C "$root" rev-parse --verify -q HEAD~1 >/dev/null; then
     echo "HEAD~1"
     return 0
   fi
   return 1
 }
 
+_dupehound_min_tokens() {
+  local root value
+  root="$(_dupehound_repo_root)"
+  value="$( ( cd "$root" 2>/dev/null && get_preference_or "acp" "integrations.dupehound.min_tokens" "40" ) || true)"
+  [[ "$value" =~ ^[0-9]+$ ]] || value=40
+  echo "$value"
+}
+
 dupehound_write_json() {
   local report_path="$1"
-  local root base rc=0
+  local root base min_tokens rc=0
   root="$(_dupehound_repo_root)"
   if [[ -z "$report_path" ]]; then
     echo "[ACP] dupehound_write_json requires a report path." >&2
@@ -112,10 +119,11 @@ dupehound_write_json() {
   if ! dupehound_available; then
     return 1
   fi
+  min_tokens="$(_dupehound_min_tokens)"
   if base="$(dupehound_diff_base 2>/dev/null)"; then
-    ( cd "$root" && dupehound check --diff "$base" . --json > "$report_path" ) || rc=$?
+    ( cd "$root" && dupehound check --diff "$base" --min-tokens "$min_tokens" . --json > "$report_path" ) || rc=$?
   else
-    ( cd "$root" && dupehound check . --json > "$report_path" ) || rc=$?
+    ( cd "$root" && dupehound check --min-tokens "$min_tokens" . --json > "$report_path" ) || rc=$?
   fi
   case "$rc" in
     0|1) return 0 ;;

@@ -11,6 +11,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.42.0] — 2026-12-23
+
+### Added
+- **`acp.integrity-scan.sh`** — runs every scripted integrity check in one command, with baselines. A scanner that fails makes the whole scan fail (exit 3) instead of looking clean.
+- **`acp.workflow-scan.sh`** — checks GitHub Actions workflows for injected event data, unpinned actions, broad permissions and unsafe installs. Uses zizmor and actionlint when they are installed.
+- **`--sarif <file>`** on `acp.review-scan.sh` and every integrity scanner.
+- **Copied shell code** is reported as `CH-05`; dupehound cannot read Bash.
+- **`/acp-ci`** now scans the repository itself (`workflow-scan`, `integrity-scan`, `review-scan`) and runs `name-scan`, as GitHub CI does.
+
+### Changed
+- **Integrity rule IDs now match the documentation.** Bidirectional markers are `IG-15` (were `IG-14`), look-alike letters are `IG-16`, all other hidden characters are `IG-14`. In agent rule files, `agent/core` and command folders, and `agent/memory`, they are `IG-38`, `IG-39` and `IG-61`. Update any `rule_overrides`, inline ignores or baselines that name the old IDs.
+- **Entropy findings** need an unbroken, secret-like token, and lockfiles are skipped.
+- **Duplicate detection** compares with the default working branch. It used to compare a pushed branch with itself and find nothing.
+- **Scanners** accept flags before or after the path, and reject unknown flags with exit 2.
+- **A missing release tag** is an error only on the production branch, so a release is tagged after its merge.
+- **`/acp-project-info` and `/acp-project-update`** run their scripts instead of describing manual steps.
+
+### Fixed
+- Hidden tag characters, variation-selector payloads, word joiners and look-alike letters went undetected.
+- `acp-dispatch` text such as `system (cached)` was reported as a shell command, and every `function (` as self-modifying code.
+- `acp.taint-scan.sh --json` printed invalid JSON.
+- `acp.network-whitelist-validate.sh` took minutes on large repositories; it now takes seconds.
+- The `acp.pr` tests failed when run from the production branch.
+
+### Security
+- `acp-validate` no longer builds shell commands from file contents such as a handoff's `git_commit`.
+- The benchmark workflow no longer expands inputs inside shell scripts. All workflows use read-only permissions and `npm ci`.
+- vitest 5 and js-yaml 4.3.3 clear all `npm audit` findings, and `npm audit` now fails CI. The tooling tests need Node 22.12 or later.
+
+---
+
 ## [6.41.0] — 2026-12-23
 
 > **Updating from 6.40.0 or earlier?** Commit, then run the installer once instead of `/acp-version-update`:

@@ -40,6 +40,7 @@ acp:
     - integrations.coderabbit.enabled
     - integrations.coderabbit.config_path
     - integrations.gitleaks.enabled
+    - integrations.workflow_linters.enabled
     - integrations.dupehound.enabled
     - integrations.dupehound.min_tokens
     - integrations.dupehound.install_prompt_version
@@ -244,6 +245,23 @@ acp:
             description: Disable gitleaks integration completely.
             value: false
 
+    workflow_linters:
+      enabled:
+        id: 'integrations.workflow_linters.enabled'
+        description: |
+          Control optional use of zizmor and actionlint for GitHub Actions checks.
+          `auto` (default) uses them when they are installed.
+          `false` disables them even when installed.
+        default: auto
+        type: string
+        options:
+          - name: auto
+            description: Use zizmor and actionlint when they are installed locally.
+            value: auto
+          - name: false
+            description: Use only the built-in workflow checks.
+            value: false
+
     dupehound:
       enabled:
         id: 'integrations.dupehound.enabled'
@@ -268,9 +286,7 @@ acp:
       min_tokens:
         id: 'integrations.dupehound.min_tokens'
         description: |
-          Reserved lower bound for dupehound token span filtering. The current
-          wrapper stores the preference now so future CH-05 tuning remains
-          forward-compatible without changing the preference surface.
+          Smallest function, in tokens, that dupehound compares for CH-05.
         default: 40
         type: number
         min: 1

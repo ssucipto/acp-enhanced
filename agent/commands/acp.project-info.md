@@ -54,77 +54,21 @@ Unlike [`/acp-project-list`](acp.project-list.md:1) which shows all projects in 
     /acp-projects-restore    Restore projects from git origins
 ```
 
-### 1. Validate Arguments
+### 1. Run the Script
 
-Check that project name is provided.
+The script reads the registry, checks the directory and prints everything. Do not rebuild its output by hand.
 
-**Actions**:
-- Verify project name argument is present
-- Show usage if missing
+```bash
+bash agent/scripts/acp.project-info.sh <project-name>
+```
 
-**Expected Outcome**: Project name identified  
+**Expected Outcome**: Project details printed, or an error that lists the registered projects  
 
-### 2. Load Registry
+### 2. Report
 
-Read the project registry file.
+Show the script's output. If it exits non-zero, show its error and stop.
 
-**Actions**:
-- Get registry path via `get_projects_registry_path()`
-- Check if registry file exists
-- Parse registry with `yaml_parse()`
-
-**Expected Outcome**: Registry loaded successfully  
-
-### 3. Validate Project Exists
-
-Check that the project is in the registry.
-
-**Actions**:
-- Use `yaml_has_key()` to check for project
-- If not found, list available projects
-- Show helpful error message
-
-**Expected Outcome**: Project found in registry  
-
-### 4. Extract Project Metadata
-
-Read all project fields from registry.
-
-**Actions**:
-- Extract required fields: path, type, description, status, timestamps
-- Extract git fields: git_origin, git_branch
-- Extract optional fields: tags, related_projects, dependencies
-- Check if project is current project (marked with ⭐)
-
-**Expected Outcome**: All metadata extracted  
-
-### 5. Display Project Information
-
-Format and display comprehensive project details.
-
-**Actions**:
-- Display project name with current indicator
-- Show type, status, path, description
-- Display timestamps (created, modified, accessed)
-- Display git info (origin, branch) if available
-- Show tags (if present)
-- Show related projects (if present)
-- Show dependencies by package manager (npm, pip, cargo, go)
-
-**Expected Outcome**: Complete project information displayed  
-
-### 6. Check Directory Status
-
-Verify project directory exists and check ACP status.
-
-**Actions**:
-- Expand tilde in path
-- Check if directory exists
-- Check if AGENT.md exists (ACP project indicator)
-- Try to read project version from progress.yaml
-- Display status with appropriate indicators (✅/❌/⚠️)
-
-**Expected Outcome**: Directory status reported  
+**Expected Outcome**: User sees the project details  
 
 ---
 

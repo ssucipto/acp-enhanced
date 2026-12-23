@@ -220,7 +220,7 @@ TSEOF
 
 print_test_header "B12b — Gate Policy and standards coverage sections in command doc"
 assert_contains "$(cat "${CMD_FILE}")" "Phase 1 Gate Policy" "Phase 1 Gate Policy section present"
-assert_contains "$(cat "${CMD_FILE}")" "42 built-in deterministic" "expanded Phase 1 deterministic count documented"
+assert_contains "$(cat "${CMD_FILE}")" "43 built-in deterministic" "expanded Phase 1 deterministic count documented"
 assert_contains "$(cat "${CMD_FILE}")" "Rule Ownership" "Rule ownership section present"
 assert_contains "$(cat "${CMD_FILE}")" "/acp-integrity" "A08 ownership cross-link documented"
 assert_contains "$(cat "${CMD_FILE}")" "Standards Coverage" "Standards Coverage section present"
@@ -258,7 +258,7 @@ assert_contains "$(cat "${CMD_FILE}")" "review-NNN.md" "Output references review
 assert_contains "$(cat "${CMD_FILE}")" "findings_total:" "Output format has findings_total"
 assert_contains "$(cat "${CMD_FILE}")" "findings_critical:" "Output format has findings_critical"
 
-print_test_header "B15 — Total rule IDs in command doc (64 = 54 core + 10 appendix)"
+print_test_header "B15 — Total rule IDs in command doc (87 = 77 core + 10 appendix)"
 RULE_COUNT=$(grep -cE '^\| (EH|TS|NC|AP|CH|SC|SH|YM|ACP)-[0-9]+' "${CMD_FILE}" || true)
 echo "  Rule count: ${RULE_COUNT}"
 [ "${RULE_COUNT}" -ge 64 ]
@@ -269,5 +269,31 @@ RULES_WITH_SEVERITY=$(grep -cE '^\| (EH|TS|NC|AP|CH|SC|SH|YM|ACP)-[0-9]+.*\| (CR
 echo "  Rules with severity: ${RULES_WITH_SEVERITY}"
 [ "${RULES_WITH_SEVERITY}" -ge 64 ]
 assert_true "All rules have severity (expected >=64, actual: ${RULES_WITH_SEVERITY})" $?
+
+print_test_header "Rule counts and the Phase 1 column match the scanner (M97)"
+python3 - "${PROJECT_ROOT}" <<'PY'
+import glob, re, sys
+root = sys.argv[1]
+def read(p):
+    with open(p, encoding="utf-8") as fh:
+        return fh.read()
+doc = read(f"{root}/agent/commands/acp.review.md")
+rows = re.findall(r"(?m)^\| ((?:EH|SC|TS|AP|NC|CH|SH|YM|ACP)-\d\d) \|.*(?:CRITICAL|HIGH|MEDIUM|LOW).*\| (\*\*Y\*\*|N|validate) \|$", doc)
+source = "".join(read(f) for f in glob.glob(f"{root}/agent/scripts/acp.review-s*") + [f"{root}/agent/scripts/acp.entropy-scan.py"])
+source = re.sub(r"(?m)^\s*#.*$", "", source)
+ids = {r for r, _ in rows}
+scripted = set(re.findall(r"(?<![A-Z])((?:EH|SC|TS|AP|NC|CH|SH|YM|ACP)-\d\d)(?!\d)", source)) & ids
+marked = {r for r, y in rows if y == "**Y**"}
+problems = []
+if marked != scripted:
+    problems.append(f"Phase 1 column differs: {sorted(marked ^ scripted)}")
+if f"**{len(ids)}-rule**" not in doc:
+    problems.append(f"the text does not say {len(ids)} rules")
+if f"| {len(scripted) - 1} built-in deterministic |" not in doc:
+    problems.append(f"the text does not say {len(scripted) - 1} built-in rules")
+print("\n".join(problems))
+sys.exit(bool(problems))
+PY
+assert_true "documented rules match the scanner" $?
 
 print_suite_summary "/acp-review — E2E Tests"

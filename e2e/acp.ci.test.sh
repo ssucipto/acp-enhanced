@@ -34,6 +34,15 @@ assert_equals "0" "${DOC_RC}" "--doctor exit 0"
 assert_contains "${DOC_OUT}" "runs no gates" "doctor states no gates"
 assert_contains "${DOC_OUT}" "validate-ts" "doctor lists steps"
 
+print_test_header "S2 — every script GitHub CI runs has a local step"
+STEP_BODIES="$(cat "${PROJECT_ROOT}/agent/scripts/acp.ci-steps.sh")"
+while IFS= read -r ci_script; do
+  [ -n "${ci_script}" ] || continue
+  assert_contains "${STEP_BODIES}" "${ci_script}" "local step runs ${ci_script}"
+done <<EOF
+$(grep -oE '(bash|tsx) [A-Za-z0-9_./-]+\.(sh|ts)' "${PROJECT_ROOT}/.github/workflows/ci.yaml" | awk '{print $2}' | sort -u)
+EOF
+
 print_test_header "B2 — --only unknown → non-zero (FG-4)"
 UNK_OUT="$(bash "${CI_SH}" --only bogus-step-id 2>&1 || true)"
 UNK_RC=$?
