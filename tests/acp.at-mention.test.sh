@@ -21,7 +21,7 @@ grep -q "skills_catalog:" "$TX" && { echo "  ✓ skills_catalog in taxonomy"; PA
     || { echo "  ✗ skills_catalog missing"; FAIL=$((FAIL+1)); }
 
 # Count skills_catalog entries
-sk_count=$(sed -n '/skills_catalog:/,/^[a-z]/p' "$TX" 2>/dev/null | grep -c "^  - name:" || echo 0)
+sk_count=$(sed -n '/skills_catalog:/,/^[a-z]/p' "$TX" 2>/dev/null | grep -c "^  - name:" || true)
 if [ "$sk_count" -ge 7 ]; then
     echo "  ✓ skills_catalog: $sk_count entries (≥7)"
     PASS=$((PASS+1))

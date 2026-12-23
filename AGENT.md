@@ -1,7 +1,7 @@
 # Agent Context Protocol Enhanced (ACP Enhanced)
 
 **Also Known As**: The Agent Directory Pattern
-**Version**: 6.40.0
+**Version**: 6.41.0
 **Fork of**: [prmichaelsen/agent-context-protocol](https://github.com/prmichaelsen/agent-context-protocol)
 **Maintained by**: [ssucipto/acp-enhanced](https://github.com/ssucipto/acp-enhanced)
 **Created**: 2026-02-11
@@ -71,14 +71,14 @@ The following capabilities are **ACP Enhanced additions** that do not exist in t
 | **Sessions System** | Multi-agent session visibility via `~/.acp/sessions.yaml`. Agents can see what other agents are doing across terminal tabs. Advisory-only (no locking). | M12 |
 | **Key File Index** | `agent/index/` weight-based system for declaring which files agents must read first. `/acp-init` auto-loads all files with weight ≥ 0.8. | M14 |
 | **Clarification Capture** | `/acp-clarification-*` commands for capturing, deduplicating, and synthesizing stakeholder clarifications into design/task/pattern creation. | M15 |
-| **Design Reference System** | `/acp-design-reference` directive for cross-referencing design elements (D-IDs) into task creation and implementation. | M16 |
+| **Design Reference System** | `/acp-design-reference` directive for cross-referencing design elements (DR-IDs) into task creation and implementation. | M16 |
 | **Artifact Commands** | `/acp-artifact-research`, `/acp-artifact-glossary`, `/acp-artifact-reference` — commands for creating long-lived, living reference documents. | M17 |
-| **Metadata Markers** | Machine-readable `@acp.meta.*` sentinel system for R<N> spec requirements and D<N> design units. Powers `/acp-sync` spec↔task↔code traceability. | M18 |
-| **Specs System** | `agent/specs/` formal specification documents with R<N> requirement IDs. `/acp-task-create` auto-populates `Spec Coverage` from matching specs. | M14–M18 |
+| **Metadata Markers** | Machine-readable `@acp.meta.*` sentinel system for FR<N> spec requirements and DR<N> design units. Powers `/acp-sync` spec↔task↔code traceability. | M18 |
+| **Specs System** | `agent/specs/` formal specification documents with FR<N> requirement IDs. `/acp-task-create` auto-populates `Functional Requirements Covered` from matching specs. | M14–M18 |
 | **Benchmark Suite** | `agent/benchmarks/` automated E2E suite measuring ACP vs baseline outcomes across 6 task types (simple → complex). LLM rubric evaluation and HTML reports. | M11 |
 | **YAML Parser** | Pure-bash generic YAML parser (`acp.yaml-parser.sh`) with AST, path expressions, and full CRUD API. Zero external dependencies. | M4 |
 | **Cross-platform CI** | GitHub Actions workflow running E2E tests on both `ubuntu-latest` and `macos-latest` (BSD compatibility enforced). | M13 |
-| **Index Semantic Entry Types** | Extended key file index with `kind: note` and `kind: directive` for inline path-null entries; `/acp-meta.*` marker integration. | M18 |
+| **Index Semantic Entry Types** | Extended key file index with `kind: note` and `kind: directive` for inline path-null entries; `@acp.meta.*` marker integration. | M18 |
 
 ### What the Original ACP Provides
 
@@ -97,9 +97,9 @@ ACP Enhanced retains 100% backward compatibility with the original pattern. Proj
 **ACP Enhanced** is a **documentation-first development methodology** that creates a parallel knowledge base alongside your source code, plus a full tooling ecosystem for package management, preferences, project registry, sessions, and more. Its foundation consists of:
 
 1. **Design Documents** - Architectural decisions, how-it-works rationale, technical approach
-2. **Specs** - Formal specifications: explicit requirements (R<N> IDs), behavior tables, test cases. The source of truth for *what must be true* about a feature
+2. **Specs** - Formal specifications: explicit requirements (FR<N> IDs), behavior tables, test cases. The source of truth for *what must be true* about a feature
 3. **Milestones** - Project phases with clear deliverables and success criteria
-4. **Tasks** - Granular, actionable work items with verification steps. Tasks can claim specific spec requirements via their `Spec Coverage` section
+4. **Tasks** - Granular, actionable work items with verification steps. Tasks can claim specific spec requirements via their `Functional Requirements Covered` section
 5. **Patterns** - Reusable architectural and coding patterns
 6. **Progress Tracking** - YAML-based progress monitoring and status updates
 
@@ -243,7 +243,7 @@ project-root/
 │   │   └── ...
 │   │
 │   ├── specs/                      # Formal specifications (what must be true)
-│   │   ├── {namespace}.{name}.md   # R<N> requirements, behavior tables, tests
+│   │   ├── {namespace}.{name}.md   # FR<N> requirements, behavior tables, tests
 │   │   └── ...                     # Created by /acp-spec, consumed by /acp-task-create
 │   │
 │   ├── milestones/                 # Project milestones
@@ -343,14 +343,14 @@ What are the downsides or limitations?
 **Recommendation**: What should be done
 ```
 
-**Design Atomic Units (DR-IDs)**: As you write a design, label key decisions and implementation units with `D<N>` IDs:
+**Design Atomic Units (DR-IDs)**: As you write a design, label key decisions and implementation units with `DR<N>` IDs:
 
 ```markdown
-**D1: Authentication Strategy** — Use JWT with RS256 for stateless auth.
-**D2: Session Schema** — { userId, expiresAt, scopes[] } stored in Redis.
+**DR1: Authentication Strategy** — Use JWT with RS256 for stateless auth.
+**DR2: Session Schema** — { userId, expiresAt, scopes[] } stored in Redis.
 ```
 
-Tasks inline these units via `/acp-task-create` and declare `incorporates: D1, D3` in their marker. `/acp-validate` Probe 2 verifies the inlining happened.
+Tasks inline these units via `/acp-task-create` and declare `incorporates: DR1, DR3` in their marker. `/acp-validate` Probe 2 verifies the inlining happened.
 
 ### 2. Specs (`agent/specs/`)
 
@@ -364,10 +364,10 @@ Specs complement design documents; both can exist for the same feature. Design i
 
 ## Requirements
 
-### R1: {Short requirement title}
+### FR1: {Short requirement title}
 {One-paragraph requirement statement. MUST / SHOULD / MAY language.}
 
-### R2: {...}
+### FR2: {...}
 ...
 
 ## Behavior Table
@@ -394,7 +394,7 @@ Specs complement design documents; both can exist for the same feature. Design i
 - Features with non-obvious edge cases
 - Features where the distinction between "works" and "specified correctly" matters
 
-**How Tasks Use Specs**: When `/acp-task-create` finds a matching spec in `agent/specs/`, it pulls relevant R<N> requirements verbatim into the task's `Spec Coverage` section. Sub-agents implement against the inline requirements; the spec file itself remains the source of truth for audits and drift detection via `/acp-sync`.
+**How Tasks Use Specs**: When `/acp-task-create` finds a matching spec in `agent/specs/`, it pulls relevant FR<N> requirements verbatim into the task's `Functional Requirements Covered` section. Sub-agents implement against the inline requirements; the spec file itself remains the source of truth for audits and drift detection via `/acp-sync`.
 
 ### 3. Milestones (`agent/milestones/`)
 
@@ -600,7 +600,7 @@ ACP uses language-agnostic metadata blocks for traceability. Any file (markdown,
 ```markdown
 <!-- @acp.meta.spec
 topic: auth, sessions
-requirements: R1..R10
+functional_requirements: FR1..FR10
 status: draft
 updated: 2026-05-05
 @acp.meta.end -->
@@ -614,7 +614,7 @@ updated: 2026-05-05
 - `status:` — `draft | active | deprecated`
 - `updated:` — YYYY-MM-DD
 
-**Kind-specific fields**: `requirements:` (spec), `covers:` (task — R-IDs from spec), `incorporates:` (task — D-IDs from design), `implements:` (code — R-IDs)
+**Kind-specific fields**: `functional_requirements:` (spec), `covers:` (task — FR-IDs from spec), `incorporates:` (task — DR-IDs from design), `implements:` (code — FR-IDs)
 
 **Scanner**: `./agent/scripts/acp.meta-scan.sh [--kind <kind>] [root]`  
 Outputs a flat stream of `file:` / `kind:` / `key:` lines, `---` between blocks.
@@ -631,11 +631,11 @@ Specifications live in `agent/specs/` and are created via `/acp-spec`. They defi
 ```markdown
 ## Requirements
 
-- **R1** — The system must authenticate users before accessing protected routes.
-- **R2** — Session tokens must expire after 24 hours.
+- **FR1** — The system must authenticate users before accessing protected routes.
+- **FR2** — Session tokens must expire after 24 hours.
 ```
 
-**FR-IDs** (`R<N>`): Every requirement gets a unique ID. Tasks reference them via `covers:` in their marker. Code references them via `implements:`.
+**FR-IDs** (`FR<N>`): Every requirement gets a unique ID. Tasks reference them via `covers:` in their marker. Code references them via `implements:`.
 
 **Behavior Table** (required in every spec):
 
@@ -644,7 +644,7 @@ Specifications live in `agent/specs/` and are created via `/acp-spec`. They defi
 | Valid login | correct credentials | 200 + session token |
 | Invalid login | wrong password | 401 |
 
-**Traceability chain**: Spec R-IDs → `covers: R1, R2` in task marker → `implements: R1` in code marker → `/acp-sync` validates all R-IDs are covered.
+**Traceability chain**: Spec FR-IDs → `covers: FR1, FR2` in task marker → `implements: FR1` in code marker → `/acp-sync` validates all FR-IDs are covered.
 
 **Create a spec**: `/acp-spec --from-clarification <file>` or `/acp-spec --interactive`
 
@@ -681,7 +681,7 @@ user types /acp-plan
 
 **Porting rule**: Upstream uses `@acp.<name>` as invocation syntax. When porting upstream content: replace every `@acp.<name>` → `/acp-<name>`.
 
-See ADR-4 (naming convention) and ADR-6 (triple-file architecture) in [`agent/memory/decisions.md`](agent/memory/decisions.md).
+See ADR-4 (naming convention) and ADR-6 (generated command wrappers) in [`agent/memory/decisions.md`](agent/memory/decisions.md).
 
 ---
 
@@ -707,12 +707,12 @@ See ADR-4 (naming convention) and ADR-6 (triple-file architecture) in [`agent/me
 4. **(Optional) Create Specs for Complex Features**
    - Invoke [`/acp-spec`](agent/commands/acp.spec.md) and follow directives defined in that file
    - Use for features with many requirements, edge cases, or where "works" vs "specified correctly" matters
-   - Specs define *what must be true*; tasks claim subsets of spec requirements via `Spec Coverage`
+   - Specs define *what must be true*; tasks claim subsets of spec requirements via `Functional Requirements Covered`
 
 5. **Create Initial Tasks**
    - Invoke [`/acp-task-create`](agent/commands/acp.task-create.md) and follow directives defined in that file
    - Break first milestone into concrete tasks
-   - If a matching spec exists, `/acp-task-create` auto-populates the task's `Spec Coverage` section
+   - If a matching spec exists, `/acp-task-create` auto-populates the task's `Functional Requirements Covered` section
 
 6. **Initialize Progress Tracking**
    - Create `agent/progress.yaml`
@@ -1008,9 +1008,9 @@ Core ACP commands use the `acp.` prefix and are available in [`agent/commands/`]
 
 **Planning**
 - **[`/acp-design-create`](agent/commands/acp.design-create.md)** - Create a design document
-- **[`/acp-design-reference`](agent/commands/acp.design-reference.md)** - Cross-reference design elements (D-IDs) into tasks
+- **[`/acp-design-reference`](agent/commands/acp.design-reference.md)** - Cross-reference design elements (DR-IDs) into tasks
 - **[`/acp-spec`](agent/commands/acp.spec.md)** - Create a formal specification with R\<N\> requirements
-- **[`/acp-task-create`](agent/commands/acp.task-create.md)** - Create a task; auto-populates Spec Coverage from matching spec
+- **[`/acp-task-create`](agent/commands/acp.task-create.md)** - Create a task; auto-populates Functional Requirements Covered from matching spec
 - **[`/acp-pattern-create`](agent/commands/acp.pattern-create.md)** - Create a reusable architectural pattern
 - **[`/acp-command-create`](agent/commands/acp.command-create.md)** - Create a custom command doc
 

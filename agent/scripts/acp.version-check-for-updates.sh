@@ -1,7 +1,9 @@
 #!/bin/bash
 
 # Agent Context Protocol (ACP) Update Checker
-# This script checks if updates are available for AGENT.md
+# Compares the installed version with the latest ACP Enhanced release (mainline).
+#
+# Exit codes: 0 up to date | 1 update available | 2 not installed or cannot check
 
 set -euo pipefail
 trap 'echo "[acp.version-check-for-updates] Error on line $LINENO" >&2; exit 1' ERR
@@ -23,77 +25,65 @@ else
     NC=''
 fi
 
-# Repository URL
-REPO_URL="https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline"
-AGENT_MD_URL="$REPO_URL/AGENT.md"
-CHANGELOG_URL="$REPO_URL/CHANGELOG.md"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/acp.common.sh"
 
-# Silent mode (no output, just exit codes)
+REPO_URL="https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline"
+
 SILENT=false
 if [ "${1:-}" = "--silent" ] || [ "${1:-}" = "-s" ]; then
     SILENT=true
 fi
+say() { [ "$SILENT" = true ] || echo "$@"; }
+fail() { [ "$SILENT" = true ] || printf '%s\n' "${RED}Error: $1${NC}" "${2:-}" >&2; exit 2; }
 
-# Check if AGENT.md exists
-if [ ! -f "AGENT.md" ]; then
-    if [ "$SILENT" = false ]; then
-        echo "${RED}Error: AGENT.md not found in current directory${NC}" >&2
-        echo "This script should be run from your project root where AGENT.md is located." >&2
+LOCAL_VERSION="$(acp_local_version)"
+[ -n "$LOCAL_VERSION" ] || fail "no ACP version found (agent/manifest.yaml, AGENTS.md or AGENT.md)" \
+    "Run this script from your project root."
+
+WORK_DIR="$(mktemp -d)"
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; rm -rf "$WORK_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.version-check-for-updates.sh stopped before finishing" >&2; _rc=2; }; exit "$_rc"' EXIT
+
+# Copy one upstream file to $WORK_DIR. ACP_UPSTREAM_ROOT reads a local checkout instead.
+fetch() {
+    local out="$WORK_DIR/$1"
+    if [ -n "${ACP_UPSTREAM_ROOT:-}" ]; then
+        cp "$ACP_UPSTREAM_ROOT/$1" "$out" 2>/dev/null
+    elif command -v curl >/dev/null 2>&1; then
+        curl -fsSL --max-time 30 "$REPO_URL/$1" -o "$out" 2>/dev/null
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -T 30 "$REPO_URL/$1" -O "$out" 2>/dev/null
+    else
+        return 1
     fi
-    exit 2
+}
+
+say "${BLUE}Checking for updates...${NC}"
+REMOTE_VERSION=""
+if fetch package.yaml; then
+    REMOTE_VERSION="$(_acp_semver_after 'version: *"?' < "$WORK_DIR/package.yaml")"
+fi
+if [ -z "$REMOTE_VERSION" ] && fetch AGENTS.md; then
+    REMOTE_VERSION="$(_acp_semver_after '> v' < "$WORK_DIR/AGENTS.md")"
+fi
+[ -n "$REMOTE_VERSION" ] || fail "could not read the latest ACP version" \
+    "Check your internet connection and that curl or wget is installed."
+
+if [ "$(compare_versions "$LOCAL_VERSION" "$REMOTE_VERSION")" != "newer" ]; then
+    say "${GREEN}✓${NC} ACP is up to date (installed v${LOCAL_VERSION}, latest v${REMOTE_VERSION})"
+    { ACP_DONE=true; exit 0; }
 fi
 
-# Download latest AGENT.md for comparison
+say "${YELLOW}⚠${NC}  Update available: v${LOCAL_VERSION} → v${REMOTE_VERSION}"
 if [ "$SILENT" = false ]; then
-    echo "${BLUE}Checking for updates...${NC}"
-fi
-
-if command -v curl &> /dev/null; then
-    curl -fsSL "$AGENT_MD_URL" -o /tmp/AGENT.md.latest 2>/dev/null
-elif command -v wget &> /dev/null; then
-    wget -q "$AGENT_MD_URL" -O /tmp/AGENT.md.latest 2>/dev/null
-else
-    if [ "$SILENT" = false ]; then
-        echo "${RED}Error: Neither curl nor wget is available${NC}" >&2
-    fi
-    exit 2
-fi
-
-if [ $? -ne 0 ]; then
-    if [ "$SILENT" = false ]; then
-        echo "${RED}Error: Failed to download latest AGENT.md${NC}" >&2
-        echo "Please check your internet connection." >&2
-    fi
-    rm -f /tmp/AGENT.md.latest
-    exit 2
-fi
-
-# Compare files
-if cmp -s AGENT.md /tmp/AGENT.md.latest; then
-    # Files are identical - no updates
-    if [ "$SILENT" = false ]; then
-        echo "${GREEN}✓${NC} Your AGENT.md is up to date!"
-    fi
-    rm -f /tmp/AGENT.md.latest
-    exit 0
-else
-    # Files differ - updates available
-    if [ "$SILENT" = false ]; then
-        echo "${YELLOW}⚠${NC}  Updates are available for AGENT.md"
-        echo ""
-        
-        # Download and display changelog
+    echo ""
+    if fetch CHANGELOG.md; then
         echo "Recent changes:"
         echo "---------------"
-        if command -v curl &> /dev/null; then
-            curl -fsSL "$CHANGELOG_URL" 2>/dev/null | head -n 50
-        elif command -v wget &> /dev/null; then
-            wget -q "$CHANGELOG_URL" -O - 2>/dev/null | head -n 50
-        fi
+        head -n 50 "$WORK_DIR/CHANGELOG.md"
         echo ""
-        echo "To update, run: ./agent/scripts/acp.version-update.sh"
-        echo "Or: curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.version-update.sh | bash"
     fi
-    rm -f /tmp/AGENT.md.latest
-    exit 1
+    echo "To update, run: ./agent/scripts/acp.version-update.sh"
 fi
+exit 1

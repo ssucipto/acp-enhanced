@@ -20,7 +20,9 @@ STAMP="$(date +%Y%m%dT%H%M%S)"
 DEFAULT_OUT="${HOME}/acp-enhanced-private/acp-private-pack-${STAMP}.tar.gz.gpg"
 _ACP_PACK_TMP=""
 cleanup_tmp() { rm -f "${_ACP_PACK_TMP:-}"; }
-trap cleanup_tmp EXIT
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; cleanup_tmp; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.private-pack.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
 
 PACK_REL_DIRS=(
   agent/reports
@@ -145,7 +147,7 @@ cmd_pack() {
         output="$2"
         shift 2
         ;;
-      -h|--help) usage; exit 0 ;;
+      -h|--help) usage; { ACP_DONE=true; exit 0; } ;;
       *) echo "[acp.private-pack] ERROR: unknown pack arg: $1" >&2; usage; exit 2 ;;
     esac
   done
@@ -194,7 +196,7 @@ cmd_unpack() {
         shift 2
         ;;
       --dry-run) dry_run=true; shift ;;
-      -h|--help) usage; exit 0 ;;
+      -h|--help) usage; { ACP_DONE=true; exit 0; } ;;
       *) echo "[acp.private-pack] ERROR: unknown unpack arg: $1" >&2; usage; exit 2 ;;
     esac
   done
@@ -223,6 +225,7 @@ fi
 case "${MODE}" in
   pack) cmd_pack "$@" ;;
   unpack) cmd_unpack "$@" ;;
-  -h|--help|"") usage; [[ -n "${MODE}" ]] && exit 0; exit 2 ;;
+  -h|--help|"") usage; [[ -n "${MODE}" ]] && { ACP_DONE=true; exit 0; }; exit 2 ;;
   *) echo "[acp.private-pack] ERROR: unknown mode ${MODE}" >&2; usage; exit 2 ;;
 esac
+ACP_DONE=true

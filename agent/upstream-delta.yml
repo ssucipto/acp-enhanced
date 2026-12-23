@@ -13,9 +13,9 @@
 # Sentinels are matched with grep -F. Avoid fancy quotes that break -F matching.
 # Do NOT add dynamic content (dates, task IDs) inside sentinel strings.
 
-acp_core_version: 6.29.3
+acp_core_version: 6.41.0
 upstream: https://github.com/prmichaelsen/agent-context-protocol
-last_reviewed: 2026-08-14
+last_reviewed: 2026-12-23
 
 collisions:
 
@@ -54,21 +54,239 @@ collisions:
     upstream_ref: F-114-05
     supersede_when: upstream adopts FG contracts
 
+  - path: agent/commands/acp.audit.md
+    change: "--pre-impl readiness protocol and local-only report policy."
+    sentinel: '### 3b. Pre-Implementation Readiness Protocol'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.handoff.md
+    change: "Executor mode with git pins, ADR locks and task sequence."
+    sentinel: '**Executor mode**'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.help.md
+    change: "Catalog covers every command shipped by this fork."
+    sentinel: '/acp-receive'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.index.md
+    change: "index init bootstrap from real project files."
+    sentinel: '**Hard bootstrap gate**'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.init.md
+    change: "Pattern review step and its --skip item."
+    sentinel: '### 2.75. Review Project Patterns'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.plan.md
+    change: "Preference and preset resolution."
+    sentinel: '--plan.draft.create_mode'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.report.md
+    change: "Reports are local only; pointer to the stakeholder summary."
+    sentinel: '/acp-stakeholder-report'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.resume.md
+    change: "Receives and verifies a handoff before initialization."
+    sentinel: 'Optional Handoff Receive'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.sessions.md
+    change: "Concurrent-session overlap warning."
+    sentinel: '### 2.5. Overlap Check (Advisory Only)'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.status.md
+    change: "--health YAML and git drift checks."
+    sentinel: '## Health Check (--health flag only'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.sync.md
+    change: "Uses this fork's driver.yaml model."
+    sentinel: '**1.3.0 — Driver check**'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.update.md
+    change: "Quoting rule that keeps progress.yaml parseable."
+    sentinel: 'YAML quoting rule'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.validate.md
+    change: "Validates this fork's driver.yaml model."
+    sentinel: '### 11.5. Driver Binding Consistency'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.version-check.md
+    change: "Reads the version from the manifest, AGENTS.md or AGENT.md."
+    sentinel: 'agent/manifest.yaml'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.version-check-for-updates.md
+    change: "Checks this fork, not the original project."
+    sentinel: 'ssucipto/acp-enhanced'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/commands/acp.version-update.md
+    change: "Tier policy that preserves project-owned files."
+    sentinel: '## File tier policy (authoritative)'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.common.sh
+    change: "Consumer identity and core-file preservation helpers."
+    sentinel: 'acp_is_self_repo()'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.driver-yaml.sh
+    change: "drivers/overrides model; upstream uses a single bound driver."
+    sentinel: '_driver_section()'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.install.sh
+    change: "Tier-aware install, legacy migration, wrapper sync."
+    sentinel: 'acp_is_experimental_command'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.meta-scan.sh
+    change: "BSD xargs compatibility."
+    sentinel: 'xargs -d is GNU-only'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.package-install.sh
+    change: "Bash 3.2 replacement for associative arrays."
+    sentinel: '_aenc()'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.package-search.sh
+    change: "Reads default branch and description from any JSON layout."
+    sentinel: 'parse_repos()'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.package-update.sh
+    change: "Refuses acp-core and points at the version updater."
+    sentinel: 'acp.version-update.sh'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.version-check-for-updates.sh
+    change: "Real version comparison; exit 2 when it cannot check."
+    sentinel: '_acp_semver_after'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.version-update.sh
+    change: "Tier-aware update that keeps customized files."
+    sentinel: 'acp_sync_consumer_core'
+    supersede_when: upstream ships an equivalent
+
+  - path: agent/scripts/acp.yaml-parser.sh
+    change: "Values containing a pipe survive parsing."
+    sentinel: 'Percent-encode / decode the record delimiter'
+    supersede_when: upstream ships an equivalent
+
 local_only:
   commands:
+    - agent/commands/acp.carryover-query.md
     - agent/commands/acp.ci.md
+    - agent/commands/acp.commit.md
+    - agent/commands/acp.cost-report.md
+    - agent/commands/acp.decide.md
+    - agent/commands/acp.design-spec.md
+    - agent/commands/acp.dispatch.md
+    - agent/commands/acp.feedback.md
+    - agent/commands/acp.install.md
+    - agent/commands/acp.integrity.md
+    - agent/commands/acp.memory-sync.md
+    - agent/commands/acp.pattern-sync.md
     - agent/commands/acp.pr.md
+    - agent/commands/acp.preferences-create.md
+    - agent/commands/acp.preferences-get.md
+    - agent/commands/acp.preferences-set.md
+    - agent/commands/acp.preferences-show.md
+    - agent/commands/acp.preferences-validate.md
+    - agent/commands/acp.receive.md
+    - agent/commands/acp.review.md
+    - agent/commands/acp.route.md
+    - agent/commands/acp.rule-file-audit.md
+    - agent/commands/acp.session-sync.md
+    - agent/commands/acp.smoke.md
+    - agent/commands/acp.stakeholder-report.md
+    - agent/commands/acp.task.md
+    - agent/commands/acp.visualize.md
+    - agent/commands/acp.wiki-update.md
   scripts:
-    - agent/scripts/acp.ci.sh
+    - agent/scripts/acp.atomic-write.sh
+    - agent/scripts/acp.backfill-markers.sh
+    - agent/scripts/acp.branch-protection-setup.sh
     - agent/scripts/acp.ci-steps.sh
+    - agent/scripts/acp.ci.sh
+    - agent/scripts/acp.claude-commands-sync.sh
+    - agent/scripts/acp.coderabbit.sh
+    - agent/scripts/acp.cursor-commands-sync.sh
+    - agent/scripts/acp.dependency-diff.sh
+    - agent/scripts/acp.dupehound.sh
+    - agent/scripts/acp.entropy-scan.sh
+    - agent/scripts/acp.exec-host-ssh.sh
+    - agent/scripts/acp.exec-host.windows-install.ps1
+    - agent/scripts/acp.exec-host.windows-prepare.ps1
+    - agent/scripts/acp.exec-host.windows.ps1
+    - agent/scripts/acp.findings-import.sh
+    - agent/scripts/acp.git-provenance.sh
+    - agent/scripts/acp.github-prompts-sync.sh
+    - agent/scripts/acp.gitleaks.sh
+    - agent/scripts/acp.integrity-output.sh
+    - agent/scripts/acp.m94-purge-paths.sh
+    - agent/scripts/acp.m95-name-scan.sh
+    - agent/scripts/acp.manifest-hash.sh
+    - agent/scripts/acp.memory-scan.sh
+    - agent/scripts/acp.network-whitelist-validate.sh
+    - agent/scripts/acp.opencode-commands-sync.sh
+    - agent/scripts/acp.pattern-scan.py
+    - agent/scripts/acp.pattern-scan.sh
+    - agent/scripts/acp.post-milestone-sweep.sh
     - agent/scripts/acp.pr.sh
+    - agent/scripts/acp.pref-resolve.py
+    - agent/scripts/acp.preferences.sh
+    - agent/scripts/acp.private-pack.sh
+    - agent/scripts/acp.recurring-complete.sh
+    - agent/scripts/acp.review-measure.sh
+    - agent/scripts/acp.review-rule-overrides.py
+    - agent/scripts/acp.review-scan-ts.py
+    - agent/scripts/acp.review-scan.sh
+    - agent/scripts/acp.smoke.sh
+    - agent/scripts/acp.taint-scan.py
+    - agent/scripts/acp.taint-scan.sh
+    - agent/scripts/acp.unicode-scan.sh
     - agent/scripts/acp.upgrade-guard.sh
-  config:
-    - agent/configurables/ci.yml
-    - agent/upstream-delta.yml
   schemas:
+    - agent/schemas/audit-carryovers.schema.yaml
     - agent/schemas/ci.config.schema.yaml
+    - agent/schemas/clarification.schema.yaml
+    - agent/schemas/command-e2e-coverage.yaml
+    - agent/schemas/decisions.schema.yaml
+    - agent/schemas/feedback.schema.yaml
+    - agent/schemas/install-tier-registry.yaml
+    - agent/schemas/lessons.schema.yaml
+    - agent/schemas/milestone.schema.yaml
+    - agent/schemas/patterns.schema.yaml
+    - agent/schemas/session.schema.yaml
+    - agent/schemas/task.schema.yaml
+  presets:
+    - agent/preferences/acp.batch-planning.yaml
+    - agent/preferences/acp.default.yaml
+    - agent/preferences/acp.interactive-planning.yaml
+    - agent/preferences/acp.rapid-prototyping.yaml
+  config:
+    - agent/configurables/acp.configurables.yaml
+    - agent/configurables/ci.yml
+    - agent/configurables/m95-name-deny.b64
+    - agent/configurables/pr.yml
+    - agent/configurables/smoke.yml
+    - agent/upstream-delta.yml
+    - agent/upstream-delta.template.yml
   tests:
     - e2e/acp.ci.test.sh
     - e2e/acp.pr.test.sh
     - e2e/acp.upgrade-guard.test.sh
+    - e2e/acp.version-update-consumer.test.sh
+    - e2e/acp.version-update-preserve.test.sh

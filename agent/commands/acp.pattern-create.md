@@ -144,10 +144,10 @@ Invoke the `/acp-clarification-capture` shared directive to capture decisions fr
 - Pass through any `--from-*` arguments from this command's invocation
 - If no `--from-*` flags specified: auto-detect clarifications in session (default behavior)
 - If uncaptured clarifications detected, show warning and ask user whether to include
-- Directive returns a "Key Design Decisions" markdown section (or nothing if no context)
+- Directive returns a "Key Design Requirements" markdown section (or nothing if no context)
 - Hold the generated section for insertion during Step 5 (Generate Pattern File)
 
-**Expected Outcome**: Key Design Decisions section generated (if context available), or skipped cleanly  
+**Expected Outcome**: Key Design Requirements section generated (if context available), or skipped cleanly  
 
 ### 3. Collect Pattern Information
 
@@ -193,8 +193,8 @@ Create pattern file from template:
 - Fill in metadata (name, version, date, description)
 - If draft/clarification provided: Incorporate content
 - If no draft: Create from template with user-provided description
-- If Key Design Decisions section was generated in Step 2.7: Insert it into the pattern document
-- **Populate the `/acp-meta.pattern` marker block** — the template ships with `{placeholder}` values; replace every one:
+- If Key Design Requirements section was generated in Step 2.7: Insert it into the pattern document
+- **Populate the `@acp.meta.pattern` marker block** — the template ships with `{placeholder}` values; replace every one:
   - `topic:` — comma-separated keywords from the pattern name + description
   - `description:` — one-line summary, <=150 chars
   - `applies_to:` — comma-separated contexts (e.g. `data-access, auth, testing`) — from Step 3 user input
@@ -292,7 +292,7 @@ If yes, prompt for weight (suggest 0.8 for patterns), description, rationale, an
   - `README.md` (if updated)
   - Key file index (`agent/index/*.yaml`) if updated
 - Do NOT stage clarification files (`agent/clarifications/*.md`) — these are not committed
-- Invoke `@git.commit` with a message summarizing what was created (e.g., `feat(pattern): create {namespace}.{pattern-name} pattern`)
+- Invoke `/git-commit` with a message summarizing what was created (e.g., `feat(pattern): create {namespace}.{pattern-name} pattern`)
 - Verify the commit succeeded
 
 **Expected Outcome**: All pattern artifacts committed to version control.
@@ -310,7 +310,7 @@ If yes, prompt for weight (suggest 0.8 for patterns), description, rationale, an
 - [ ] README.md updated (if package)
 - [ ] Pattern follows template structure
 - [ ] All metadata filled in correctly
-- [ ] **Pattern artifacts committed via `@git.commit` (MANDATORY — do not skip)**
+- [ ] **Pattern artifacts committed via `/git-commit` (MANDATORY — do not skip)**
 
 ---
 

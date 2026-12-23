@@ -268,7 +268,7 @@ class PaymentService {
 
 ---
 
-## Key Design Decisions (Optional)
+## Key Design Requirements (Optional)
 
 <!-- This section is populated by @acp.clarification-capture when
      create commands are invoked with --from-clar, --from-chat, or

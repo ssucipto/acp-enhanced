@@ -7,7 +7,7 @@
 **Created**: 2026-05-01  
 **Last Updated**: 2026-05-01  
 **Status**: Active  
-**Scripts**: acp.preferences.sh  
+**Scripts**: acp.preferences.sh, acp.common.sh, acp.yaml-parser.sh, acp.pref-resolve.py  
 **Compatibility**: ACP 6.2.0+  
 
 ---

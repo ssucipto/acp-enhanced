@@ -2,7 +2,7 @@
 # This file defines the Agent Context Protocol core package
 
 name: acp-enhanced
-version: 6.40.0
+version: 6.41.0
 description: ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)
 author: Suryo Sucipto
 license: MIT
@@ -153,12 +153,24 @@ contents:
       description: Check for ACP updates
       scripts:
         - acp.version-check-for-updates.sh
+        - acp.common.sh
+        - acp.dupehound.sh
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.yaml-parser.sh
     
     - name: acp.version-update.md
       description: Update ACP to latest version
       scripts:
         - acp.version-update.sh
         - acp.common.sh
+        - acp.upgrade-guard.sh
+        - acp.dupehound.sh
+        - acp.atomic-write.sh
+        - acp.cursor-commands-sync.sh
+        - acp.claude-commands-sync.sh
+        - acp.github-prompts-sync.sh
+        - acp.opencode-commands-sync.sh
     
     # Entity Creation Commands (LLM-based, no scripts)
     - name: acp.command-create.md
@@ -185,6 +197,11 @@ contents:
         - acp.entropy-scan.sh
         - acp.gitleaks.sh
         - acp.dupehound.sh
+        - acp.review-scan-ts.py
+        - acp.review-rule-overrides.py
+        - acp.coderabbit.sh
+        - acp.findings-import.sh
+        - acp.common.sh
     
     - name: acp.integrity.md
       description: AI code integrity & trustworthiness — hidden Unicode, exfiltration, supply chain, CI injection detection
@@ -213,12 +230,23 @@ contents:
     
     - name: acp.task-create.md
       description: Create task documents
-      scripts: []
+      scripts:
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.common.sh
+        - acp.yaml-parser.sh
     
     - name: acp.project-create.md
       description: Create new ACP projects
       scripts:
         - acp.install.sh
+        - acp.common.sh
+        - acp.yaml-parser.sh
+        - acp.atomic-write.sh
+        - acp.cursor-commands-sync.sh
+        - acp.claude-commands-sync.sh
+        - acp.github-prompts-sync.sh
+        - acp.opencode-commands-sync.sh
 
     - name: acp.spec.md
       description: Generate a specification document from a clarification, design, draft, requirements doc, or interactive input
@@ -231,7 +259,11 @@ contents:
     
     - name: acp.proceed.md
       description: Proceed with current task
-      scripts: []
+      scripts:
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.common.sh
+        - acp.yaml-parser.sh
     
     - name: acp.resume.md
       description: Resume work on project
@@ -247,7 +279,11 @@ contents:
 
     - name: acp.plan.md
       description: Create project plans
-      scripts: []
+      scripts:
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.common.sh
+        - acp.yaml-parser.sh
     
     - name: acp.report.md
       description: Generate session reports
@@ -255,7 +291,9 @@ contents:
     
     - name: acp.sync.md
       description: Sync documentation with code
-      scripts: []
+      scripts:
+        - acp.meta-scan.sh
+        - acp.driver-yaml.sh
     
     - name: acp.update.md
       description: Update progress tracking
@@ -263,7 +301,14 @@ contents:
     
     - name: acp.validate.md
       description: Validate ACP structure
-      scripts: []
+      scripts:
+        - acp.yaml-validate.sh
+        - acp.meta-scan.sh
+        - acp.driver-yaml.sh
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.common.sh
+        - acp.yaml-parser.sh
 
     - name: acp.ci.md
       description: Local CI parity predictor (tiers static/fast/full)
@@ -285,6 +330,9 @@ contents:
       scripts:
         - acp.smoke.sh
         - acp.exec-host-ssh.sh
+        - acp.exec-host.windows.ps1
+        - acp.exec-host.windows-install.ps1
+        - acp.exec-host.windows-prepare.ps1
 
     - name: acp.commit.md
       description: End-of-session memory commit and route stamping
@@ -347,6 +395,13 @@ contents:
       description: Install ACP commands and scripts into a project
       scripts:
         - acp.install.sh
+        - acp.common.sh
+        - acp.yaml-parser.sh
+        - acp.atomic-write.sh
+        - acp.cursor-commands-sync.sh
+        - acp.claude-commands-sync.sh
+        - acp.github-prompts-sync.sh
+        - acp.opencode-commands-sync.sh
 
     # Preferences Commands
     - name: acp.preferences-create.md
@@ -355,6 +410,7 @@ contents:
         - acp.preferences.sh
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.pref-resolve.py
 
     - name: acp.preferences-get.md
       description: Resolve and generate the effective preference set for a namespace
@@ -362,6 +418,7 @@ contents:
         - acp.preferences.sh
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.pref-resolve.py
 
     - name: acp.preferences-set.md
       description: Set a preference value at a specified level with validation
@@ -369,6 +426,7 @@ contents:
         - acp.preferences.sh
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.pref-resolve.py
 
     - name: acp.preferences-show.md
       description: Display effective preferences with source attribution
@@ -376,6 +434,7 @@ contents:
         - acp.preferences.sh
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.pref-resolve.py
 
     - name: acp.preferences-validate.md
       description: Validate all preference files against configurables schemas
@@ -383,6 +442,7 @@ contents:
         - acp.preferences.sh
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.pref-resolve.py
 
     - name: acp.handoff.md
       description: Generate cross-context task handoff reports (v2 dual mode — executor + cross-repo)
@@ -402,6 +462,10 @@ contents:
 
     - name: acp.clarification-create.md
       description: Create structured clarification documents for ambiguous requirements
+      scripts: []
+
+    - name: acp.help.md
+      description: List commands by category, or summarize one command
       scripts: []
 
     - name: acp.index.md
@@ -575,6 +639,34 @@ contents:
     - name: acp.claude-commands-sync.sh
       description: Generate .claude/commands wrappers from agent/commands (ADR-18)
       type: utility
+
+    - name: acp.github-prompts-sync.sh
+      description: Generate .github/prompts wrappers from agent/commands (M96)
+      type: utility
+
+    - name: acp.opencode-commands-sync.sh
+      description: Generate .opencode/commands wrappers from agent/commands (M96)
+      type: utility
+
+    - name: acp.pref-resolve.py
+      description: Stdlib preference resolver used by acp.preferences.sh
+      type: internal
+
+    - name: acp.review-scan-ts.py
+      description: TypeScript rule back-end for acp.review-scan.sh
+      type: internal
+
+    - name: acp.exec-host.windows.ps1
+      description: Windows exec-host runner
+      type: internal
+
+    - name: acp.exec-host.windows-install.ps1
+      description: Windows exec-host installer
+      type: internal
+
+    - name: acp.exec-host.windows-prepare.ps1
+      description: Windows exec-host preparation
+      type: internal
 
     - name: acp.post-milestone-sweep.sh
       description: Post-milestone deliverables audit sweep (M71)

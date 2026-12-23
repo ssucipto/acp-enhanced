@@ -214,10 +214,16 @@ main() {
     echo "✅ Project directory exists"
     
     # Check if it's an ACP project
-    if [ -f "${expanded_path}/AGENT.md" ]; then
-      echo "✅ ACP project (AGENT.md found)"
+    local entry_doc=""
+    if [ -f "${expanded_path}/AGENTS.md" ]; then
+      entry_doc="AGENTS.md"
+    elif [ -f "${expanded_path}/AGENT.md" ]; then
+      entry_doc="AGENT.md"
+    fi
+    if [ -n "$entry_doc" ]; then
+      echo "✅ ACP project (${entry_doc} found)"
       
-      # Try to read version from AGENT.md
+      # Try to read the project version
       if [ -f "${expanded_path}/agent/progress.yaml" ]; then
         local project_version
         yaml_parse "${expanded_path}/agent/progress.yaml"

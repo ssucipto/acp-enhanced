@@ -878,7 +878,7 @@ assert_equals "nopipe" "$(yaml_get "${PIPE_DIR}/p.yaml" plain)" "unaffected valu
 rm -rf "${PIPE_DIR}"
 
 print_test_header "F2-06 — create_node is defined exactly once"
-CN_DEFS="$(grep -c '^create_node()' "${SCRIPT_DIR}/agent/scripts/acp.yaml-parser.sh" 2>/dev/null || echo 0)"
+CN_DEFS="$(grep -c '^create_node()' "${SCRIPT_DIR}/agent/scripts/acp.yaml-parser.sh" 2>/dev/null || true)"
 assert_equals "1" "$CN_DEFS" "exactly one create_node definition (no shadowing duplicate)"
 
 
@@ -886,6 +886,13 @@ echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━�
 echo -e "${BOLD}  Test Results${NC}"
 echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
+# Indented comment lines never become keys (M96)
+comment_fixture="$(mktemp)"
+printf 'a:\n  b: 1\n  # c: 2  # hint\n  #   d: note  # hint\n  e: 3\n' >"$comment_fixture"
+yaml_parse "$comment_fixture" >/dev/null
+assert_equals "b: e:" "$(yaml_query ".a" | tr '\n' ' ' | sed 's/ $//')" "indented comments are ignored"
+rm -f "$comment_fixture"
+
 echo "Tests Run:    $TESTS_RUN"
 echo -e "Tests Passed: ${GREEN}$TESTS_PASSED${NC}"
 echo -e "Tests Failed: ${RED}$TESTS_FAILED${NC}"

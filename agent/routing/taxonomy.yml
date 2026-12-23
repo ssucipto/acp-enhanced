@@ -2,7 +2,7 @@
 # Maps task types to executor + context required
 # Generated 2026-05-01 — update weekly via /acp-cost-report suggestions
 # Updated 2026-06-03: added skills_catalog + mention fields (audit-022 R6, route-053)
-last_updated: 2026-06-07
+last_updated: 2026-12-23
 
 task_types:
 

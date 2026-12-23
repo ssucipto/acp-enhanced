@@ -14,6 +14,24 @@ SCRIPT_DIR="$(dirname "$0")"
 # Initialize colors
 init_colors
 
+# Scripts bound in <package.yaml> to the commands <package> has installed here.
+# Usage: _scripts_for_installed_commands <package> <package.yaml>
+_scripts_for_installed_commands() {
+    [ -f "$2" ] || return 0
+    awk -v pkg="$1" '
+        FNR == 1 { file++ }
+        file == 1 && /^  [^ ]/ { in_pkg = ($1 == pkg ":"); in_cmds = 0; next }
+        file == 1 && /^      [a-z]/ { in_cmds = (in_pkg && $1 == "commands:"); next }
+        file == 1 { if (in_cmds && $1 == "-" && $2 == "name:") installed[$3] = 1; next }
+        /^  [a-z_]+:/ { section = $1; next }
+        section != "commands:" { next }
+        $1 == "-" && $2 == "name:" { cmd = $3; in_list = 0; next }
+        $1 == "scripts:" { in_list = 1; next }
+        in_list && $1 == "-" { if ((cmd in installed) && !seen[$2]++) print $2; next }
+        NF && $1 !~ /^#/ { in_list = 0 }
+    ' "$MANIFEST_FILE" "$2"
+}
+
 # Insert `experimental: true` after the manifest entry for a package file.
 #
 # Replaces a sed expression that used `\n` in the *replacement* text. `_sed_i`
@@ -118,6 +136,9 @@ while [[ $# -gt 0 ]]; do
             AUTO_CONFIRM=true
             shift
             ;;
+        --all)
+            shift  # the default when no package is named
+            ;;
         *)
             PACKAGE_NAME="$1"
             shift
@@ -210,7 +231,7 @@ check_package_for_updates() {
     temp_dir=$(mktemp -d)
     trap "rm -rf $temp_dir" RETURN
     
-    if ! git clone --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
+    if ! git clone -c core.autocrlf=false --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
         warn "Failed to clone repository for $package_name"
         return 1
     fi
@@ -257,7 +278,7 @@ update_package() {
     temp_dir=$(mktemp -d)
     trap "rm -rf $temp_dir" RETURN
     
-    if ! git clone --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
+    if ! git clone -c core.autocrlf=false --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
         die "Failed to clone repository"
     fi
     
@@ -272,7 +293,7 @@ update_package() {
     local modified_files=()
     
     # Check for modified files first
-    for file_type in patterns commands design indices; do
+    for file_type in patterns commands designs indices scripts; do
         local files
         files=$(awk -v pkg="$package_name" -v type="$file_type" '
             BEGIN { in_pkg=0; in_type=0 }
@@ -335,12 +356,13 @@ update_package() {
     _type_to_dir() {
         case "$1" in
             indices) echo "index" ;;
+            designs) echo "design" ;;
             *) echo "$1" ;;
         esac
     }
 
     # Update files
-    for file_type in patterns commands design indices; do
+    for file_type in patterns commands designs indices scripts; do
         local files
         files=$(awk -v pkg="$package_name" -v type="$file_type" '
             BEGIN { in_pkg=0; in_type=0 }
@@ -354,9 +376,9 @@ update_package() {
         for file_name in $files; do
             # Check if file should be skipped due to local modifications
             if [ "$SKIP_MODIFIED" = true ]; then
-                if printf '%s\n' "${modified_files[@]}" | grep -q "^${file_type}/${file_name}$"; then
+                if acp_in_list "${file_type}/${file_name}" ${modified_files[@]+"${modified_files[@]}"}; then
                     echo "  ${YELLOW}⊘${NC} Skipped $file_type/$file_name (modified locally)"
-                    ((skipped_count++))
+                    skipped_count=$((skipped_count + 1))
                     continue
                 fi
             fi
@@ -367,7 +389,7 @@ update_package() {
             # Check if file exists in new version
             if [ ! -f "$temp_dir/agent/$_file_dir/$file_name" ]; then
                 warn "File no longer exists in package: $_file_dir/$file_name"
-                ((skipped_count++))
+                skipped_count=$((skipped_count + 1))
                 continue
             fi
 
@@ -379,7 +401,7 @@ update_package() {
                 if ! is_experimental_installed "$file_name" "$file_type" "$package_name"; then
                     # Not installed, skip it
                     echo "  ${DIM}⊘${NC} Skipping new experimental: $file_type/$file_name (use --experimental with install to add)"
-                    ((skipped_count++))
+                    skipped_count=$((skipped_count + 1))
                     continue
                 fi
                 # Already installed, update it
@@ -395,6 +417,7 @@ update_package() {
             # Copy file
             mkdir -p "agent/$_file_dir"
             cp "$temp_dir/agent/$_file_dir/$file_name" "agent/$_file_dir/"
+            [ "$file_type" != scripts ] || chmod +x "agent/scripts/$file_name"
 
             # Get new version and checksum
             local new_version
@@ -415,9 +438,29 @@ update_package() {
             fi
             
             echo "  ${GREEN}✓${NC} Updated $file_type/$file_name (v$new_version)"
-            ((updated_count++))
+            updated_count=$((updated_count + 1))
         done
     done
+
+    # Install scripts that this version's commands need and the project lacks
+    local _script _missing_scripts=""
+    while IFS= read -r _script; do
+        [ -n "$_script" ] && [ ! -f "agent/scripts/$_script" ] || continue
+        if [ ! -f "$temp_dir/agent/scripts/$_script" ]; then
+            _missing_scripts="$_missing_scripts $_script"
+            continue
+        fi
+        mkdir -p agent/scripts
+        cp "$temp_dir/agent/scripts/$_script" "agent/scripts/$_script"
+        chmod +x "agent/scripts/$_script"
+        add_file_to_manifest "$package_name" scripts "$_script" \
+            "$(get_file_version "$temp_dir/package.yaml" scripts "$_script")" "agent/scripts/$_script" "$temp_dir/package.yaml"
+        echo "  ${GREEN}✓${NC} Added scripts/$_script (needed by an updated command)"
+        updated_count=$((updated_count + 1))
+    done <<EOF
+$(_scripts_for_installed_commands "$package_name" "$temp_dir/package.yaml")
+EOF
+    [ -z "$_missing_scripts" ] || warn "Package declares scripts it does not contain:${_missing_scripts}"
 
     # Update template files (installed at target paths)
     while IFS='|' read -r _fname _ftarget; do
@@ -425,9 +468,9 @@ update_package() {
 
         # Check if modified and should skip
         if [ "$SKIP_MODIFIED" = true ]; then
-            if printf '%s\n' "${modified_files[@]}" | grep -q "^files/$_fname"; then
+            if acp_in_list "files/$_fname → $_ftarget" ${modified_files[@]+"${modified_files[@]}"}; then
                 echo "  ${YELLOW}⊘${NC} Skipped files/$_fname (modified locally)"
-                ((skipped_count++))
+                skipped_count=$((skipped_count + 1))
                 continue
             fi
         fi
@@ -436,7 +479,7 @@ update_package() {
         local _src_file="$temp_dir/agent/files/$_fname"
         if [ ! -f "$_src_file" ]; then
             warn "File no longer exists in package: files/$_fname"
-            ((skipped_count++))
+            skipped_count=$((skipped_count + 1))
             continue
         fi
 
@@ -464,7 +507,7 @@ update_package() {
         update_template_file_in_manifest "$package_name" "$_fname" "$_new_version" "$_new_checksum"
 
         echo "  ${GREEN}✓${NC} Updated files/$_fname → $_ftarget"
-        ((updated_count++))
+        updated_count=$((updated_count + 1))
     done <<< "$_tmpl_entries"
 
     # Update package metadata in manifest
@@ -497,6 +540,14 @@ update_package() {
     fi
 }
 
+# acp-core is not an ordinary package: only acp.version-update.sh knows which of
+# its files belong to the project.
+if [ "$PACKAGE_NAME" = "acp-core" ]; then
+    echo "${RED}Error: acp-core is managed via /acp-version-update${NC}" >&2
+    echo "Run: ./agent/scripts/acp.version-update.sh" >&2
+    exit 1
+fi
+
 # Main script execution
 echo "${BLUE}📦 ACP Package Updater${NC}"
 echo "========================================"
@@ -504,7 +555,7 @@ echo ""
 
 # Determine manifest file based on mode
 if [ "$GLOBAL_MODE" = true ]; then
-    MANIFEST_FILE="$HOME/.acp/manifest.yaml"
+    MANIFEST_FILE="$(acp_resolve_global_manifest)"
     echo "${BLUE}Updating global packages...${NC}"
     echo ""
 else
@@ -527,6 +578,11 @@ source_yaml_parser
 
 # Get list of installed packages
 INSTALLED_PACKAGES=$(awk '/^  [a-z]/ && !/^    / && /:$/ {gsub(/:/, ""); print $1}' "$MANIFEST_FILE")
+
+if printf '%s\n' "$INSTALLED_PACKAGES" | grep -qx 'acp-core'; then
+    INSTALLED_PACKAGES=$(printf '%s\n' "$INSTALLED_PACKAGES" | grep -vx 'acp-core' || true)
+    [ -n "$PACKAGE_NAME" ] || info "Skipping acp-core (managed via /acp-version-update)"
+fi
 
 if [ -z "$INSTALLED_PACKAGES" ]; then
     echo "${YELLOW}No packages installed${NC}"

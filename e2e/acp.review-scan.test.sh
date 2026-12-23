@@ -165,18 +165,23 @@ fi
 print_test_header "B22 — SH-03 stays silent when shellcheck is hidden"
 SHELLCHECK_PATH="$(command -v shellcheck || true)"
 if [[ -n "$SHELLCHECK_PATH" ]]; then
-  SHELLCHECK_DIR="$(cd "$(dirname "$SHELLCHECK_PATH")" && pwd)"
+  # The linter may share a directory with bash and grep (/usr/bin on Linux, which
+  # /bin links to), so replace each such directory with a mirror that lacks it.
+  MIRROR="$(mktemp -d)"
   PATH_NO_SHELLCHECK=""
   OLD_IFS="$IFS"
   IFS=':'
   for entry in $PATH; do
-    if [[ "$entry" != "$SHELLCHECK_DIR" ]]; then
-      PATH_NO_SHELLCHECK="${PATH_NO_SHELLCHECK:+${PATH_NO_SHELLCHECK}:}${entry}"
+    if [[ -x "$entry/shellcheck" ]]; then
+      find "$entry/" -maxdepth 1 ! -type d ! -name shellcheck -exec sh -c 'd=$1; shift; ln -sf "$@" "$d/"' _ "$MIRROR" {} + 2>/dev/null
+      entry="$MIRROR"
     fi
+    PATH_NO_SHELLCHECK="${PATH_NO_SHELLCHECK:+${PATH_NO_SHELLCHECK}:}${entry}"
   done
   IFS="$OLD_IFS"
   B22_OUT="$(PATH="$PATH_NO_SHELLCHECK" /bin/bash "$SCAN" --include-tests "$FIX/patterns/sh03-unquoted.sh" 2>&1)"
   assert_contains "$B22_OUT" "No findings" "hidden shellcheck path produces no SH-03 finding"
+  rm -rf "$MIRROR"
 else
   assert_true "shellcheck already absent" 0
 fi
@@ -319,7 +324,11 @@ rm -rf "$B28_DIR"
 
 print_test_header "B29 — entropy reuse catches secret-like assignment without analyzers"
 B29_OUT="$(PATH="/usr/bin:/bin:/usr/sbin:/sbin" bash "$SCAN" --include-tests "${PROJECT_ROOT}/tests/fixtures/review-scan/patterns/sc01-entropy.ts" 2>&1)" || true
-assert_contains "$B29_OUT" "SC-01" "entropy-backed SC-01 finding emitted"
+if PATH="/usr/bin:/bin:/usr/sbin:/sbin" command -v python3 >/dev/null 2>&1; then
+  assert_contains "$B29_OUT" "SC-01" "entropy-backed SC-01 finding emitted"
+else
+  assert_contains "$B29_OUT" "python3 required" "missing python3 is reported"  # e.g. Windows
+fi
 B29_HELPER="$(bash "${PROJECT_ROOT}/agent/scripts/acp.entropy-scan.sh" --review-sc01 --threshold 4.2 "${PROJECT_ROOT}/tests/fixtures/review-scan/patterns/sc01-entropy.ts" 2>&1)"
 assert_contains "$B29_HELPER" "high-entropy secret-like assignment" "shared entropy helper emits SC-01 machine output"
 
@@ -444,10 +453,10 @@ try { other(); } catch (e) {}
 TSEOF
 ( cd "$B36_DIR" && bash "$SCAN" --write-baseline bl.json . >/dev/null 2>&1 ) || true
 B36_LINES="$(python3 -c "
-import json
-d = json.load(open('${B36_DIR}/bl.json'))
+import json, sys
+d = json.load(sys.stdin)
 print(','.join(str(e.get('line')) for e in d['entries'] if e.get('rule') == 'EH-02'))
-" 2>/dev/null || echo ERROR)"
+" < "${B36_DIR}/bl.json" 2>/dev/null || echo ERROR)"
 assert_equals "3" "$B36_LINES" "baseline records only the un-suppressed EH-02 (line 3, not line 2)"
 rm -rf "$B36_DIR"
 

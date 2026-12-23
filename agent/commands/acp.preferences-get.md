@@ -11,7 +11,7 @@
 **Purpose**: Resolve and display preferences for a given namespace  
 **Category**: Utility  
 **Frequency**: As Needed  
-**Scripts**: acp.preferences.sh  
+**Scripts**: acp.preferences.sh, acp.common.sh, acp.yaml-parser.sh, acp.pref-resolve.py  
 
 ---
 

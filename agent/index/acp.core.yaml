@@ -112,7 +112,7 @@ acp:
         entity documents. Called by create commands, not directly by users.
       rationale: |
         Ensures design rationale is preserved in entities. Agents must
-        understand conflict resolution and Key Design Decisions format.
+        understand conflict resolution and Key Design Requirements format.
       applies: acp.command-create, acp.design-create, acp.task-create, acp.pattern-create
 
     - path: agent/commands/acp.design-reference.md
@@ -136,6 +136,15 @@ acp:
         All version-bumping commits must follow this workflow. Defines
         semver decision tree and CHANGELOG.md entry format.
       applies: acp.proceed, git.commit
+
+    - path: agent/commands/acp.help.md
+      weight: 0.7
+      kind: command
+      description: |
+        Command catalog by category, with single-command lookup.
+      rationale: |
+        Entry point for discovering the other commands.
+      applies: acp.help, acp.init
 
     - path: agent/commands/acp.handoff.md
       weight: 0.5

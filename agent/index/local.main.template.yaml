@@ -7,9 +7,9 @@
 #   - qualifier: "main" is the default, can use others for categorization
 #
 # Schema:
-#   path        (string, required)  - Explicit file path, no globs
+#   path        (string, required)  - Explicit file path, no globs (null for note/directive)
 #   weight      (float, required)   - 0.0 to 1.0 importance (1.0 = always read)
-#   kind        (enum, required)    - pattern, command, design, requirements
+#   kind        (enum, required)    - pattern, command, design, note, directive
 #   description (string, required)  - What the file contains and why it matters
 #   rationale   (string, required)  - Why this file is in the index
 #   applies     (string, required)  - Comma-separated fully qualified command names
@@ -27,7 +27,7 @@ local:
   index:
     - path: agent/design/requirements.md
       weight: 1.0
-      kind: requirements
+      kind: design
       description: |
         Core project requirements defining goals, constraints,
         and success criteria for the application.
@@ -35,3 +35,20 @@ local:
         Must be read before any design or task creation to ensure
         alignment with project goals.
       applies: acp.init, acp.design-create, acp.task-create, acp.plan, acp.proceed
+
+    # Inline entries need no file: the description is the content.
+    # A note is background to know; a directive is an instruction to follow.
+    # - path: null
+    #   weight: 0.6
+    #   kind: note
+    #   description: |
+    #     Staging data is reset every Monday.
+    #   rationale: Avoids debugging expected data loss.
+    #   applies: acp.proceed
+    # - path: null
+    #   weight: 0.8
+    #   kind: directive
+    #   description: |
+    #     Never edit generated files under dist/.
+    #   rationale: Manual edits are overwritten by the build.
+    #   applies: acp.proceed

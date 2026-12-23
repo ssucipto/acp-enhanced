@@ -110,6 +110,7 @@ source_yaml_parser() {
 # Usage: init_manifest
 init_manifest() {
     if [ ! -f "agent/manifest.yaml" ]; then
+        mkdir -p agent
         cat > agent/manifest.yaml << 'EOF'
 # ACP Package Manifest
 # Tracks installed packages and their versions
@@ -187,6 +188,20 @@ package_exists() {
 # Returns: Path to global manifest
 get_global_manifest_path() {
     echo "$HOME/.acp/agent/manifest.yaml"
+}
+
+# Global manifest path, migrating the legacy ~/.acp/manifest.yaml once.
+# Usage: manifest_path=$(acp_resolve_global_manifest)
+acp_resolve_global_manifest() {
+    local current legacy
+    current="$(get_global_manifest_path)"
+    legacy="$HOME/.acp/manifest.yaml"
+    if [ ! -f "$current" ] && [ -f "$legacy" ]; then
+        mkdir -p "$(dirname "$current")"
+        cp "$legacy" "$current"
+        echo "Note: migrated ${legacy} to ${current}" >&2
+    fi
+    echo "$current"
 }
 
 # Check if global manifest exists
@@ -628,7 +643,7 @@ add_file_to_manifest() {
     # Check if experimental (if package.yaml provided)
     local is_experimental=""
     if [ -n "$package_yaml_path" ] && [ -f "$package_yaml_path" ]; then
-        is_experimental=$(grep -A 1000 "^  ${file_type}:" "$package_yaml_path" 2>/dev/null | grep -A 2 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1)
+        is_experimental=$(grep -A 1000 "^  ${file_type}:" "$package_yaml_path" 2>/dev/null | grep -A 2 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1 || true)
     fi
     
     # Source YAML parser
@@ -701,6 +716,31 @@ compare_versions() {
     fi
 }
 
+# Print the first X.Y.Z on stdin that follows the given prefix pattern.
+_acp_semver_after() {
+    sed -nE "s/^$1([0-9]+\.[0-9]+\.[0-9]+).*/\1/p" | head -n1
+}
+
+# Installed ACP version: manifest.yaml, then AGENTS.md, then legacy AGENT.md.
+# Prints nothing when none of them has one. Usage: acp_local_version [project_dir]
+acp_local_version() {
+    local dir="${1:-.}" version=""
+    if [ -f "$dir/agent/manifest.yaml" ]; then
+        version="$(awk '
+            /^  acp-core:/ { on = 1; next }
+            on && /^ ? ?[^ ]/ { exit }
+            on && $1 == "package_version:" { print $2; exit }
+        ' "$dir/agent/manifest.yaml" | tr -d "\"'\r" | _acp_semver_after '')"
+    fi
+    if [ -z "$version" ] && [ -f "$dir/AGENTS.md" ]; then
+        version="$(_acp_semver_after '> v' < "$dir/AGENTS.md")"
+    fi
+    if [ -z "$version" ] && [ -f "$dir/AGENT.md" ]; then
+        version="$(_acp_semver_after '\*\*Version\*\*: *' < "$dir/AGENT.md")"
+    fi
+    printf '%s' "$version"
+}
+
 # Check if file was modified locally
 # Usage: is_file_modified "package_name" "file_type" "filename"
 # Returns: 0 if modified, 1 if not modified
@@ -740,6 +780,7 @@ is_file_modified() {
     local file_dir="$file_type"
     case "$file_type" in
         indices) file_dir="index" ;;
+        designs) file_dir="design" ;;
     esac
     local current_checksum
     current_checksum=$(calculate_checksum "agent/${file_dir}/${file_name}")
@@ -1036,7 +1077,7 @@ check_pip_dependency() {
     # Check pyproject.toml
     if [ -f "pyproject.toml" ]; then
         local version
-        version=$(grep "${dep_name}" pyproject.toml 2>/dev/null | grep -oP '\d+\.\d+\.\d+' | head -n1)
+        version=$(grep "${dep_name}" pyproject.toml 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)
         if [ -n "$version" ]; then
             echo "$version"
             return 0
@@ -1060,7 +1101,7 @@ check_cargo_dependency() {
     fi
     
     local version
-    version=$(grep "^${dep_name}" Cargo.toml 2>/dev/null | grep -oP '\d+\.\d+\.\d+' | head -n1)
+    version=$(grep "^${dep_name}" Cargo.toml 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)
     
     if [ -n "$version" ]; then
         echo "$version"
@@ -1084,7 +1125,7 @@ check_go_dependency() {
     fi
     
     local version
-    version=$(grep "${dep_name}" go.mod 2>/dev/null | grep -oP 'v\d+\.\d+\.\d+' | sed 's/^v//' | head -n1)
+    version=$(grep "${dep_name}" go.mod 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//' | head -n1 || true)
     
     if [ -n "$version" ]; then
         echo "$version"
@@ -1119,7 +1160,7 @@ validate_project_dependencies() {
     
     # Check if requires section exists
     local has_requires
-    has_requires=$(grep -c "^requires:" "$package_yaml" 2>/dev/null || echo "0")
+    has_requires=$(grep -c "^requires:" "$package_yaml" 2>/dev/null || true)
     
     if [ "$has_requires" -eq 0 ]; then
         success "No project dependencies required"
@@ -1128,7 +1169,7 @@ validate_project_dependencies() {
     
     # Check if package manager section exists
     local has_pm_section
-    has_pm_section=$(grep -c "^  ${package_manager}:" "$package_yaml" 2>/dev/null || echo "0")
+    has_pm_section=$(grep -c "^  ${package_manager}:" "$package_yaml" 2>/dev/null || true)
     
     if [ "$has_pm_section" -eq 0 ]; then
         success "No ${package_manager} dependencies required"
@@ -1473,6 +1514,7 @@ display_available_commands() {
     echo "${BLUE}ACP Core Commands:${NC}"
     echo ""
     echo "  ${GREEN}/acp-init${NC}                          - Initialize agent context (start here!)"
+    echo "  ${GREEN}/acp-help${NC}                          - Full command catalog (${GREEN}/acp-help <name>${NC} for one)"
     echo "  ${GREEN}/acp-plan${NC}                          - Plan next task or feature"
     echo "  ${GREEN}/acp-proceed${NC}                       - Continue with next task"
     echo "  ${GREEN}/acp-resume${NC}                        - Resume from last session"
@@ -1549,8 +1591,31 @@ display_available_commands() {
     echo ""
     echo "${BLUE}Git Commands:${NC}"
     echo ""
-    echo "  ${GREEN}@git.init${NC}                          - Initialize git repository with smart .gitignore"
-    echo "  ${GREEN}@git.commit${NC}                        - Intelligent version-aware git commit"
+    echo "  ${GREEN}/git-init${NC}                          - Initialize git repository with smart .gitignore"
+    echo "  ${GREEN}/git-commit${NC}                        - Intelligent version-aware git commit"
+    echo ""
+    echo "${BLUE}Governance, Routing, Memory & Other Commands:${NC}"
+    echo ""
+    echo "  ${GREEN}/acp-carryover-query${NC}"
+    echo "  ${GREEN}/acp-commit${NC}"
+    echo "  ${GREEN}/acp-cost-report${NC}"
+    echo "  ${GREEN}/acp-decide${NC}"
+    echo "  ${GREEN}/acp-design-spec${NC}"
+    echo "  ${GREEN}/acp-dispatch${NC}"
+    echo "  ${GREEN}/acp-feedback${NC}"
+    echo "  ${GREEN}/acp-install${NC}"
+    echo "  ${GREEN}/acp-integrity${NC}"
+    echo "  ${GREEN}/acp-memory-sync${NC}"
+    echo "  ${GREEN}/acp-pattern-sync${NC}"
+    echo "  ${GREEN}/acp-receive${NC}"
+    echo "  ${GREEN}/acp-review${NC}"
+    echo "  ${GREEN}/acp-route${NC}"
+    echo "  ${GREEN}/acp-rule-file-audit${NC}"
+    echo "  ${GREEN}/acp-session-sync${NC}"
+    echo "  ${GREEN}/acp-stakeholder-report${NC}"
+    echo "  ${GREEN}/acp-task${NC}"
+    echo "  ${GREEN}/acp-visualize${NC}"
+    echo "  ${GREEN}/acp-wiki-update${NC}"
 }
 
 # ============================================================================
@@ -1840,6 +1905,37 @@ get_current_project_path() {
 # Callers must export TEMP_DIR (upstream clone root) or set ACP_UPSTREAM_ROOT.
 # Control flags (export before copy): ACP_DIFF_ONLY, ACP_FORCE, ACP_PRESERVE_PROJECT_CORE, ACP_YES
 
+acp_scaffold_flag_is() {
+    local manifest="$1" key="$2" value="$3"
+    [ -f "$manifest" ] && grep -qE "^[[:space:]]*${key}:[[:space:]]*${value}([[:space:]]|#|$)" "$manifest"
+}
+
+# Regenerate the IDE wrapper surfaces a project has enabled, from its command docs.
+# Usage: acp_sync_enabled_wrappers <target_dir> [force_prompts] [force_opencode]
+acp_sync_enabled_wrappers() {
+    local target="$1" force_prompts="${2:-false}" force_opencode="${3:-false}"
+    local manifest="$1/agent/manifest.yaml"
+    local surfaces="cursor-commands claude-commands" surface script
+
+    if [ "$force_opencode" = true ] || [ -d "$target/.opencode/commands" ] \
+        || ! acp_scaffold_flag_is "$manifest" generate_opencode false; then
+        surfaces="$surfaces opencode-commands"
+    fi
+    if [ "$force_prompts" = true ] || [ -d "$target/.github/prompts" ] \
+        || acp_scaffold_flag_is "$manifest" generate_prompts true; then
+        surfaces="$surfaces github-prompts"
+    fi
+
+    for surface in $surfaces; do
+        script="$target/agent/scripts/acp.${surface}-sync.sh"
+        if [ ! -f "$script" ]; then
+            echo "Warning: ${script} missing; wrapper surface not generated" >&2
+            continue
+        fi
+        bash "$script" || echo "Warning: ${surface} sync failed" >&2
+    done
+}
+
 acp_upstream_root() {
     echo "${TEMP_DIR:-${ACP_UPSTREAM_ROOT:-}}"
 }
@@ -1966,6 +2062,194 @@ acp_copy_framework_file() {
     esac
 }
 
+# True when target_dir is a checkout of ACP Enhanced itself. identity.yml is not
+# evidence: older installers copied the self-repo identity into consumer projects.
+# Set ACP_SELF_REPO=true|false to override (CI, tests).
+acp_is_self_repo() {
+    local origin
+    case "${ACP_SELF_REPO:-}" in
+        true) return 0 ;;
+        false) return 1 ;;
+    esac
+    origin="$(git -C "${1:-.}" remote get-url origin 2>/dev/null || true)"
+    printf '%s\n' "${origin%/}" | grep -qE '[:/]ssucipto/acp-enhanced(\.git)?$'
+}
+
+# Files that only make sense inside the ACP Enhanced repo; never ship them.
+acp_is_self_repo_artifact() {
+    case "$(basename "$1")" in
+        acp.m94-purge-paths.sh|acp.m95-name-scan.sh|acp.private-pack.sh) return 0 ;;
+        m95-name-deny.b64|command-e2e-coverage.yaml) return 0 ;;
+    esac
+    return 1
+}
+
+# Print the "## Who You Are" section of an AGENTS.md, without its closing rule.
+_acp_who_section() {
+    awk '
+        { sub(/\r$/, "") }
+        /^## Who You Are/ && !n { on = 1 }
+        on && /^## Context Loading Protocol/ { found = 1; on = 0 }
+        on { buf[++n] = $0; if ($0 == "---") { last = n; if (!first) first = n } }
+        END {
+            stop = found ? last : first
+            end = stop ? stop - 1 : n
+            while (end > 0 && buf[end] ~ /^[[:space:]]*$/) end--
+            for (i = 1; i <= end; i++) print buf[i]
+        }
+    ' "$1"
+}
+
+# Keep a copy of an instruction file that ACP did not write before replacing it.
+_acp_backup_foreign_doc() {
+    [ -f "$1" ] || return 0
+    if ! grep -q '^## Context Loading Protocol' "$1" && [ ! -e "$1.pre-acp.bak" ]; then
+        cp "$1" "$1.pre-acp.bak"
+        echo "  ⚠ $(basename "$1") was not an ACP file; your original is saved as $1.pre-acp.bak"
+    fi
+}
+
+# Refresh AGENTS.md from upstream but keep the project's own "Who You Are".
+# CLAUDE.md and copilot-instructions.md become identical copies: only where they
+# exist, or always when create_mirrors is true (install).
+# Usage: acp_sync_consumer_agents_md <upstream_dir> <target_dir> [create_mirrors]
+acp_sync_consumer_agents_md() {
+    local src="$1/AGENTS.md" target="$2" create_mirrors="${3:-false}"
+    local dest="$2/AGENTS.md" who="" new mirror
+
+    if ! grep -q '^## Who You Are' "$src" 2>/dev/null || ! grep -q '^## Context Loading Protocol' "$src"; then
+        echo "Warning: ${src} is missing or not an ACP protocol file; AGENTS.md left unchanged" >&2
+        return 0
+    fi
+    if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+        echo "  ↻ would update (tier C): AGENTS.md (your 'Who You Are' section is kept)"
+        return 0
+    fi
+
+    new="$(mktemp)"
+    if acp_is_self_repo "$target"; then
+        cp "$src" "$new"
+    else
+        [ ! -f "$dest" ] || who="$(_acp_who_section "$dest")"
+        case "$who" in
+            ""|*"This project is the ACP protocol itself"*)
+                [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project. If an older update replaced yours, recover it from git (git log -p AGENTS.md)."
+                who="## Who You Are
+
+You are an AI coding assistant working on this project under the
+Agent Context Protocol (ACP) Enhanced framework. You have structured
+access to persistent project memory, a task routing system, and a
+self-improving correction layer.
+
+<!-- TODO: Add 2-3 sentences here describing what this project is -->"
+                ;;
+        esac
+        {
+            awk '/^## Who You Are/ { exit } { print }' "$src"
+            printf '%s\n\n---\n\n' "$who"
+            awk '/^## Context Loading Protocol/ { on = 1 } on' "$src"
+        } > "$new"
+    fi
+
+    _acp_backup_foreign_doc "$dest"
+    cat "$new" > "$dest"
+    rm -f "$new"
+    for mirror in CLAUDE.md .github/copilot-instructions.md; do
+        [ "$create_mirrors" = true ] || [ -f "$target/$mirror" ] || continue
+        mkdir -p "$(dirname "$target/$mirror")"
+        _acp_backup_foreign_doc "$target/$mirror"
+        cp "$dest" "$target/$mirror"
+    done
+    echo "  ↻ updated: AGENTS.md (project 'Who You Are' section kept)"
+}
+
+# identity.yml without the parts that differ between ACP releases.
+_acp_identity_fingerprint() {
+    tr -d '\r' < "$1" | grep -vE '^version:|^team_members:|^ *#|^ *$|^  - [^ ]+@[^ ]+$' || true
+}
+
+# Create agent/core files a consumer owns from the neutral *.template.yml, and
+# replace an untouched copy of ACP Enhanced's own identity. Run from the project root.
+acp_sync_consumer_core() {
+    local root rel tmpl identity="agent/core/identity.yml"
+    root="$(acp_upstream_root)"
+    if acp_is_self_repo .; then
+        acp_copy_framework_file "$identity" B
+        acp_copy_framework_file agent/core/network_whitelist.yml B
+        return 0
+    fi
+
+    if [ -f "$identity" ] && grep -qE '^repo:.*ssucipto/acp-enhanced' "$identity"; then
+        if [ -f "$root/$identity" ] && [ -f "$root/agent/core/identity.template.yml" ] \
+            && [ "$(_acp_identity_fingerprint "$identity")" = "$(_acp_identity_fingerprint "$root/$identity")" ]; then
+            if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+                echo "  ↻ would replace: ${identity} (it describes ACP Enhanced, not this project)"
+            else
+                cp "$root/agent/core/identity.template.yml" "$identity"
+                echo "  ↻ replaced: ${identity} described ACP Enhanced, not this project — fill in your details"
+            fi
+        else
+            echo "Warning: ${identity} still contains ACP Enhanced's own details. Please correct:" >&2
+            grep -nE '^repo:.*ssucipto/acp-enhanced|^project:[[:space:]]*agent-context-protocol|^team_members:|^  - [^ ]+@[^ ]+' "$identity" >&2 || true
+        fi
+    fi
+
+    for rel in "$identity" agent/core/network_whitelist.yml; do
+        tmpl="${rel%.yml}.template.yml"
+        if [ -f "$rel" ]; then
+            echo "  ⊘ preserved: ${rel}"
+        elif [ ! -f "$root/$tmpl" ]; then
+            echo "Warning: upstream has no ${tmpl}; ${rel} not created" >&2
+        elif [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+            echo "  + would create: ${rel}"
+        else
+            mkdir -p agent/core
+            cp "$root/$tmpl" "$rel"
+            echo "  + created: ${rel} (from template)"
+        fi
+    done
+}
+
+# Copy every upstream script, except self-repo tools for a consumer.
+acp_copy_all_scripts() {
+    local target="$1" f self=false
+    if acp_is_self_repo "$target"; then self=true; fi
+    for f in "$(acp_upstream_root)"/agent/scripts/*.{sh,py,ps1}; do
+        [ -f "$f" ] || continue
+        if [ "$self" = false ] && acp_is_self_repo_artifact "$f"; then continue; fi
+        cp "$f" "$target/agent/scripts/"
+    done
+}
+
+# Every framework file shared by install and update, apart from commands, scripts,
+# skills, routing, core and AGENTS.md. Run from the project root.
+acp_sync_framework_assets() {
+    local root f rel tier self=false
+    root="$(acp_upstream_root)"
+    if acp_is_self_repo .; then self=true; fi
+
+    for f in "$root"/agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md \
+        "$root"/agent/{progress,manifest,package,driver}.template.yaml \
+        "$root"/agent/core/*.template.yml "$root"/agent/upstream-delta.template.yml \
+        "$root"/agent/index/acp.core.yaml "$root"/agent/index/*.template.yaml \
+        "$root"/agent/preferences/acp.{batch-planning,interactive-planning,rapid-prototyping}.yaml \
+        "$root"/agent/schemas/* "$root"/agent/configurables/*.y*ml "$root"/agent/wiki/*; do
+        [ -f "$f" ] || continue
+        rel="${f#"$root"/}"
+        if [ "$self" = false ] && acp_is_self_repo_artifact "$rel"; then continue; fi
+        tier=C
+        case "$rel" in
+            agent/wiki/local.*) continue ;;
+            agent/wiki/integrity-rules.md|agent/wiki/exec-host.md|agent/wiki/cross-agent-handoff.md) ;;
+            agent/wiki/coderabbit-local-thorough-review.md) ;;
+            agent/wiki/*) tier=B ;;
+            agent/configurables/acp.configurables.yaml) ;;
+            agent/configurables/*) tier=B ;;  # ci/pr/smoke settings are edited per project
+        esac
+        acp_copy_framework_file "$rel" "$tier"
+    done
+}
+
 # Portable basename list (no xargs — Windows Git Bash safe)
 acp_list_basenames() {
     local dir="$1"
@@ -2004,8 +2288,14 @@ EOF
     fi
 
     if grep -q '^  acp-core:' "$manifest" 2>/dev/null; then
-        awk -v ver="$version" -v dt="$update_date" '
-            /^  acp-core:/ { in_core=1 }
+        local has_source=0
+        awk '/^  acp-core:/ { on = 1; next } on && /^ ? ?[^ ]/ { exit } on && /^    source:/ { found = 1 } END { exit !found }' \
+            "$manifest" && has_source=1
+        awk -v ver="$version" -v dt="$update_date" -v src="$source_url" -v has_source="$has_source" '
+            /^packages:[[:space:]]*\{\}/ { print "packages:"; next }  # repair older installs
+            /^  acp-core:/ { in_core=1; print; if (!has_source) print "    source: " src; next }
+            in_core && /^ ? ?[^ ]/ { in_core=0 }  # next package or top-level key
+            in_core && /^    source:/ { print "    source: " src; next }
             in_core && /^    package_version:/ { sub(/package_version: .*/, "package_version: " ver) }
             in_core && /^    updated_at:/ { sub(/updated_at: .*/, "updated_at: " dt); in_core=0 }
             { print }
@@ -2013,7 +2303,7 @@ EOF
     else
         awk -v ver="$version" -v dt="$update_date" -v src="$source_url" '
             /^packages:/ && !inserted {
-                print
+                print "packages:"  # drop the "{}" of an empty manifest
                 print "  acp-core:"
                 print "    source: " src
                 print "    package_version: " ver
@@ -2080,4 +2370,31 @@ ${des_block}
 manifest_version: 1.0.0
 last_updated: ${install_date}
 EOF
+}
+
+# acp_in_list <item> [list...]
+# Exact membership test. Safe for empty arrays on Bash 3.2 when called with
+# ${arr[@]+"${arr[@]}"}, and has no pipe for pipefail to misreport.
+acp_in_list() {
+    local item="$1" entry
+    shift
+    for entry in "$@"; do
+        [ "$entry" != "$item" ] || return 0
+    done
+    return 1
+}
+
+# acp_retire_legacy_agent_dir <project_dir>
+# Drop .agent/ after migration, or keep it renamed when files remain that were
+# not migrated (unknown files, or ones agent/ already has).
+acp_retire_legacy_agent_dir() {
+    local old="$1/.agent" kept="$1/.agent.pre-acp.bak" n=1
+    if [ -z "$(find "$old" ! -type d 2>/dev/null)" ]; then
+        rm -rf "$old"
+        echo "✓ Legacy .agent/ merged and removed"
+        return 0
+    fi
+    while [ -e "$kept" ]; do n=$((n + 1)); kept="$1/.agent.pre-acp.bak$n"; done
+    mv "$old" "$kept"
+    echo "⚠ Legacy .agent/ had files that were not migrated; they are kept in $(basename "$kept")/"
 }
