@@ -64,6 +64,15 @@ else
   assert_true "spec.template.md not ignored" 0
 fi
 
+print_test_header "M96 — project preferences ignored, shipped presets not"
+git check-ignore -q --no-index agent/preferences/acp.default.yaml
+assert_true "preferences/acp.default.yaml matches the ignore rules" $?
+if git check-ignore -q --no-index agent/preferences/acp.batch-planning.yaml; then
+  assert_true "shipped preset must NOT be ignored" 1
+else
+  assert_true "shipped preset not ignored" 0
+fi
+
 print_test_header "S3 — F-137-03 local-dummy.md must NOT be treated as proof"
 touch agent/design/local-dummy.md
 if git check-ignore -q agent/design/local-dummy.md; then

@@ -1,0 +1,13 @@
+# ACP preset: batch-planning
+# Contextual drafts, auto-confirm, quiet output
+# Use: /acp-plan --preset batch-planning
+
+acp:
+  plan:
+    draft:
+      create_mode: contextual
+    batch:
+      auto_confirm: true
+  output:
+    verbosity:
+      level: quiet

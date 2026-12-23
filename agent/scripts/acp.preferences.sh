@@ -217,6 +217,17 @@ get_preference_source() {
 
   local project_file
   project_file="$(_pref_project_file "$namespace")"
+
+  if _pref_fast_path_available; then
+    local fast_source
+    if fast_source="$(python3 "${SCRIPT_DIR}/acp.pref-resolve.py" --source "$namespace" "$pref_path" \
+      "$project_file" "$(_pref_workspace_file "$namespace")" \
+      "$(_pref_user_file "$namespace")" "$(_pref_configurables_file "$namespace")" 2>/dev/null)"; then
+      echo "$fast_source"
+      return 0
+    fi
+  fi
+
   if [[ -f "$project_file" ]]; then
     value="$(yaml_get "$project_file" "${namespace}.${pref_path}" 2>/dev/null || true)"
     [[ -z "$value" ]] && value="$(_flat_dot_get "$project_file" "$pref_path")"
@@ -255,10 +266,11 @@ get_preference_source() {
 # Generate complete, precedence-resolved preference set for a namespace
 # Reads configurables as the authoritative list of known preference paths,
 # resolves each one, and emits all in the requested format.
-# Usage: generate_preferences <namespace> [yaml|json]
+# Usage: generate_preferences <namespace> [yaml|json] [preset-file]
 generate_preferences() {
   local namespace="$1"
   local format="${2:-yaml}"
+  local preset_file="${3:-}"
 
   local configurables_file
   configurables_file="$(_pref_configurables_file "$namespace")"
@@ -268,54 +280,64 @@ generate_preferences() {
     return 1
   fi
 
-  # Collect all preference paths from configurables using _index array
-  local count
-  count="$(yaml_get_array "$configurables_file" "${namespace}._index" 2>/dev/null || echo 0)"
-
-  if [[ "$count" -eq 0 ]]; then
-    # No _index array — emit empty namespace block
-    if [[ "$format" == "yaml" ]]; then
-      echo "${namespace}: {}"
-    else
-      echo "{\"${namespace}\": {}}"
-    fi
-    return 0
-  fi
-
-  # Build output
-  if [[ "$format" == "yaml" ]]; then
-    echo "${namespace}:"
-    local i=0
-    while [[ "$i" -lt "$count" ]]; do
-      local pref_id
-      pref_id="$(yaml_get "$configurables_file" "${namespace}._index[${i}]" 2>/dev/null || true)"
-      [[ -z "$pref_id" ]] && { i=$((i + 1)); continue; }
-      local val
-      val="$(get_preference "$namespace" "$pref_id" 2>/dev/null || echo "")"
-      echo "  ${pref_id}: '${val}'"
-      i=$((i + 1))
-    done
-  elif [[ "$format" == "json" ]]; then
-    echo "{"
-    echo "  \"${namespace}\": {"
-    local first=true i=0
-    while [[ "$i" -lt "$count" ]]; do
-      local pref_id
-      pref_id="$(yaml_get "$configurables_file" "${namespace}._index[${i}]" 2>/dev/null || true)"
-      [[ -z "$pref_id" ]] && { i=$((i + 1)); continue; }
-      local val
-      val="$(get_preference "$namespace" "$pref_id" 2>/dev/null || echo "")"
-      [[ "$first" == "true" ]] && first=false || echo ","
-      printf '    "%s": "%s"' "$pref_id" "$val"
-      i=$((i + 1))
-    done
-    echo ""
-    echo "  }"
-    echo "}"
-  else
+  if [[ "$format" != "yaml" && "$format" != "json" ]]; then
     echo "Error: Unknown format '${format}'. Use 'yaml' or 'json'." >&2
     return 1
   fi
+
+  # Fast path: one process parses each file once and emits everything.
+  if _pref_fast_path_available; then
+    python3 "${SCRIPT_DIR}/acp.pref-resolve.py" --generate "$format" "$namespace" \
+      "$(_pref_project_file "$namespace")" "$(_pref_workspace_file "$namespace")" \
+      "$(_pref_user_file "$namespace")" "$configurables_file" ${preset_file:+"$preset_file"}
+    return
+  fi
+  _announce_pref_fast_path_skipped
+
+  # Parse the configurables once; yaml_query reads that AST for every index entry.
+  local count
+  count="$(yaml_get_array "$configurables_file" "${namespace}._index" 2>/dev/null || echo 0)"
+  if [[ "$count" -eq 0 ]]; then
+    if [[ "$format" == "yaml" ]]; then echo "${namespace}: {}"; else echo "{\"${namespace}\": {}}"; fi
+    return 0
+  fi
+
+  local pref_ids=() pref_id i=0
+  yaml_parse "$configurables_file" || return 1
+  while [[ "$i" -lt "$count" ]]; do
+    pref_id="$(yaml_query ".${namespace}._index[${i}]" 2>/dev/null || true)"
+    [[ -z "$pref_id" ]] || pref_ids+=("$pref_id")
+    i=$((i + 1))
+  done
+
+  if [[ "$format" == "yaml" ]]; then
+    echo "${namespace}:"
+  else
+    printf '{\n  "%s": {\n' "$namespace"
+  fi
+
+  local val first=true
+  for pref_id in ${pref_ids[@]+"${pref_ids[@]}"}; do
+    val=""
+    if [[ -n "$preset_file" ]]; then
+      val="$(yaml_get "$preset_file" "${namespace}.${pref_id}" 2>/dev/null || true)"
+      [[ -n "$val" ]] || val="$(_flat_dot_get "$preset_file" "$pref_id")"
+    fi
+    [[ -n "$val" ]] || val="$(get_preference "$namespace" "$pref_id" 2>/dev/null || echo "")"
+    # Quoted YAML scalars arrive with their quotes (`''` means empty).
+    case "$val" in
+      \'*\') val="${val#\'}"; val="${val%\'}" ;;
+      \"*\") val="${val#\"}"; val="${val%\"}" ;;
+    esac
+    if [[ "$format" == "yaml" ]]; then
+      echo "  ${pref_id}: '${val}'"
+    else
+      [[ "$first" == "true" ]] && first=false || printf ',\n'
+      printf '    "%s": "%s"' "$pref_id" "$val"
+    fi
+  done
+
+  [[ "$format" == "yaml" ]] || printf '\n  }\n}\n'
 }
 
 # ── Management functions ──────────────────────────────────────────────────────
@@ -457,6 +479,7 @@ validate_preference() {
 # Returns the path if found, empty string otherwise
 _pref_preset_file() {
   local namespace="$1" preset_name="$2"
+  preset_name="${preset_name#"${namespace}."}"  # accept "acp.batch-planning" too
   local project_file="./agent/preferences/${namespace}.${preset_name}.yaml"
   local user_file="${HOME}/.acp/agent/preferences/${namespace}.${preset_name}.yaml"
   if [ -f "$project_file" ]; then
@@ -500,6 +523,14 @@ load_preset() {
   fi
   echo "${preset_file}"
   return 0
+}
+
+# Full preference set with a preset applied over the stored levels.
+# Usage: generate_with_preset <namespace> <preset-name> [yaml|json]
+generate_with_preset() {
+  local namespace="$1" preset_name="$2" format="${3:-yaml}" preset_file
+  preset_file="$(load_preset "$namespace" "$preset_name")" || return 1
+  generate_preferences "$namespace" "$format" "$preset_file"
 }
 
 # List available presets for a namespace.
@@ -555,6 +586,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "  $0 validate <namespace> <preference.path> <value>       Validate value against schema"
     echo "  $0 load-preset <namespace> <preset-name>                Print preset file path (or error)"
     echo "  $0 list-presets <namespace>                             List available presets"
+    echo "  $0 generate-with-preset <namespace> <preset> [yaml|json] Full set with a preset applied"
     echo ""
     echo "Examples:"
     echo "  $0 get acp plan.draft.create_mode"
@@ -648,6 +680,15 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
         exit 1
       fi
       load_preset "$2" "$3"
+      ;;
+
+    generate-with-preset)
+      if [[ $# -lt 3 ]]; then
+        echo "Error: 'generate-with-preset' requires <namespace> and <preset-name>" >&2
+        _pref_usage >&2
+        exit 1
+      fi
+      generate_with_preset "$2" "$3" "${4:-yaml}"
       ;;
 
     list-presets)

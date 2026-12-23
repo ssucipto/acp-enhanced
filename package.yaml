@@ -229,7 +229,11 @@ contents:
     
     - name: acp.task-create.md
       description: Create task documents
-      scripts: []
+      scripts:
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.common.sh
+        - acp.yaml-parser.sh
     
     - name: acp.project-create.md
       description: Create new ACP projects
@@ -254,7 +258,11 @@ contents:
     
     - name: acp.proceed.md
       description: Proceed with current task
-      scripts: []
+      scripts:
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.common.sh
+        - acp.yaml-parser.sh
     
     - name: acp.resume.md
       description: Resume work on project
@@ -296,6 +304,8 @@ contents:
         - acp.yaml-validate.sh
         - acp.meta-scan.sh
         - acp.driver-yaml.sh
+        - acp.preferences.sh
+        - acp.pref-resolve.py
         - acp.common.sh
         - acp.yaml-parser.sh
 
