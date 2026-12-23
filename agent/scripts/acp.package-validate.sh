@@ -652,7 +652,7 @@ EOF
     echo "  Installing package from current directory..."
     local current_dir=$(pwd)
     
-    if cd "$test_dir" && "${current_dir}/agent/scripts/acp.package-install.sh" "$current_dir" --yes >/dev/null 2>&1; then
+    if cd "$test_dir" && "${current_dir}/agent/scripts/acp.package-install.sh" --repo "$current_dir" -y >/dev/null 2>&1; then
         pass "Package installed successfully"
         
         # Verify files were copied

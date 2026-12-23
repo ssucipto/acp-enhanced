@@ -25,7 +25,6 @@ fi
 
 # Repository URL
 REPO_URL="https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline"
-AGENT_MD_URL="$REPO_URL/AGENT.md"
 CHANGELOG_URL="$REPO_URL/CHANGELOG.md"
 
 # Silent mode (no output, just exit codes)
@@ -34,52 +33,55 @@ if [ "${1:-}" = "--silent" ] || [ "${1:-}" = "-s" ]; then
     SILENT=true
 fi
 
-# Check if AGENT.md exists
-if [ ! -f "AGENT.md" ]; then
+# Prefer AGENTS.md; fall back to legacy AGENT.md
+if [ -f "AGENTS.md" ]; then
+    ENTRY="AGENTS.md"
+elif [ -f "AGENT.md" ]; then
+    ENTRY="AGENT.md"
+else
     if [ "$SILENT" = false ]; then
-        echo "${RED}Error: AGENT.md not found in current directory${NC}" >&2
-        echo "This script should be run from your project root where AGENT.md is located." >&2
+        echo "${RED}Error: AGENTS.md or AGENT.md not found in current directory${NC}" >&2
+        echo "This script should be run from your project root." >&2
     fi
     exit 2
 fi
 
-# Download latest AGENT.md for comparison
+LATEST="$(mktemp)"
+trap 'rm -f "$LATEST"' EXIT
+
 if [ "$SILENT" = false ]; then
     echo "${BLUE}Checking for updates...${NC}"
 fi
 
-if command -v curl &> /dev/null; then
-    curl -fsSL "$AGENT_MD_URL" -o /tmp/AGENT.md.latest 2>/dev/null
-elif command -v wget &> /dev/null; then
-    wget -q "$AGENT_MD_URL" -O /tmp/AGENT.md.latest 2>/dev/null
-else
-    if [ "$SILENT" = false ]; then
-        echo "${RED}Error: Neither curl nor wget is available${NC}" >&2
+fetch_latest() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$REPO_URL/$ENTRY" -o "$LATEST" 2>/dev/null
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q "$REPO_URL/$ENTRY" -O "$LATEST" 2>/dev/null
+    else
+        return 1
     fi
-    exit 2
-fi
+}
 
-if [ $? -ne 0 ]; then
+if ! fetch_latest; then
     if [ "$SILENT" = false ]; then
-        echo "${RED}Error: Failed to download latest AGENT.md${NC}" >&2
-        echo "Please check your internet connection." >&2
+        echo "${RED}Error: Failed to download latest ${ENTRY}${NC}" >&2
+        echo "Check your internet connection and that curl or wget is installed." >&2
     fi
-    rm -f /tmp/AGENT.md.latest
     exit 2
 fi
 
 # Compare files
-if cmp -s AGENT.md /tmp/AGENT.md.latest; then
+if cmp -s "$ENTRY" "$LATEST"; then
     # Files are identical - no updates
     if [ "$SILENT" = false ]; then
-        echo "${GREEN}✓${NC} Your AGENT.md is up to date!"
+        echo "${GREEN}✓${NC} Your ${ENTRY} is up to date!"
     fi
-    rm -f /tmp/AGENT.md.latest
     exit 0
 else
     # Files differ - updates available
     if [ "$SILENT" = false ]; then
-        echo "${YELLOW}⚠${NC}  Updates are available for AGENT.md"
+        echo "${YELLOW}⚠${NC}  Updates are available for ${ENTRY}"
         echo ""
         
         # Download and display changelog
@@ -94,6 +96,5 @@ else
         echo "To update, run: ./agent/scripts/acp.version-update.sh"
         echo "Or: curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.version-update.sh | bash"
     fi
-    rm -f /tmp/AGENT.md.latest
     exit 1
 fi

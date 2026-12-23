@@ -189,6 +189,20 @@ get_global_manifest_path() {
     echo "$HOME/.acp/agent/manifest.yaml"
 }
 
+# Global manifest path, migrating the legacy ~/.acp/manifest.yaml once.
+# Usage: manifest_path=$(acp_resolve_global_manifest)
+acp_resolve_global_manifest() {
+    local current legacy
+    current="$(get_global_manifest_path)"
+    legacy="$HOME/.acp/manifest.yaml"
+    if [ ! -f "$current" ] && [ -f "$legacy" ]; then
+        mkdir -p "$(dirname "$current")"
+        cp "$legacy" "$current"
+        echo "Note: migrated ${legacy} to ${current}" >&2
+    fi
+    echo "$current"
+}
+
 # Check if global manifest exists
 # Usage: if global_manifest_exists; then ...
 # Returns: 0 if exists, 1 if not

@@ -27,7 +27,7 @@ fi
 
 # Check for -y flag
 AUTO_CONFIRM=false
-if [ "$1" = "-y" ]; then
+if [ "${1:-}" = "-y" ]; then
     AUTO_CONFIRM=true
 fi
 
@@ -36,7 +36,7 @@ echo "======================================"
 echo ""
 
 # Check if agent directory exists
-if [ ! -d "agent" ] && [ ! -f "AGENT.md" ]; then
+if [ ! -d "agent" ] && [ ! -f "AGENTS.md" ] && [ ! -f "AGENT.md" ]; then
     echo "${YELLOW}No ACP files found in current directory${NC}"
     exit 0
 fi
@@ -50,7 +50,8 @@ if [ "$AUTO_CONFIRM" = false ]; then
     echo ""
     echo "${RED}WARNING: This will permanently delete:${NC}"
     echo "  - agent/ directory (all contents)"
-    echo "  - AGENT.md file"
+    echo "  - AGENT.md, and AGENTS.md when ACP generated it (plus identical CLAUDE.md / Copilot copies)"
+    echo "  - acp-* and git-* IDE command wrappers"
     echo ""
     echo "Make sure you have committed any important changes to git."
     echo ""
@@ -66,6 +67,28 @@ fi
 
 echo ""
 echo "Removing ACP files..."
+
+# Wrappers first: names come from the command docs about to be removed.
+for doc in agent/commands/acp.*.md agent/commands/git.*.md; do
+    [ -f "$doc" ] || continue
+    name=$(basename "$doc" .md)
+    name=${name/./-}
+    rm -f ".cursor/commands/${name}.md" ".claude/commands/${name}.md" \
+        ".opencode/commands/${name}.md" ".github/prompts/${name}.prompt.md"
+done
+echo "${GREEN}✓${NC} Removed ACP command wrappers"
+
+# AGENTS.md only when it is ACP's; copies only while identical to it
+if [ -f "AGENTS.md" ] && grep -q '^## Context Loading Protocol' AGENTS.md; then
+    for copy in CLAUDE.md .github/copilot-instructions.md; do
+        if [ -f "$copy" ] && cmp -s AGENTS.md "$copy"; then
+            rm -f "$copy"
+            echo "${GREEN}✓${NC} Removed ${copy}"
+        fi
+    done
+    rm -f AGENTS.md
+    echo "${GREEN}✓${NC} Removed AGENTS.md"
+fi
 
 # Remove agent directory
 if [ -d "agent" ]; then
