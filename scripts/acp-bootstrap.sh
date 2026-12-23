@@ -44,33 +44,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# ── Cleanup Definition (must be before trap) ────────────────────
-_BOOTSTRAP_START_DIR="$(pwd)"
-cleanup_on_failure() {
-    local _rc=$?
-    if [ "$_rc" -ne 0 ] && [ -n "$_BOOTSTRAP_START_DIR" ] && [ "$_BOOTSTRAP_START_DIR" != "/" ]; then
-        echo ""
-        echo "Cleaning up partial installation in $_BOOTSTRAP_START_DIR..."
-        # Only remove files bootstrap itself creates — never touch user data
-        for _f in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
-            [ -f "$_BOOTSTRAP_START_DIR/$_f" ] && rm -f "$_BOOTSTRAP_START_DIR/$_f" 2>/dev/null && echo "  Removed $_f"
-        done
-        # Only remove agent/ if we created it (directory is empty or only has our stubs)
-        if [ -d "$_BOOTSTRAP_START_DIR/agent" ]; then
-            # Check if agent/ only contains bootstrap-created subdirs
-            _user_files=$(find "$_BOOTSTRAP_START_DIR/agent" -maxdepth 2 -type f 2>/dev/null | grep -v "template\|stub\|\.md$\|\.yml$" | head -1 || true)
-            if [ -z "$_user_files" ]; then
-                rm -rf "$_BOOTSTRAP_START_DIR/agent" 2>/dev/null && echo "  Removed agent/"
-            else
-                echo "  ⚠️  agent/ contains user files — skipping removal"
-            fi
-        fi
-        [ -d "$_BOOTSTRAP_START_DIR/.opencode" ] && rm -rf "$_BOOTSTRAP_START_DIR/.opencode" 2>/dev/null && echo "  Removed .opencode/"
-        echo "Cleanup complete."
-    fi
-}
-
-trap 'echo "Bootstrap failed at line $LINENO — check output above for details." >&2; cleanup_on_failure; exit 1' ERR
+# A failed run leaves what it created in place: running bootstrap again completes it.
+trap 'echo "Bootstrap failed at line $LINENO — check output above for details, then run it again to finish." >&2; exit 1' ERR
 
 # ── Pre-flight Safety Checks ───────────────────────────────────
 # curl-pipe-bash mode: stdin is consumed by curl, so interactive prompts don't
@@ -415,8 +390,13 @@ echo -e "${GREEN}✓ Core layer files created${NC}"
 # --- 3b. Skill Files (copy from ACP Enhanced if available) ---
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ACP_SKILLS_SRC="${SCRIPT_DIR}/../agent/skills"
+mkdir -p agent/skills
 if [ -d "${ACP_SKILLS_SRC}" ]; then
-  cp "${ACP_SKILLS_SRC}"/*.md agent/skills/
+  for _skill in "${ACP_SKILLS_SRC}"/*.md; do
+    # Never replace a project's own local.* skills
+    case "$(basename "$_skill")" in local.*) continue ;; esac
+    cp "$_skill" agent/skills/
+  done
   echo -e "${GREEN}✓ Skill files copied from ACP Enhanced (agent/skills/)${NC}"
 else
   # Fallback: create a minimal stub so AGENTS.md Step 3 doesn't fail silently
@@ -701,637 +681,15 @@ MD
 
 echo -e "${GREEN}✓ Routing layer created${NC}"
 
-# --- 6. Prompt Files ---
+# --- 6. IDE wrapper directories ---
+# The installer generates the wrappers from agent/commands/. The directories are
+# created here so they exist even when step 7 cannot download (BUG-045-02).
+echo -e "${YELLOW}[6/8] Creating IDE wrapper directories...${NC}"
 if [ "$GENERATE_PROMPTS" = "true" ]; then
-echo -e "${YELLOW}[6/8] Creating Copilot prompt files (opt-in)...${NC}"
-
-cat > .github/prompts/acp-route.prompt.md << 'MD'
----
-mode: agent
-description: Classify and route a task to the cheapest appropriate executor
----
-
-Given the task description: ${input}
-
-1. Read `agent/routing/taxonomy.yml` and `agent/routing/rules.md`
-2. Match to the closest task_type
-3. If uncertain, read `agent/routing/rules.md` ambiguity resolution section
-4. Get next task ID from the highest existing ID in `agent/routing/tasks/`
-5. Create `agent/routing/tasks/task-[ID].md` with complete YAML frontmatter
-6. Append a pending row to `agent/routing/ledger.md`
-7. Output: "Task [ID] created | executor: [X] | est. [N] tokens | [file path]"
-MD
-
-cat > .github/prompts/acp-commit.prompt.md << 'MD'
----
-mode: agent
-description: End-of-session memory commit — run before closing VS Code
----
-
-Perform ACP session commit:
-
-1. Ask: "Which task IDs were completed this session?" if not obvious from context
-2. Write YAML session entry to `agent/memory/sessions.md`:
-   - date, executor, tasks completed, done items (kebab-case), deferred items,
-     key_fact (most important thing learned today, if any)
-3. Check: did this session produce a reusable code pattern?
-   If yes → append to `agent/memory/patterns.md` with date and code_ref
-4. Check: was an architectural decision made?
-   If yes → prompt "Create ADR for [decision]? (y/n)"
-5. Count entries in sessions.md. If > 15 → compact oldest 10 entries:
-   a. Extract key_facts → check if any belong in patterns.md or decisions.md
-   b. Replace 10 entries with single weekly summary block
-6. Mark completed tasks as done in their agent/routing/tasks/ files
-7. Confirm: "[ACP] Session committed | [N] entries in sessions.md | [compacted? y/n]"
-MD
-
-cat > .github/prompts/acp-cost-report.prompt.md << 'MD'
----
-mode: agent
-description: Weekly token spend report with taxonomy improvement suggestions
----
-
-Generate ACP cost report:
-
-1. Read `agent/routing/ledger.md` — all entries
-2. Group by executor and calculate: total tokens, total cost, task count
-3. Calculate: what would same tasks cost if all used claude-sonnet?
-4. Output table:
-   | Executor | Tasks | Input Tokens | Output Tokens | Actual Cost | If All Claude |
-5. Find tasks where tokens_actual > tokens_est × 1.5 (likely misrouted)
-6. Find rows where executor differs from taxonomy default (manual overrides)
-7. Output 3 specific suggestions for taxonomy.yml updates
-8. Output: "Total saved this period: $[X] vs all-Claude baseline"
-MD
-
-cat > .github/prompts/acp-memory-sync.prompt.md << 'MD'
----
-mode: agent
-description: Monthly memory compaction — run first Friday of each month
----
-
-Perform ACP monthly memory sync:
-
-1. Read `agent/memory/sessions.md`
-2. Find all weekly summary entries older than 4 weeks
-3. Compress them into a monthly summary block:
-   - month, features_shipped, architectural_changes (ADR IDs), recurring_issues,
-     net_new_patterns count
-4. Read `agent/memory/patterns.md`
-5. Flag entries older than 60 days as stale (add `stale: true` flag)
-6. Read `agent/wiki/architecture.md` — check last_verified date
-7. If last_verified > 30 days ago → output: "⚠ architecture.md needs verification"
-8. Output: "[ACP] Memory sync complete | sessions.md: [N] entries | [N] stale patterns flagged"
-MD
-
-cat > .github/prompts/acp-decide.prompt.md << 'MD'
----
-mode: agent
-description: Create a new Architecture Decision Record
----
-
-Create a new ADR for the decision: ${input}
-
-1. Get next ADR ID from `agent/memory/decisions.md`
-2. Prompt for (or infer from context):
-   - Why this decision was needed
-   - What options were considered
-   - What was decided
-   - What the consequences are
-   - What would trigger re-opening this decision
-3. Append to `agent/memory/decisions.md`:
-   ## ADR-[ID] | [date] | [title]
-   **Status:** Accepted
-   **Context:** ...
-   **Options considered:** ...
-   **Decision:** ...
-   **Consequences:** ...
-   **DO NOT re-open** unless [trigger].
-4. Confirm: "ADR-[ID] created: [title]"
-MD
-
-cat > .github/prompts/acp-wiki-update.prompt.md << 'MD'
----
-mode: agent
-description: Update a wiki file section after architectural changes
----
-
-Update wiki for: ${input}
-
-1. Determine which wiki file is affected:
-   - Domain entity/operation changes → `agent/wiki/domain.yml`
-   - External service/integration changes → `agent/wiki/integrations.md`
-   - Service boundary/architecture changes → `agent/wiki/architecture.md`
-2. Read the current content of the relevant section
-3. Update ONLY the affected section — do not rewrite other sections
-4. Update `last_verified` date in the file header
-5. Confirm: "[ACP] Wiki updated: [file] | section: [section] | [date]"
-MD
-
-cat > .github/prompts/acp-init.prompt.md << 'MD'
----
-mode: agent
-description: Bootstrap domain knowledge from codebase — run ONCE on new project
----
-
-Bootstrap ACP domain knowledge from this codebase:
-
-1. Scan the project source files to understand the structure
-2. Extract and write to `agent/wiki/domain.yml`:
-   - entities: core domain objects (data models, types, interfaces)
-   - operations: major functions/endpoints grouped by category
-   - modules: main packages or modules in the project
-3. Identify any external service dependencies (APIs, databases, cloud services)
-4. Write placeholders to `agent/wiki/integrations.md` for each external dependency:
-   - service name and type
-   - environment variable names used (values redacted)
-   - any config file references found
-5. Fill in `agent/core/identity.yml` stack fields based on actual tech stack found
-6. Confirm: "[ACP] Domain extraction complete | [N] entities | [N] modules | [N] external services"
-MD
-
-cat > .github/prompts/acp-proceed.prompt.md << 'MD'
----
-mode: agent
-description: Implement tasks — single-task (default) or autonomous milestone completion (with arguments)
----
-
-Read and execute `agent/commands/acp.proceed.md`.
-MD
-
-cat > .github/prompts/acp-status.prompt.md << 'MD'
----
-mode: agent
-description: Display current project status including milestone progress, current task, recent work, and next steps
----
-
-Read and execute `agent/commands/acp.status.md`.
-MD
-
-cat > .github/prompts/acp-plan.prompt.md << 'MD'
----
-mode: agent
-description: Plan milestones OR tasks for undefined items in progress.yaml or new requirements
----
-
-Read and execute `agent/commands/acp.plan.md`.
-MD
-
-cat > .github/prompts/acp-update.prompt.md << 'MD'
----
-mode: agent
-description: Update progress.yaml with latest project status, task completion, and recent work
----
-
-Read and execute `agent/commands/acp.update.md`.
-MD
-
-cat > .github/prompts/acp-report.prompt.md << 'MD'
----
-mode: agent
-description: Generate a comprehensive project status report including progress, accomplishments, and next steps
----
-
-Read and execute `agent/commands/acp.report.md`.
-MD
-
-cat > .github/prompts/acp-resume.prompt.md << 'MD'
----
-mode: agent
-description: Resume work on a project by initializing context, reviewing recent progress, and continuing
----
-
-Read and execute `agent/commands/acp.resume.md`.
-MD
-
-cat > .github/prompts/acp-audit.prompt.md << 'MD'
----
-mode: agent
-description: Deep-dive investigation of a subject, producing a structured report in agent/reports/
----
-
-Read and execute `agent/commands/acp.audit.md`.
-MD
-
-cat > .github/prompts/acp-handoff.prompt.md << 'MD'
----
-mode: agent
-description: Generate a context-aware handoff report for transferring work to an agent in a different context
----
-
-Read and execute `agent/commands/acp.handoff.md`.
-MD
-
-cat > .github/prompts/acp-sync.prompt.md << 'MD'
----
-mode: agent
-description: Synchronize documentation with source code by identifying and updating stale documentation
----
-
-Read and execute `agent/commands/acp.sync.md`.
-MD
-
-cat > .github/prompts/acp-validate.prompt.md << 'MD'
----
-mode: agent
-description: Validate all ACP documents for structure, consistency, correctness, and namespace conventions
----
-
-Read and execute `agent/commands/acp.validate.md`.
-MD
-
-cat > .github/prompts/acp-index.prompt.md << 'MD'
----
-mode: agent
-description: Manage the key file index — list, add, remove, explore, and show indexed key files
----
-
-Read and execute `agent/commands/acp.index.md`.
-MD
-
-cat > .github/prompts/acp-spec.prompt.md << 'MD'
----
-mode: agent
-description: Generate a specification document from a clarification, design, draft, or requirements doc
----
-
-Read and execute `agent/commands/acp.spec.md`.
-MD
-
-cat > .github/prompts/acp-task-create.prompt.md << 'MD'
----
-mode: agent
-description: Create task files with proper structure, milestone linking, and automatic progress.yaml updates
----
-
-Read and execute `agent/commands/acp.task-create.md`.
-MD
-
-cat > .github/prompts/acp-command-create.prompt.md << 'MD'
----
-mode: agent
-description: Create command files with namespace enforcement, draft support, and automatic package updates
----
-
-Read and execute `agent/commands/acp.command-create.md`.
-MD
-
-cat > .github/prompts/acp-design-create.prompt.md << 'MD'
----
-mode: agent
-description: Create design documents with namespace enforcement, draft support, and automatic package updates
----
-
-Read and execute `agent/commands/acp.design-create.md`.
-MD
-
-cat > .github/prompts/acp-design-reference.prompt.md << 'MD'
----
-mode: agent
-description: Discover and cross-reference design documents to ensure tasks have complete implementation detail
----
-
-Read and execute `agent/commands/acp.design-reference.md`.
-MD
-
-cat > .github/prompts/acp-pattern-create.prompt.md << 'MD'
----
-mode: agent
-description: Create pattern files with namespace enforcement, draft support, and automatic package updates
----
-
-Read and execute `agent/commands/acp.pattern-create.md`.
-MD
-
-cat > .github/prompts/acp-clarification-create.prompt.md << 'MD'
----
-mode: agent
-description: Create clarification documents from file input or chat to gather detailed requirements
----
-
-Read and execute `agent/commands/acp.clarification-create.md`.
-MD
-
-cat > .github/prompts/acp-clarification-address.prompt.md << 'MD'
----
-mode: agent
-description: Address clarification responses by researching, exploring code/web, using tools, and presenting recommendations
----
-
-Read and execute `agent/commands/acp.clarification-address.md`.
-MD
-
-cat > .github/prompts/acp-clarification-capture.prompt.md << 'MD'
----
-mode: agent
-description: Capture decisions from ephemeral clarification files and chat context into permanent entity documents
----
-
-Read and execute `agent/commands/acp.clarification-capture.md`.
-MD
-
-cat > .github/prompts/acp-artifact-glossary.prompt.md << 'MD'
----
-mode: agent
-description: Create and maintain project glossaries through auto-extraction and interactive refinement
----
-
-Read and execute `agent/commands/acp.artifact-glossary.md`.
-MD
-
-cat > .github/prompts/acp-artifact-reference.prompt.md << 'MD'
----
-mode: agent
-description: Create reference guides for passive information after command-first principle check
----
-
-Read and execute `agent/commands/acp.artifact-reference.md`.
-MD
-
-cat > .github/prompts/acp-artifact-research.prompt.md << 'MD'
----
-mode: agent
-description: Create long-lived research artifacts via systematic investigation with web/MCP integration
----
-
-Read and execute `agent/commands/acp.artifact-research.md`.
-MD
-
-cat > .github/prompts/acp-sessions.prompt.md << 'MD'
----
-mode: agent
-description: Manage and view active agent sessions across projects
----
-
-Read and execute `agent/commands/acp.sessions.md`.
-MD
-
-cat > .github/prompts/acp-package-install.prompt.md << 'MD'
----
-mode: agent
-description: Install third-party command packages from git repositories
----
-
-Read and execute `agent/commands/acp.package-install.md`.
-MD
-
-cat > .github/prompts/acp-package-list.prompt.md << 'MD'
----
-mode: agent
-description: List installed ACP packages with versions, file counts, and optional details
----
-
-Read and execute `agent/commands/acp.package-list.md`.
-MD
-
-cat > .github/prompts/acp-package-info.prompt.md << 'MD'
----
-mode: agent
-description: Display detailed information about a specific installed package (local or global)
----
-
-Read and execute `agent/commands/acp.package-info.md`.
-MD
-
-cat > .github/prompts/acp-package-search.prompt.md << 'MD'
----
-mode: agent
-description: Discover ACP packages on GitHub using the GitHub API
----
-
-Read and execute `agent/commands/acp.package-search.md`.
-MD
-
-cat > .github/prompts/acp-package-remove.prompt.md << 'MD'
----
-mode: agent
-description: Remove installed ACP packages and clean up manifest
----
-
-Read and execute `agent/commands/acp.package-remove.md`.
-MD
-
-cat > .github/prompts/acp-package-update.prompt.md << 'MD'
----
-mode: agent
-description: Update installed ACP packages to their latest versions with smart conflict detection
----
-
-Read and execute `agent/commands/acp.package-update.md`.
-MD
-
-cat > .github/prompts/acp-package-create.prompt.md << 'MD'
----
-mode: agent
-description: Create a new ACP package with full ACP installation, release branch configuration, and pre-commit hooks
----
-
-Read and execute `agent/commands/acp.package-create.md`.
-MD
-
-cat > .github/prompts/acp-package-publish.prompt.md << 'MD'
----
-mode: agent
-description: Automated package publishing with validation, version detection, CHANGELOG generation, and testing
----
-
-Read and execute `agent/commands/acp.package-publish.md`.
-MD
-
-cat > .github/prompts/acp-package-validate.prompt.md << 'MD'
----
-mode: agent
-description: Comprehensive package validation with shell and LLM checks, auto-fix, and test installation
----
-
-Read and execute `agent/commands/acp.package-validate.md`.
-MD
-
-cat > .github/prompts/acp-project-create.prompt.md << 'MD'
----
-mode: agent
-description: Create a new generic ACP project with full ACP installation and guided setup
----
-
-Read and execute `agent/commands/acp.project-create.md`.
-MD
-
-cat > .github/prompts/acp-project-list.prompt.md << 'MD'
----
-mode: agent
-description: List all projects registered in global workspace
----
-
-Read and execute `agent/commands/acp.project-list.md`.
-MD
-
-cat > .github/prompts/acp-project-info.prompt.md << 'MD'
----
-mode: agent
-description: Display detailed information about a specific project from the global registry
----
-
-Read and execute `agent/commands/acp.project-info.md`.
-MD
-
-cat > .github/prompts/acp-project-set.prompt.md << 'MD'
----
-mode: agent
-description: Switch to a different project in the global registry
----
-
-Read and execute `agent/commands/acp.project-set.md`.
-MD
-
-cat > .github/prompts/acp-project-update.prompt.md << 'MD'
----
-mode: agent
-description: Update project metadata in the global registry
----
-
-Read and execute `agent/commands/acp.project-update.md`.
-MD
-
-cat > .github/prompts/acp-project-remove.prompt.md << 'MD'
----
-mode: agent
-description: Remove a project from the global registry with optional directory deletion
----
-
-Read and execute `agent/commands/acp.project-remove.md`.
-MD
-
-cat > .github/prompts/acp-projects-sync.prompt.md << 'MD'
----
-mode: agent
-description: Discover unregistered ACP projects in ~/.acp/projects/ and add them to the registry
----
-
-Read and execute `agent/commands/acp.projects-sync.md`.
-MD
-
-cat > .github/prompts/acp-projects-restore.prompt.md << 'MD'
----
-mode: agent
-description: Restore/clone missing projects from their registered git origins
----
-
-Read and execute `agent/commands/acp.projects-restore.md`.
-MD
-
-cat > .github/prompts/acp-preferences-show.prompt.md << 'MD'
----
-mode: agent
-description: Display the effective preference set for a namespace with source attribution for each value
----
-
-Read and execute `agent/commands/acp.preferences-show.md`.
-MD
-
-cat > .github/prompts/acp-preferences-get.prompt.md << 'MD'
----
-mode: agent
-description: Resolve and display preferences for a given namespace
----
-
-Read and execute `agent/commands/acp.preferences-get.md`.
-MD
-
-cat > .github/prompts/acp-preferences-set.prompt.md << 'MD'
----
-mode: agent
-description: Set a preference value at a specified level (user/workspace/project) with validation
----
-
-Read and execute `agent/commands/acp.preferences-set.md`.
-MD
-
-cat > .github/prompts/acp-preferences-create.prompt.md << 'MD'
----
-mode: agent
-description: Create preference files at a specified level with default values from configurables
----
-
-Read and execute `agent/commands/acp.preferences-create.md`.
-MD
-
-cat > .github/prompts/acp-preferences-validate.prompt.md << 'MD'
----
-mode: agent
-description: Validate all preference files across all levels against their configurables schemas
----
-
-Read and execute `agent/commands/acp.preferences-validate.md`.
-MD
-
-cat > .github/prompts/acp-version-check.prompt.md << 'MD'
----
-mode: agent
-description: Display current ACP version and compatibility information
----
-
-Read and execute `agent/commands/acp.version-check.md`.
-MD
-
-cat > .github/prompts/acp-version-check-for-updates.prompt.md << 'MD'
----
-mode: agent
-description: Check if a newer version of ACP is available without applying updates
----
-
-Read and execute `agent/commands/acp.version-check-for-updates.md`.
-MD
-
-cat > .github/prompts/acp-version-update.prompt.md << 'MD'
----
-mode: agent
-description: Update ACP files (AGENT.md, templates, scripts) to the latest version
----
-
-Read and execute `agent/commands/acp.version-update.md`.
-MD
-
-cat > .github/prompts/git-commit.prompt.md << 'MD'
----
-mode: agent
-description: Commit staged changes with a well-formatted conventional commit message
----
-
-Read and execute `agent/commands/git.commit.md`.
-MD
-
-echo -e "${GREEN}✓ Prompt files created${NC}"
-else
-echo -e "${YELLOW}[6/8] Skipping prompt files (opt-in via --generate-prompts or manifest)${NC}"
+  mkdir -p .github/prompts
 fi
-
-# --- 6b. Generate opencode commands (independent of prompt generation) ---
 if [ "$GENERATE_OPENCODE" = "true" ]; then
-echo -e "${YELLOW}[6b/8] Generating opencode slash commands...${NC}"
-# BUG-045-02: directory must exist even when no prompt files are present
-mkdir -p .opencode/commands
-if ls .github/prompts/*.prompt.md >/dev/null 2>&1; then
-_oc_count=0
-for _oc_src in .github/prompts/*.prompt.md; do
-  _oc_base="$(basename "$_oc_src" .prompt.md)"
-  _oc_dst=".opencode/commands/${_oc_base}.md"
-  _oc_desc=$(grep "^description:" "$_oc_src" | sed 's/^description: //' || true)
-  _oc_body=$(awk 'BEGIN{fm=0} /^---/{fm++; next} fm>=2{print}' "$_oc_src")
-  {
-    echo "---"
-    echo "description: ${_oc_desc}"
-    echo "---"
-    printf '%s\n' "$_oc_body"
-  } > "$_oc_dst"
-  _oc_count=$((_oc_count + 1))
-done
-echo -e "${GREEN}✓ ${_oc_count} opencode slash commands generated in .opencode/commands/${NC}"
-if [ "$_oc_count" -eq 0 ]; then
-  echo -e "${YELLOW}⚠️  0 opencode commands generated — check .github/prompts/*.prompt.md${NC}"
-fi
-else
-  echo -e "${YELLOW}  (no prompt files found — run with --generate-prompts first, or generate prompts in Copilot chat)${NC}"
-fi
+  mkdir -p .opencode/commands
 fi
 
 # --- 7. Install agent/ commands, scripts and schemas ---
@@ -1341,43 +699,37 @@ _CMD_COUNT=$(find agent/commands -maxdepth 1 -name "acp.*.md" 2>/dev/null | wc -
 _SCRIPT_COUNT=$(find agent/scripts -maxdepth 1 -name "*.sh" 2>/dev/null | wc -l | tr -d ' ')
 if [ "$_CMD_COUNT" -ge 40 ] && [ "$_SCRIPT_COUNT" -ge 18 ]; then
   echo -e "${GREEN}✓ agent/commands + agent/scripts already present (${_CMD_COUNT} commands, ${_SCRIPT_COUNT} scripts) — skipping download${NC}"
+  (. agent/scripts/acp.common.sh && acp_sync_enabled_wrappers "$(pwd)" "$GENERATE_PROMPTS")
 else
   if [ "$_CMD_COUNT" -gt 0 ] || [ "$_SCRIPT_COUNT" -gt 0 ]; then
     echo -e "${YELLOW}⚠️  Partial install detected (${_CMD_COUNT} commands, ${_SCRIPT_COUNT} scripts) — downloading full set${NC}"
   fi
+  INSTALL_ARGS=(--yes)
+  [ "$GENERATE_PROMPTS" != "true" ] || INSTALL_ARGS+=(--generate-prompts)
+  [ "$GENERATE_OPENCODE" = "true" ] || INSTALL_ARGS+=(--no-opencode)
   INSTALL_URL="https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh"
-  echo "Downloading ACP installer..."
-  INSTALL_TMP=$(mktemp)
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -o "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (curl)"; rm -f "$INSTALL_TMP"; exit 1; }
-    bash "$INSTALL_TMP" || { echo "ERROR: Installer failed"; rm -f "$INSTALL_TMP"; exit 1; }
-    rm -f "$INSTALL_TMP"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -q -O "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (wget)"; rm -f "$INSTALL_TMP"; exit 1; }
-    bash "$INSTALL_TMP" || { echo "ERROR: Installer failed"; rm -f "$INSTALL_TMP"; exit 1; }
-    rm -f "$INSTALL_TMP"
+  INSTALL_TMP=""
+  if [ -n "${ACP_UPSTREAM_ROOT:-}" ]; then
+    echo "Using offline upstream: ${ACP_UPSTREAM_ROOT}"
+    export ACP_UPSTREAM_ROOT
+    INSTALLER="${ACP_UPSTREAM_ROOT}/agent/scripts/acp.install.sh"
   else
-    echo -e "${RED}ERROR: Neither curl nor wget available. Cannot download installer.${NC}"
-    echo "Install agent/ manually from a local ACP Enhanced clone:"
-    echo "  bash /path/to/acp-enhanced/agent/scripts/acp.install.sh"
-    exit 1
+    echo "Downloading ACP installer..."
+    INSTALL_TMP=$(mktemp)
+    INSTALLER="$INSTALL_TMP"
+    if command -v curl >/dev/null 2>&1; then
+      curl -fsSL -o "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (curl)"; rm -f "$INSTALL_TMP"; exit 1; }
+    elif command -v wget >/dev/null 2>&1; then
+      wget -q -O "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (wget)"; rm -f "$INSTALL_TMP"; exit 1; }
+    else
+      echo -e "${RED}ERROR: Neither curl nor wget available. Cannot download installer.${NC}"
+      echo "Install from a local ACP Enhanced clone instead:"
+      echo "  ACP_UPSTREAM_ROOT=/path/to/acp-enhanced bash /path/to/acp-enhanced/scripts/acp-bootstrap.sh"
+      exit 1
+    fi
   fi
-fi
-echo ""
-
-# Generate Cursor + Claude wrappers from command docs (after agent/scripts installed)
-if [ -f "agent/scripts/acp.cursor-commands-sync.sh" ]; then
-  echo -e "${YELLOW}Generating Cursor slash commands...${NC}"
-  bash agent/scripts/acp.cursor-commands-sync.sh
-elif [ ! -d ".cursor/commands" ] || [ -z "$(ls -A .cursor/commands 2>/dev/null)" ]; then
-  echo -e "${YELLOW}⚠️  Cursor sync script not found — 0 cursor commands generated${NC}"
-fi
-
-if [ -f "agent/scripts/acp.claude-commands-sync.sh" ]; then
-  echo -e "${YELLOW}Generating Claude Code slash commands...${NC}"
-  bash agent/scripts/acp.claude-commands-sync.sh
-elif [ ! -d ".claude/commands" ] || [ -z "$(ls -A .claude/commands 2>/dev/null)" ]; then
-  echo -e "${YELLOW}⚠️  Claude sync script not found — 0 claude commands generated${NC}"
+  bash "$INSTALLER" "${INSTALL_ARGS[@]}" || { echo "ERROR: Installer failed"; rm -f "$INSTALL_TMP"; exit 1; }
+  [ -z "$INSTALL_TMP" ] || rm -f "$INSTALL_TMP"
 fi
 echo ""
 

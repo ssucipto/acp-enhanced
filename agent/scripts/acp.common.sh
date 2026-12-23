@@ -2036,6 +2036,193 @@ acp_copy_framework_file() {
     esac
 }
 
+# True when target_dir is a checkout of ACP Enhanced itself. identity.yml is not
+# evidence: older installers copied the self-repo identity into consumer projects.
+# Set ACP_SELF_REPO=true|false to override (CI, tests).
+acp_is_self_repo() {
+    local origin
+    case "${ACP_SELF_REPO:-}" in
+        true) return 0 ;;
+        false) return 1 ;;
+    esac
+    origin="$(git -C "${1:-.}" remote get-url origin 2>/dev/null || true)"
+    printf '%s\n' "${origin%/}" | grep -qE '[:/]ssucipto/acp-enhanced(\.git)?$'
+}
+
+# Files that only make sense inside the ACP Enhanced repo; never ship them.
+acp_is_self_repo_artifact() {
+    case "$(basename "$1")" in
+        acp.m94-purge-paths.sh|acp.m95-name-scan.sh|acp.private-pack.sh) return 0 ;;
+        m95-name-deny.b64|command-e2e-coverage.yaml) return 0 ;;
+    esac
+    return 1
+}
+
+# Print the "## Who You Are" section of an AGENTS.md, without its closing rule.
+_acp_who_section() {
+    awk '
+        { sub(/\r$/, "") }
+        /^## Who You Are/ && !n { on = 1 }
+        on && /^## Context Loading Protocol/ { found = 1; on = 0 }
+        on { buf[++n] = $0; if ($0 == "---") { last = n; if (!first) first = n } }
+        END {
+            stop = found ? last : first
+            end = stop ? stop - 1 : n
+            while (end > 0 && buf[end] ~ /^[[:space:]]*$/) end--
+            for (i = 1; i <= end; i++) print buf[i]
+        }
+    ' "$1"
+}
+
+# Keep a copy of an instruction file that ACP did not write before replacing it.
+_acp_backup_foreign_doc() {
+    [ -f "$1" ] || return 0
+    if ! grep -q '^## Context Loading Protocol' "$1" && [ ! -e "$1.pre-acp.bak" ]; then
+        cp "$1" "$1.pre-acp.bak"
+        echo "  ⚠ $(basename "$1") was not an ACP file; your original is saved as $1.pre-acp.bak"
+    fi
+}
+
+# Refresh AGENTS.md from upstream but keep the project's own "Who You Are".
+# CLAUDE.md and copilot-instructions.md become identical copies: only where they
+# exist, or always when create_mirrors is true (install).
+# Usage: acp_sync_consumer_agents_md <upstream_dir> <target_dir> [create_mirrors]
+acp_sync_consumer_agents_md() {
+    local src="$1/AGENTS.md" target="$2" create_mirrors="${3:-false}"
+    local dest="$2/AGENTS.md" who="" new mirror
+
+    if ! grep -q '^## Who You Are' "$src" 2>/dev/null || ! grep -q '^## Context Loading Protocol' "$src"; then
+        echo "Warning: ${src} is missing or not an ACP protocol file; AGENTS.md left unchanged" >&2
+        return 0
+    fi
+    if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+        echo "  ↻ would update (tier C): AGENTS.md (your 'Who You Are' section is kept)"
+        return 0
+    fi
+
+    new="$(mktemp)"
+    if acp_is_self_repo "$target"; then
+        cp "$src" "$new"
+    else
+        [ ! -f "$dest" ] || who="$(_acp_who_section "$dest")"
+        case "$who" in
+            ""|*"This project is the ACP protocol itself"*)
+                who="## Who You Are
+
+You are an AI coding assistant working on this project under the
+Agent Context Protocol (ACP) Enhanced framework. You have structured
+access to persistent project memory, a task routing system, and a
+self-improving correction layer.
+
+<!-- TODO: Add 2-3 sentences here describing what this project is -->"
+                ;;
+        esac
+        {
+            awk '/^## Who You Are/ { exit } { print }' "$src"
+            printf '%s\n\n---\n\n' "$who"
+            awk '/^## Context Loading Protocol/ { on = 1 } on' "$src"
+        } > "$new"
+    fi
+
+    _acp_backup_foreign_doc "$dest"
+    cat "$new" > "$dest"
+    rm -f "$new"
+    for mirror in CLAUDE.md .github/copilot-instructions.md; do
+        [ "$create_mirrors" = true ] || [ -f "$target/$mirror" ] || continue
+        mkdir -p "$(dirname "$target/$mirror")"
+        _acp_backup_foreign_doc "$target/$mirror"
+        cp "$dest" "$target/$mirror"
+    done
+    echo "  ↻ updated: AGENTS.md (project 'Who You Are' section kept)"
+}
+
+# identity.yml without the parts that differ between ACP releases.
+_acp_identity_fingerprint() {
+    tr -d '\r' < "$1" | grep -vE '^version:|^team_members:|^ *#|^ *$|^  - [^ ]+@[^ ]+$' || true
+}
+
+# Create agent/core files a consumer owns from the neutral *.template.yml, and
+# replace an untouched copy of ACP Enhanced's own identity. Run from the project root.
+acp_sync_consumer_core() {
+    local root rel tmpl identity="agent/core/identity.yml"
+    root="$(acp_upstream_root)"
+    if acp_is_self_repo .; then
+        acp_copy_framework_file "$identity" B
+        acp_copy_framework_file agent/core/network_whitelist.yml B
+        return 0
+    fi
+
+    if [ -f "$identity" ] && grep -qE '^repo:.*ssucipto/acp-enhanced' "$identity"; then
+        if [ -f "$root/$identity" ] && [ -f "$root/agent/core/identity.template.yml" ] \
+            && [ "$(_acp_identity_fingerprint "$identity")" = "$(_acp_identity_fingerprint "$root/$identity")" ]; then
+            if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+                echo "  ↻ would replace: ${identity} (it describes ACP Enhanced, not this project)"
+            else
+                cp "$root/agent/core/identity.template.yml" "$identity"
+                echo "  ↻ replaced: ${identity} described ACP Enhanced, not this project — fill in your details"
+            fi
+        else
+            echo "Warning: ${identity} still contains ACP Enhanced's own details. Please correct:" >&2
+            grep -nE '^repo:.*ssucipto/acp-enhanced|^project:[[:space:]]*agent-context-protocol|^team_members:|^  - [^ ]+@[^ ]+' "$identity" >&2 || true
+        fi
+    fi
+
+    for rel in "$identity" agent/core/network_whitelist.yml; do
+        tmpl="${rel%.yml}.template.yml"
+        if [ -f "$rel" ]; then
+            echo "  ⊘ preserved: ${rel}"
+        elif [ ! -f "$root/$tmpl" ]; then
+            echo "Warning: upstream has no ${tmpl}; ${rel} not created" >&2
+        elif [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+            echo "  + would create: ${rel}"
+        else
+            mkdir -p agent/core
+            cp "$root/$tmpl" "$rel"
+            echo "  + created: ${rel} (from template)"
+        fi
+    done
+}
+
+# Copy every upstream script, except self-repo tools for a consumer.
+acp_copy_all_scripts() {
+    local target="$1" f self=false
+    if acp_is_self_repo "$target"; then self=true; fi
+    for f in "$(acp_upstream_root)"/agent/scripts/*.{sh,py,ps1}; do
+        [ -f "$f" ] || continue
+        if [ "$self" = false ] && acp_is_self_repo_artifact "$f"; then continue; fi
+        cp "$f" "$target/agent/scripts/"
+    done
+}
+
+# Every framework file shared by install and update, apart from commands, scripts,
+# skills, routing, core and AGENTS.md. Run from the project root.
+acp_sync_framework_assets() {
+    local root f rel tier self=false
+    root="$(acp_upstream_root)"
+    if acp_is_self_repo .; then self=true; fi
+
+    for f in "$root"/agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md \
+        "$root"/agent/{progress,manifest,package,driver}.template.yaml \
+        "$root"/agent/core/*.template.yml "$root"/agent/upstream-delta.template.yml \
+        "$root"/agent/index/acp.core.yaml "$root"/agent/index/*.template.yaml \
+        "$root"/agent/preferences/acp.{batch-planning,interactive-planning,rapid-prototyping}.yaml \
+        "$root"/agent/schemas/* "$root"/agent/configurables/*.y*ml "$root"/agent/wiki/*; do
+        [ -f "$f" ] || continue
+        rel="${f#"$root"/}"
+        if [ "$self" = false ] && acp_is_self_repo_artifact "$rel"; then continue; fi
+        tier=C
+        case "$rel" in
+            agent/wiki/local.*) continue ;;
+            agent/wiki/integrity-rules.md|agent/wiki/exec-host.md|agent/wiki/cross-agent-handoff.md) ;;
+            agent/wiki/coderabbit-local-thorough-review.md) ;;
+            agent/wiki/*) tier=B ;;
+            agent/configurables/acp.configurables.yaml) ;;
+            agent/configurables/*) tier=B ;;  # ci/pr/smoke settings are edited per project
+        esac
+        acp_copy_framework_file "$rel" "$tier"
+    done
+}
+
 # Portable basename list (no xargs — Windows Git Bash safe)
 acp_list_basenames() {
     local dir="$1"
@@ -2075,6 +2262,7 @@ EOF
 
     if grep -q '^  acp-core:' "$manifest" 2>/dev/null; then
         awk -v ver="$version" -v dt="$update_date" '
+            /^packages:[[:space:]]*\{\}/ { print "packages:"; next }  # repair older installs
             /^  acp-core:/ { in_core=1 }
             in_core && /^    package_version:/ { sub(/package_version: .*/, "package_version: " ver) }
             in_core && /^    updated_at:/ { sub(/updated_at: .*/, "updated_at: " dt); in_core=0 }
@@ -2083,7 +2271,7 @@ EOF
     else
         awk -v ver="$version" -v dt="$update_date" -v src="$source_url" '
             /^packages:/ && !inserted {
-                print
+                print "packages:"  # drop the "{}" of an empty manifest
                 print "  acp-core:"
                 print "    source: " src
                 print "    package_version: " ver

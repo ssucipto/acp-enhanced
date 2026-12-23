@@ -149,18 +149,8 @@ fi
 
 echo "Updating ACP files..."
 
-# Tier C: templates
-if [ "$ACP_DIFF_ONLY" = false ]; then
-    find "$TEMP_DIR/agent/design" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/design/" \; 2>/dev/null || true
-    find "$TEMP_DIR/agent/milestones" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/milestones/" \; 2>/dev/null || true
-    find "$TEMP_DIR/agent/patterns" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/patterns/" \; 2>/dev/null || true
-    find "$TEMP_DIR/agent/tasks" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/tasks/" \; 2>/dev/null || true
-    mkdir -p "agent/commands"
-    acp_copy_framework_file "agent/commands/command.template.md" C
-else
-    echo "  ↻ would update (tier C): agent/design/*.template.md"
-    echo "  ↻ would update (tier C): agent/commands/command.template.md"
-fi
+acp_sync_framework_assets
+acp_copy_framework_file "agent/commands/command.template.md" C
 
 # Tier C: framework commands only (P-081-01) — third-party namespaces preserved
 for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
@@ -169,47 +159,10 @@ for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*
     acp_copy_framework_file "$_rel" C
 done
 
-# Tier C: templates and schemas
-for _tpl in progress.template.yaml manifest.template.yaml package.template.yaml; do
-    acp_copy_framework_file "agent/${_tpl}" C
-done
-if [ -d "$TEMP_DIR/agent/schemas" ]; then
-    mkdir -p agent/schemas
-    for _sch in "$TEMP_DIR/agent/schemas"/*; do
-        [ -f "$_sch" ] || continue
-        acp_copy_framework_file "agent/schemas/$(basename "$_sch")" C
-    done
-fi
-
-# Tier C: preference schemas and runtime config
-if [ -d "$TEMP_DIR/agent/configurables" ]; then
-    for _cfg in "$TEMP_DIR/agent/configurables"/*.yaml "$TEMP_DIR/agent/configurables"/*.yml; do
-        [ -f "$_cfg" ] || continue
-        acp_copy_framework_file "agent/configurables/$(basename "$_cfg")" C
-    done
-fi
-acp_copy_framework_file "agent/driver.template.yaml" C
-
-# Tier C: shipped presets (never preferences/acp.default.yaml, which belongs to the project)
-for _preset in batch-planning interactive-planning rapid-prototyping; do
-    acp_copy_framework_file "agent/preferences/acp.${_preset}.yaml" C
-done
-
-# Tier C: protocol docs (triple-sync)
-if [ -f "$TEMP_DIR/AGENTS.md" ]; then
-    acp_copy_framework_file "AGENTS.md" C
-elif [ -f "$TEMP_DIR/AGENT.md" ]; then
-    if [ "$ACP_DIFF_ONLY" = true ]; then
-        echo "  ↻ would update (tier C): AGENTS.md (from AGENT.md)"
-    else
-        cp "$TEMP_DIR/AGENT.md" "AGENTS.md"
-        echo "  ↻ updated: AGENTS.md (from AGENT.md)"
-    fi
-fi
-if [ "$ACP_DIFF_ONLY" = false ] && [ -f "AGENTS.md" ]; then
-    cp AGENTS.md CLAUDE.md 2>/dev/null || true
-    mkdir -p .github
-    cp AGENTS.md .github/copilot-instructions.md 2>/dev/null || true
+# Tier C: protocol docs; the project's own "Who You Are" section is kept
+acp_sync_consumer_agents_md "$TEMP_DIR" "$(pwd)"
+if [ -f AGENT.md ]; then
+    acp_copy_framework_file "AGENT.md" C
 fi
 
 # Tier C: scripts (self-update — copy after helpers loaded)
@@ -217,7 +170,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
     if [ "$ACP_DIFF_ONLY" = true ]; then
         echo "  ↻ would update (tier C): agent/scripts/*.sh, *.py, *.ps1"
     else
-        find "$TEMP_DIR/agent/scripts" -maxdepth 1 \( -name "*.sh" -o -name "*.py" -o -name "*.ps1" \) -exec cp {} "agent/scripts/" \;
+        acp_copy_all_scripts "$(pwd)"
         chmod +x agent/scripts/*.sh 2>/dev/null || true
         echo "  ↻ updated: agent/scripts/*.sh, *.py, *.ps1"
     fi
@@ -231,8 +184,9 @@ echo ""
 echo "Updating ACP Enhanced context layer (tier-aware)..."
 mkdir -p agent/core agent/memory agent/routing/tasks agent/skills agent/wiki agent/routing
 
-# Tier B: core
-for _f in identity.yml constraints.yml routing.yml; do
+# Tier B: core (identity and network whitelist come from neutral templates)
+acp_sync_consumer_core
+for _f in constraints.yml routing.yml; do
     acp_copy_framework_file "agent/core/${_f}" B
 done
 
@@ -247,16 +201,6 @@ if [ -d "$TEMP_DIR/agent/skills" ]; then
         acp_copy_framework_file "agent/skills/${_base}" C
     done
 fi
-
-# Tier B: wiki — skip local.* (never overwrite consumer overlays; not in upstream glob)
-for _f in "$TEMP_DIR/agent/wiki/"*.yml "$TEMP_DIR/agent/wiki/"*.md; do
-    [ -e "$_f" ] || continue
-    _base=$(basename "$_f")
-    case "$_base" in
-        local.*) echo "  ⊘ preserved: agent/wiki/${_base}"; continue ;;
-    esac
-    acp_copy_framework_file "agent/wiki/${_base}" B
-done
 
 # Tier B: routing config
 for _f in taxonomy.yml rules.md config.yml; do
@@ -359,7 +303,7 @@ echo ""
 echo "${BLUE}What was updated:${NC}"
 echo "  ✓ Framework commands (acp.*, git.* only)"
 echo "  ✓ Scripts, schemas, templates"
-echo "  ✓ AGENTS.md + sync copies"
+echo "  ✓ AGENTS.md + sync copies (your 'Who You Are' section kept)"
 echo "  ✓ Unmodified project core/wiki/routing preserved"
 echo ""
 echo "${BLUE}Next steps:${NC}"

@@ -2,7 +2,7 @@
 # Source: agent/design/safe-install-update-policy.md
 
 schema_version: 1.0.0
-updated: 2026-07-15
+updated: 2026-12-23
 
 tiers:
   A:
@@ -17,7 +17,14 @@ tiers:
       - agent/commands/local.*.md
       - .cursor/commands/{third-party}-*.md
       - agent/preferences/acp.default.yaml
-    notes: Third-party command namespaces (not acp, git) are tier A on update.
+      - agent/preferences/local.*.yaml
+      - agent/wiki/local.*
+      - agent/upstream-delta.yml
+    notes: >
+      Third-party command namespaces (not acp, git) are tier A on update.
+      upstream-delta.yml is a project's own list of edits to protect. Ours is not
+      shipped: its sentinels would fail upgrade-guard in a project that customized
+      routing.yml or constraints.yml.
 
   B:
     behavior: preserve_if_customized
@@ -25,17 +32,25 @@ tiers:
       - agent/core/identity.yml
       - agent/core/constraints.yml
       - agent/core/routing.yml
+      - agent/core/network_whitelist.yml
       - agent/wiki/**
       - agent/routing/taxonomy.yml
       - agent/routing/rules.md
       - agent/routing/config.yml
       - agent/skills/local.*.md
-    notes: SHA compare vs upstream; skip when local differs unless --force.
+      - agent/configurables/ci.yml
+      - agent/configurables/pr.yml
+      - agent/configurables/smoke.yml
+    notes: >
+      SHA compare vs upstream; skip when local differs unless --force. Consumers get
+      identity.yml and network_whitelist.yml from their *.template.yml, only when
+      absent; --force never replaces them.
 
   C:
     behavior: always_refresh
     paths:
-      - AGENTS.md
+      - AGENTS.md   # the project's "Who You Are" section is kept
+      - AGENT.md    # only where it already exists
       - CLAUDE.md
       - .github/copilot-instructions.md
       - agent/commands/acp.*.md
@@ -43,8 +58,14 @@ tiers:
       - agent/scripts/*.sh
       - agent/scripts/*.py
       - agent/scripts/*.ps1
-      - agent/configurables/*.yaml
-      - agent/configurables/*.yml
+      - agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md
+      - agent/{progress,manifest,package,driver}.template.yaml
+      - agent/core/*.template.yml
+      - agent/upstream-delta.template.yml
+      - agent/index/acp.core.yaml
+      - agent/index/local.main.template.yaml
+      - agent/configurables/acp.configurables.yaml
+      - agent/wiki/{integrity-rules,exec-host,cross-agent-handoff,coderabbit-local-thorough-review}.md
       - agent/preferences/acp.batch-planning.yaml
       - agent/preferences/acp.interactive-planning.yaml
       - agent/preferences/acp.rapid-prototyping.yaml
@@ -60,3 +81,11 @@ tiers:
     paths:
       - agent/manifest.yaml
     notes: Use acp_merge_manifest_acp_core — never cat > whole manifest when packages exist.
+
+# Never copied to a consumer project (acp_is_self_repo_artifact)
+self_repo_only:
+  - agent/scripts/acp.m94-purge-paths.sh
+  - agent/scripts/acp.m95-name-scan.sh
+  - agent/scripts/acp.private-pack.sh
+  - agent/configurables/m95-name-deny.b64
+  - agent/schemas/command-e2e-coverage.yaml

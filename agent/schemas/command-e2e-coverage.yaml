@@ -421,6 +421,7 @@ commands:
     suites:
       - e2e/acp.version.test.sh
       - e2e/acp.version-update-preserve.test.sh
+      - e2e/acp.version-update-consumer.test.sh
       - e2e/acp.tier2-workflow.test.sh
       - e2e/acp.command-docs.test.sh
   acp.visualize:

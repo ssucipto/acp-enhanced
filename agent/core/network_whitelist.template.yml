@@ -1,0 +1,23 @@
+# agent/core/network_whitelist.yml
+# Approved outbound network targets for /acp-integrity IG-01 validation.
+# Customise for your project, then fill in the review fields below.
+
+version: "1.0"
+
+# Domains your project is expected to communicate with.
+# Wildcards supported: *.example.com matches api.example.com, cdn.example.com
+# All outbound calls to domains NOT on this list trigger IG-01 (CRITICAL finding).
+approved_hosts:
+  - "*.github.com"
+  - "*.githubusercontent.com"
+  - "registry.npmjs.org"
+
+# CIDR notation for approved IP ranges (optional)
+approved_ip_ranges: []
+
+# Set to true ONLY with documented rationale in agent/memory/decisions.md
+# When false, any dynamic hostname construction triggers IG-05 (HIGH finding).
+dynamic_hosts_allowed: false
+
+last_reviewed: ""
+reviewed_by: ""

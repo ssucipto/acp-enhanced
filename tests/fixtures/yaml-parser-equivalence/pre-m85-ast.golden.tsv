@@ -1524,6 +1524,27 @@
      103	map			      96	     104
      104	scalar	no_network_in_unit_tests	unit tests must be offline	     103	
 @@COUNT 105
+@@FILE agent/core/identity.template.yml
+0	map		root	-1	       1,       2,       3,       4,      13,      14,      18
+       1	scalar	project	YOUR_PROJECT_NAME	0	
+       2	scalar	type	YOUR_PROJECT_TYPE      	0	
+       3	scalar	description	>	0	
+       4	array	stack		0	       5,       7,       9,      11
+       5	map			       4	       6
+       6	scalar	primary	YOUR_MAIN_LANGUAGE  	       5	
+       7	map			       4	       8
+       8	scalar	framework	YOUR_FRAMEWORK    	       7	
+       9	map			       4	      10
+      10	scalar	backend	YOUR_BACKEND        	       9	
+      11	map			       4	      12
+      12	scalar	deployment	YOUR_DEPLOY      	      11	
+      13	scalar	team	solo-developer   	0	
+      14	array	priorities		0	      15,      16,      17
+      15	scalar		code-quality	      14	
+      16	scalar		correctness	      14	
+      17	scalar		maintainability	      14	
+      18	scalar	repo	github.com/YOUR_USERNAME/YOUR_REPO	0	
+@@COUNT 19
 @@FILE agent/core/identity.yml
 0	map		root	-1	       1,       2,       3,       4,      13,      20,      21,      24,      33,      34,      35,      36
        1	scalar	project	agent-context-protocol	0	
@@ -1566,6 +1587,18 @@
       38	scalar	production_branch	mainline	      36	
       39	scalar	branch_model	gitflow-lite	      36	
 @@COUNT 40
+@@FILE agent/core/network_whitelist.template.yml
+0	map		root	-1	       1,       2,       6,       7,       8,       9
+       1	scalar	version	"1.0"	0	
+       2	array	approved_hosts		0	       3,       4,       5
+       3	scalar		"*.github.com"	       2	
+       4	scalar		"*.githubusercontent.com"	       2	
+       5	scalar		"registry.npmjs.org"	       2	
+       6	array	approved_ip_ranges		0	
+       7	scalar	dynamic_hosts_allowed	false	0	
+       8	scalar	last_reviewed	""	0	
+       9	scalar	reviewed_by	""	0	
+@@COUNT 10
 @@FILE agent/core/network_whitelist.yml
 0	map		root	-1	       1,       2,       8,       9,      10,      11
        1	scalar	version	"1.0"	0	
@@ -11999,13 +12032,13 @@
       46	scalar	required	false	      44	
 @@COUNT 47
 @@FILE agent/schemas/install-tier-registry.yaml
-0	map		root	-1	       1,       2,       3
+0	map		root	-1	       1,       2,       3,      71
        1	scalar	schema_version	1.0.0	0	
-       2	scalar	updated	2026-07-15	0	
-       3	map	tiers		0	       4,      17,      29,      51
-       4	map	A		       3	       5,       6,      16
+       2	scalar	updated	2026-12-23	0	
+       3	map	tiers		0	       4,      21,      37,      66
+       4	map	A		       3	       5,       6,      19,      20
        5	scalar	behavior	never_overwrite	       4	
-       6	array	paths		       4	       7,       8,       9,      10,      11,      12,      13,      14,      15
+       6	array	paths		       4	       7,       8,       9,      10,      11,      12,      13,      14,      15,      16,      17,      18
        7	scalar		agent/progress.yaml	       6	
        8	scalar		agent/memory/**	       6	
        9	scalar		agent/design/**	       6	
@@ -12015,47 +12048,68 @@
       13	scalar		agent/commands/local.*.md	       6	
       14	scalar		.cursor/commands/{third-party}-*.md	       6	
       15	scalar		agent/preferences/acp.default.yaml	       6	
-      16	scalar	notes	Third-party command namespaces (not acp, git) are tier A on update.	       4	
-      17	map	B		       3	      18,      19,      28
-      18	scalar	behavior	preserve_if_customized	      17	
-      19	array	paths		      17	      20,      21,      22,      23,      24,      25,      26,      27
-      20	scalar		agent/core/identity.yml	      19	
-      21	scalar		agent/core/constraints.yml	      19	
-      22	scalar		agent/core/routing.yml	      19	
-      23	scalar		agent/wiki/**	      19	
-      24	scalar		agent/routing/taxonomy.yml	      19	
-      25	scalar		agent/routing/rules.md	      19	
-      26	scalar		agent/routing/config.yml	      19	
-      27	scalar		agent/skills/local.*.md	      19	
-      28	scalar	notes	SHA compare vs upstream; skip when local differs unless --force.	      17	
-      29	map	C		       3	      30,      31
-      30	scalar	behavior	always_refresh	      29	
-      31	array	paths		      29	      32,      33,      34,      35,      36,      37,      38,      39,      40,      41,      42,      43,      44,      45,      46,      47,      48,      49,      50
-      32	scalar		AGENTS.md	      31	
-      33	scalar		CLAUDE.md	      31	
-      34	scalar		.github/copilot-instructions.md	      31	
-      35	scalar		agent/commands/acp.*.md	      31	
-      36	scalar		agent/commands/git.*.md	      31	
-      37	scalar		agent/scripts/*.sh	      31	
-      38	scalar		agent/scripts/*.py	      31	
-      39	scalar		agent/scripts/*.ps1	      31	
-      40	scalar		agent/configurables/*.yaml	      31	
-      41	scalar		agent/configurables/*.yml	      31	
-      42	scalar		agent/preferences/acp.batch-planning.yaml	      31	
-      43	scalar		agent/preferences/acp.interactive-planning.yaml	      31	
-      44	scalar		agent/preferences/acp.rapid-prototyping.yaml	      31	
-      45	scalar		.cursor/commands/{acp,git}-*.md	      31	
-      46	scalar		.claude/commands/{acp,git}-*.md	      31	
-      47	scalar		.github/prompts/{acp,git}-*.prompt.md	      31	
-      48	scalar		.opencode/commands/{acp,git}-*.md	      31	
-      49	scalar		agent/schemas/**	      31	
-      50	scalar		agent/routing/tasks/route-template.md	      31	
-      51	map	D		       3	      52,      53,      55
-      52	scalar	behavior	merge_acp_core_only	      51	
-      53	array	paths		      51	      54
-      54	scalar		agent/manifest.yaml	      53	
-      55	scalar	notes	Use acp_merge_manifest_acp_core — never cat > whole manifest when packages exist.	      51	
-@@COUNT 56
+      16	scalar		agent/preferences/local.*.yaml	       6	
+      17	scalar		agent/wiki/local.*	       6	
+      18	scalar		agent/upstream-delta.yml	       6	
+      19	scalar	notes	>	       4	
+      20	scalar	shipped	its sentinels would fail upgrade-guard in a project that customized	       4	
+      21	map	B		       3	      22,      23,      36
+      22	scalar	behavior	preserve_if_customized	      21	
+      23	array	paths		      21	      24,      25,      26,      27,      28,      29,      30,      31,      32,      33,      34,      35
+      24	scalar		agent/core/identity.yml	      23	
+      25	scalar		agent/core/constraints.yml	      23	
+      26	scalar		agent/core/routing.yml	      23	
+      27	scalar		agent/core/network_whitelist.yml	      23	
+      28	scalar		agent/wiki/**	      23	
+      29	scalar		agent/routing/taxonomy.yml	      23	
+      30	scalar		agent/routing/rules.md	      23	
+      31	scalar		agent/routing/config.yml	      23	
+      32	scalar		agent/skills/local.*.md	      23	
+      33	scalar		agent/configurables/ci.yml	      23	
+      34	scalar		agent/configurables/pr.yml	      23	
+      35	scalar		agent/configurables/smoke.yml	      23	
+      36	scalar	notes	>	      21	
+      37	map	C		       3	      38,      39
+      38	scalar	behavior	always_refresh	      37	
+      39	array	paths		      37	      40,      41,      42,      43,      44,      45,      46,      47,      48,      49,      50,      51,      52,      53,      54,      55,      56,      57,      58,      59,      60,      61,      62,      63,      64,      65
+      40	scalar		AGENTS.md   	      39	
+      41	scalar		AGENT.md    	      39	
+      42	scalar		CLAUDE.md	      39	
+      43	scalar		.github/copilot-instructions.md	      39	
+      44	scalar		agent/commands/acp.*.md	      39	
+      45	scalar		agent/commands/git.*.md	      39	
+      46	scalar		agent/scripts/*.sh	      39	
+      47	scalar		agent/scripts/*.py	      39	
+      48	scalar		agent/scripts/*.ps1	      39	
+      49	scalar		agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md	      39	
+      50	scalar		agent/{progress,manifest,package,driver}.template.yaml	      39	
+      51	scalar		agent/core/*.template.yml	      39	
+      52	scalar		agent/upstream-delta.template.yml	      39	
+      53	scalar		agent/index/acp.core.yaml	      39	
+      54	scalar		agent/index/local.main.template.yaml	      39	
+      55	scalar		agent/configurables/acp.configurables.yaml	      39	
+      56	scalar		agent/wiki/{integrity-rules,exec-host,cross-agent-handoff,coderabbit-local-thorough-review}.md	      39	
+      57	scalar		agent/preferences/acp.batch-planning.yaml	      39	
+      58	scalar		agent/preferences/acp.interactive-planning.yaml	      39	
+      59	scalar		agent/preferences/acp.rapid-prototyping.yaml	      39	
+      60	scalar		.cursor/commands/{acp,git}-*.md	      39	
+      61	scalar		.claude/commands/{acp,git}-*.md	      39	
+      62	scalar		.github/prompts/{acp,git}-*.prompt.md	      39	
+      63	scalar		.opencode/commands/{acp,git}-*.md	      39	
+      64	scalar		agent/schemas/**	      39	
+      65	scalar		agent/routing/tasks/route-template.md	      39	
+      66	map	D		       3	      67,      68,      70
+      67	scalar	behavior	merge_acp_core_only	      66	
+      68	array	paths		      66	      69
+      69	scalar		agent/manifest.yaml	      68	
+      70	scalar	notes	Use acp_merge_manifest_acp_core — never cat > whole manifest when packages exist.	      66	
+      71	array	self_repo_only		0	      72,      73,      74,      75,      76
+      72	scalar		agent/scripts/acp.m94-purge-paths.sh	      71	
+      73	scalar		agent/scripts/acp.m95-name-scan.sh	      71	
+      74	scalar		agent/scripts/acp.private-pack.sh	      71	
+      75	scalar		agent/configurables/m95-name-deny.b64	      71	
+      76	scalar		agent/schemas/command-e2e-coverage.yaml	      71	
+@@COUNT 77
 @@FILE agent/schemas/lessons.schema.yaml
 0	map		root	-1	       1,       2,       3,       6
        1	scalar	schema_version	1.0.0	0	
@@ -13005,7 +13059,7 @@
 @@FILE agent/upstream-delta.template.yml
 0	map		root	-1	       1,       2,       3,       4,       5
        1	scalar	acp_core_version	0.0.0	0	
-       2	scalar	upstream	https://github.com/prmichaelsen/agent-context-protocol	0	
+       2	scalar	upstream	https://github.com/ssucipto/acp-enhanced	0	
        3	scalar	last_reviewed	2026-08-14	0	
        4	array	collisions		0	
        5	map	local_only		0	       6,       7,       8,       9,      10
