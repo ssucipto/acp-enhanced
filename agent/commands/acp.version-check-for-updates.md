@@ -21,9 +21,9 @@
 
 This command checks if a newer version of ACP is available by running the update check script. It's a non-destructive operation that only reports whether updates exist and what changed, without modifying any files.
 
-Use this command at the start of sessions (it's part of `@acp-init`) or when you want to see if improvements are available. It shows what's new via the CHANGELOG and lets you decide whether to update.
+Use this command at the start of sessions (it's part of `/acp-init`) or when you want to see if improvements are available. It shows what's new via the CHANGELOG and lets you decide whether to update.
 
-Unlike `@acp-version-update` which applies updates immediately, this command only checks and reports, giving you control over when to update.
+Unlike `/acp-version-update` which applies updates immediately, this command only checks and reports, giving you control over when to update.
 
 ---
 
@@ -104,7 +104,7 @@ If updates are available, display changelog.
 Ask user if they want to update.
 
 **Actions**:
-- If updates available: Suggest running `@acp-version-update`
+- If updates available: Suggest running `/acp-version-update`
 - If updates are available and `bash agent/scripts/acp.dupehound.sh should-prompt` says `prompt`, mention the optional local dupehound install offer (suppressed when `integrations.dupehound.enabled: false`)
 - If up to date: No action needed
 - Provide clear next steps
@@ -165,7 +165,7 @@ Added:
   • ACP Commands system with 15 core commands
   • Flat directory structure with dot notation
   • Command template for creating custom commands
-  • Third-party command installation via @acp-install
+  • Third-party command installation via /acp-install
 
 Changed:
   • Improved installation scripts
@@ -177,7 +177,7 @@ Fixed:
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🎯 To update, run: @acp-version-update
+🎯 To update, run: /acp-version-update
 
 📚 Full changelog:
   https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md
@@ -194,7 +194,7 @@ No status changes - read-only operation
 
 **Context**: Starting work session, want to check for updates  
 
-**Invocation**: `@acp-version-check-for-updates`  
+**Invocation**: `/acp-version-check-for-updates`  
 
 **Result**: Shows you're on 1.0.3, latest is 1.1.0, displays what's new, suggests updating  
 
@@ -202,7 +202,7 @@ No status changes - read-only operation
 
 **Context**: Checking for updates after recent update  
 
-**Invocation**: `@acp-version-check-for-updates`  
+**Invocation**: `/acp-version-check-for-updates`  
 
 **Result**: Confirms you're on latest version (1.0.3), no action needed  
 
@@ -210,7 +210,7 @@ No status changes - read-only operation
 
 **Context**: Offline, trying to check for updates  
 
-**Invocation**: `@acp-version-check-for-updates`  
+**Invocation**: `/acp-version-check-for-updates`  
 
 **Result**: Reports cannot connect to repository, shows current version, suggests trying again when online  
 
@@ -218,9 +218,9 @@ No status changes - read-only operation
 
 ## Related Commands
 
-- [`@acp-version-check`](acp.version-check.md) - Show current version without checking for updates
-- [`@acp-version-update`](acp.version-update.md) - Apply updates if available
-- [`@acp-init`](acp.init.md) - Includes update check as first step
+- [`/acp-version-check`](acp.version-check.md) - Show current version without checking for updates
+- [`/acp-version-update`](acp.version-update.md) - Apply updates if available
+- [`/acp-init`](acp.init.md) - Includes update check as first step
 
 ---
 
@@ -240,7 +240,7 @@ No status changes - read-only operation
 
 **Cause**: No internet connection or GitHub unavailable  
 
-**Solution**: Check internet connection and try again. Use `@acp-version-check` to see current version offline.  
+**Solution**: Check internet connection and try again. Use `/acp-version-check` to see current version offline.  
 
 ### Issue 3: Permission denied
 
@@ -273,7 +273,7 @@ No status changes - read-only operation
 
 - Non-destructive operation - only checks, doesn't modify files
 - Requires internet connection to check for updates
-- Part of `@acp-init` workflow
+- Part of `/acp-init` workflow
 - Safe to run multiple times
 - Update check script may cache results briefly
 - Shows changelog diff between versions

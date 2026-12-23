@@ -250,7 +250,7 @@ If yes:
   - `README.md` (if updated)
   - Key file index (`agent/index/*.yaml`) if updated
 - Do NOT stage clarification files (`agent/clarifications/*.md`) — these are not committed
-- Invoke `@git.commit` with a message summarizing what was created (e.g., `feat(design): create {namespace}.{design-name} design document`)
+- Invoke `/git-commit` with a message summarizing what was created (e.g., `feat(design): create {namespace}.{design-name} design document`)
 - Verify the commit succeeded
 
 **Expected Outcome**: All design artifacts committed to version control.
@@ -268,7 +268,7 @@ If yes:
 - [ ] README.md updated (if package)
 - [ ] Design follows template structure
 - [ ] All metadata filled in correctly
-- [ ] **Design artifacts committed via `@git.commit` (MANDATORY — do not skip)**
+- [ ] **Design artifacts committed via `/git-commit` (MANDATORY — do not skip)**
 
 ---
 

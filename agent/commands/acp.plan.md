@@ -473,7 +473,7 @@ Commit all created planning documents and progress.yaml updates.
   - Draft files (`agent/drafts/*.md`) if created
   - `agent/progress.yaml`
 - Do NOT stage clarification files (`agent/clarifications/*.md`) — these are not committed
-- Invoke `@git.commit` with a message summarizing what was planned (e.g., `plan(M18): create milestone and 5 tasks for Feature X`)
+- Invoke `/git-commit` with a message summarizing what was planned (e.g., `plan(M18): create milestone and 5 tasks for Feature X`)
 - Verify the commit succeeded before moving to Step 10
 
 **Expected Outcome**: All planning artifacts committed to version control. `git status` shows clean working tree for planned files.  
@@ -504,7 +504,7 @@ Prompt user for next action:
 - [ ] Orphaned tasks placed in unassigned/ folder
 - [ ] progress.yaml updated with all new items
 - [ ] Planning report generated
-- [ ] **Planning artifacts committed via `@git.commit` (MANDATORY — do not skip)**
+- [ ] **Planning artifacts committed via `/git-commit` (MANDATORY — do not skip)**
 - [ ] Next actions offered
 
 ---

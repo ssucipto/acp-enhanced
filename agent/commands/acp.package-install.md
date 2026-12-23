@@ -21,7 +21,7 @@
 
 ## What This Command Does
 
-This command installs third-party ACP packages from git repositories by running the `agent/scripts/package-acp.install.sh` script. The script clones the repository and installs files from the `agent/` directory, including commands, patterns, and design documents.
+This command installs third-party ACP packages from git repositories by running the `agent/scripts/acp.package-install.sh` script. The script clones the repository and installs files from the `agent/` directory, including commands, patterns, and design documents.
 
 Use this command when you want to add community-created commands and patterns, install organization-specific ACP content, or share reusable components across multiple projects. It enables extending ACP with custom functionality, patterns, and documentation.
 
@@ -91,7 +91,7 @@ This happens automatically - no manual setup required.
 - [ ] ACP installed in project
 - [ ] Git installed and available
 - [ ] Internet connection available
-- [ ] `agent/scripts/package-acp.install.sh` exists
+- [ ] `agent/scripts/acp.package-install.sh` exists
 - [ ] You trust the source of the commands
 - [ ] You have reviewed the command repository
 
@@ -301,7 +301,7 @@ Update progress tracking with installation notes.
 
 ## Verification
 
-- [ ] package-acp.install.sh script exists
+- [ ] acp.package-install.sh script exists
 - [ ] Script executed successfully
 - [ ] Files installed to appropriate agent/ directories
 - [ ] Installed commands reviewed for safety (if any)
@@ -520,7 +520,7 @@ Next steps:
 ### File Access
 - **Reads**: Repository files, existing files in agent/ directories
 - **Writes**: `agent/commands/*.md`, `agent/patterns/*.md`, `agent/design/*.md`
-- **Executes**: `git clone` command, `./agent/scripts/package-acp.install.sh`
+- **Executes**: `git clone` command, `./agent/scripts/acp.package-install.sh`
 
 ### Network Access
 - **APIs**: None directly

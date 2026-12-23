@@ -239,7 +239,7 @@ Once all information is collected and confirmed, execute the script with the col
 **Script Execution**:
 
 ```bash
-cd /home/prmichaelsen/agent-context-protocol
+cd <acp-repo-root>
 
 ./agent/scripts/acp.package-create.sh << 'EOF'
 {package-name}
@@ -708,8 +708,8 @@ Target directory [.]:
 - [`/acp-package-validate`](acp.package-validate.md) - Validate package before publishing
 - [`/acp-package-publish`](acp.package-publish.md) - Publish package to GitHub
 - [`/acp-package-install`](acp.package-install.md) - Install packages (test your package)
-- [`@git.init`](git.init.md) - Initialize git repository
-- [`@git.commit`](git.commit.md) - Version-aware commits
+- [`/git-init`](git.init.md) - Initialize git repository
+- [`/git-commit`](git.commit.md) - Version-aware commits
 
 ---
 
@@ -757,7 +757,7 @@ Target directory [.]:
 - Check internet connection
 - Verify GitHub is accessible
 - Try again later
-- Or manually install ACP: `curl -fsSL https://raw.githubusercontent.com/prmichaelsen/agent-context-protocol/mainline/agent/scripts/acp.install.sh | bash`
+- Or manually install ACP: `curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash`
 
 ### Issue 5: Pre-commit hook not working
 
@@ -872,7 +872,7 @@ If you have packages created with v1.0.0:
 1. **Install full ACP**:
    ```bash
    cd your-package
-   curl -fsSL https://raw.githubusercontent.com/prmichaelsen/agent-context-protocol/mainline/agent/scripts/acp.install.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
    ```
 
 2. **Add release branch to package.yaml**:

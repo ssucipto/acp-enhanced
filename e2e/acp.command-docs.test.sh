@@ -87,20 +87,50 @@ check_command_doc() {
   fi
 
   # 5. No unfilled @{namespace} invocation placeholder
-  #    (Only catches @{namespace} style — NOT file-path convention descriptions like
+  #    (Only catches @{namespace} and /{namespace}- styles — NOT file-path convention descriptions like
   #     agent/commands/{namespace}.{cmd}.md or "must use {namespace}. format" which are
   #     intentional placeholders in naming convention documentation.)
   #    Lines starting with "Replace @{namespace}" are also excluded — they describe
   #    a find-replace instruction in templates, not an actual invocation.
   print_test_header "${name}: no unfilled @{namespace} invocation placeholder"
   local bad_ns
-  bad_ns="$(grep -v "^[[:space:]]*-.*Replace " "$file" | grep -cE "@\{namespace\}" 2>/dev/null || true)"
+  bad_ns="$(grep -v "^[[:space:]]*-.*Replace " "$file" | grep -cE "@\{namespace\}|/\{namespace\}-" 2>/dev/null || true)"
   if [[ "$bad_ns" -eq 0 ]]; then
     assert_true "no '@{namespace}' invocation placeholder" 0
   else
     assert_true "no '@{namespace}' invocation placeholder (found ${bad_ns})" 1
     pass=0
-    echo "  ⚠  occurrences: $(grep -nE "@\{namespace\}" "$file" | grep -v "Replace " | head -3)"
+    echo "  ⚠  occurrences: $(grep -nE "@\{namespace\}|/\{namespace\}-" "$file" | grep -v "Replace " | head -3)"
+  fi
+
+  # 5b. No inherited author paths, renamed-script typos, or legacy @ invocations (F-146-12/13)
+  print_test_header "${name}: no legacy paths or @ invocations"
+  local legacy
+  legacy="$(grep -nE '/home/prmichaelsen|package-acp\.install\.sh|@git\.(commit|init)|@acp-[a-z]' "$file" | head -3)"
+  if [[ -z "$legacy" ]]; then
+    assert_true "no legacy paths or @ invocations" 0
+  else
+    assert_true "no legacy paths or @ invocations: ${legacy}" 1
+    pass=0
+  fi
+
+  # 5c. Footer (text after the last ---) agrees with the header on version and date
+  print_test_header "${name}: footer metadata matches header"
+  local drift
+  drift="$(awk '
+    { sub(/\r$/, "") }
+    /^---$/ { fv = ""; fd = "" ; next }
+    /^(> ?)?\*\*Version\*\*:/      { v = $2; if (hv == "") hv = v; fv = v }
+    /^(> ?)?\*\*Last Updated\*\*:/ { v = $3; if (hd == "") hd = v; fd = v }
+    END {
+      if (fv != "" && fv != hv) printf "version %s vs %s ", hv, fv
+      if (fd != "" && fd != hd) printf "date %s vs %s", hd, fd
+    }' "$file")"
+  if [[ -z "$drift" ]]; then
+    assert_true "footer metadata matches header" 0
+  else
+    assert_true "footer metadata matches header (${drift})" 1
+    pass=0
   fi
 
   # 6. Uses /acp- syntax in directive line (not @acp. or @{namespace})

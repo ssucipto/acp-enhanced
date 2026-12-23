@@ -576,9 +576,9 @@ Summary:
 
 **Namespace**: acp  
 **Command**: sync  
-**Version**: 1.1.0  
+**Version**: 1.2.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-18  
+**Last Updated**: 2026-03-17  
 **Status**: Active  
 **Compatibility**: ACP 1.1.0+  
 **Author**: ACP Project  

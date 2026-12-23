@@ -424,7 +424,7 @@ After successful creation, offer to add the new spec to the index (if `agent/ind
   - `agent/index/*.yaml` (if user opted in via Step 10)
 - Do NOT stage draft files — the draft was handled in Step 9
 - Do NOT stage clarification files
-- Invoke `@git.commit` with a message like `feat(spec): create {namespace}.{spec-name} from {source-mode}`
+- Invoke `/git-commit` with a message like `feat(spec): create {namespace}.{spec-name} from {source-mode}`
 - Verify the commit succeeded
 
 **Expected Outcome**: All spec artifacts committed.
@@ -730,7 +730,7 @@ Commit all changes? [y/N]
 - [ ] Behaviors the agent could not confidently derive are in Open Questions AND flagged as `undefined` rows in the Behavior Table, NOT guessed into tests
 - [ ] `package.yaml` updated (if package)
 - [ ] `README.md` updated (if applicable)
-- [ ] Spec artifacts committed via `@git.commit` (MANDATORY — skip only if `--no-commit`)
+- [ ] Spec artifacts committed via `/git-commit` (MANDATORY — skip only if `--no-commit`)
 - [ ] Phase 12 summary displayed (unless `--no-interactive`)
 - [ ] User prompted for OQ resolution session (if OQs/undefined rows exist and not `--no-interactive`)
 - [ ] If Phase 12 resolution session ran: OQs triaged (resolved or deferred), `undefined` rows updated, new tests added, all changes committed or staged
@@ -758,7 +758,7 @@ Version: 1.0.0
 ✓ Spec file created
 ✓ package.yaml updated (if package)
 ✓ README.md updated (if package)
-✓ Spec committed via @git.commit
+✓ Spec committed via /git-commit
 
 Next steps:
 - Review the spec and fill in any Open Questions
@@ -868,11 +868,11 @@ Next steps:
 ### File Access
 - **Reads**: Source file (clarification/design/draft/requirements), `package.yaml`, templates, `agent/index/*.yaml`
 - **Writes**: `agent/specs/{namespace}.{name}.md`, `package.yaml`, `README.md`, `agent/index/local.main.yaml` (opt-in)
-- **Executes**: `@git.commit` at the end (unless `--no-commit`)
+- **Executes**: `/git-commit` at the end (unless `--no-commit`)
 
 ### Network Access
 - **APIs**: None
-- **Repositories**: Only via `@git.commit` at the end
+- **Repositories**: Only via `/git-commit` at the end
 
 ### Sensitive Data
 - **Secrets**: Never include secrets in specs

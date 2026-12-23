@@ -169,7 +169,7 @@ Provide recommendations after update.
 **Actions**:
 - Suggest reviewing changes: `git diff`
 - Recommend reading CHANGELOG for details
-- Suggest running `@acp-init` to reload context
+- Suggest running `/acp-init` to reload context
 - If `bash agent/scripts/acp.dupehound.sh should-prompt` says `prompt`, offer the optional dupehound install once for the current ACP version and stamp `integrations.dupehound.install_prompt_version` on accept or decline
 - Note any action items from update
 
@@ -219,9 +219,9 @@ Review changes: git diff
 
 ### Example 1: Applying Available Update
 
-**Context**: `@acp-version-check-for-updates` reported version 1.1.0 available  
+**Context**: `/acp-version-check-for-updates` reported version 1.1.0 available  
 
-**Invocation**: `@acp-version-update`  
+**Invocation**: `/acp-version-update`  
 
 **Result**: Updates from 1.0.3 to 1.1.0, shows 15 files updated, suggests reviewing changes with git diff  
 
@@ -229,7 +229,7 @@ Review changes: git diff
 
 **Context**: Running update when already on latest version  
 
-**Invocation**: `@acp-version-update`  
+**Invocation**: `/acp-version-update`  
 
 **Result**: Script reports already up to date, no files modified  
 
@@ -237,7 +237,7 @@ Review changes: git diff
 
 **Context**: Want to see exactly what changed  
 
-**Invocation**: `@acp-version-update` then `git diff`  
+**Invocation**: `/acp-version-update` then `git diff`  
 
 **Result**: Updates applied, git diff shows line-by-line changes, can revert specific files if needed  
 
@@ -245,9 +245,9 @@ Review changes: git diff
 
 ## Related Commands
 
-- [`@acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check before updating
-- [`@acp-version-check`](acp.version-check.md) - Verify version after updating
-- [`@acp-init`](acp.init.md) - Reload context after updating
+- [`/acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check before updating
+- [`/acp-version-check`](acp.version-check.md) - Verify version after updating
+- [`/acp-init`](acp.init.md) - Reload context after updating
 
 ---
 
@@ -311,7 +311,7 @@ Review changes: git diff
 - **Reversible**: Use `git checkout <file>` to revert specific files
 - **Tier-aware (v6.24.0+)**: Project-owned Tier B files preserved by default
 - **Pre-v6.24.0**: Older scripts blind-overwrote core — commit first
-- **Run after update**: Consider running `@acp-init` to reload context
+- **Run after update**: Consider running `/acp-init` to reload context
 
 ---
 

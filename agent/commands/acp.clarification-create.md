@@ -490,7 +490,7 @@ Questions: 12 questions across 4 topics
 - Clarifications are living documents - can be updated as questions are answered
 - Users can leave feedback or follow-up questions in HTML comment blocks (`<!-- ... -->`); run `/acp-clarification-address` to have the agent respond
 - After clarification is complete, use answers to update design docs, tasks, or create new entities
-- Clarifications are typically kept in version control for historical reference
+- Clarifications are local workflow files (gitignored); capture lasting decisions with `/acp-clarification-capture`
 - Good clarifications have 10-30 questions organized into 3-5 major topics
 - **A good clarification document can be answered almost entirely with `y`/`n` keystrokes.** If most of your questions require prose answers, you're under-recommending — take stances on the things you have context for and reserve prose for genuinely open-ended decisions.
 

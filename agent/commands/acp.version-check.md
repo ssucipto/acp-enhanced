@@ -23,7 +23,7 @@ This command displays the current version of ACP installed in the project by run
 
 Use this command when you need to verify your ACP version, check compatibility with other tools, or before reporting issues. It's a simple, read-only operation that provides version information at a glance.
 
-Unlike `@acp-version-check-for-updates` which checks for newer versions, this command only shows your current version without making any network requests.
+Unlike `/acp-version-check-for-updates` which checks for newer versions, this command only shows your current version without making any network requests.
 
 ---
 
@@ -107,7 +107,7 @@ No status changes - read-only operation
 
 **Context**: Want to know which ACP version you're using  
 
-**Invocation**: `@acp-version-check`  
+**Invocation**: `/acp-version-check`  
 
 **Result**: Shows version 1.0.3, created 2026-02-11, status: Production Pattern  
 
@@ -115,7 +115,7 @@ No status changes - read-only operation
 
 **Context**: Need to report a bug and want to include version info  
 
-**Invocation**: `@acp-version-check`  
+**Invocation**: `/acp-version-check`  
 
 **Result**: Displays version 1.0.3, helps you provide accurate bug report  
 
@@ -123,7 +123,7 @@ No status changes - read-only operation
 
 **Context**: Just installed ACP, want to confirm it worked  
 
-**Invocation**: `@acp-version-check`  
+**Invocation**: `/acp-version-check`  
 
 **Result**: Shows version installed, confirms ACP is working  
 
@@ -131,9 +131,9 @@ No status changes - read-only operation
 
 ## Related Commands
 
-- [`@acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check if newer version available
-- [`@acp-version-update`](acp.version-update.md) - Update to latest version
-- [`@acp-init`](acp.init.md) - Includes version check as part of initialization
+- [`/acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check if newer version available
+- [`/acp-version-update`](acp.version-update.md) - Update to latest version
+- [`/acp-init`](acp.init.md) - Includes version check as part of initialization
 
 ---
 

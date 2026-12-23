@@ -27,7 +27,7 @@ print_test_header "S3 — Arguments section documents --complete"
 assert_contains "${CMD_CONTENT}" "complete\|autonomous\|--finish" "Autonomous completion flags documented"
 
 print_test_header "S4 — Commit subroutine documented"
-assert_contains "${CMD_CONTENT}" "@git.commit" "Per-task git commit referenced"
+assert_contains "${CMD_CONTENT}" "/git-commit" "Per-task git commit referenced"
 
 print_test_header "S5 — Error handling rules present"
 assert_contains "${CMD_CONTENT}" "HALT" "Halt-on-failure rule present"

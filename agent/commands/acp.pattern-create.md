@@ -292,7 +292,7 @@ If yes, prompt for weight (suggest 0.8 for patterns), description, rationale, an
   - `README.md` (if updated)
   - Key file index (`agent/index/*.yaml`) if updated
 - Do NOT stage clarification files (`agent/clarifications/*.md`) — these are not committed
-- Invoke `@git.commit` with a message summarizing what was created (e.g., `feat(pattern): create {namespace}.{pattern-name} pattern`)
+- Invoke `/git-commit` with a message summarizing what was created (e.g., `feat(pattern): create {namespace}.{pattern-name} pattern`)
 - Verify the commit succeeded
 
 **Expected Outcome**: All pattern artifacts committed to version control.
@@ -310,7 +310,7 @@ If yes, prompt for weight (suggest 0.8 for patterns), description, rationale, an
 - [ ] README.md updated (if package)
 - [ ] Pattern follows template structure
 - [ ] All metadata filled in correctly
-- [ ] **Pattern artifacts committed via `@git.commit` (MANDATORY — do not skip)**
+- [ ] **Pattern artifacts committed via `/git-commit` (MANDATORY — do not skip)**
 
 ---
 

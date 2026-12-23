@@ -4888,10 +4888,10 @@ tasks:
   - id: task-414
     name: "Clean up internal command contradictions, inherited upstream paths/URLs, & legacy @ prose"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-414-command-doc-hygiene-and-upstream-url-cleanup.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2
     notes: ''

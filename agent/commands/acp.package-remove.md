@@ -303,9 +303,9 @@ Kept: 1 file(s) (modified)
 
 **Namespace**: acp  
 **Command**: package-remove  
-**Version**: 1.0.0  
+**Version**: 2.0.0  
 **Created**: 2026-02-18  
-**Last Updated**: 2026-02-18  
+**Last Updated**: 2026-02-22  
 **Status**: Active  
 **Compatibility**: ACP 2.0.0+  
 **Author**: ACP Project  
