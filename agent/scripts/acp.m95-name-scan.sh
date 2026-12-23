@@ -25,14 +25,16 @@ TMP_TOKENS=""
 
 cleanup_tokens() { rm -f "${TMP_TOKENS}"; }
 trap 'cleanup_tokens; echo "[acp.m95-name-scan] Error on line ${LINENO}" >&2; exit 1' ERR
-trap cleanup_tokens EXIT
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; cleanup_tokens; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.m95-name-scan.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
 
 usage() {
   cat <<'EOF'
 Usage: acp.m95-name-scan.sh [--dir DIR] [--tokens-file PATH]
 
 Scan tracked files (default) or all regular files under --dir for decoded
-deny-list tokens. Exit 1 if any hit; exit 0 if none (empty match is success).
+deny-list tokens. Exit 1 if any hit; { ACP_DONE=true; exit 0; } if none (empty match is success).
 EOF
 }
 
@@ -51,7 +53,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       usage
-      exit 0
+      { ACP_DONE=true; exit 0; }
       ;;
     *)
       echo "[acp.m95-name-scan] ERROR: unknown arg: $1" >&2
@@ -113,4 +115,4 @@ if [[ "${HITS}" -gt 0 ]]; then
   exit 1
 fi
 echo "[acp.m95-name-scan] clean (${TOKEN_COUNT} tokens)"
-exit 0
+{ ACP_DONE=true; exit 0; }

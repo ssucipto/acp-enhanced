@@ -135,12 +135,12 @@ TEMP_DIR=$(mktemp -d)
 CHECKSUMS_FILE=$(mktemp)
 # Bash 3.2 reports status 0 to an EXIT trap after an unbound-variable abort, so
 # success must be stated explicitly instead of read from $?.
-INSTALL_FINISHED=false
+ACP_DONE=false
 _install_exit() {
     local rc=$?
     rm -rf "$TEMP_DIR"
     rm -f "$CHECKSUMS_FILE"
-    if [ "$INSTALL_FINISHED" != true ] && [ "$rc" -eq 0 ]; then
+    if [ "$ACP_DONE" != true ] && [ "$rc" -eq 0 ]; then
         echo "ERROR: install did not finish" >&2
         rc=1
     fi
@@ -536,7 +536,7 @@ echo ""
 
 if [ "$LIST_ONLY" = true ]; then
     echo "${BLUE}(dry run — no files were installed)${NC}"
-    INSTALL_FINISHED=true
+    ACP_DONE=true
     exit 0
 fi
 
@@ -545,7 +545,7 @@ if [ "$SKIP_CONFIRM" = false ]; then
     echo
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         echo "Installation cancelled."
-        INSTALL_FINISHED=true
+        ACP_DONE=true
         exit 0
     fi
 else
@@ -974,4 +974,4 @@ echo ""
 echo "${YELLOW}⚠️  Security Reminder:${NC}"
 echo "Review installed files before using them."
 echo ""
-INSTALL_FINISHED=true
+ACP_DONE=true

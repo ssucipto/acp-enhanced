@@ -76,6 +76,8 @@ After it completes, **customize** `agent/core/identity.yml` for your project (na
 > copy logic — customized `identity.yml`, wiki, and taxonomy are **preserved by default**.
 > Pre-v6.24.0 scripts blind-overwrote `agent/core/*.yml`; do not update without a commit on older versions.
 > See `agent/commands/acp.version-update.md` for the authoritative tier table.
+>
+> **From v6.40.0 or earlier**: run the [installer](#manual-install-alternative-to-bootstrap) once instead; the old updater overwrites your `## Who You Are` section.
 
 ```
 /acp-version-update
@@ -118,13 +120,15 @@ This catches the most common AI coding mistake: letting the agent commit directl
 
 ## Slash Commands
 
-ACP Enhanced registers **74 slash commands** across two tools — available after bootstrapping:
+ACP Enhanced registers **76 slash commands** across four tools — available after bootstrapping:
 
 | Tool | How to invoke | Source files |
 |---|---|---|
 | VS Code Copilot | `/acp-*` — autocomplete in Copilot Chat | `.github/prompts/*.prompt.md` |
 | opencode | `/acp-*` — autocomplete in opencode TUI | `.opencode/commands/*.md` |
-| Any other agent | Tell your agent: *"Read and execute `agent/commands/acp.init.md`"* | `agent/commands/*.md` (74 acp.* commands) |
+| Cursor | `/acp-*` — autocomplete in chat | `.cursor/commands/*.md` |
+| Claude Code | `/acp-*` | `.claude/commands/*.md` |
+| Any other agent | Tell your agent: *"Read and execute `agent/commands/acp.init.md`"* | `agent/commands/*.md` (74 acp.* and 2 git.* commands) |
 
 ```text
 /acp-init          /acp-proceed       /acp-plan          /acp-status
@@ -255,8 +259,8 @@ Weekly: `/acp-cost-report` — reviews ledger, suggests taxonomy corrections, re
 | Memory | None — every session starts cold | sessions.md + lessons.md + ADRs + patterns |
 | Task routing | None | Taxonomy-based routing to skill files |
 | Mistake learning | None | Correction log appended per task type |
-| VS Code commands | Manual file reference | 74 slash commands with autocomplete |
-| opencode support | None | 74 slash commands in `.opencode/commands/` |
+| VS Code commands | Manual file reference | 76 slash commands with autocomplete |
+| opencode support | None | 76 slash commands in `.opencode/commands/` |
 | Preferences | None | 4-level hierarchy (project > workspace > user > default) |
 | Project registry | None | Global `~/.acp/projects.yaml` for multi-project tracking |
 | Cost tracking | None | Per-task token + USD ledger via dispatch |

@@ -2132,6 +2132,7 @@ acp_sync_consumer_agents_md() {
         [ ! -f "$dest" ] || who="$(_acp_who_section "$dest")"
         case "$who" in
             ""|*"This project is the ACP protocol itself"*)
+                [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project. If an older update replaced yours, recover it from git (git log -p AGENTS.md)."
                 who="## Who You Are
 
 You are an AI coding assistant working on this project under the

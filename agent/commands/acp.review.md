@@ -9,7 +9,7 @@
 **Created**: 2026-06-07  
 **Last Updated**: 2026-08-28  
 **Status**: Active  
-**Scripts**: acp.review-scan.sh, acp.review-measure.sh, acp.entropy-scan.sh, acp.gitleaks.sh, acp.dupehound.sh, acp.review-scan-ts.py, acp.review-rule-overrides.py, acp.coderabbit.sh, acp.common.sh  
+**Scripts**: acp.review-scan.sh, acp.review-measure.sh, acp.entropy-scan.sh, acp.gitleaks.sh, acp.dupehound.sh, acp.review-scan-ts.py, acp.review-rule-overrides.py, acp.coderabbit.sh, acp.findings-import.sh, acp.common.sh  
 
 ---
 

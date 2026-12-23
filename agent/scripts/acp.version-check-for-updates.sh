@@ -41,7 +41,9 @@ LOCAL_VERSION="$(acp_local_version)"
     "Run this script from your project root."
 
 WORK_DIR="$(mktemp -d)"
-trap 'rm -rf "$WORK_DIR"' EXIT
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; rm -rf "$WORK_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.version-check-for-updates.sh stopped before finishing" >&2; _rc=2; }; exit "$_rc"' EXIT
 
 # Copy one upstream file to $WORK_DIR. ACP_UPSTREAM_ROOT reads a local checkout instead.
 fetch() {
@@ -70,7 +72,7 @@ fi
 
 if [ "$(compare_versions "$LOCAL_VERSION" "$REMOTE_VERSION")" != "newer" ]; then
     say "${GREEN}✓${NC} ACP is up to date (installed v${LOCAL_VERSION}, latest v${REMOTE_VERSION})"
-    exit 0
+    { ACP_DONE=true; exit 0; }
 fi
 
 say "${YELLOW}⚠${NC}  Update available: v${LOCAL_VERSION} → v${REMOTE_VERSION}"

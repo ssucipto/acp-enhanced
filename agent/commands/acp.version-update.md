@@ -41,6 +41,12 @@
 
 **Your project's identity is yours**: in `AGENTS.md` only the protocol text is refreshed; your `## Who You Are` section is kept, and `CLAUDE.md` / `.github/copilot-instructions.md` become identical copies where they exist. `identity.yml` and `network_whitelist.yml` are created from neutral templates when absent and never replaced, not even with `--force`. Older installers copied ACP Enhanced's own identity into projects: an untouched copy is replaced with the template, an edited one is reported.
 
+> **Updating from v6.40.0 or earlier**: run the current installer once instead. The updater already in your project does the first update, and it overwrites `## Who You Are`. On macOS, older installers could also stop partway and still report success; the installer completes such a project.
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
+> ```
+
 > **Pre-v6.24.0**: Commit before updating. Older scripts blind-overwrote core files.
 
 ---

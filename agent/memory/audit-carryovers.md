@@ -5948,3 +5948,91 @@ carryovers:
     fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-01
+    severity: critical
+    file: agent/scripts/acp.install.sh
+    finding: "Installer, updater, update check, package installer, name scan, purge list, private pack and atomic write could abort and exit 0 on Bash 3.2"
+    description: "Explicit ACP_DONE flag in each EXIT trap; forced-abort test for all eight."
+    fix_target: "M96"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-02
+    severity: high
+    file: agent/scripts/acp.version-update.sh
+    finding: "First update from 6.40.0 or earlier overwrites Who You Are because the old updater does the work"
+    description: "Cannot be fixed in shipped code; installer documented as the route in CHANGELOG, README and the command doc."
+    fix_target: "M96"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-03
+    severity: high
+    file: agent/scripts/acp.install.sh
+    finding: "Experimental commands present without their scripts after a 6.40.0 install"
+    description: "Installer completes commands a project already has and names those it skips."
+    fix_target: "M96"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-04
+    severity: high
+    file: agent/scripts/acp.package-install.sh
+    finding: "Packages with agent/files/ but no contents.files aborted; failing test had been filed as known"
+    description: "HAS_FILE_METADATA initialised; test checks the exit code."
+    fix_target: "M96"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-05
+    severity: medium
+    file: scripts/acp-dispatch.ts
+    finding: "Unknown executors were silently sent to Claude Sonnet; model list duplicated config.yml and drifted"
+    description: "Refuse unknown executors; test ties MODEL_MAP to config.yml."
+    fix_target: "M96"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-06
+    severity: low
+    file: package.yaml
+    finding: "acp.findings-import.sh is used by /acp-review but bound to no command"
+    description: "Bound to acp.review.md."
+    fix_target: "M96"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-07
+    severity: medium
+    file: scripts/package.json
+    finding: "npm audit: tinypool (critical) and js-yaml via gray-matter need major upgrades (vitest 5, gray-matter)"
+    description: "Development tooling only, not shipped to consumers. Non-breaking fixes applied to the lockfile."
+    fix_target: "next milestone"
+    status: pending
+    fix_applied_date: null
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 152
+    finding_id: F-152-08
+    severity: medium
+    file: run-e2e-tests.sh
+    finding: "Windows CI skips the update, bootstrap and integrity suites; network suites never run in CI"
+    description: "Give Windows a time-limited update and install smoke test; run network suites on a schedule."
+    fix_target: "next milestone"
+    status: pending
+    fix_applied_date: null
+    verified_in_audit: null
+    escalated_to: null

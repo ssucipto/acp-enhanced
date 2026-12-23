@@ -51,7 +51,7 @@ while [ $# -gt 0 ]; do
         -y|--yes) ;;
         -h|--help)
             echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--no-opencode] [--yes]"
-            exit 0
+            { ACP_DONE=true; exit 0; }
             ;;
         *)
             echo "Unknown option: $1" >&2
@@ -97,7 +97,9 @@ if [ -n "${ACP_UPSTREAM_ROOT:-}" ]; then
     echo "Using offline upstream: ${TEMP_DIR}"
 else
     TEMP_DIR=$(mktemp -d)
-    trap 'rm -rf "$TEMP_DIR"' EXIT
+    # Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+    ACP_DONE=false
+    trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.install.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Cloning ACP repository..."
     if ! git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
         echo "${RED}Error: Failed to clone repository${NC}"
@@ -311,14 +313,19 @@ cp "$TEMP_DIR/agent/commands/command.template.md" "$TARGET_DIR/agent/commands/"
 
 # Tier C: framework commands only — preserve third-party namespaces (P-081-01)
 if [ -d "$TEMP_DIR/agent/commands" ]; then
+    _skipped_experimental=""
     for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
         [ -e "$_cmd" ] || continue
-        if [ "$INSTALL_EXPERIMENTAL" != true ] \
+        # An experimental command the project already has is refreshed, not dropped
+        if [ "$INSTALL_EXPERIMENTAL" != true ] && [ ! -f "$TARGET_DIR/agent/commands/$(basename "$_cmd")" ] \
             && acp_is_experimental_command "$TEMP_DIR/package.yaml" "$(basename "$_cmd")"; then
+            _skipped_experimental="$_skipped_experimental $(basename "$_cmd" .md)"
             continue
         fi
         cp "$_cmd" "$TARGET_DIR/agent/commands/"
     done
+    [ -z "$_skipped_experimental" ] \
+        || echo "${YELLOW}Note:${NC} experimental commands not installed:${_skipped_experimental} (add --experimental to include them)"
 fi
 
 # Create initial manifest.yaml if it doesn't exist
@@ -362,11 +369,12 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
         fi
         
         # One awk pass over package.yaml: the scripts bound to selected commands,
-        # minus experimental scripts unless --experimental was given.
+        # minus experimental ones unless --experimental was given or the project
+        # already has the command.
         REQUIRED_SCRIPTS=()
         while IFS= read -r script; do
             REQUIRED_SCRIPTS+=("$script")
-        done < <(awk -v with_exp="$INSTALL_EXPERIMENTAL" '
+        done < <(awk -v with_exp="$INSTALL_EXPERIMENTAL" -v dir="$TARGET_DIR/agent/commands/" '
             /^  commands:/ { section = "c"; next }
             /^  scripts:/  { section = "s"; next }
             /^  [a-z_]+:/  { section = ""; next }
@@ -378,11 +386,16 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
             section == "c" && NF && $1 !~ /^#/ { in_list = 0 }
             END {
                 for (i = 1; i <= nc; i++) {
-                    if (experimental[cmds[i]] && with_exp != "true") continue
+                    allowed = (with_exp == "true")
+                    if (experimental[cmds[i]] && !allowed) {
+                        if ((getline line < (dir cmds[i])) <= 0) continue
+                        close(dir cmds[i])
+                        allowed = 1
+                    }
                     n = split(bound[cmds[i]], list, " ")
                     for (j = 1; j <= n; j++) {
+                        if (experimental[list[j]] && !allowed) continue
                         if (seen[list[j]]++) continue
-                        if (experimental[list[j]] && with_exp != "true") continue
                         print list[j]
                     }
                 }
@@ -481,3 +494,4 @@ echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━�
 [ "$_CMD_COUNT" -ge 40 ] && echo "${GREEN}✅ agent/commands/: $_CMD_COUNT files${NC}" || echo "${RED}❌ agent/commands/: $_CMD_COUNT files (expected 40+)${NC}"
 [ "$_SCRIPT_COUNT" -ge 20 ] && echo "${GREEN}✅ agent/scripts/: $_SCRIPT_COUNT files${NC}" || echo "${RED}❌ agent/scripts/: $_SCRIPT_COUNT files (expected 20+)${NC}"
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+ACP_DONE=true
