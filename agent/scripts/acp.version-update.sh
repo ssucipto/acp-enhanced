@@ -31,7 +31,7 @@ while [ $# -gt 0 ]; do
         --yes|-y) ACP_YES=true ;;
         -h|--help)
             echo "Usage: acp.version-update.sh [--diff] [--preserve-project-core] [--force] [--yes]"
-            exit 0
+            { ACP_DONE=true; exit 0; }
             ;;
         *)
             echo "Unknown option: $1" >&2
@@ -78,7 +78,9 @@ if [ -n "${ACP_UPSTREAM_ROOT:-}" ]; then
 else
     TEMP_DIR=$(mktemp -d)
     _CLEANUP_TEMP=true
-    trap 'rm -rf "$TEMP_DIR"' EXIT
+    # Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+    ACP_DONE=false
+    trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.version-update.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Fetching latest ACP files..."
     if ! git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
         echo "${RED}Error: Failed to fetch repository${NC}"
@@ -273,7 +275,7 @@ if [ "$ACP_DIFF_ONLY" = true ]; then
     if [ -f "agent/upstream-delta.yml" ]; then
       echo "${YELLOW}Note:${NC} upstream-delta.yml present — upgrade-guard skipped in --diff mode (FG-6)"
     fi
-    exit 0
+    { ACP_DONE=true; exit 0; }
 fi
 
 # ── M86 P-UG-1: upgrade-guard HARD fail (before success banner) ──────────

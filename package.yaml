@@ -200,6 +200,7 @@ contents:
         - acp.review-scan-ts.py
         - acp.review-rule-overrides.py
         - acp.coderabbit.sh
+        - acp.findings-import.sh
         - acp.common.sh
     
     - name: acp.integrity.md

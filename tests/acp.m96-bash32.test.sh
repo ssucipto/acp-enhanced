@@ -60,6 +60,27 @@ mkdir -p "$WORK/consumer2"
 (cd "$WORK/consumer2" && HOME="$WORK/home" /bin/bash "$SCRIPTS/acp.package-install.sh" --repo "$WORK/pkg" -y >"$WORK/pkg2.log" 2>&1)
 assert_true "install exits 0 when every command is skipped" "$?"
 
+print_test_header "a script that aborts never exits 0 (audit-152)"
+mkdir -p "$WORK/abort"
+cp "$SCRIPTS"/* "$WORK/abort/"
+printf '# ACP\n\n> v1.0.0 — test\n' > "$WORK/AGENTS.md"
+trapped="$(grep -lE "^ *trap .*EXIT$" "$SCRIPTS"/*.sh | xargs grep -lE '^set -[a-z]*u')"
+assert_true "found the scripts with an EXIT trap" "$([ "$(printf '%s\n' "$trapped" | wc -l)" -ge 8 ]; echo $?)"
+for script in $trapped; do
+    name="$(basename "$script")"
+    awk '{ print } /^ *trap .*EXIT$/ && !/trap - / && !n++ { print ": \"$ACP_ABORT_PROBE\"" }' "$script" > "$WORK/abort/$name"
+    set --
+    case "$name" in
+        acp.package-install.sh) set -- --repo "$WORK/pkg" -y ;;
+        acp.install.sh) set -- --target "$WORK/abort-target" --yes ;;
+        acp.atomic-write.sh) set -- "$WORK/abort-out" /dev/null ;;
+    esac
+    out="$(cd "$WORK" && HOME="$WORK/home" /bin/bash "$WORK/abort/$name" "$@" 2>&1 </dev/null)"
+    rc=$?
+    assert_contains "$out" "ACP_ABORT_PROBE" "$name reached the abort"
+    assert_true "$name exits non-zero (got $rc)" "$([ "$rc" -ne 0 ]; echo $?)"
+done
+
 print_test_header "optimized installer runs under Bash 3.2"
 /bin/bash -n "$SCRIPTS/acp.package-install-optimized.sh"
 assert_true "parses" "$?"

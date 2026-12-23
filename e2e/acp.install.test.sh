@@ -142,6 +142,16 @@ NOOC="$(mktemp -d)"
 ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$NOOC" --no-opencode -y >"$INSTALL_LOG" 2>&1
 [ ! -d "$NOOC/.opencode" ]
 assert_true "--no-opencode installs no opencode wrappers" "$?"
+assert_contains "$(cat "$INSTALL_LOG")" "acp.project-list" "skipped experimental commands are named"
+# 6.40.0 on macOS left two scripts, and experimental commands without theirs (audit-152)
+find "$NOOC/agent/scripts" -type f ! -name acp.common.sh ! -name acp.yaml-parser.sh -exec rm -f {} +
+cp "$PROJECT_ROOT/agent/commands/acp.project-list.md" "$NOOC/agent/commands/"
+ACP_UPSTREAM_ROOT="$PROJECT_ROOT" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$NOOC" -y >"$INSTALL_LOG" 2>&1
+assert_true "reinstall over a partial install exits 0" "$?"
+assert_file_exists "$NOOC/agent/scripts/acp.version-update.sh" "partial install completed"
+assert_file_exists "$NOOC/agent/scripts/acp.project-list.sh" "existing experimental command gets its script"
+[ ! -f "$NOOC/agent/scripts/acp.project-set.sh" ]
+assert_true "other experimental scripts still skipped" "$?"
 rm -rf "$NOOC"
 
 EXP="$(mktemp -d)"

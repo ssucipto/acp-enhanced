@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";
+import yaml from "js-yaml";
 import {
   updateRoutingYml,
   getLastNSessions,
@@ -9,6 +10,7 @@ import {
   getSkillFile,
   estimateTokens,
   buildContext,
+  MODEL_MAP,
 } from "./acp-dispatch.ts";
 
 // ── updateRoutingYml (ported from node:test to vitest) ───────
@@ -279,5 +281,23 @@ describe("buildContext", () => {
     expect(result).toHaveProperty("user");
     // The trimmed version should have fewer sessions (2 vs 3) and the task content
     expect(typeof result.user).toBe("string");
+  });
+});
+
+describe("MODEL_MAP", () => {
+  it("matches agent/routing/config.yml for every executor it can call", () => {
+    const file = path.join(path.dirname(new URL(import.meta.url).pathname), "../agent/routing/config.yml");
+    const { models } = yaml.load(readFileSync(file, "utf-8")) as {
+      models: Record<string, { model_id?: string; cost_input_per_1m: number; cost_output_per_1m: number }>;
+    };
+    const subscriptionOnly = ["copilot", "composer-2.5"];
+    expect(Object.keys(MODEL_MAP).sort()).toEqual(
+      Object.keys(models).filter((name) => !subscriptionOnly.includes(name)).sort()
+    );
+    for (const [name, entry] of Object.entries(MODEL_MAP)) {
+      expect([name, entry.model, entry.inputCost, entry.outputCost]).toEqual([
+        name, models[name].model_id ?? "", models[name].cost_input_per_1m, models[name].cost_output_per_1m,
+      ]);
+    }
   });
 });

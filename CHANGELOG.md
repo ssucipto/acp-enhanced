@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [6.41.0] — 2026-12-23
 
+> **Updating from 6.40.0 or earlier?** Commit, then run the installer once instead of `/acp-version-update`:
+> `curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash`
+> The old updater overwrites your `## Who You Are` section; the installer keeps it and completes partial installs.
+
 ### Added
 - **`/acp-help`** — lists every command by category, or summarizes one.
 - **Preference presets** — `acp.rapid-prototyping`, `acp.interactive-planning` and `acp.batch-planning` now ship.
@@ -31,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`/acp-audit`**: state that ADR-27 applies to the ACP Enhanced repo; a consumer project may track its own reports.
 
 ### Fixed
+- **Partial installs on macOS.** With the built-in Bash 3.2, `acp.install.sh` stopped after two scripts and still exited `0`. It now completes.
+- **Commands without their scripts.** The installer copied experimental commands (`/acp-project-*`, `/acp-sessions`) but not their scripts. It now installs both or neither, names what it skipped, and completes projects that already have the commands.
+- **Scripts that abort no longer exit `0`** — installer, updater, update check, package installer, name scan, purge list, private pack and atomic write.
+- **`acp-dispatch`** refuses an executor it cannot call instead of silently using Claude Sonnet.
 - **Invalid `agent/manifest.yaml`** on fresh installs. Updates repair existing files.
 - **`acp-bootstrap.sh --team-size solo`** no longer crashes.
 - **YAML parser** — an indented comment containing a second `#` is no longer read as a key.

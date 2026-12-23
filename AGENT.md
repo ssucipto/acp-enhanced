@@ -681,7 +681,7 @@ user types /acp-plan
 
 **Porting rule**: Upstream uses `@acp.<name>` as invocation syntax. When porting upstream content: replace every `@acp.<name>` → `/acp-<name>`.
 
-See ADR-4 (naming convention) and ADR-6 (triple-file architecture) in [`agent/memory/decisions.md`](agent/memory/decisions.md).
+See ADR-4 (naming convention) and ADR-6 (generated command wrappers) in [`agent/memory/decisions.md`](agent/memory/decisions.md).
 
 ---
 

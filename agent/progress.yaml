@@ -588,8 +588,8 @@ milestones:
     started: '2026-12-23'
     completed: '2026-12-23'
     estimated_weeks: 2.5
-    tasks_completed: 17
-    tasks_total: 17
+    tasks_completed: 18
+    tasks_total: 18
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
     notes: ''
@@ -4942,6 +4942,16 @@ tasks:
     completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2.5
+    notes: ''
+  - id: task-420
+    name: "Fix audit-152 release blockers: honest exit codes, partial-install repair, upgrade route, dispatch check"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-420-audit-152-release-blockers.md
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
     notes: ''
 recent_work:
 - date: 2026-08-29
