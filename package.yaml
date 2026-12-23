@@ -576,6 +576,14 @@ contents:
       description: Generate .claude/commands wrappers from agent/commands (ADR-18)
       type: utility
 
+    - name: acp.github-prompts-sync.sh
+      description: Generate .github/prompts wrappers from agent/commands (M96)
+      type: utility
+
+    - name: acp.opencode-commands-sync.sh
+      description: Generate .opencode/commands wrappers from agent/commands (M96)
+      type: utility
+
     - name: acp.post-milestone-sweep.sh
       description: Post-milestone deliverables audit sweep (M71)
       type: utility

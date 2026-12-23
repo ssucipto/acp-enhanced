@@ -160,6 +160,7 @@ touch "$TARGET_DIR/agent/specs/.gitkeep"
 touch "$TARGET_DIR/agent/artifacts/.gitkeep"
 
 # Create agent/.gitignore to exclude local-only directories from version control
+if [ ! -f "$TARGET_DIR/agent/.gitignore" ]; then
 cat > "$TARGET_DIR/agent/.gitignore" << 'EOF'
 # Agent Context Protocol - Local Files
 # These files are generated locally and should not be committed
@@ -168,9 +169,14 @@ clarifications/
 drafts/**
 !drafts/.gitkeep
 !drafts/draft.template.md
-preferences/
 
-# ADR-27 — report/feedback bodies local; keepers tracked
+# Personal preference overrides stay local; shipped presets are tracked
+preferences/*
+!preferences/acp.batch-planning.yaml
+!preferences/acp.interactive-planning.yaml
+!preferences/acp.rapid-prototyping.yaml
+
+# Report/feedback bodies local; keepers tracked
 reports/**
 !reports/.gitkeep
 !reports/README.md
@@ -178,29 +184,14 @@ feedback/**
 !feedback/.gitkeep
 !feedback/README.md
 
-# ADR-28 — instance milestone/task/session bodies local; templates + keepers tracked
-milestones/**
-!milestones/.gitkeep
-!milestones/README.md
-!milestones/*.template.md
-tasks/**
-!tasks/.gitkeep
-!tasks/README.md
-!tasks/*.template.md
+# Machine-local session state and notes
 sessions/**
 !sessions/.gitkeep
 !sessions/README.md
+progress.local.yaml
 EOF
-
-# ADR-28 — field-feedback lives under docs/ (repo root), not agent/
-_FIELD_FB="docs/acp-enhanced-dev-team-feedback-consolidated.md"
-_ROOT_GI="$TARGET_DIR/.gitignore"
-if [ -f "$_ROOT_GI" ]; then
-    if ! grep -qxF -- "$_FIELD_FB" "$_ROOT_GI"; then
-        printf '\n# ADR-28 — field-feedback file local\n%s\n' "$_FIELD_FB" >> "$_ROOT_GI"
-    fi
-else
-    printf '# ADR-28 — field-feedback file local\n%s\n' "$_FIELD_FB" > "$_ROOT_GI"
+elif grep -qxE '(milestones|tasks)/\*\*' "$TARGET_DIR/agent/.gitignore"; then
+    echo "${YELLOW}Note:${NC} agent/.gitignore ignores milestones/ or tasks/. Older installs added this; remove those lines to commit your plans."
 fi
 
 echo "${GREEN}✓${NC} Directory structure created"

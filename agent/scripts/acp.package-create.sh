@@ -802,30 +802,27 @@ venv/
 dist/
 build/
 
-# ACP local files (local by default; ADR-27 — report/feedback bodies stay local)
-# Keepers (.gitkeep, README.md) may be tracked
+# ACP local files (not committed)
 agent/clarifications/*.md
 !agent/clarifications/*.template.md
-agent/feedback/**
-!agent/feedback/.gitkeep
-!agent/feedback/README.md
+agent/drafts/**
+!agent/drafts/.gitkeep
+!agent/drafts/draft.template.md
 agent/reports/**
 !agent/reports/.gitkeep
 !agent/reports/README.md
-
-# ADR-28 — instance milestone/task/session bodies local; templates + keepers tracked
-agent/milestones/**
-!agent/milestones/.gitkeep
-!agent/milestones/README.md
-!agent/milestones/*.template.md
-agent/tasks/**
-!agent/tasks/.gitkeep
-!agent/tasks/README.md
-!agent/tasks/*.template.md
+agent/feedback/**
+!agent/feedback/.gitkeep
+!agent/feedback/README.md
 agent/sessions/**
 !agent/sessions/.gitkeep
 !agent/sessions/README.md
-docs/acp-enhanced-dev-team-feedback-consolidated.md
+agent/preferences/*
+!agent/preferences/acp.batch-planning.yaml
+!agent/preferences/acp.interactive-planning.yaml
+!agent/preferences/acp.rapid-prototyping.yaml
+agent/progress.local.yaml
+.claude/settings.local.json
 EOF
 
 echo "${GREEN}✓${NC} Created .gitignore"

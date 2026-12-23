@@ -29,6 +29,10 @@ COMMANDS_DIR="${PROJECT_ROOT}/agent/commands"
 
 # Check a single command doc for all required structural properties.
 # $1 = absolute path to .md file
+count_old_syntax() {
+  { grep -oE '@acp\.[a-z-]+' "$1" 2>/dev/null || true; } | grep -vcx '@acp\.meta' || true
+}
+
 check_command_doc() {
   local file="$1"
   local name
@@ -116,14 +120,24 @@ check_command_doc() {
     # 7. No @acp.* invocations in directive lines (old syntax)
     print_test_header "${name}: no @acp.<command> old-syntax in directives"
     local old_syntax
-    old_syntax="$(grep -c "@acp\." "$file" 2>/dev/null || true)"
+    # Match tokens, not lines: @acp.meta.* markers are valid syntax.
+    old_syntax="$(count_old_syntax "$file")"
     if [[ "$old_syntax" -eq 0 ]]; then
       assert_true "no '@acp.' old-syntax occurrences" 0
     else
       assert_true "no '@acp.' old-syntax occurrences (found ${old_syntax})" 1
       pass=0
-      echo "  ⚠  occurrences: $(grep -n "@acp\." "$file" | head -3)"
+      echo "  ⚠  occurrences: $(grep -nE '@acp\.[a-z-]+' "$file" | grep -v '@acp\.meta' | head -3)"
     fi
+  fi
+
+  # 8. No corrupted markers (@acp.meta.* rewritten to slash form)
+  print_test_header "${name}: no /acp-meta. corruption"
+  if grep -q '/acp-meta\.' "$file"; then
+    assert_true "no '/acp-meta.' occurrences" 1
+    pass=0
+  else
+    assert_true "no '/acp-meta.' occurrences" 0
   fi
 
   return 0
@@ -132,6 +146,16 @@ check_command_doc() {
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 print_suite_header "Command Doc Structure Validation"
+
+# Positive and negative cases for the old-syntax matcher itself.
+MATCHER_FIXTURE="$(mktemp)"
+printf '%s\n' '<!-- @acp.meta.task' '@acp.meta.end -->' > "$MATCHER_FIXTURE"
+print_test_header "matcher: @acp.meta.* is allowed"
+[[ "$(count_old_syntax "$MATCHER_FIXTURE")" -eq 0 ]] && assert_true "meta markers ignored" 0 || assert_true "meta markers ignored" 1
+printf '%s\n' '@acp.meta.task then @acp.init on one line' > "$MATCHER_FIXTURE"
+print_test_header "matcher: @acp.init is rejected"
+[[ "$(count_old_syntax "$MATCHER_FIXTURE")" -eq 1 ]] && assert_true "legacy invocation counted" 0 || assert_true "legacy invocation counted" 1
+rm -f "$MATCHER_FIXTURE"
 
 echo "  Validating all files in: ${COMMANDS_DIR}"
 echo ""
