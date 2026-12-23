@@ -63,7 +63,7 @@ echo ""
 
 # Determine manifest file based on mode
 if [ "$GLOBAL_MODE" = true ]; then
-    MANIFEST_FILE="$HOME/.acp/manifest.yaml"
+    MANIFEST_FILE="$(acp_resolve_global_manifest)"
     echo "${BLUE}Removing global package: $PACKAGE_NAME${NC}"
     echo ""
 else
@@ -85,7 +85,7 @@ fi
 source_yaml_parser
 
 # Check if package is installed
-if ! package_exists "$PACKAGE_NAME"; then
+if ! package_exists "$PACKAGE_NAME" "$MANIFEST_FILE"; then
     die "Package not installed: $PACKAGE_NAME"
 fi
 

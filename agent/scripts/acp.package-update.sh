@@ -356,7 +356,7 @@ update_package() {
             if [ "$SKIP_MODIFIED" = true ]; then
                 if printf '%s\n' "${modified_files[@]}" | grep -q "^${file_type}/${file_name}$"; then
                     echo "  ${YELLOW}⊘${NC} Skipped $file_type/$file_name (modified locally)"
-                    ((skipped_count++))
+                    skipped_count=$((skipped_count + 1))
                     continue
                 fi
             fi
@@ -367,7 +367,7 @@ update_package() {
             # Check if file exists in new version
             if [ ! -f "$temp_dir/agent/$_file_dir/$file_name" ]; then
                 warn "File no longer exists in package: $_file_dir/$file_name"
-                ((skipped_count++))
+                skipped_count=$((skipped_count + 1))
                 continue
             fi
 
@@ -379,7 +379,7 @@ update_package() {
                 if ! is_experimental_installed "$file_name" "$file_type" "$package_name"; then
                     # Not installed, skip it
                     echo "  ${DIM}⊘${NC} Skipping new experimental: $file_type/$file_name (use --experimental with install to add)"
-                    ((skipped_count++))
+                    skipped_count=$((skipped_count + 1))
                     continue
                 fi
                 # Already installed, update it
@@ -415,7 +415,7 @@ update_package() {
             fi
             
             echo "  ${GREEN}✓${NC} Updated $file_type/$file_name (v$new_version)"
-            ((updated_count++))
+            updated_count=$((updated_count + 1))
         done
     done
 
@@ -427,7 +427,7 @@ update_package() {
         if [ "$SKIP_MODIFIED" = true ]; then
             if printf '%s\n' "${modified_files[@]}" | grep -q "^files/$_fname"; then
                 echo "  ${YELLOW}⊘${NC} Skipped files/$_fname (modified locally)"
-                ((skipped_count++))
+                skipped_count=$((skipped_count + 1))
                 continue
             fi
         fi
@@ -436,7 +436,7 @@ update_package() {
         local _src_file="$temp_dir/agent/files/$_fname"
         if [ ! -f "$_src_file" ]; then
             warn "File no longer exists in package: files/$_fname"
-            ((skipped_count++))
+            skipped_count=$((skipped_count + 1))
             continue
         fi
 
@@ -464,7 +464,7 @@ update_package() {
         update_template_file_in_manifest "$package_name" "$_fname" "$_new_version" "$_new_checksum"
 
         echo "  ${GREEN}✓${NC} Updated files/$_fname → $_ftarget"
-        ((updated_count++))
+        updated_count=$((updated_count + 1))
     done <<< "$_tmpl_entries"
 
     # Update package metadata in manifest
@@ -504,7 +504,7 @@ echo ""
 
 # Determine manifest file based on mode
 if [ "$GLOBAL_MODE" = true ]; then
-    MANIFEST_FILE="$HOME/.acp/manifest.yaml"
+    MANIFEST_FILE="$(acp_resolve_global_manifest)"
     echo "${BLUE}Updating global packages...${NC}"
     echo ""
 else

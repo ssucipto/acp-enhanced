@@ -44,7 +44,7 @@ fi
 
 # Determine manifest file based on mode
 if [ "$GLOBAL_MODE" = true ]; then
-    MANIFEST_FILE="$HOME/.acp/manifest.yaml"
+    MANIFEST_FILE="$(acp_resolve_global_manifest)"
     echo "${BLUE}📦 Global Package Information:${NC}"
 else
     MANIFEST_FILE="./agent/manifest.yaml"
@@ -267,17 +267,17 @@ fi
 modified_count=0
 for file in $patterns_files; do
     if is_file_modified "$PACKAGE_NAME" "patterns" "$file"; then
-        ((modified_count++))
+        modified_count=$((modified_count + 1))
     fi
 done
 for file in $commands_files; do
     if is_file_modified "$PACKAGE_NAME" "commands" "$file"; then
-        ((modified_count++))
+        modified_count=$((modified_count + 1))
     fi
 done
 for file in $designs_files; do
     if is_file_modified "$PACKAGE_NAME" "design" "$file"; then
-        ((modified_count++))
+        modified_count=$((modified_count + 1))
     fi
 done
 
