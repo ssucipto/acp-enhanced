@@ -1,0 +1,13 @@
+# ACP preset: interactive-planning
+# Guided drafts, manual confirm, verbose output
+# Use: /acp-plan --preset interactive-planning
+
+acp:
+  plan:
+    draft:
+      create_mode: guided
+    batch:
+      auto_confirm: false
+  output:
+    verbosity:
+      level: verbose

@@ -138,7 +138,10 @@ reports/
 clarifications/
 feedback/
 drafts/
-preferences/
+preferences/*
+!preferences/acp.batch-planning.yaml
+!preferences/acp.interactive-planning.yaml
+!preferences/acp.rapid-prototyping.yaml
 EOF
         echo "${GREEN}✓${NC} Created agent/.gitignore"
     fi
@@ -186,6 +189,11 @@ if [ -d "$TEMP_DIR/agent/configurables" ]; then
     done
 fi
 acp_copy_framework_file "agent/driver.template.yaml" C
+
+# Tier C: shipped presets (never preferences/acp.default.yaml, which belongs to the project)
+for _preset in batch-planning interactive-planning rapid-prototyping; do
+    acp_copy_framework_file "agent/preferences/acp.${_preset}.yaml" C
+done
 
 # Tier C: protocol docs (triple-sync)
 if [ -f "$TEMP_DIR/AGENTS.md" ]; then

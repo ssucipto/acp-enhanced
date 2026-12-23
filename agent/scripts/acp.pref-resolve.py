@@ -30,6 +30,8 @@ Prints the resolved value on stdout and nothing else. Exit 0 = found,
 exit 1 = not found at any level, exit 2 = usage error.
 """
 
+import functools
+import json
 import os
 import re
 import sys
@@ -47,6 +49,8 @@ class _Node:
         self.children = []  # list[int] — indices into the parse's node list
 
 
+# One process never writes these files, so each is parsed once per run.
+@functools.lru_cache(maxsize=None)
 def _yaml_parse(path):
     """Mirrors yaml_parse() in acp.yaml-parser.sh. Returns a node list (index 0
     is the root map) or None if the file can't be read."""
@@ -256,7 +260,57 @@ def get_preference(namespace, pref_path, project_file, workspace_file, user_file
     return _resolve_configurables_layer(configurables_file, namespace, pref_path)
 
 
+def _unquote(value):
+    """Strip one pair of surrounding quotes left by the naive parser (`''` -> empty)."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
+def get_source(namespace, pref_path, files):
+    for level, layer_file in zip(("project", "workspace", "user"), files[:3]):
+        if _resolve_explicit_layer(layer_file, namespace, pref_path) is not None:
+            return level
+    if _resolve_configurables_layer(files[3], namespace, pref_path) is not None:
+        return "default"
+    return "none"
+
+
+def generate(fmt, namespace, files, preset_file=None):
+    """Every preference listed in `{ns}._index`; a preset outranks stored files."""
+    index = yaml_get(files[3], f"{namespace}._index")
+    resolved = {}
+    for pref_path in filter(None, index.split("\n")):
+        value = None
+        if preset_file:
+            value = _resolve_explicit_layer(preset_file, namespace, pref_path)
+        if value is None:
+            value = get_preference(namespace, pref_path, *files)
+        resolved[pref_path] = _unquote(value or "")
+
+    if fmt == "json":
+        print(json.dumps({namespace: resolved}, indent=2))
+    elif not resolved:
+        print(f"{namespace}: {{}}")
+    else:
+        print(f"{namespace}:")
+        for pref_path, value in resolved.items():
+            escaped = value.replace("'", "''")
+            print(f"  {pref_path}: '{escaped}'")
+    return 0
+
+
 def main(argv):
+    if len(argv) >= 2 and argv[1] == "--generate" and len(argv) in (8, 9):
+        if argv[2] not in ("yaml", "json"):
+            print(f"Error: Unknown format '{argv[2]}'. Use 'yaml' or 'json'.", file=sys.stderr)
+            return 2
+        return generate(argv[2], argv[3], argv[4:8], argv[8] if len(argv) == 9 else None)
+
+    if len(argv) == 8 and argv[1] == "--source":
+        print(get_source(argv[2], argv[3], argv[4:8]))
+        return 0
+
     if len(argv) != 7:
         print(
             "Usage: acp.pref-resolve.py <namespace> <pref_path> "

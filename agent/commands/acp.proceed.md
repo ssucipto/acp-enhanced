@@ -44,7 +44,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-06-03  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh  
 
 ---
 
@@ -74,6 +74,12 @@ This command supports both CLI-style flags and natural language arguments.
 | `--commit` | Run `@git.commit` after each task |
 | `--commit-each` | Same as `--commit` (explicit name) |
 | `--with-commits` | Same as `--commit` (modifier style) |
+
+| `--no-commit` | Single-task mode: do not commit, whatever the preference says |
+
+**Preference**: with `git.auto_commit.enabled: true` (see `bash agent/scripts/acp.preferences.sh generate acp yaml`),
+single-task mode behaves as if `--commit` was passed, unless `--no-commit` is present.
+`output.verbosity.level` sets how much progress output to print (`quiet`, `normal`, `verbose`).
 
 **Note**: `--complete` implies `--commit`. There is no autonomous completion mode without per-task commits.  
 
@@ -172,7 +178,7 @@ The agent should detect autonomous intent from natural language following `/acp-
 | `--complete --dry-run` | Preview task list, no execution |
 | `--dry-run` (alone) | Preview next task only |
 | `--commit` (alone) | Single-task mode, commit after completion |
-| (no flags) | Single-task mode, no auto-commit |
+| (no flags) | Single-task mode; commits only if `git.auto_commit.enabled` is `true` |
 
 ---
 

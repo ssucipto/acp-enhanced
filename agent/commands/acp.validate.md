@@ -9,7 +9,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-06-15  
 **Status**: Active  
-**Scripts**: acp.yaml-validate.sh, acp.meta-scan.sh, acp.driver-yaml.sh, acp.common.sh, acp.yaml-parser.sh  
+**Scripts**: acp.yaml-validate.sh, acp.meta-scan.sh, acp.driver-yaml.sh, acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh  
 
 ---
 
@@ -58,6 +58,16 @@ Unlike `/acp-sync` which compares docs to code, `/acp-validate` checks the inter
 ```
 
 This step is informational only — do not wait for user input.
+
+### 0.5. Load Preferences
+
+Run `bash agent/scripts/acp.preferences.sh generate acp yaml`. If unavailable, use the defaults.
+
+| Preference | Effect | Flag that overrides it |
+|---|---|---|
+| `validation.auto_fix.enabled` | `true`: apply safe, unambiguous fixes. `false`: report only | `--fix`, `--no-fix` |
+| `validation.strict_mode.enabled` | `true`: any warning fails validation | `--strict` |
+| `output.verbosity.level` | `quiet`: errors only. `verbose`: include file paths and details | — |
 
 ### 1. Validate Directory Structure
 

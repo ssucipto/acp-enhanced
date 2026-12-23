@@ -320,6 +320,10 @@ if [ -d "$TEMP_DIR/agent/configurables" ]; then
     mkdir -p "$TARGET_DIR/agent/configurables"
     find "$TEMP_DIR/agent/configurables" -maxdepth 1 \( -name "*.yaml" -o -name "*.yml" \) -exec cp {} "$TARGET_DIR/agent/configurables/" \;
 fi
+for _preset in batch-planning interactive-planning rapid-prototyping; do
+    [ ! -f "$TEMP_DIR/agent/preferences/acp.${_preset}.yaml" ] \
+        || cp "$TEMP_DIR/agent/preferences/acp.${_preset}.yaml" "$TARGET_DIR/agent/preferences/"
+done
 [ ! -f "$TEMP_DIR/agent/driver.template.yaml" ] || cp "$TEMP_DIR/agent/driver.template.yaml" "$TARGET_DIR/agent/"
 
 # Copy benchmark runner scripts

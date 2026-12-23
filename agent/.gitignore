@@ -6,7 +6,10 @@ clarifications/
 drafts/**
 !drafts/.gitkeep
 !drafts/draft.template.md
-preferences/
+preferences/*
+!preferences/acp.batch-planning.yaml
+!preferences/acp.interactive-planning.yaml
+!preferences/acp.rapid-prototyping.yaml
 
 # ADR-27 — report/feedback bodies local; keepers tracked
 reports/**

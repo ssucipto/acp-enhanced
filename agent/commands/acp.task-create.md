@@ -13,7 +13,7 @@
 **Created**: 2026-02-21  
 **Last Updated**: 2026-02-21  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh  
 
 ---
 
@@ -100,7 +100,14 @@ Determine which milestone this task belongs to:
 
 ### 2. Determine Task Number
 
-Find the next available task number:
+Find the next available task number.
+
+**Preferences**: run `bash agent/scripts/acp.preferences.sh generate acp yaml` once and keep the result.
+The flags `--task.create.granularity <N>` and `--task.create.auto_number <bool>` override it for this invocation.
+If the script is unavailable, use the defaults (`3`, `true`).
+
+- `task.create.auto_number: true` — assign the next number as below
+- `task.create.auto_number: false` — show the next free number and ask the user which number to use
 
 **Actions**:
 - List all existing task files in agent/tasks/
@@ -194,6 +201,8 @@ Gather information from user via chat:
 ### 5. Process Draft (If Provided)
 
 If draft file was provided, create clarification if needed:
+
+**Sizing**: aim for tasks of about `task.create.granularity` hours. Split larger work into several tasks.
 
 **Actions**:
 - Analyze draft for clarity and completeness

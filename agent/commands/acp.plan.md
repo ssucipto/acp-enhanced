@@ -145,7 +145,7 @@ Before planning, load relevant key files from the index and resolve active prefe
 
 **Preference Loading**:
 - Invoke `/acp-preferences-get acp` to load the complete `acp` preference set
-- If `--preset <name>` was provided, call `acp.preferences.sh load-preset acp <name>` and merge preset values (preset wins over project/workspace/user, but loses to explicit overrides)
+- If `--preset <name>` was provided, run `bash agent/scripts/acp.preferences.sh generate-with-preset acp <name>`, which returns the whole set with the preset applied over project/workspace/user values (explicit overrides still win)
 - Parse any command-line `--<pref.path> <value>` overrides from the invocation
 - Merge priority: overrides > preset > loaded preferences
 - Store the effective preference map for use in subsequent steps
@@ -257,6 +257,8 @@ Options:
 What would you like to do?
 ```
 
+If `plan.batch.auto_confirm` is `true`, do not wait: take option 3 (plan all undefined items) when there are any, and say so.
+
 **Expected Outcome**: User selects planning path  
 
 ### 4. Gather Requirements
@@ -349,7 +351,7 @@ Decide what to create based on requirements:
 - Determine if single milestone or multiple milestones needed
 - Estimate number of tasks per milestone
 - Ask user: "This looks like {N} milestone(s) with ~{M} tasks each. Sound good, or prefer more granular/broader tasks?"
-- Confirm planning scope
+- Confirm planning scope. If `plan.batch.auto_confirm` is `true`, state the scope and continue without waiting
 
 **Expected Outcome**: Planning scope agreed upon  
 

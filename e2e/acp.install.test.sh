@@ -103,6 +103,9 @@ done
 assert_file_exists "$FRESH/agent/schemas/task.schema.yaml" "runtime schema copied"
 assert_file_exists "$FRESH/agent/configurables/acp.configurables.yaml" "configurables copied"
 assert_file_exists "$FRESH/agent/driver.template.yaml" "driver template copied"
+assert_file_exists "$FRESH/agent/preferences/acp.batch-planning.yaml" "preset copied"
+[ ! -f "$FRESH/agent/preferences/acp.default.yaml" ]
+assert_true "maintainer preference file not shipped" "$?"
 [ ! -f "$FRESH/agent/schemas/command-e2e-coverage.yaml" ]
 assert_true "self-repo test schema not shipped" "$?"
 [ ! -f "$FRESH/agent/commands/acp.project-list.md" ]
