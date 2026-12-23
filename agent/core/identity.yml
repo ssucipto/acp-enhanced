@@ -24,6 +24,7 @@ team: solo-developer
 # Team member emails for /acp-integrity IG-37 git author verification.
 team_members:
   - maintainer@example.com
+  - maintainer@example.com
 
 priorities:
   - correctness: command docs must be unambiguous for any LLM
