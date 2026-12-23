@@ -887,8 +887,9 @@ export function validateDependsOnEdges(root?: string): ValidationError[] {
           const id = (idMatch?.[1] ?? path.basename(ent.name, ".md")).trim();
           ids.add(id);
           ids.add(path.basename(ent.name, ".md"));
-          const depMatch = fm.match(/^depends_on:\s*(.*)$/m);
-          const deps = depMatch ? parseDeps(depMatch[1]) : [];
+          const depMatch = fm.match(/^depends_on:[ \t]*(.*)((?:\r?\n[ \t]*-[ \t]+.*)*)/m);
+          const block = (depMatch?.[2] ?? "").split("\n").flatMap((l) => parseDeps(l.replace(/^\s*-\s+/, "")));
+          const deps = depMatch ? [...parseDeps(depMatch[1]), ...block] : [];
           entries.push({ file: path.relative(base, full), id, deps });
         }
       }
@@ -1473,8 +1474,8 @@ export function isBranchProtectionDeferred(
   const raw = readFileSync(carryoversPath, "utf8");
   const idx = raw.indexOf("finding_id: CRIT-065-002");
   if (idx === -1) return false;
-  const slice = raw.slice(idx, idx + 800);
-  return /status:\s*deferred/.test(slice);
+  const entry = raw.slice(idx + 1).split(/finding_id:/)[0];
+  return /status:\s*deferred/.test(entry);
 }
 
 /**

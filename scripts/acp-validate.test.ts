@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from "fs";
-import { execSync } from "child_process";
+import { execFileSync, execSync } from "child_process";
 import { fileURLToPath } from "url";
 import { tmpdir } from "os";
 import path from "path";
@@ -21,6 +21,9 @@ import {
   validateCarryoverFreshness,
   validateCarryoverAuditStamps,
   findDuplicateEntryKeys,
+  validateDependsOnEdges,
+  validateIg35RouteDrift,
+  isBranchProtectionDeferred,
   validateIntegrityManifest,
   validateScriptRegistration,
   validateBranchProtectionDocs,
@@ -904,5 +907,99 @@ describe("findDuplicateEntryKeys (audit-107 G-107-02)", () => {
     expect(findDuplicateEntryKeys(entry, 2)).toEqual(["fix_applied_date"]);
     // At the wrong indent nothing matches, so the caller must pass indent.
     expect(findDuplicateEntryKeys(entry, 0)).toEqual([]);
+  });
+});
+
+describe("validateDependsOnEdges", () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "acp-deps-"));
+    mkdirSync(path.join(root, "agent", "tasks", "milestone-1"), { recursive: true });
+    mkdirSync(path.join(root, "agent", "routing", "tasks"), { recursive: true });
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  const task = (id: string, deps: string) =>
+    writeFileSync(path.join(root, "agent", "tasks", "milestone-1", `${id}.md`), `---\nid: ${id}\n${deps}\nstatus: x\n---\n`);
+
+  it("accepts empty values and known targets in every notation", () => {
+    task("task-1", "depends_on: []");
+    task("task-2", "depends_on: [task-1]");
+    task("task-3", "depends_on: task-1, 'task-2'");
+    task("task-4", "depends_on:\n  - task-1\n  - \"task-2\"");
+    task("task-5", "depends_on:");
+    task("task-6", "depends_on: null");
+    expect(validateDependsOnEdges(root)).toEqual([]);
+  });
+
+  it("reports each unknown target, also in a block list", () => {
+    task("task-1", "depends_on: [task-8]");
+    task("task-2", "depends_on:\n  - task-1\n  - task-9");
+    const messages = validateDependsOnEdges(root).map((e) => e.message);
+    expect(messages).toHaveLength(2);
+    expect(messages.join()).toContain('"task-8"');
+    expect(messages.join()).toContain('"task-9"');
+  });
+
+  it("finds routes as targets and tolerates missing folders", () => {
+    writeFileSync(path.join(root, "agent", "routing", "tasks", "route-1.md"), "---\nid: route-1\n---\n");
+    task("task-1", "depends_on: [route-1]");
+    expect(validateDependsOnEdges(root)).toEqual([]);
+    expect(validateDependsOnEdges(path.join(root, "none"))).toEqual([]);
+  });
+});
+
+describe("isBranchProtectionDeferred", () => {
+  const write = (text: string) => {
+    const file = path.join(testDir, "carryovers.md");
+    writeFileSync(file, text);
+    return file;
+  };
+  it("is true only when that finding is deferred", () => {
+    expect(isBranchProtectionDeferred(write("  finding_id: CRIT-065-002\n    status: deferred\n"))).toBe(true);
+    expect(isBranchProtectionDeferred(write("  finding_id: CRIT-065-002\n    status: fixed\n"))).toBe(false);
+    expect(isBranchProtectionDeferred(write("  finding_id: OTHER\n    status: deferred\n"))).toBe(false);
+    expect(isBranchProtectionDeferred(path.join(testDir, "none.md"))).toBe(false);
+  });
+  it("does not read the status of the next finding", () => {
+    const text = "  - finding_id: CRIT-065-002\n    status: fixed\n  - finding_id: X-1\n    status: deferred\n";
+    expect(isBranchProtectionDeferred(write(text))).toBe(false);
+  });
+});
+
+describe("validateIg35RouteDrift", () => {
+  let root: string;
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: root, stdio: "ignore" });
+  const commit = (message: string, files: Record<string, string>) => {
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+      writeFileSync(path.join(root, name), text);
+    }
+    git("add", "-A");
+    git("commit", "-q", "-m", message);
+  };
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "acp-ig35-"));
+    git("init", "-q");
+    commit("task-1 route", { "agent/routing/tasks/route-7.md": "---\nid: route-7\nfiles_affected:\n  - agent/scripts/\n---\n" });
+    process.chdir(root);
+  });
+  afterEach(() => {
+    process.chdir(originalCwd);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("reports only agent files outside the declared list", () => {
+    commit("route-7 work", { "agent/scripts/a.sh": "a", "agent/other.md": "b", "README.md": "c" });
+    const messages = validateIg35RouteDrift().map((e) => e.message);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain("agent/other.md");
+  });
+
+  it("is silent without a route in the commit message or without a route file", () => {
+    commit("plain change", { "agent/other.md": "b" });
+    expect(validateIg35RouteDrift()).toEqual([]);
+    commit("route-99 change", { "agent/other.md": "c" });
+    expect(validateIg35RouteDrift()).toEqual([]);
   });
 });

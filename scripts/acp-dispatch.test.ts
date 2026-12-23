@@ -10,6 +10,7 @@ import {
   getSkillFile,
   estimateTokens,
   buildContext,
+  toTaskMeta,
   MODEL_MAP,
 } from "./acp-dispatch.ts";
 
@@ -299,5 +300,17 @@ describe("MODEL_MAP", () => {
         name, models[name].model_id ?? "", models[name].cost_input_per_1m, models[name].cost_output_per_1m,
       ]);
     }
+  });
+});
+
+describe("toTaskMeta", () => {
+  it("keeps only known string fields", () => {
+    expect(toTaskMeta({ id: "route-1", task_type: "docs", executor: "copilot", extra: 1 })).toEqual({
+      id: "route-1", task_type: "docs", executor: "copilot",
+    });
+    expect(toTaskMeta({ id: 5, task_type: null })).toEqual({});
+  });
+  it("returns an empty object for anything that is not an object", () => {
+    for (const value of [null, undefined, "x", 3, ["id"]]) expect(toTaskMeta(value)).toEqual({});
   });
 });

@@ -679,3 +679,13 @@
   mistake: "Moved file lists from environment variables to stdin; Git Bash converts the former for Windows Python but not the latter, so two scanners read nothing and reported clean"
   correction: "Pipe path lists through acp_native_paths, print paths with as_posix(), and never put a shell path inside Python source text"
   priority: high
+- date: 2026-12-24
+  task_type: code-review
+  mistake: "Called PR 23 ready after tests passed, without finishing the line-by-line review the user had asked for; the review then found 12 defects, one a regression from the same change"
+  correction: "Finish the full-diff review and fix its findings before calling a PR ready, and say plainly which files were not reviewed"
+  priority: high
+- date: 2026-12-24
+  task_type: test-write
+  mistake: "The sessions suite backed up ~/.acp/sessions.yaml before every test, so later backups overwrote the first and the real file was replaced by test data"
+  correction: "Give every suite a private HOME; never back up and restore real user files. tests/acp.test-quality.test.sh enforces it"
+  priority: high

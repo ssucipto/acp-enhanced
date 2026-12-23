@@ -10,6 +10,9 @@ MIN_TOKENS = 40
 TOKEN = re.compile(r"\w+|[^\w\s]")
 
 
+UNREADABLE = []
+
+
 def code_lines(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as fh:
@@ -17,8 +20,9 @@ def code_lines(path):
                 text = " ".join(raw.split())
                 if text and not text.startswith("#"):
                     yield number, text
-    except OSError:
-        return
+    except OSError as exc:
+        print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
+        UNREADABLE.append(path)
 
 
 def main():
@@ -42,7 +46,7 @@ def main():
             print(f"{path}\t{lines[i][0]}\tCH-05\t{end - i} lines of shell copied from "
                   f"{origin[0]}:{origin[1]}\tMEDIUM")
             i = end
-    return 0
+    return 3 if UNREADABLE else 0
 
 
 if __name__ == "__main__":

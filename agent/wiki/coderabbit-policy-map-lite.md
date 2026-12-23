@@ -49,6 +49,7 @@
 | NC-09 | acp | 1 | Phase 1 never deferred |
 | CH-01 | acp | 1 | Phase 1 never deferred |
 | CH-03 | acp | 1 | Phase 1 never deferred |
+| CH-05 | acp | 1 | Copied shell built in; other languages via `dupehound` when installed |
 | CH-06 | acp | 1 | Phase 1 never deferred |
 | CH-07 | acp | 1 | Phase 1 never deferred |
 | SH-01 | acp | 1 | Phase 1 never deferred |
@@ -76,7 +77,7 @@
 
 **A08 note**: Software/data integrity failures map to `/acp-integrity` (`IG-*`), not this CodeRabbit-aware `/acp-review` ownership map.
 
-**Count**: 43 built-in Phase 1 + 1 optional analyzer + 4 Phase 2 rows = **47** mapped.
+**Count**: 43 built-in Phase 1 + 1 optional analyzer + 4 Phase 2 rows = **48** mapped.
 
 ## How `/acp-review` uses this map
 

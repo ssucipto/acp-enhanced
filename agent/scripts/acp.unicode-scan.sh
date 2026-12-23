@@ -48,7 +48,11 @@ combined=$(ACP_TARGET="$TARGET" python3 "${SCRIPT_DIR}/acp.unicode-scan.py")
 while IFS= read -r line; do
   [[ -z "$line" ]] && continue
   if [[ "$line" =~ ^(.+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
-    ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"
+    message="${BASH_REMATCH[4]}"
+    severity=""
+    # An optional severity follows a tab.
+    [[ "$message" != *$'\t'* ]] || { severity="${message##*$'\t'}"; message="${message%$'\t'*}"; }
+    ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "$message" "$severity"
   fi
 done <<< "$combined"
 

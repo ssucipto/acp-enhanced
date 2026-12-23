@@ -91,7 +91,7 @@ Regenerate with `bash agent/scripts/acp.review-measure.sh --ci` — the timing l
 | Appendix A (ACP self-review) | **10** | SH, YM, ACP |
 | **Total distinct rule IDs** | **64** | v1.0.0 |
 
-> **41 semantic rules** still require Phase 2 agent review. CI may run Phase 1 only; do not claim **64/64** automated enforcement.
+> **41 semantic rules** still require Phase 2 agent review. CI may run Phase 1 only; do not claim **87/87** automated enforcement.
 
 ## Rule Ownership
 

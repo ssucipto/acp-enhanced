@@ -34,6 +34,9 @@ HEURISTICS = [
 ]
 
 
+UNREADABLE = []
+
+
 def iter_files(root: Path):
     if root.is_file():
         yield root
@@ -50,7 +53,9 @@ def scan(path: Path, markers: list, findings: list):
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
         lines = text.splitlines()
-    except OSError:
+    except OSError as exc:
+        print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
+        UNREADABLE.append(path)
         return
     has_user_input = bool(re.search(r"req\.(query|body|params)", text))
     has_env = bool(re.search(r"process\.env", text))
@@ -118,7 +123,7 @@ def main():
         print(f"{f}:{ln}:{rule}:{msg}")
     print(f"ACP_FINDING_COUNT={len(findings)}")
     print(f"ACP_MARKER_COUNT={len(markers)}")
-    sys.exit(0)
+    sys.exit(3 if UNREADABLE else 0)
 
 
 if __name__ == "__main__":

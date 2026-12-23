@@ -39,6 +39,14 @@ while [[ $# -gt 0 ]]; do
 done
 command -v python3 >/dev/null 2>&1 || { echo "Error: python3 required" >&2; exit 2; }
 
+# The scan may change directory, so file arguments must not depend on it.
+absolute() {
+  case "$1" in ""|/*|[A-Za-z]:*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac
+}
+IG_BASELINE_FILE="$(absolute "$IG_BASELINE_FILE")"
+IG_WRITE_BASELINE_FILE="$(absolute "$IG_WRITE_BASELINE_FILE")"
+IG_SARIF_FILE="$(absolute "$IG_SARIF_FILE")"
+
 ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 WHOLE_REPO=false
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
@@ -48,6 +56,9 @@ if [[ ${#TARGETS[@]} -eq 0 ]]; then
 fi
 
 WORK="$(mktemp -d)"
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; rm -rf "$WORK"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.integrity-scan.sh stopped before finishing" >&2; _rc=3; }; exit "$_rc"' EXIT
 NAMES=()
 # start <id> <scanner> [args...]: run one scanner in the background.
 start() {
@@ -96,7 +107,7 @@ if [[ "$WHOLE_REPO" == "true" ]]; then
 fi
 wait
 
-[[ ${#NAMES[@]} -gt 0 ]] || { rm -rf "$WORK"; echo "Error: every scanner was skipped" >&2; exit 2; }
+[[ ${#NAMES[@]} -gt 0 ]] || { echo "Error: every scanner was skipped" >&2; exit 2; }
 REPORTS=()
 BASELINES=()
 failed=""
@@ -111,7 +122,6 @@ for id in "${NAMES[@]}"; do
   BASELINES+=("$WORK/$id.baseline")
 done
 if [[ -n "$failed" ]]; then
-  rm -rf "$WORK"
   echo "Error: incomplete scan; failed:$failed" >&2
   exit 3
 fi
@@ -134,6 +144,6 @@ mode=text
 python3 "$FORMAT" "$mode" --ignored "$WORK/ignored" "${REPORTS[@]}"
 blocking="$(python3 "$FORMAT" json --ignored "$WORK/ignored" "${REPORTS[@]}" \
   | python3 -c 'import json,sys; s=json.load(sys.stdin)["summary"]; print(s["critical"] + s["high"])')"
-rm -rf "$WORK"
 [[ "$IG_CI_MODE" != "true" || "$blocking" -eq 0 ]] || exit 1
+ACP_DONE=true
 exit 0

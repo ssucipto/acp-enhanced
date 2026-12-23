@@ -133,7 +133,7 @@ Rules not named in a scanner are judged by the agent: IG-19, IG-40, IG-41, IG-43
 | IG-17 | Secret-like token with Shannon entropy >4.5 bits/char | HIGH |
 | IG-18 | Hex/base64 runtime decoding without comment | HIGH |
 | IG-19 | Minified blocks in human-authored source | HIGH |
-| IG-20 | AI-directive language in comments | CRITICAL |
+| IG-20 | Wording that tells an agent to drop its instructions, in prose and comments (MEDIUM when it is also common in ordinary text) | CRITICAL |
 
 ### Category 4 — Persistence & Execution (HIGH)
 **MITRE ATT&CK T1053, T1059**

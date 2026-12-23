@@ -17,11 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`acp.integrity-scan.sh`** — runs every scripted integrity check in one command, with baselines. A scanner that fails makes the whole scan fail (exit 3) instead of looking clean.
 - **`acp.workflow-scan.sh`** — checks GitHub Actions workflows for injected event data, unpinned actions, broad permissions and unsafe installs. Uses zizmor and actionlint when they are installed.
 - **`--sarif <file>`** on `acp.review-scan.sh` and every integrity scanner.
+- **Tests for every script.** `tests/acp.test-quality.test.sh` fails when a script has no test, a suite cannot fail, or a suite writes to the real home folder.
 - **Copied shell code** is reported as `CH-05`; dupehound cannot read Bash.
 - **`/acp-ci`** now scans the repository itself (`workflow-scan`, `integrity-scan`, `review-scan`) and runs `name-scan`, as GitHub CI does.
 
 ### Changed
 - **Integrity rule IDs now match the documentation.** Bidirectional markers are `IG-15` (were `IG-14`), look-alike letters are `IG-16`, all other hidden characters are `IG-14`. In agent rule files, `agent/core` and command folders, and `agent/memory`, they are `IG-38`, `IG-39` and `IG-61`. Update any `rule_overrides`, inline ignores or baselines that name the old IDs.
+- **AI-directive wording (`IG-20`)** covers more phrasings, digits used as letters, and phrases split over two lines. Ambiguous phrasings are `MEDIUM` and do not fail `--ci`. Paraphrases and other languages still need the agent pass.
 - **Entropy findings** need an unbroken, secret-like token, and lockfiles are skipped.
 - **Duplicate detection** compares with the default working branch. It used to compare a pushed branch with itself and find nothing.
 - **Scanners** accept flags before or after the path, and reject unknown flags with exit 2.
@@ -33,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `acp-dispatch` text such as `system (cached)` was reported as a shell command, and every `function (` as self-modifying code.
 - `acp.taint-scan.sh --json` printed invalid JSON.
 - `acp.network-whitelist-validate.sh` took minutes on large repositories; it now takes seconds.
+- A file that a scanner cannot read now fails the scan instead of passing as clean.
+- Links such as `https://github.com@evil.example` are checked against the real host.
+- Workflow checks read `run:` steps correctly: a value passed through `env` is no longer reported, and workflow inputs, index syntax and expressions in shell comments are.
+- `acp.backfill-markers.sh` never worked on macOS and wrote a broken end marker for tasks.
+- Commit checks (`IG-36`, `IG-37`) mixed up file names when a commit added several pictures, and did not match quoted emails in `team_members`.
+- `acp-validate` misread `depends_on` written as a list.
+- The sessions tests overwrote the real `~/.acp/sessions.yaml`. They now use a private home folder.
 - The `acp.pr` tests failed when run from the production branch.
 
 ### Security
