@@ -175,5 +175,12 @@ assert_file_exists "${TMPDIR_ROOT}/agent/scripts/acp.pattern-scan.py" "pattern-s
 assert_file_exists "${TMPDIR_ROOT}/agent/scripts/acp.taint-scan.py" "taint-scan back-end delivered"
 assert_file_exists "${TMPDIR_ROOT}/agent/scripts/acp.review-rule-overrides.py" "rule override loader delivered"
 
+print_test_header "V16 — enabled IDE wrapper surfaces regenerated (M96 task-409)"
+for surface in .cursor/commands .claude/commands .opencode/commands; do
+    assert_file_exists "${TMPDIR_ROOT}/${surface}/acp-init.md" "${surface} wrapper generated"
+done
+[ ! -d "${TMPDIR_ROOT}/.github/prompts" ]
+assert_true "prompts stay opt-in for a consumer without them" "$?"
+
 print_test_summary "acp.version-update-preserve.test.sh"
 exit $?

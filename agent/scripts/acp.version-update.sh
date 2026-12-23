@@ -178,6 +178,15 @@ if [ -d "$TEMP_DIR/agent/schemas" ]; then
     done
 fi
 
+# Tier C: preference schemas and runtime config
+if [ -d "$TEMP_DIR/agent/configurables" ]; then
+    for _cfg in "$TEMP_DIR/agent/configurables"/*.yaml "$TEMP_DIR/agent/configurables"/*.yml; do
+        [ -f "$_cfg" ] || continue
+        acp_copy_framework_file "agent/configurables/$(basename "$_cfg")" C
+    done
+fi
+acp_copy_framework_file "agent/driver.template.yaml" C
+
 # Tier C: protocol docs (triple-sync)
 if [ -f "$TEMP_DIR/AGENTS.md" ]; then
     acp_copy_framework_file "AGENTS.md" C
@@ -258,19 +267,19 @@ else
     echo "  ⊘ preserved (tier A): agent/memory/*, agent/progress.yaml"
 fi
 
-# Tier C: opencode + cursor commands
+# Tier C: IDE command wrappers
 if [ "$ACP_DIFF_ONLY" = false ]; then
-    if [ -d "$TEMP_DIR/.opencode/commands" ]; then
-        mkdir -p .opencode/commands
-        cp "$TEMP_DIR/.opencode/commands/"*.md .opencode/commands/ 2>/dev/null || true
-    fi
-    if [ -f "agent/scripts/acp.cursor-commands-sync.sh" ]; then
-        echo "Regenerating Cursor slash commands..."
-        bash agent/scripts/acp.cursor-commands-sync.sh || echo "${YELLOW}Note: Cursor slash command sync skipped${NC}"
-    fi
-    if [ -f "agent/scripts/acp.claude-commands-sync.sh" ]; then
-        echo "Regenerating Claude Code slash commands..."
-        bash agent/scripts/acp.claude-commands-sync.sh || echo "${YELLOW}Note: Claude Code slash command sync skipped${NC}"
+    echo "Regenerating IDE command wrappers..."
+    # Reload helpers: the copy loaded above may predate this function.
+    . "agent/scripts/acp.common.sh"
+    if command -v acp_sync_enabled_wrappers >/dev/null 2>&1; then
+        acp_sync_enabled_wrappers "$(pwd)"
+    else
+        # The upstream helpers predate this updater: run the sync scripts it shipped.
+        for _sync in cursor-commands claude-commands; do
+            [ -f "agent/scripts/acp.${_sync}-sync.sh" ] || continue
+            bash "agent/scripts/acp.${_sync}-sync.sh" || echo "Warning: ${_sync} sync failed" >&2
+        done
     fi
 fi
 

@@ -5937,3 +5937,14 @@ carryovers:
     fix_applied_date: null
     verified_in_audit: null
     escalated_to: null
+  - audit_id: 151
+    finding_id: F-151-07
+    severity: critical
+    file: agent/scripts/acp.install.sh
+    finding: "Installer aborts at the manifest step because AGENTS.md has no **Version**: line and grep fails under pipefail"
+    description: "Fixed in task-409 (FG-1 guard) with an offline fresh-install E2E. Present on the released mainline installer."
+    fix_target: "M96"
+    status: pending
+    fix_applied_date: null
+    verified_in_audit: null
+    escalated_to: null
