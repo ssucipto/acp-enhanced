@@ -1,14 +1,25 @@
 # System Architecture
 # Update monthly or when service boundaries change
 # Load ONE section at a time — never fully loaded
-# last_verified: 2026-06-03
+# last_verified: 2026-12-23
 
 ## Command → Script Binding
 
-Commands in `agent/commands/` (63 files) are LLM directives — they tell the agent WHAT to do.
-Scripts in `agent/scripts/` (29 files) are bash implementations — they DO the work.
+Commands in `agent/commands/` (76 user commands) are LLM directives — they tell the agent WHAT to do.
+Scripts in `agent/scripts/` (71 files) are implementations, mostly bash — they DO the work.
 Binding: command frontmatter lists scripts in **Scripts**: field; package.yaml
 contents.commands[].scripts array is the authoritative source.
+
+Each command is mirrored to four IDE surfaces. The wrappers are generated; never edit them by hand:
+
+| Surface | Script |
+|---------|--------|
+| `.cursor/commands/` | `acp.cursor-commands-sync.sh` |
+| `.claude/commands/` | `acp.claude-commands-sync.sh` |
+| `.github/prompts/` | `acp.github-prompts-sync.sh` |
+| `.opencode/commands/` | `acp.opencode-commands-sync.sh` |
+
+`agent/integrity-manifest.yaml` hashes all four, so restamp it (`acp.manifest-hash.sh --generate`) after a sync.
 
 ## Context Loading Protocol (v6.8.2)
 
