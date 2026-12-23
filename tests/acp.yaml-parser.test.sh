@@ -351,11 +351,13 @@ end_time=$(date +%s%N)
 query_time=$(( (end_time - start_time) / 10000000 ))  # Average per query in ms
 
 echo -e "  Query time (avg): ${YELLOW}${query_time}ms${NC}"
-if [ "$query_time" -lt 100 ]; then
-    echo -e "${GREEN}✓${NC} Query performance acceptable (< 100ms)"
+# Starting a process takes several times longer on Windows.
+case "${OSTYPE:-}" in msys*|cygwin*) query_limit=1000 ;; *) query_limit=100 ;; esac
+if [ "$query_time" -lt "$query_limit" ]; then
+    echo -e "${GREEN}✓${NC} Query performance acceptable (< ${query_limit}ms)"
     TESTS_PASSED=$((TESTS_PASSED + 1))
 else
-    echo -e "${RED}✗${NC} Query performance too slow (>= 100ms)"
+    echo -e "${RED}✗${NC} Query performance too slow (>= ${query_limit}ms)"
     TESTS_FAILED=$((TESTS_FAILED + 1))
 fi
 TESTS_RUN=$((TESTS_RUN + 1))

@@ -80,11 +80,11 @@ if [[ ! -e "$TARGET" ]]; then
 fi
 
 if [[ "$REVIEW_SC01_MODE" == "true" ]]; then
-  list_files | run_entropy_python
+  list_files | acp_native_paths | run_entropy_python
   exit 0
 fi
 
-combined="$(list_files | run_entropy_python)"
+combined="$(list_files | acp_native_paths | run_entropy_python)"
 while IFS= read -r line; do
   if [[ "$line" =~ ^(.+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
     ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"

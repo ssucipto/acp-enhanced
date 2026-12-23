@@ -54,38 +54,38 @@ def scan_file(path: Path, findings: list):
 
     for i, line in enumerate(lines, 1):
         if EVAL_NET.search(line):
-            findings.append((str(path), i, "IG-04", "eval of network-fetched content pattern"))
+            findings.append((path.as_posix(), i, "IG-04", "eval of network-fetched content pattern"))
         if DNS_ENV.search(line):
-            findings.append((str(path), i, "IG-05", "DNS lookup from environment variable"))
+            findings.append((path.as_posix(), i, "IG-05", "DNS lookup from environment variable"))
         if EXEC_DYN.search(line) and DYN_CMD.search(line):
-            findings.append((str(path), i, "IG-21", "child_process.exec with dynamic command"))
+            findings.append((path.as_posix(), i, "IG-21", "child_process.exec with dynamic command"))
         if WRITE_SYS.search(line):
-            findings.append((str(path), i, "IG-22", "fs.writeFile to system path"))
+            findings.append((path.as_posix(), i, "IG-22", "fs.writeFile to system path"))
         if CRON.search(line):
-            findings.append((str(path), i, "IG-23", "cron or scheduled task creation"))
+            findings.append((path.as_posix(), i, "IG-23", "cron or scheduled task creation"))
         if SELF_MOD.search(line) and "test" not in line.lower():
-            findings.append((str(path), i, "IG-24", "self-modifying code pattern"))
+            findings.append((path.as_posix(), i, "IG-24", "self-modifying code pattern"))
         if DYN_IMPORT.search(line):
-            findings.append((str(path), i, "IG-25", "dynamic require/import"))
+            findings.append((path.as_posix(), i, "IG-25", "dynamic require/import"))
         if INJECT.search(line):
-            findings.append((str(path), i, "IG-26", "process injection pattern"))
+            findings.append((path.as_posix(), i, "IG-26", "process injection pattern"))
         if TOKEN_LOG.search(line):
-            findings.append((str(path), i, "IG-11", "auth token in log output"))
+            findings.append((path.as_posix(), i, "IG-11", "auth token in log output"))
         if TOKEN_URL.search(line):
-            findings.append((str(path), i, "IG-11", "auth token in URL"))
+            findings.append((path.as_posix(), i, "IG-11", "auth token in URL"))
         if PII_BODY.search(line):
-            findings.append((str(path), i, "IG-12", "PII in request without encryption wrapper"))
+            findings.append((path.as_posix(), i, "IG-12", "PII in request without encryption wrapper"))
         if SCREENSHOT.search(line) and "test" not in path.name.lower():
-            findings.append((str(path), i, "IG-13", "screenshot API usage"))
+            findings.append((path.as_posix(), i, "IG-13", "screenshot API usage"))
 
     if ENV.search(block) and NETWORK.search(block):
-        findings.append((str(path), 1, "IG-07", "process.env access with network call in file"))
+        findings.append((path.as_posix(), 1, "IG-07", "process.env access with network call in file"))
     if READ_FILE.search(block) and NETWORK.search(block):
-        findings.append((str(path), 1, "IG-08", "fs.readFile with network call in file"))
+        findings.append((path.as_posix(), 1, "IG-08", "fs.readFile with network call in file"))
     if CLIPBOARD.search(block) and NETWORK.search(block):
-        findings.append((str(path), 1, "IG-09", "clipboard access with network call in file"))
+        findings.append((path.as_posix(), 1, "IG-09", "clipboard access with network call in file"))
     if STORAGE.search(block) and NETWORK.search(block):
-        findings.append((str(path), 1, "IG-10", "storage read with network call in file"))
+        findings.append((path.as_posix(), 1, "IG-10", "storage read with network call in file"))
 
 
 def main():

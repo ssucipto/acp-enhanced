@@ -115,12 +115,12 @@ TEMP_FIXTURE_DIR="$(mktemp -d)"
 trap 'rm -rf "${TEMP_FIXTURE_DIR}"' EXIT
 # Create file with actual U+200D byte sequence using Python
 python3 -c "
-with open('${TEMP_FIXTURE_DIR}/hidden-unicode.ts', 'w') as f:
+with open('${TEMP_FIXTURE_DIR}/hidden-unicode.ts', 'w', encoding='utf-8') as f:
     f.write('const x = \"hello\u200dworld\";\n')
 " 2>/dev/null
 if [[ -f "${TEMP_FIXTURE_DIR}/hidden-unicode.ts" ]]; then
   # Verify the file contains the Unicode character (grep for it)
-  if grep -qP '\x{200D}' "${TEMP_FIXTURE_DIR}/hidden-unicode.ts" 2>/dev/null || python3 -c "exit(0 if '\u200d' in open('${TEMP_FIXTURE_DIR}/hidden-unicode.ts').read() else 1)" 2>/dev/null; then
+  if grep -qP '\x{200D}' "${TEMP_FIXTURE_DIR}/hidden-unicode.ts" 2>/dev/null || python3 -c "exit(0 if '\u200d' in open('${TEMP_FIXTURE_DIR}/hidden-unicode.ts', encoding='utf-8').read() else 1)" 2>/dev/null; then
     assert_true "Detected U+200D zero-width joiner in fixture" 0
   else
     assert_true "Detected U+200D zero-width joiner in fixture" 1

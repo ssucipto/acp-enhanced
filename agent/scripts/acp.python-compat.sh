@@ -11,3 +11,9 @@ case "${OSTYPE:-}" in
     fi
     ;;
 esac
+
+# Git Bash converts paths in arguments and variables for native programs, but not on stdin.
+# Pipe a list of paths through this before Python reads it.
+acp_native_paths() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m -f -; else cat; fi
+}
