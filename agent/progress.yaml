@@ -586,11 +586,11 @@ milestones:
     name: Upstream v7.2.3+ parity, fork specialty preservation, source isolation, & zero-shortcut hardening
     priority: 5
     status: in_progress
-    progress: 18
+    progress: 24
     started: '2026-12-23'
     completed: null
     estimated_weeks: 2.5
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 17
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
@@ -4808,10 +4808,10 @@ tasks:
   - id: task-406
     name: "Fix macOS BSD / Bash 3.2 runtime failures & port acp.meta-scan.sh drivers exclusion"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-406-macos-bash32-script-fixes-and-meta-scan.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 3
     notes: ''
