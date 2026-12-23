@@ -118,6 +118,9 @@ while [[ $# -gt 0 ]]; do
             AUTO_CONFIRM=true
             shift
             ;;
+        --all)
+            shift  # the default when no package is named
+            ;;
         *)
             PACKAGE_NAME="$1"
             shift
@@ -497,6 +500,14 @@ update_package() {
     fi
 }
 
+# acp-core is not an ordinary package: only acp.version-update.sh knows which of
+# its files belong to the project.
+if [ "$PACKAGE_NAME" = "acp-core" ]; then
+    echo "${RED}Error: acp-core is managed via /acp-version-update${NC}" >&2
+    echo "Run: ./agent/scripts/acp.version-update.sh" >&2
+    exit 1
+fi
+
 # Main script execution
 echo "${BLUE}📦 ACP Package Updater${NC}"
 echo "========================================"
@@ -527,6 +538,11 @@ source_yaml_parser
 
 # Get list of installed packages
 INSTALLED_PACKAGES=$(awk '/^  [a-z]/ && !/^    / && /:$/ {gsub(/:/, ""); print $1}' "$MANIFEST_FILE")
+
+if printf '%s\n' "$INSTALLED_PACKAGES" | grep -qx 'acp-core'; then
+    INSTALLED_PACKAGES=$(printf '%s\n' "$INSTALLED_PACKAGES" | grep -vx 'acp-core' || true)
+    [ -n "$PACKAGE_NAME" ] || info "Skipping acp-core (managed via /acp-version-update)"
+fi
 
 if [ -z "$INSTALLED_PACKAGES" ]; then
     echo "${YELLOW}No packages installed${NC}"

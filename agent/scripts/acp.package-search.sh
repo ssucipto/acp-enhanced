@@ -108,26 +108,33 @@ fi
 echo "${GREEN}📦 Found $TOTAL_COUNT package(s)${NC}"
 echo ""
 
-# Parse and display each result (while-read avoids mapfile — macOS bash 3.2 compat)
-REPO_NAMES=()
-while IFS= read -r _repo_name; do
-  [[ -n "$_repo_name" ]] && REPO_NAMES+=("$_repo_name")
-done < <(echo "$RESPONSE" | grep -o '"full_name": "[^"]*"' | cut -d'"' -f4)
+# One "full_name<TAB>branch<TAB>stars<TAB>description" line per repository, whether
+# the API answered with compact or indented JSON.
+parse_repos() {
+    tr '\n' ' ' | awk '{ gsub(/[{,][ ]*"/, "&\n\""); print }' | awk '
+        function text(line) {
+            sub(/^"[a-z_]+"[ ]*:[ ]*"/, "", line)
+            if (!sub(/"[ ]*[]},{ ]*"?$/, "", line)) return ""
+            return line
+        }
+        function flush() { if (name != "") print name "\t" (branch == "" ? "main" : branch) "\t" stars "\t" desc }
+        /^"full_name"/ { flush(); name = text($0); branch = desc = ""; stars = 0 }
+        /^"description"/ && desc == "" && $0 !~ /:[ ]*null/ { desc = text($0); gsub(/\t/, " ", desc); gsub(/\\"/, "\"", desc) }
+        /^"stargazers_count"/ { line = $0; gsub(/[^0-9]/, "", line); stars = line }
+        /^"default_branch"/ { branch = text($0) }
+        END { flush() }
+    '
+}
+
 REPO_COUNT=0
-
-for full_name in "${REPO_NAMES[@]}"; do
+while IFS=$'\t' read -r full_name BRANCH STARS DESCRIPTION; do
+    [ -n "$full_name" ] || continue
     REPO_COUNT=$((REPO_COUNT + 1))
-
-    # Extract repo info from response
-    REPO_DATA=$(echo "$RESPONSE" | grep -A 20 "\"full_name\":\"$full_name\"")
-
-    DESCRIPTION=$(echo "$REPO_DATA" | grep -o '"description"[: ]*"[^"]*"' | head -1 | sed 's/"description"[: ]*"//' | sed 's/"$//')
-    STARS=$(echo "$REPO_DATA" | grep -o '"stargazers_count"[: ]*[0-9]*' | head -1 | grep -o '[0-9]*$')
     URL="https://github.com/$full_name"
 
     # Fetch package.yaml to get version and tags
-    PACKAGE_YAML_URL="https://raw.githubusercontent.com/$full_name/main/package.yaml"
-    PACKAGE_YAML=$(curl -s "$PACKAGE_YAML_URL" 2>/dev/null || true)
+    PACKAGE_YAML_URL="https://raw.githubusercontent.com/$full_name/$BRANCH/package.yaml"
+    PACKAGE_YAML=$(curl -fs "$PACKAGE_YAML_URL" 2>/dev/null || true)
 
     if [ -n "$PACKAGE_YAML" ]; then
         VERSION=$(echo "$PACKAGE_YAML" | awk '/^version:/ {print $2; exit}')
@@ -150,7 +157,7 @@ for full_name in "${REPO_NAMES[@]}"; do
     fi
     echo "   Install: ./agent/scripts/acp.package-install.sh --repo $URL.git"
     echo ""
-done
+done < <(printf '%s' "$RESPONSE" | parse_repos)
 
 echo "Showing $REPO_COUNT of $TOTAL_COUNT result(s)"
 echo ""

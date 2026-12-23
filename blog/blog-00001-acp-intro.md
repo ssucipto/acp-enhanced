@@ -172,7 +172,7 @@ These are complementary, not competitive. You can run ACP in a project that also
 One-line install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/prmichaelsen/agent-context-protocol/mainline/agent/scripts/acp.install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
 ```
 
 Pair it with `npx @prmichaelsen/acp-visualizer` to watch milestones tick in real time during autonomous runs.

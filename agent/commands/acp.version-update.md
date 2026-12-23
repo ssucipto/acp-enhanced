@@ -3,15 +3,15 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-version-update` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.2.0  
+**Version**: 1.3.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-07-15  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Scripts**: acp.version-update.sh, acp.common.sh, acp.upgrade-guard.sh, acp.dupehound.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh  
 
 ---
 
-**Purpose**: Update ACP files (AGENT.md, templates, scripts) to the latest version  
+**Purpose**: Update ACP files (AGENTS.md, commands, templates, scripts) to the latest version  
 **Category**: Maintenance  
 **Frequency**: When Updates Available  
 
@@ -23,6 +23,7 @@
 |------|-------------|
 | `--diff` | Show what files would change without applying any updates |
 | `--preserve-project-core` | Skip overwriting project-specific core files (identity.yml, domain.yml, taxonomy.yml) |
+| `--force` | Overwrite customized Tier B files too (never `identity.yml` or `network_whitelist.yml`) |
 | `--yes` / `-y` | Auto-confirm prompts (CI / agent runs) |
 
 **Default behavior (v6.24.0+)**: Tier-aware safe update — customized Tier B files are **preserved**; framework Tier C files refreshed. Requires `AGENTS.md` or `AGENT.md` at project root.
@@ -78,13 +79,13 @@ Display the following informational header, then continue immediately:
 
 ```
 ⚡ /acp-version-update
-  Update ACP files (AGENT.md, templates, scripts) to the latest version
+  Update ACP files (AGENTS.md, commands, templates, scripts) to the latest version
 
   Usage:
-    /acp-version-update                             Standard update (warns on core file changes)
+    /acp-version-update                             Standard update (keeps customized files)
     /acp-version-update --diff                      Preview changes without applying
     /acp-version-update --preserve-project-core     Skip identity.yml, domain.yml, taxonomy.yml
-    /acp-version-update --force                     Skip all confirmation prompts
+    /acp-version-update --force                     Overwrite customized Tier B files too
 
   Related:
     /acp-version-check-for-updates   Check before updating
@@ -125,7 +126,8 @@ Execute tier-aware update (v6.24.0+).
   - **Tier C** — refresh framework (`acp.*`/`git.*` commands, scripts, `AGENTS.md`)
   - **Tier D** — merge `acp-core` block in manifest only
 - `--preserve-project-core` — force-skip all Tier B core/wiki/routing paths
-- `--force` — overwrite Tier B even when customized (use with caution)
+- `--force` — overwrite Tier B even when customized (use with caution); identity and network whitelist are still kept
+- Files come only from `mainline` of `ssucipto/acp-enhanced`, or from `ACP_UPSTREAM_ROOT` when set
 
 **Expected Outcome**: Update script completes; project-owned files preserved by default.
 
@@ -233,7 +235,7 @@ Review changes: git diff
 
 **Invocation**: `/acp-version-update`  
 
-**Result**: Script reports already up to date, no files modified  
+**Result**: Framework files are refreshed with identical content, so `git diff` is empty  
 
 ### Example 3: Update with Git Review
 
@@ -261,7 +263,7 @@ Review changes: git diff
 
 **Cause**: Older ACP installation without update scripts  
 
-**Solution**: Manually download latest AGENT.md from repository, or install update scripts  
+**Solution**: Run `/acp-install` to install the current scripts  
 
 ### Issue 2: Network error
 
@@ -297,8 +299,7 @@ Review changes: git diff
 - **Executes**: `./agent/scripts/acp.version-update.sh`
 
 ### Network Access
-- **APIs**: GitHub API (via update script)
-- **Repositories**: Clones ACP repository to temporary directory
+- **Repositories**: Clones `ssucipto/acp-enhanced` (`mainline`) to a temporary directory
 
 ### Sensitive Data
 - **Secrets**: Does not access any secrets or credentials
@@ -319,9 +320,9 @@ Review changes: git diff
 
 **Namespace**: acp  
 **Command**: version-update  
-**Version**: 1.2.0  
+**Version**: 1.3.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-07-15  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Compatibility**: ACP Enhanced v6.24.0+  
 **Author**: ACP Project  

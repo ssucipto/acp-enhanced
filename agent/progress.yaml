@@ -4928,10 +4928,10 @@ tasks:
   - id: task-418
     name: "Harden version-check-for-updates semver resolution, protect acp-core in package scripts, fix S-13 CI validator, & lock ssucipto/acp-enhanced isolation"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-418-semver-update-check-acp-core-guard-and-source-isolation.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 4
     notes: ''

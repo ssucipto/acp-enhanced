@@ -3,9 +3,9 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-version-check-for-updates` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Scripts**: acp.version-check-for-updates.sh, acp.common.sh, acp.dupehound.sh, acp.preferences.sh, acp.pref-resolve.py, acp.yaml-parser.sh  
 
@@ -32,7 +32,7 @@ Unlike `/acp-version-update` which applies updates immediately, this command onl
 - [ ] ACP installed in project
 - [ ] `agent/scripts/acp.version-check-for-updates.sh` exists
 - [ ] Internet connection available
-- [ ] Git installed
+- [ ] `curl` or `wget` installed
 
 ---
 
@@ -59,7 +59,15 @@ Execute the check-for-updates script.
 - Check if `./agent/scripts/acp.version-check-for-updates.sh` exists
 - If exists, run the script
 - If doesn't exist, report that update checking is unavailable
-- Capture script output
+- Capture script output and exit code
+
+The script reads the installed version from `agent/manifest.yaml` (`acp-core`), then `AGENTS.md` (`> vX.Y.Z`), then legacy `AGENT.md`, and compares it with `package.yaml` on `mainline` of `ssucipto/acp-enhanced`. Set `ACP_UPSTREAM_ROOT` to compare with a local checkout instead.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Up to date (installed version is the same or newer) |
+| `1` | Update available |
+| `2` | Could not check: no ACP version found here, or the network failed |
 
 **Expected Outcome**: Update status determined  
 
@@ -71,7 +79,7 @@ Interpret the results from the update check.
 - Check if updates are available
 - Extract available version number (if updates exist)
 - Note if already up to date
-- Handle any errors from script
+- Treat exit code `2` as "unknown", never as "update available"
 
 **Expected Outcome**: Update status understood  
 
@@ -92,7 +100,7 @@ Show whether updates are available.
 If updates are available, display changelog.
 
 **Actions**:
-- Fetch CHANGELOG from repository
+- Use the changelog extract the script prints
 - Show changes between current and new version
 - Highlight Added, Changed, Removed, Fixed sections
 - Make it easy to understand what's new
@@ -232,7 +240,7 @@ No status changes - read-only operation
 
 **Cause**: Older ACP installation without update scripts  
 
-**Solution**: Update ACP manually by downloading latest AGENT.md, or install update scripts from repository  
+**Solution**: Run `/acp-install` to install the current scripts  
 
 ### Issue 2: Network error
 
@@ -255,13 +263,12 @@ No status changes - read-only operation
 ## Security Considerations
 
 ### File Access
-- **Reads**: `AGENT.md`, `CHANGELOG.md`
+- **Reads**: `agent/manifest.yaml`, `AGENTS.md`, `AGENT.md`
 - **Writes**: None (read-only command)
 - **Executes**: `./agent/scripts/acp.version-check-for-updates.sh`
 
 ### Network Access
-- **APIs**: GitHub API (via check-for-updates script)
-- **Repositories**: Accesses ACP repository to check latest version
+- **Downloads**: `package.yaml` and `CHANGELOG.md` from `raw.githubusercontent.com/ssucipto/acp-enhanced/mainline`
 
 ### Sensitive Data
 - **Secrets**: Does not access any secrets or credentials
@@ -275,16 +282,16 @@ No status changes - read-only operation
 - Requires internet connection to check for updates
 - Part of `/acp-init` workflow
 - Safe to run multiple times
-- Update check script may cache results briefly
-- Shows changelog diff between versions
+- Results are not cached
+- Shows the start of the upstream changelog when an update is available
 
 ---
 
 **Namespace**: acp  
 **Command**: version-check-for-updates  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Compatibility**: ACP 1.0.3+  
 **Author**: ACP Project  
