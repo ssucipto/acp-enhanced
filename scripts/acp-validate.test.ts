@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
-import { writeFileSync, mkdtempSync, rmSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from "fs";
 import { execSync } from "child_process";
 import { fileURLToPath } from "url";
 import { tmpdir } from "os";
@@ -15,16 +15,20 @@ import {
   validateGitignoreConflicts,
   validateGitattributesCoverage,
   validateInstallUpdateSafety,
+  validateUpdateSourceIsolation,
   validateCommandE2eCoverage,
   validateMemoryFieldLint,
   validateCarryoverFreshness,
   validateCarryoverAuditStamps,
   findDuplicateEntryKeys,
+  validateIntegrityManifest,
   validateScriptRegistration,
   validateBranchProtectionDocs,
   validateSchemaListEntries,
   assertRepoRoot,
   validateParityCheck,
+  validateTaskFile,
+  validateMetaMarkerSyntax,
   validateInstructionFileHash,
   validatePackageYamlVersion,
   validateProtocolDirAddability,
@@ -319,6 +323,62 @@ describe("validateInstallUpdateSafety", () => {
     const hasBlindCp = errors.some((e) => e.message.includes("agent/core/*.yml"));
     expect(hasBlindCp).toBe(false);
   });
+
+  const UPDATE_SCRIPTS = [
+    "agent/scripts/acp.version-update.sh",
+    "agent/scripts/acp.install.sh",
+    "scripts/acp-bootstrap.sh",
+    "agent/scripts/acp.version-check-for-updates.sh",
+    "agent/scripts/acp.common.sh",
+  ];
+  const fixture = (script: string, line: string) => {
+    const root = mkdtempSync(path.join(testDir, "update-"));
+    for (const rel of UPDATE_SCRIPTS) {
+      mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      const extra = rel === script ? line : "";
+      writeFileSync(path.join(root, rel), `REPO=https://github.com/ssucipto/acp-enhanced.git\n${extra}\n`, "utf-8");
+    }
+    return root;
+  };
+
+  for (const line of [
+    'cp "$TEMP_DIR/AGENTS.md" "$TARGET_DIR/"',
+    'acp_copy_framework_file "AGENTS.md" C',
+    'cp "$TEMP_DIR/agent/core/"*.yml agent/core/',
+  ]) {
+    it(`rejects: ${line}`, () => {
+      const errors = validateInstallUpdateSafety({ repoRoot: fixture("agent/scripts/acp.install.sh", line) });
+      expect(errors.map((e) => e.file)).toEqual(["agent/scripts/acp.install.sh"]);
+    });
+  }
+
+  it("scans the repo root, not the current directory", () => {
+    const root = fixture("scripts/acp-bootstrap.sh", 'cp "$ACP_UPSTREAM_ROOT/AGENTS.md" .');
+    const cwd = process.cwd();
+    try {
+      process.chdir(import.meta.dirname);
+      expect(validateInstallUpdateSafety({ repoRoot: root })).toHaveLength(1);
+    } finally {
+      process.chdir(cwd);
+    }
+  });
+
+  it("accepts scripts that only use ssucipto/acp-enhanced", () => {
+    expect(validateUpdateSourceIsolation(fixture("", ""))).toEqual([]);
+    expect(validateUpdateSourceIsolation()).toEqual([]);
+  });
+
+  for (const url of [
+    "https://github.com/prmichaelsen/agent-context-protocol.git",
+    "https://raw.githubusercontent.com/someone/acp-enhanced/mainline/package.yaml",
+    "git@github.com:prmichaelsen/agent-context-protocol.git",
+  ]) {
+    it(`rejects update source ${url}`, () => {
+      const errors = validateUpdateSourceIsolation(fixture("agent/scripts/acp.common.sh", `URL=${url}`));
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toMatchObject({ file: "agent/scripts/acp.common.sh", line: 2, severity: "error" });
+    });
+  }
 });
 
 describe("validateCommandE2eCoverage", () => {
@@ -462,6 +522,125 @@ describe("validateParityCheck (M72)", () => {
     });
     expect(errors.length).toBeGreaterThan(0);
     expect(errors.some((e) => e.file.includes("claude"))).toBe(true);
+  });
+});
+
+describe("validateMetaMarkerSyntax (M96)", () => {
+  const fixture = (body: string) => {
+    const root = mkdtempSync(path.join(testDir, "meta-"));
+    mkdirSync(path.join(root, "agent", "commands"), { recursive: true });
+    writeFileSync(path.join(root, "agent", "commands", "acp.demo.md"), body, "utf-8");
+    return root;
+  };
+
+  it("allows @acp.meta.* markers", () => {
+    expect(validateMetaMarkerSyntax(fixture("<!-- @acp.meta.task\n@acp.meta.end -->\n"))).toEqual([]);
+  });
+
+  it("rejects /acp-meta. with file and line", () => {
+    const errors = validateMetaMarkerSyntax(fixture("ok\n/acp-meta.task\n"));
+    expect(errors).toHaveLength(1);
+    expect(errors[0].line).toBe(2);
+  });
+});
+
+describe("validateParityCheck wrapper delegation (M96)", () => {
+  const fixture = (cmd: string, body: string) => {
+    const root = mkdtempSync(path.join(testDir, "deleg-"));
+    const dirs = ["cmds", "prompts", "oc", "cur", "cl"].map((d) => path.join(root, d));
+    dirs.forEach((d) => mkdirSync(d, { recursive: true }));
+    const [commandsDir, promptsDir, opencodeDir, cursorDir, claudeDir] = dirs;
+    const name = cmd.replace(".", "-");
+    writeFileSync(path.join(commandsDir, `${cmd}.md`), "# demo\n", "utf-8");
+    writeFileSync(path.join(promptsDir, `${name}.prompt.md`), body, "utf-8");
+    for (const d of [opencodeDir, cursorDir, claudeDir]) writeFileSync(path.join(d, `${name}.md`), body, "utf-8");
+    return { commandsDir, promptsDir, opencodeDir, cursorDir, claudeDir };
+  };
+
+  for (const cmd of ["acp.demo", "git.demo"]) {
+    it(`accepts delegating ${cmd} wrappers`, () => {
+      expect(validateParityCheck(fixture(cmd, `Read agent/commands/${cmd}.md`))).toEqual([]);
+    });
+    it(`rejects non-delegating ${cmd} wrappers on all 4 surfaces`, () => {
+      const errors = validateParityCheck(fixture(cmd, "Rewrite agent/wiki yourself"));
+      expect(errors.filter((e) => e.message.includes("does not delegate"))).toHaveLength(4);
+    });
+  }
+});
+
+describe("validateIntegrityManifest (M96)", () => {
+  const fixture = (content: string | null) => {
+    const root = mkdtempSync(path.join(testDir, "manifest-"));
+    mkdirSync(path.join(root, "agent"), { recursive: true });
+    if (content !== null) writeFileSync(path.join(root, "a.sh"), content, "utf-8");
+    // SHA-256 of "hello\n"
+    const sha = "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03";
+    writeFileSync(
+      path.join(root, "agent", "integrity-manifest.yaml"),
+      `files:\n  - path: "a.sh"\n    sha256: "${sha}"\n`,
+      "utf-8"
+    );
+    return validateIntegrityManifest(root).map((e) => `${e.severity}: ${e.message}`);
+  };
+
+  it("accepts a matching hash", () => expect(fixture("hello\n")).toEqual([]));
+
+  it("errors when one byte changes", () => {
+    expect(fixture("hellO\n")).toEqual([expect.stringMatching(/^error: a\.sh does not match its recorded SHA-256/)]);
+  });
+
+  it("errors when a listed file is missing", () => {
+    expect(fixture(null)).toEqual([expect.stringMatching(/^error: a\.sh is listed but missing/)]);
+  });
+});
+
+describe("validateScriptRegistration bindings (M96)", () => {
+  const fixture = (bound: string, onDisk: string) => {
+    const root = mkdtempSync(path.join(testDir, "bind-"));
+    mkdirSync(path.join(root, "agent", "scripts"), { recursive: true });
+    writeFileSync(path.join(root, "agent", "scripts", onDisk), "", "utf-8");
+    writeFileSync(
+      path.join(root, "package.yaml"),
+      `contents:\n  commands:\n    - name: acp.demo.md\n      scripts: [${bound}]\n  scripts:\n    - name: acp.demo.py\n`,
+      "utf-8"
+    );
+    return root;
+  };
+
+  it("accepts a registered binding", () => {
+    expect(validateScriptRegistration(fixture("acp.demo.py", "acp.demo.py"))).toEqual([]);
+  });
+
+  it("rejects an unregistered .ps1 and an unknown binding", () => {
+    const messages = validateScriptRegistration(fixture("acp.gone.sh", "acp.extra.ps1")).map((e) => e.message);
+    expect(messages.some((m) => m.includes("acp.extra.ps1 not registered"))).toBe(true);
+    expect(messages.some((m) => m.includes("binds script acp.gone.sh"))).toBe(true);
+  });
+});
+
+describe("validateTaskFile route files (M96)", () => {
+  const write = (id: string, executor: string) => {
+    const file = path.join(testDir, `${id}-${executor}.md`);
+    writeFileSync(
+      file,
+      `---\nid: ${id}\ntitle: t\ntask_type: upstream-sync\nexecutor: ${executor}\ncomplexity: high\ntokens_est: 1\ncreated: "2026-12-19"\n---\n`,
+      "utf-8"
+    );
+    return file;
+  };
+
+  it("accepts a route id with a known executor", () => {
+    expect(validateTaskFile(write("route-244", "claude-sonnet"))).toEqual([]);
+  });
+
+  it("accepts an unquoted YAML date", () => {
+    const file = write("route-246", "claude-sonnet");
+    writeFileSync(file, readFileSync(file, "utf-8").replace('"2026-12-19"', "2026-12-19"), "utf-8");
+    expect(validateTaskFile(file)).toEqual([]);
+  });
+
+  it("rejects an unknown executor", () => {
+    expect(validateTaskFile(write("route-245", "nobody")).some((m) => m.includes("Unknown executor"))).toBe(true);
   });
 });
 

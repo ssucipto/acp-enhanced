@@ -22,7 +22,7 @@
 | Argument | Aliases | Description |
 |---|---|---|
 | `--quick` | `-q` | Fast init: skips version checks, source file review, and documentation sync. Equivalent to `--skip checks,files,sync` |
-| `--skip <items>` | | Comma-separated list of steps to skip. Valid items: `checks`, `sessions`, `docs`, `global`, `keys`, `files`, `sync`, `progress` |
+| `--skip <items>` | | Comma-separated list of steps to skip. Valid items: `checks`, `sessions`, `docs`, `projects`, `global`, `patterns`, `keys`, `files`, `sync`, `progress` |
 
 ### Skip Items Reference
 
@@ -33,6 +33,7 @@
 | `docs` | Step 2 | Reading agent documentation (progress, designs, milestones, tasks, patterns) |
 | `projects` | Step 2.3 | ACP project listing |
 | `global` | Step 2.5 | Global package discovery |
+| `patterns` | Step 2.75 | Pattern document loading |
 | `keys` | Step 2.8 | Key file index reading |
 | `files` | Steps 3-4 | Source file identification and review |
 | `sync` | Steps 5-6 | Documentation drift detection and stale doc updates |
@@ -675,7 +676,7 @@ Ready to proceed with task-2 completion.
 ## Commands for Your Current Phase (v6.9.0+)
 
 After completing the init steps, display a contextual command guide based on the
-project's current state. This helps users discover relevant commands — 61 are
+project's current state. This helps users discover relevant commands — 76 are
 available but only ~8 are commonly used.
 
 **Phase detection** (based on `agent/progress.yaml → current_milestone` status):
@@ -697,7 +698,7 @@ available but only ~8 are commonly used.
   /acp-audit     Run pre-impl audit before starting new work
   /acp-validate  Check consistency (add --memory for YAML lint)
 
-📋 61 commands available. Run /acp-help for the full list.
+📋 76 commands available. Run /acp-help for the full list.
 ```
 
 ---

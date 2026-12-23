@@ -374,7 +374,7 @@ CURRENT_DIR=$(pwd)
 echo "Installing from remote: ${REPO_URL}"
 cd "$TEST_DIR"
 
-if "${CURRENT_DIR}/agent/scripts/acp.package-install.sh" "$REPO_URL" --yes >/dev/null 2>&1; then
+if "${CURRENT_DIR}/agent/scripts/acp.package-install.sh" --repo "$REPO_URL" -y >/dev/null 2>&1; then
     echo "${GREEN}✓${NC} Package installed successfully"
     
     # Verify installation

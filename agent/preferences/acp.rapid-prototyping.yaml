@@ -1,0 +1,14 @@
+# ACP preset: rapid-prototyping
+# Contextual drafts, auto-commit, minimal output
+# Use: /acp-plan --preset rapid-prototyping
+
+acp:
+  plan:
+    draft:
+      create_mode: contextual
+  git:
+    auto_commit:
+      enabled: true
+  output:
+    verbosity:
+      level: quiet

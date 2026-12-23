@@ -62,6 +62,7 @@ assert_contains "$(cat "$SPEC_TMPL")" "@acp.meta.spec" "spec.template.md has @ac
 # Test 9: Template contains 'requirements:' field inside the marker block
 # ---------------------------------------------------------------------------
 assert_contains "$(cat "$SPEC_TMPL")" "requirements:" "spec.template.md has requirements: field"
+assert_contains "$(cat "$SPEC_TMPL")" "functional_requirements: {FR1..FR<N>" "spec template uses FR ids"
 
 # ---------------------------------------------------------------------------
 # Test 10: Template contains '## Purpose' section

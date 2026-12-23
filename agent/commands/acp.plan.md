@@ -8,7 +8,7 @@
 **Created**: 2026-02-22  
 **Last Updated**: 2026-05-01  
 **Status**: Active  
-**Scripts**: acp.preferences.sh  
+**Scripts**: acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh  
 **Compatibility**: ACP 6.2.0+ (preferences system required for preference features; backward compatible without it)  
 
 ---
@@ -145,7 +145,7 @@ Before planning, load relevant key files from the index and resolve active prefe
 
 **Preference Loading**:
 - Invoke `/acp-preferences-get acp` to load the complete `acp` preference set
-- If `--preset <name>` was provided, call `acp.preferences.sh load-preset acp <name>` and merge preset values (preset wins over project/workspace/user, but loses to explicit overrides)
+- If `--preset <name>` was provided, run `bash agent/scripts/acp.preferences.sh generate-with-preset acp <name>`, which returns the whole set with the preset applied over project/workspace/user values (explicit overrides still win)
 - Parse any command-line `--<pref.path> <value>` overrides from the invocation
 - Merge priority: overrides > preset > loaded preferences
 - Store the effective preference map for use in subsequent steps
@@ -257,6 +257,8 @@ Options:
 What would you like to do?
 ```
 
+If `plan.batch.auto_confirm` is `true`, do not wait: take option 3 (plan all undefined items) when there are any, and say so.
+
 **Expected Outcome**: User selects planning path  
 
 ### 4. Gather Requirements
@@ -349,7 +351,7 @@ Decide what to create based on requirements:
 - Determine if single milestone or multiple milestones needed
 - Estimate number of tasks per milestone
 - Ask user: "This looks like {N} milestone(s) with ~{M} tasks each. Sound good, or prefer more granular/broader tasks?"
-- Confirm planning scope
+- Confirm planning scope. If `plan.batch.auto_confirm` is `true`, state the scope and continue without waiting
 
 **Expected Outcome**: Planning scope agreed upon  
 
@@ -471,7 +473,7 @@ Commit all created planning documents and progress.yaml updates.
   - Draft files (`agent/drafts/*.md`) if created
   - `agent/progress.yaml`
 - Do NOT stage clarification files (`agent/clarifications/*.md`) — these are not committed
-- Invoke `@git.commit` with a message summarizing what was planned (e.g., `plan(M18): create milestone and 5 tasks for Feature X`)
+- Invoke `/git-commit` with a message summarizing what was planned (e.g., `plan(M18): create milestone and 5 tasks for Feature X`)
 - Verify the commit succeeded before moving to Step 10
 
 **Expected Outcome**: All planning artifacts committed to version control. `git status` shows clean working tree for planned files.  
@@ -502,7 +504,7 @@ Prompt user for next action:
 - [ ] Orphaned tasks placed in unassigned/ folder
 - [ ] progress.yaml updated with all new items
 - [ ] Planning report generated
-- [ ] **Planning artifacts committed via `@git.commit` (MANDATORY — do not skip)**
+- [ ] **Planning artifacts committed via `/git-commit` (MANDATORY — do not skip)**
 - [ ] Next actions offered
 
 ---

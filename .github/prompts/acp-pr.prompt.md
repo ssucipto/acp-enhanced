@@ -1,5 +1,6 @@
 ---
-description: "ACP Enhanced /acp-pr command"
+mode: agent
+description: "Open a feature PR to the default working branch with local CI gates"
 ---
 
 # ACP Command: /acp-pr

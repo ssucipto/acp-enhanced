@@ -5,6 +5,16 @@
 # Contract: [SEVERITY] file:line ruleID — message
 # --ci exits 1 only on CRITICAL or HIGH findings (not MEDIUM/LOW).
 
+# Python on Windows writes CRLF and cannot print every UTF-8 character. Bash would
+# read "HIGH\r" and match nothing.
+case "${OSTYPE:-}" in
+  msys*|cygwin*)
+    if command -v python3 >/dev/null 2>&1; then
+      python3() { ( set -o pipefail; PYTHONUTF8=1 command python3 "$@" | tr -d '\r' ); }
+    fi
+    ;;
+esac
+
 # shellcheck disable=SC2034
 IG_JSON_MODE="${IG_JSON_MODE:-false}"
 IG_CI_MODE="${IG_CI_MODE:-false}"
@@ -55,8 +65,9 @@ ig_parse_common_args() {
   ig_load_rule_overrides
 }
 
+# Text goes in on stdin: Git Bash rewrites arguments that look like paths.
 ig_json_escape() {
-  python3 -c 'import json,sys; print(json.dumps(sys.argv[1])[1:-1], end="")' "${1:-}"
+  printf '%s' "${1:-}" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.buffer.read().decode("utf-8", "surrogateescape"))[1:-1], end="")'
 }
 
 # Split a buffer of concatenated JSON objects onto one line each, indented two
@@ -88,12 +99,7 @@ ig_hash_text() {
     printf '%s' "$text" | shasum -a 256 | awk '{print $1}'
     return 0
   fi
-  python3 - "$text" <<'PY'
-import hashlib
-import sys
-
-print(hashlib.sha256(sys.argv[1].encode("utf-8")).hexdigest())
-PY
+  printf '%s' "$text" | python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'
 }
 
 ig_read_source_line() {

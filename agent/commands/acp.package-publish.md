@@ -147,13 +147,13 @@ Ask user to confirm or override version bump.
 
 **Expected Outcome**: User confirms version number  
 
-### 6. Commit Version Changes Using @git.commit
+### 6. Commit Version Changes Using /git-commit
 
-Use the @git.commit command to handle version bump and CHANGELOG.
+Use the /git-commit command to handle version bump and CHANGELOG.
 
 **Actions**:
-- Invoke `@git.commit` command (reuse existing logic)
-- @git.commit will:
+- Invoke `/git-commit` command (reuse existing logic)
+- /git-commit will:
   - Detect this is a version change (package.yaml modified)
   - Determine version bump type (already determined in Step 4)
   - Update package.yaml version field
@@ -162,9 +162,9 @@ Use the @git.commit command to handle version bump and CHANGELOG.
   - Create properly formatted commit
 - Display commit results
 
-**Expected Outcome**: Version changes committed via @git.commit  
+**Expected Outcome**: Version changes committed via /git-commit  
 
-**Note**: This step delegates to [`@git.commit`](git.commit.md) which handles:  
+**Note**: This step delegates to [`/git-commit`](git.commit.md) which handles:  
 - Version file updates
 - CHANGELOG.md generation and updates
 - Intelligent file staging
@@ -254,7 +254,7 @@ Display comprehensive publishing report.
 - [ ] On valid release branch
 - [ ] Remote is not ahead of local
 - [ ] Version bump detected and confirmed
-- [ ] @git.commit executed successfully (handles CHANGELOG and version files)
+- [ ] /git-commit executed successfully (handles CHANGELOG and version files)
 - [ ] Git tag created
 - [ ] Pushed to remote successfully
 - [ ] Test installation passed
@@ -328,9 +328,9 @@ Reason: New features added (2 feat commits)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-💾 Step 6: Committing via @git.commit
+💾 Step 6: Committing via /git-commit
 
-Running @git.commit command...
+Running /git-commit command...
 
 ✓ Detected version change (minor bump)
 ✓ Updated package.yaml (1.2.3 → 1.3.0)
@@ -451,7 +451,7 @@ Next steps:
 ## Related Commands
 
 - [`/acp-package-validate`](acp.package-validate.md) - Validate package before publishing (run automatically)
-- [`@git.commit`](git.commit.md) - Commit changes with version management
+- [`/git-commit`](git.commit.md) - Commit changes with version management
 - [`/acp-package-create`](acp.package-create.md) - Create new package
 - [`/acp-pattern-create`](acp.pattern-create.md) - Add patterns to package
 - [`/acp-command-create`](acp.command-create.md) - Add commands to package

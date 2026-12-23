@@ -133,7 +133,7 @@ for project_name in $PROJECT_NAMES; do
         fi
     fi
 
-    if git clone "${clone_args[@]}" "$git_origin" "$expanded_path" 2>/dev/null; then
+    if git clone ${clone_args[@]+"${clone_args[@]}"} "$git_origin" "$expanded_path" 2>/dev/null; then
         echo "  ${GREEN}✓ Cloned${NC}"
         CLONE_COUNT=$((CLONE_COUNT + 1))
 

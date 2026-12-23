@@ -99,7 +99,7 @@ remember_scanned_file() {
 is_scanned_file() {
   local path candidate
   path="$(normalize_repo_path "$1")"
-  for candidate in "${SCANNED_FILES[@]}"; do
+  for candidate in ${SCANNED_FILES[@]+"${SCANNED_FILES[@]}"}; do
     if [[ "$candidate" == "$path" ]]; then
       return 0
     fi

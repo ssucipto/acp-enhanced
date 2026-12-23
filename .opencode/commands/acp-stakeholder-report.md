@@ -1,5 +1,14 @@
 ---
-description: Generate concise weekly/monthly stakeholder progress summary with RAG health indicator
+description: "Generate a concise weekly or monthly stakeholder progress summary (RAG health, outcomes, decisions needed)"
 ---
 
-Read and execute `agent/commands/acp.stakeholder-report.md`.
+# ACP Command: /acp-stakeholder-report
+
+Execute ACP Enhanced command `/acp-stakeholder-report`.
+
+1. Read and follow **every step** in `agent/commands/acp.stakeholder-report.md`.
+2. Treat text after the command in the user's message as command arguments.
+3. Run the command header from the source file, then continue unless the source explicitly waits for input.
+
+**Canonical source**: `agent/commands/acp.stakeholder-report.md`
+**Equivalent invocations**: `/acp-stakeholder-report`, `@acp-stakeholder-report`, `@agent/commands/acp.stakeholder-report.md`

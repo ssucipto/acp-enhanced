@@ -36,6 +36,7 @@ assert_not_empty "$step13" "acp.sync.md contains Step 1.3"
 # ---------------------------------------------------------------------------
 covers_ref=$(grep "covers:" "$SYNC_CMD" || true)
 assert_not_empty "$covers_ref" "acp.sync.md references 'covers:' field"
+assert_contains "$(cat "$SYNC_CMD")" "(DR|D)" "sync recognizes legacy D<N> headings"
 
 # ---------------------------------------------------------------------------
 # Test 5: File references 'incorporates:' (design-task traceability field)

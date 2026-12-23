@@ -64,7 +64,7 @@ if [ -d "scripts" ] && [ -f "scripts/tsconfig.json" ]; then
   if [ "$TSC_EXIT" -eq 0 ]; then
     pass_gate "1" "$GATE_1_NAME" "0 errors"
   else
-    TSC_ERROR_COUNT=$(echo "$TSC_OUTPUT" | grep -c "error TS" || echo "?")
+    TSC_ERROR_COUNT=$(echo "$TSC_OUTPUT" | grep -c "error TS" || true)
     fail_gate "1" "$GATE_1_NAME" "${TSC_ERROR_COUNT} errors"
   fi
 else

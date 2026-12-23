@@ -28,7 +28,7 @@ echo "  ✓ agent/ directory"
 [ -d "$PROJECT_ROOT/agent/routing" ] && PASS=$((PASS+1)) || { echo "  ✗ MISSING agent/routing"; FAIL=$((FAIL+1)); }
 
 # 2. AGENT.md has Version
-has_version=$(grep -c "^\*\*Version\*\*:" "$PROJECT_ROOT/AGENT.md" 2>/dev/null || echo 0)
+has_version=$(grep -c "^\*\*Version\*\*:" "$PROJECT_ROOT/AGENT.md" 2>/dev/null || true)
 if [ "$has_version" -ge 1 ]; then
     echo "  ✓ AGENT.md version present"
     PASS=$((PASS+1))
@@ -38,7 +38,7 @@ else
 fi
 
 # 3. routing.yml is valid YAML and has session.executor
-routing_exec=$(grep -c "executor:" "$PROJECT_ROOT/agent/core/routing.yml" 2>/dev/null || echo 0)
+routing_exec=$(grep -c "executor:" "$PROJECT_ROOT/agent/core/routing.yml" 2>/dev/null || true)
 if [ "$routing_exec" -ge 1 ]; then
     echo "  ✓ routing.yml has executor"
     PASS=$((PASS+1))
@@ -48,7 +48,7 @@ else
 fi
 
 # 4. identity.yml has version
-id_ver=$(grep -c "^version:" "$PROJECT_ROOT/agent/core/identity.yml" 2>/dev/null || echo 0)
+id_ver=$(grep -c "^version:" "$PROJECT_ROOT/agent/core/identity.yml" 2>/dev/null || true)
 if [ "$id_ver" -ge 1 ]; then
     echo "  ✓ identity.yml has version"
     PASS=$((PASS+1))
@@ -58,7 +58,7 @@ else
 fi
 
 # 5. progress.yaml has project.name
-proj_name=$(grep -c "name:" "$PROJECT_ROOT/agent/progress.yaml" 2>/dev/null || echo 0)
+proj_name=$(grep -c "name:" "$PROJECT_ROOT/agent/progress.yaml" 2>/dev/null || true)
 if [ "$proj_name" -ge 1 ]; then
     echo "  ✓ progress.yaml has name"
     PASS=$((PASS+1))

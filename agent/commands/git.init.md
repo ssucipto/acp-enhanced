@@ -51,7 +51,7 @@ Display the following informational header, then continue immediately:
   Initialize a git repository with intelligent .gitignore based on project type
 
   Related:
-    @git.commit   Make your first commit after init
+    /git-commit   Make your first commit after init
     /acp-init     Initialize ACP structure after git init
 ```
 
@@ -328,7 +328,7 @@ Next steps:
 
 **Context**: Starting a new Node.js project with npm  
 
-**Invocation**: `@git.init`  
+**Invocation**: `/git-init`  
 
 **Result**: 
 - Detects `package.json`
@@ -344,7 +344,7 @@ Next steps:
 
 **Context**: Starting a Python project with Poetry  
 
-**Invocation**: `@git.init`  
+**Invocation**: `/git-init`  
 
 **Result**:
 - Detects `pyproject.toml`
@@ -360,7 +360,7 @@ Next steps:
 
 **Context**: Starting a Rust application  
 
-**Invocation**: `@git.init`  
+**Invocation**: `/git-init`  
 
 **Result**:
 - Detects `Cargo.toml`
@@ -374,7 +374,7 @@ Next steps:
 
 **Context**: Project with both Node.js frontend and Python backend  
 
-**Invocation**: `@git.init`  
+**Invocation**: `/git-init`  
 
 **Result**:
 - Detects both `package.json` and `pyproject.toml`
@@ -389,7 +389,7 @@ Next steps:
 
 **Context**: Starting an Elixir project with Mix  
 
-**Invocation**: `@git.init`  
+**Invocation**: `/git-init`  
 
 **Process**:
 - Detects `mix.exs` file (unknown to built-in patterns)
@@ -413,7 +413,7 @@ Next steps:
 
 ## Related Commands
 
-- [`@git.commit`](git.commit.md) - Use after initialization to make your first commit
+- [`/git-commit`](git.commit.md) - Use after initialization to make your first commit
 - [`/acp-init`](acp.init.md) - Use to initialize ACP structure after git init
 
 ---
@@ -521,7 +521,7 @@ Next steps:
 **Command**: init  
 **Version**: 1.0.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-06-03  
 **Status**: Active  
 **Compatibility**: ACP 1.3.0+  
 **Author**: Agent Context Protocol  

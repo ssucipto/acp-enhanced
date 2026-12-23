@@ -133,14 +133,27 @@ fi
 # Create temporary directory
 TEMP_DIR=$(mktemp -d)
 CHECKSUMS_FILE=$(mktemp)
-trap "rm -rf $TEMP_DIR; rm -f $CHECKSUMS_FILE" EXIT
+# Bash 3.2 reports status 0 to an EXIT trap after an unbound-variable abort, so
+# success must be stated explicitly instead of read from $?.
+ACP_DONE=false
+_install_exit() {
+    local rc=$?
+    rm -rf "$TEMP_DIR"
+    rm -f "$CHECKSUMS_FILE"
+    if [ "$ACP_DONE" != true ] && [ "$rc" -eq 0 ]; then
+        echo "ERROR: install did not finish" >&2
+        rc=1
+    fi
+    exit "$rc"
+}
+trap _install_exit EXIT
 
 echo "Cloning repository..."
 if [ -d "$REPO_URL" ]; then
     # Local directory - copy contents instead of clone
     cp -r "$REPO_URL"/* "$TEMP_DIR/" 2>/dev/null || cp -r "$REPO_URL"/.[!.]* "$TEMP_DIR/" 2>/dev/null || true
     echo "${GREEN}✓${NC} Local directory copied"
-elif ! git clone --depth 1 "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+elif ! git clone -c core.autocrlf=false --depth 1 "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
     echo "${RED}Error: Failed to clone repository${NC}"
     exit 1
 else
@@ -228,6 +241,7 @@ get_manifest_key() {
 # _A_ALL_FILES_TO_INSTALL__<dir> = space-separated file paths
 # _AFTI_DIRS tracks which dirs have files (for iteration)
 _AFTI_DIRS=()
+HAS_FILE_METADATA=false # true when package.yaml lists contents.files
 
 # _A_FILE_METADATA__<dir__S__filename> = "version|experimental"
 # _A_FILE_TARGETS__files__S__<relpath> = target directory path
@@ -522,6 +536,7 @@ echo ""
 
 if [ "$LIST_ONLY" = true ]; then
     echo "${BLUE}(dry run — no files were installed)${NC}"
+    ACP_DONE=true
     exit 0
 fi
 
@@ -530,6 +545,7 @@ if [ "$SKIP_CONFIRM" = false ]; then
     echo
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         echo "Installation cancelled."
+        ACP_DONE=true
         exit 0
     fi
 else
@@ -544,7 +560,7 @@ if [ "$_FVARS_ANY" = "true" ]; then
 
     # Build list of unique variables across all templates
     _all_vars=""
-    for _key in "${_FVARS_KEYS[@]}"; do
+    for _key in ${_FVARS_KEYS[@]+"${_FVARS_KEYS[@]}"}; do
         IFS=',' read -ra _var_arr <<< "$(_aget FILE_VARS "$_key")"
         for _var in "${_var_arr[@]}"; do
             if [[ ! ",$_all_vars," =~ ",$_var," ]]; then
@@ -603,7 +619,8 @@ should_install_file() {
 add_package_to_manifest "$PACKAGE_NAME" "$REPO_URL" "$PACKAGE_VERSION" "$COMMIT_HASH"
 
 # Batch copy all files (skip scripts — handled via script-command binding below)
-for dir in "${_AFTI_DIRS[@]}"; do
+INSTALLED_COMMANDS=()
+for dir in ${_AFTI_DIRS[@]+"${_AFTI_DIRS[@]}"}; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
 
     # Skip scripts in first pass — install selectively after commands via script-command binding
@@ -707,10 +724,11 @@ fi
 
 if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
     echo "Resolving script dependencies..."
-    echo "  Installed commands: ${INSTALLED_COMMANDS[*]}"
+    echo "  Installed commands: ${INSTALLED_COMMANDS[*]-}"
 
     # Collect required scripts from installed commands using YAML parser
     REQUIRED_SCRIPTS=()
+    MISSING_SCRIPTS=""
     for cmd in "${INSTALLED_COMMANDS[@]}"; do
         # Find the command index in the array
         cmd_index=0
@@ -731,7 +749,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
 
                     # Add to required scripts (with deduplication)
                     already_added=false
-                    for existing in "${REQUIRED_SCRIPTS[@]}"; do
+                    for existing in ${REQUIRED_SCRIPTS[@]+"${REQUIRED_SCRIPTS[@]}"}; do
                         if [ "$existing" = "$script" ]; then
                             already_added=true
                             break
@@ -751,7 +769,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
         done
     done
 
-    echo "  Found ${#REQUIRED_SCRIPTS[@]} required script(s): ${REQUIRED_SCRIPTS[*]}"
+    echo "  Found ${#REQUIRED_SCRIPTS[@]} required script(s): ${REQUIRED_SCRIPTS[*]-}"
 
     # Install required scripts and add to ALL_FILES_TO_INSTALL for batch manifest update
     SCRIPT_FILES_LIST=""
@@ -763,6 +781,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
             # Check if script exists
             if [ ! -f "$script_path" ]; then
                 echo "  ${RED}✗${NC} Script not found: $script (declared in package.yaml)"
+                MISSING_SCRIPTS="$MISSING_SCRIPTS $script"
                 continue
             fi
 
@@ -822,7 +841,7 @@ echo "  ${BLUE}Calculating checksums...${NC}"
 
 # Collect all installed files for batch checksum
 ALL_INSTALLED_FILES=()
-for dir in "${_AFTI_DIRS[@]}"; do
+for dir in ${_AFTI_DIRS[@]+"${_AFTI_DIRS[@]}"}; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
     for file in $(_aget ALL_FILES_TO_INSTALL "$dir"); do
         if [ "$dir" = "files" ]; then
@@ -851,7 +870,8 @@ if [ ${#ALL_INSTALLED_FILES[@]} -gt 0 ]; then
         shasum -a 256 "${ALL_INSTALLED_FILES[@]}" 2>/dev/null >> "$CHECKSUMS_FILE" || true
     fi
 fi
-_get_checksum() { awk -v p="$1" 'index($0, " " p) {print $1; exit}' "$CHECKSUMS_FILE"; }
+# Each line is "<hash>  <path>", or "<hash> *<path>" on Windows.
+_get_checksum() { awk -v p="$1" 'substr($0, 67) == p { print $1; exit }' "$CHECKSUMS_FILE"; }
 
 # ============================================================================
 # OPTIMIZATION: Batch manifest update
@@ -864,7 +884,7 @@ yaml_parse "$MANIFEST_FILE"
 
 # Add all files to manifest in memory
 timestamp=$(get_timestamp)
-for dir in "${_AFTI_DIRS[@]}"; do
+for dir in ${_AFTI_DIRS[@]+"${_AFTI_DIRS[@]}"}; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
     manifest_key="$(get_manifest_key "$dir")"
 
@@ -957,3 +977,8 @@ echo ""
 echo "${YELLOW}⚠️  Security Reminder:${NC}"
 echo "Review installed files before using them."
 echo ""
+if [ -n "${MISSING_SCRIPTS:-}" ]; then
+    echo "${RED}Error: package is incomplete — scripts declared but not in the package:${MISSING_SCRIPTS}${NC}" >&2
+    exit 1
+fi
+ACP_DONE=true

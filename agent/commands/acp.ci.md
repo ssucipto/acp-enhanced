@@ -10,7 +10,7 @@
 **Created**: 2026-08-14  
 **Last Updated**: 2026-08-28  
 **Status**: Active  
-**Scripts**: `agent/scripts/acp.ci.sh`, `agent/scripts/acp.ci-steps.sh`  
+**Scripts**: acp.ci.sh, acp.ci-steps.sh, acp.common.sh  
 
 ---
 

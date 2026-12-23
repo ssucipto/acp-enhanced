@@ -38,3 +38,9 @@ drivers:
   #   timeout_ms: 60000
   #   env:
   #     TEST_SUITE: "unit"
+
+# Optional: skip named workflow steps for a command. The only valid value is "skip".
+# Never skip mandatory core steps or safety checks.
+# overrides:
+#   acp.proceed:
+#     step_3_5_audit: skip   # e.g. CI runs that audit separately

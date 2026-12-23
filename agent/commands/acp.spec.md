@@ -178,9 +178,9 @@ Invoke the `/acp-clarification-capture` shared directive if additional context f
 - Read and follow the directive in [`agent/commands/acp.clarification-capture.md`](acp.clarification-capture.md)
 - Pass through `--from-chat-context`, `--from-context`, or `--include-clarifications` if present
 - If `--from-clar` was the primary source, the clarification is already loaded — do not re-capture it
-- Hold any generated "Key Design Decisions" section for insertion during Step 6
+- Hold any generated "Key Design Requirements" section for insertion during Step 6
 
-**Expected Outcome**: Key Design Decisions section generated (if extra context is available), or skipped cleanly.
+**Expected Outcome**: Key Design Requirements section generated (if extra context is available), or skipped cleanly.
 
 ### 5. Collect Spec Information
 
@@ -218,7 +218,7 @@ Create the spec file.
 - If `agent/specs/spec.template.md` exists, use it as the base
 - Otherwise, use this default structure:
   - Title
-  - **`/acp-meta.spec` marker block** (immediately after the title — see population rules below)
+  - **`@acp.meta.spec` marker block** (immediately after the title — see population rules below)
   - Directive header (template-style)
   - Metadata block (Namespace, Version, Created, Last Updated, Status)
   - **Purpose** (one line)
@@ -241,11 +241,11 @@ Create the spec file.
   - `--from-draft`: interpret free-form draft into the structured sections; flag ambiguities in Open Questions rather than guessing
   - `--from-requirements`: carry requirements forward verbatim where possible; expand each into acceptance criteria
   - `--interactive`: build from user-collected answers in Step 5
-- If a "Key Design Decisions" section was generated in Step 4, insert it above "Related Artifacts"
-- **Populate the `/acp-meta.spec` marker block** (if `spec.template.md` supplied one, replace its `{placeholder}` values; otherwise insert a fresh block):
+- If a "Key Design Requirements" section was generated in Step 4, insert it above "Related Artifacts"
+- **Populate the `@acp.meta.spec` marker block** (if `spec.template.md` supplied one, replace its `{placeholder}` values; otherwise insert a fresh block):
   - `topic:` — comma-separated keywords derived from the spec title + user-provided scope keywords from Step 5
   - `description:` — one-line summary from the spec's `## Purpose` section, <=150 chars (truncate with `…` if needed)
-  - `requirements:` — computed from the final `## Requirements` count. If the spec has N sequential requirements R1..R<N>, write `R1..R<N>`. If the requirement IDs are non-contiguous (rare), enumerate them: `R1, R3, R7`.
+  - `functional_requirements:` — computed from the final `## Requirements` count. If the spec has N sequential requirements FR1..FR<N>, write `FR1..FR<N>`. If the requirement IDs are non-contiguous (rare), enumerate them: `FR1, FR3, FR7`.
   - `status:` — literal `draft`
   - `updated:` — today's ISO date (`YYYY-MM-DD`)
   - No `{placeholder}` text must remain in the marker block.
@@ -293,7 +293,7 @@ Each test is a named case with one or more assertions. Do NOT write code — des
 
 The core behavior contract: happy path, common bad paths, primary positive and negative assertions. A reader should be able to understand the normal operation of the system from this subsection alone.
 
-#### Test: <kebab-case-test-name> (covers R1, R2)
+#### Test: <kebab-case-test-name> (covers FR1, FR2)
 
 **Given**: <single-sentence precondition>  
 -- or --  
@@ -312,7 +312,7 @@ The core behavior contract: happy path, common bad paths, primary positive and n
 - **<assertion-id>**: <observable outcome 2>
 - **<assertion-id>**: <observable outcome 3>
 
-#### Test: <another-base-test> (covers R3)
+#### Test: <another-base-test> (covers FR3)
 
 ...
 
@@ -320,7 +320,7 @@ The core behavior contract: happy path, common bad paths, primary positive and n
 
 Boundaries, unusual inputs, concurrency, idempotency, ordering, time-dependent behavior, resource exhaustion. Every edge case the agent or user can think of that is NOT in scope goes in **Non-Goals** instead; everything else is tested here.
 
-#### Test: <edge-case-name> (covers R4)
+#### Test: <edge-case-name> (covers FR4)
 
 **Given**: ...
 **When**: ...
@@ -335,7 +335,7 @@ Boundaries, unusual inputs, concurrency, idempotency, ordering, time-dependent b
 - Each test is a `####` heading and has a `Given` (setup), `When` (action), `Then` (assertions) block
 - `Given` and `When` may each be a single sentence or a bulleted list — pick whichever is clearest; mixing forms across tests is fine
 - Test names are kebab-case and describe the scenario, not the implementation (e.g., `rejects-empty-payload`, not `test_validate_empty`)
-- Each test SHOULD annotate which requirements it covers: `#### Test: <name> (covers R1, R3)`
+- Each test SHOULD annotate which requirements it covers: `#### Test: <name> (covers FR1, FR3)`
 
 *Assertions*
 - **At least one assertion per test is required; multiple assertions per test are the norm** — when a single action produces several observable outcomes, keep them together in one test
@@ -356,7 +356,7 @@ If the agent cannot decide the expected behavior for a plausible scenario, it go
 
 *Coverage bookkeeping*
 - Every requirement in **Requirements** MUST be covered by at least one test (Base or Edge)
-- Every test SHOULD trace back to a requirement via the `(covers Rn)` annotation
+- Every test SHOULD trace back to a requirement via the `(covers FRn)` annotation
 - If a test covers behavior not in Requirements, add the corresponding requirement — the requirements and tests drift together or not at all
 - If behavior varies by input class, prefer table-driven style: one test per class, with the class description in `Given` and one assertion per checkable output
 
@@ -424,7 +424,7 @@ After successful creation, offer to add the new spec to the index (if `agent/ind
   - `agent/index/*.yaml` (if user opted in via Step 10)
 - Do NOT stage draft files — the draft was handled in Step 9
 - Do NOT stage clarification files
-- Invoke `@git.commit` with a message like `feat(spec): create {namespace}.{spec-name} from {source-mode}`
+- Invoke `/git-commit` with a message like `feat(spec): create {namespace}.{spec-name} from {source-mode}`
 - Verify the commit succeeded
 
 **Expected Outcome**: All spec artifacts committed.
@@ -593,11 +593,11 @@ For each decision in a block:
    - Each resolved OQ becomes ≥1 new test
    - Follow the existing test format: `Given / When / Then` with assertions
    - Name tests in kebab-case (`token-expiry-24h`, `reject-expired-token`)
-   - Annotate with `(covers R<n>)` if the decision introduced new requirements
+   - Annotate with `(covers FR<n>)` if the decision introduced new requirements
 
 4. **Add new Requirements** (if the decision introduces them):
    - Append to `## Requirements` section
-   - Number sequentially (R8, R9, ...)
+   - Number sequentially (FR8, FR9, ...)
 
 5. **Do NOT commit yet** — batch all decisions across all blocks into a single commit at session close (Step E)
 
@@ -726,11 +726,11 @@ Commit all changes? [y/N]
 - [ ] **Tests section present, language-agnostic, with both `### Base Cases` and `### Edge Cases` subsections**
 - [ ] Each test has `Given` / `When` / `Then` and ≥1 assertion; multi-assertion tests used where appropriate
 - [ ] **Coverage spans all four dimensions: happy path, bad path, positive assertions, negative assertions**
-- [ ] Every Requirement is covered by ≥1 test via `(covers Rn)` annotation; every test traces back to a requirement
+- [ ] Every Requirement is covered by ≥1 test via `(covers FRn)` annotation; every test traces back to a requirement
 - [ ] Behaviors the agent could not confidently derive are in Open Questions AND flagged as `undefined` rows in the Behavior Table, NOT guessed into tests
 - [ ] `package.yaml` updated (if package)
 - [ ] `README.md` updated (if applicable)
-- [ ] Spec artifacts committed via `@git.commit` (MANDATORY — skip only if `--no-commit`)
+- [ ] Spec artifacts committed via `/git-commit` (MANDATORY — skip only if `--no-commit`)
 - [ ] Phase 12 summary displayed (unless `--no-interactive`)
 - [ ] User prompted for OQ resolution session (if OQs/undefined rows exist and not `--no-interactive`)
 - [ ] If Phase 12 resolution session ran: OQs triaged (resolved or deferred), `undefined` rows updated, new tests added, all changes committed or staged
@@ -758,7 +758,7 @@ Version: 1.0.0
 ✓ Spec file created
 ✓ package.yaml updated (if package)
 ✓ README.md updated (if package)
-✓ Spec committed via @git.commit
+✓ Spec committed via /git-commit
 
 Next steps:
 - Review the spec and fill in any Open Questions
@@ -868,11 +868,11 @@ Next steps:
 ### File Access
 - **Reads**: Source file (clarification/design/draft/requirements), `package.yaml`, templates, `agent/index/*.yaml`
 - **Writes**: `agent/specs/{namespace}.{name}.md`, `package.yaml`, `README.md`, `agent/index/local.main.yaml` (opt-in)
-- **Executes**: `@git.commit` at the end (unless `--no-commit`)
+- **Executes**: `/git-commit` at the end (unless `--no-commit`)
 
 ### Network Access
 - **APIs**: None
-- **Repositories**: Only via `@git.commit` at the end
+- **Repositories**: Only via `/git-commit` at the end
 
 ### Sensitive Data
 - **Secrets**: Never include secrets in specs
@@ -880,7 +880,7 @@ Next steps:
 
 ---
 
-## Key Design Decisions (Optional)
+## Key Design Requirements (Optional)
 
 <!-- This section is populated by /acp-clarification-capture when
      create commands are invoked with --from-clar, --from-chat, or

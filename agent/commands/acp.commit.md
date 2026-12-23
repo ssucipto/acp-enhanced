@@ -102,7 +102,7 @@ Prepend a YAML entry to `agent/memory/sessions.md`:
 - date: [today]
   executor: [executor used this session]
   branch: [current branch — omit if git_workflow not configured in identity.yml]
-  tasks_completed: [list of route IDs completed, e.g. route-012, route-013]
+  tasks: [list of route IDs completed, e.g. route-012, route-013]
   done:
     - [kebab-case-summary-of-task-1]
     - [kebab-case-summary-of-task-2]
@@ -136,7 +136,7 @@ the corresponding markdown document in `agent/sessions/`:
    
    **Executor**: {executor}
    **Branch**: {branch or "N/A"}
-   **Tasks**: {tasks_completed list}
+   **Tasks**: {tasks list}
    
    ## Completed
    {one done: item per line as a bullet list}
@@ -215,7 +215,7 @@ the corresponding markdown document in `agent/patterns/`:
 
 ### 5. Stamp Completed Route Files
 
-- For each route ID in `tasks_completed:` above:
+- For each route ID in `tasks:` above:
   - Prefer stamping `progress.yaml` task entries (instance `route-[NNN].md` bodies are local — ADR-29)
   - If `agent/routing/tasks/route-[NNN].md` exists on disk, set blank `completed:` to today; never overwrite
   - If file does not exist → skip silently
@@ -235,7 +235,7 @@ the corresponding markdown document in `agent/patterns/`:
      - type: weekly-summary
        week: [date range]
        key_facts: [extracted list]
-       tasks_completed: [count]
+       tasks: [count]
      ```
 
 ### 6b. Re-Sync After Compaction (NEW — v1.3.0)
@@ -279,7 +279,7 @@ entries are now orphaned. Clean them up:
 - [ ] `agent/sessions/{date}-{slug}.md` exists on disk and matches registry entry (unless `--no-sync`). Do **not** `git add` it on AE origin (ADR-28).
 - [ ] Re-running commit without registry changes does not rewrite session documents (idempotent)
 - [ ] `--no-sync` skips step 2b and shows `sync: skipped` in confirmation
-- [ ] All route files from `tasks_completed:` list are stamped with `completed:` date
+- [ ] All route files from `tasks:` list are stamped with `completed:` date
 - [ ] If sessions.md has > 15 entries, oldest 10 were compacted
 - [ ] No session data was lost (key_facts preserved in patterns.md if applicable)
 

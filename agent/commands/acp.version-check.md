@@ -3,9 +3,9 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-version-check` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Scripts**: acp.version-check.sh  
 
@@ -19,18 +19,18 @@
 
 ## What This Command Does
 
-This command displays the current version of ACP installed in the project by running a simple script that extracts version information from AGENT.md. It provides a quick way to check which version you're using without needing to manually open files.
+This command displays the current version of ACP installed in the project by running a simple script that reads the installed version from `agent/manifest.yaml`, `AGENTS.md` or legacy `AGENT.md`, in that order. It provides a quick way to check which version you're using without needing to manually open files.
 
 Use this command when you need to verify your ACP version, check compatibility with other tools, or before reporting issues. It's a simple, read-only operation that provides version information at a glance.
 
-Unlike `@acp-version-check-for-updates` which checks for newer versions, this command only shows your current version without making any network requests.
+Unlike `/acp-version-check-for-updates` which checks for newer versions, this command only shows your current version without making any network requests.
 
 ---
 
 ## Prerequisites
 
-- [ ] ACP installed in project (AGENT.md exists)
-- [ ] `agent/scripts/acp.version-check.sh` exists (or can extract from AGENT.md directly)
+- [ ] ACP installed in project (`agent/manifest.yaml`, `AGENTS.md` or `AGENT.md` exists)
+- [ ] `agent/scripts/acp.version-check.sh` exists (or read the `> vX.Y.Z` line of `AGENTS.md` directly)
 
 ---
 
@@ -55,22 +55,22 @@ Execute the version check script.
 
 **Actions**:
 - Run `./agent/scripts/acp.version-check.sh`
-- Script extracts version from AGENT.md using grep
+- Script reads the version; exit code `1` means none was found
 - Displays version, created date, and status
 
 **Expected Outcome**: Version information displayed  
 
 **Alternative** (if script doesn't exist):
 ```bash
-# Extract version directly from AGENT.md
-grep -m 1 "^\*\*Version\*\*:" AGENT.md | sed 's/.*: //'
+# Read the version directly from AGENTS.md
+grep -m 1 '^> v' AGENTS.md
 ```
 
 ---
 
 ## Verification
 
-- [ ] Version script executed successfully (or AGENT.md read directly)
+- [ ] Version script executed successfully (or `AGENTS.md` read directly)
 - [ ] Version number displayed
 - [ ] Output is clear and well-formatted
 - [ ] No errors encountered
@@ -107,7 +107,7 @@ No status changes - read-only operation
 
 **Context**: Want to know which ACP version you're using  
 
-**Invocation**: `@acp-version-check`  
+**Invocation**: `/acp-version-check`  
 
 **Result**: Shows version 1.0.3, created 2026-02-11, status: Production Pattern  
 
@@ -115,7 +115,7 @@ No status changes - read-only operation
 
 **Context**: Need to report a bug and want to include version info  
 
-**Invocation**: `@acp-version-check`  
+**Invocation**: `/acp-version-check`  
 
 **Result**: Displays version 1.0.3, helps you provide accurate bug report  
 
@@ -123,7 +123,7 @@ No status changes - read-only operation
 
 **Context**: Just installed ACP, want to confirm it worked  
 
-**Invocation**: `@acp-version-check`  
+**Invocation**: `/acp-version-check`  
 
 **Result**: Shows version installed, confirms ACP is working  
 
@@ -131,19 +131,19 @@ No status changes - read-only operation
 
 ## Related Commands
 
-- [`@acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check if newer version available
-- [`@acp-version-update`](acp.version-update.md) - Update to latest version
-- [`@acp-init`](acp.init.md) - Includes version check as part of initialization
+- [`/acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check if newer version available
+- [`/acp-version-update`](acp.version-update.md) - Update to latest version
+- [`/acp-init`](acp.init.md) - Includes version check as part of initialization
 
 ---
 
 ## Troubleshooting
 
-### Issue 1: AGENT.md not found
+### Issue 1: No ACP version found
 
-**Symptom**: Error message "AGENT.md not found"  
+**Symptom**: Error "no ACP version found in agent/manifest.yaml, AGENTS.md or AGENT.md"  
 
-**Cause**: ACP not installed or AGENT.md deleted  
+**Cause**: ACP is not installed, or the command was not run from the project root  
 
 **Solution**: Reinstall ACP using the installation script  
 
@@ -153,22 +153,14 @@ No status changes - read-only operation
 
 **Cause**: Older ACP installation without version script  
 
-**Solution**: Extract version directly from AGENT.md using grep command shown in Steps section  
-
-### Issue 3: Version not found in AGENT.md
-
-**Symptom**: Grep returns no results  
-
-**Cause**: AGENT.md format changed or corrupted  
-
-**Solution**: Manually open AGENT.md and check header, or update ACP to latest version  
+**Solution**: Read the version directly from `AGENTS.md` with the grep command shown in the Steps section  
 
 ---
 
 ## Security Considerations
 
 ### File Access
-- **Reads**: `AGENT.md`
+- **Reads**: `agent/manifest.yaml`, `AGENTS.md`, `AGENT.md`
 - **Writes**: None (read-only command)
 - **Executes**: `./agent/scripts/acp.version-check.sh` (simple grep script)
 
@@ -190,15 +182,15 @@ No status changes - read-only operation
 - Safe to run anytime
 - Useful for troubleshooting and bug reports
 - Can be run offline
-- Script is simple and safe (just reads AGENT.md)
+- Script is simple and safe (it only reads those files)
 
 ---
 
 **Namespace**: acp  
 **Command**: version-check  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Compatibility**: ACP 1.0.3+  
 **Author**: ACP Project  

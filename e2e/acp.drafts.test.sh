@@ -30,7 +30,7 @@ assert_file_exists "${DRAFTS_DIR}/draft.template.md" "agent/drafts/draft.templat
 
 # Test 4: template has ≥3 question sections
 print_test_header "draft.template.md contains ≥3 question sections"
-QUESTION_COUNT="$(grep -c "^## Question" "${DRAFTS_DIR}/draft.template.md" 2>/dev/null || echo 0)"
+QUESTION_COUNT="$(grep -c "^## Question" "${DRAFTS_DIR}/draft.template.md" 2>/dev/null || true)"
 assert_true "draft.template.md has ≥3 question sections (found ${QUESTION_COUNT})" \
     "$([ "${QUESTION_COUNT}" -ge 3 ] && echo 0 || echo 1)"
 

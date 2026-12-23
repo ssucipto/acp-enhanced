@@ -10,9 +10,9 @@ topic: {comma-separated keywords}
 description: {one-line summary, <=150 chars}
 milestone: M{N}
 spec: {agent/specs/{namespace}.{spec-name}.md or omit line if no spec}
-covers: {R10, R11 — R-IDs claimed from the spec, or omit if no spec}
+covers: {FR10, FR11 — FR-IDs claimed from the spec, or omit if no spec}
 design: {agent/design/{namespace}.{name}.md or omit if no design}
-incorporates: {D1, D3 — D-IDs incorporated from the design, or omit if none}
+incorporates: {DR1, DR3 — DR-IDs incorporated from the design, or omit if none}
 depends_on: {task-17, task-19 or omit if none}
 status: draft
 updated: {YYYY-MM-DD}
@@ -172,11 +172,11 @@ Create TypeScript configuration, build scripts, and other config files.
 
 ---
 
-## Spec Coverage (Optional)
+## Functional Requirements Covered (Optional)
 
 <!-- Populated automatically by @acp.task-create when a spec at
      agent/specs/ matches the task topic. Lists the specific requirement
-     IDs (R<N>) and behavior table rows this task implements.
+     IDs (FR<N>) and behavior table rows this task implements.
 
      Leave this section out entirely if no spec applies — acp.proceed
      does NOT require it. When present, each item should be checked
@@ -186,12 +186,22 @@ Create TypeScript configuration, build scripts, and other config files.
 
          **Source**: agent/specs/local.feature-name.md
 
-         Covered requirements:
-         - [ ] R<N>: <short description copied verbatim from spec>
-         - [ ] R<M>: <short description>
+         Covered functional_requirements:
+         - [ ] FR<N>: <short description copied verbatim from spec>
+         - [ ] FR<M>: <short description>
 
          Covered behaviors (from Behavior Table):
          - [ ] <scenario name / row id>
+-->
+
+## Design Requirements Covered (Optional)
+
+<!-- The design requirements (DR<N>) this task inlines, one checkbox each.
+     Leave this section out if the task has no design.
+
+     Bare form:       - [ ] DR3: <short title>
+     Qualified form:  - [ ] local.feature-name#DR-3: <short title>
+     Spec requirements may be qualified the same way (<id>#FR-<N>).
 -->
 
 ---
@@ -246,7 +256,7 @@ project-root/
 
 ---
 
-## Key Design Decisions (Optional)
+## Key Design Requirements (Optional)
 
 <!-- This section is populated by @acp.clarification-capture when
      create commands are invoked with --from-clar, --from-chat, or

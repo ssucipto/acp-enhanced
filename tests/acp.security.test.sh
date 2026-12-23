@@ -44,8 +44,8 @@ fi
 # 3. No script uses set -e without trap
 untrapped=0
 for script in "$PROJECT_ROOT"/agent/scripts/*.sh; do
-    has_set_e=$(grep -c '^[[:space:]]*set -e' "$script" 2>/dev/null || echo 0)
-    has_trap=$(grep -c '^[[:space:]]*trap' "$script" 2>/dev/null || echo 0)
+    has_set_e=$(grep -c '^[[:space:]]*set -e' "$script" 2>/dev/null || true)
+    has_trap=$(grep -c '^[[:space:]]*trap' "$script" 2>/dev/null || true)
     if [ "$has_set_e" -ge 1 ] 2>/dev/null && [ "$has_trap" -eq 0 ] 2>/dev/null; then
         untrapped=$((untrapped+1))
     fi

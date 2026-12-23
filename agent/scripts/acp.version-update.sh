@@ -31,7 +31,7 @@ while [ $# -gt 0 ]; do
         --yes|-y) ACP_YES=true ;;
         -h|--help)
             echo "Usage: acp.version-update.sh [--diff] [--preserve-project-core] [--force] [--yes]"
-            exit 0
+            { ACP_DONE=true; exit 0; }
             ;;
         *)
             echo "Unknown option: $1" >&2
@@ -78,9 +78,11 @@ if [ -n "${ACP_UPSTREAM_ROOT:-}" ]; then
 else
     TEMP_DIR=$(mktemp -d)
     _CLEANUP_TEMP=true
-    trap 'rm -rf "$TEMP_DIR"' EXIT
+    # Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+    ACP_DONE=false
+    trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.version-update.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Fetching latest ACP files..."
-    if ! git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+    if ! git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
         echo "${RED}Error: Failed to fetch repository${NC}"
         exit 1
     fi
@@ -124,8 +126,7 @@ if [ "$ACP_DIFF_ONLY" = false ] && [ -d ".agent" ]; then
         mv ".agent/routing/ledger.md" "agent/routing/ledger.md"
         echo "  ✓ Migrated routing/ledger.md"
     fi
-    rm -rf ".agent"
-    echo "${GREEN}✓${NC} Legacy .agent/ merged and removed"
+    acp_retire_legacy_agent_dir "."
     echo ""
 fi
 
@@ -138,7 +139,10 @@ reports/
 clarifications/
 feedback/
 drafts/
-preferences/
+preferences/*
+!preferences/acp.batch-planning.yaml
+!preferences/acp.interactive-planning.yaml
+!preferences/acp.rapid-prototyping.yaml
 EOF
         echo "${GREEN}✓${NC} Created agent/.gitignore"
     fi
@@ -146,18 +150,8 @@ fi
 
 echo "Updating ACP files..."
 
-# Tier C: templates
-if [ "$ACP_DIFF_ONLY" = false ]; then
-    find "$TEMP_DIR/agent/design" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/design/" \; 2>/dev/null || true
-    find "$TEMP_DIR/agent/milestones" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/milestones/" \; 2>/dev/null || true
-    find "$TEMP_DIR/agent/patterns" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/patterns/" \; 2>/dev/null || true
-    find "$TEMP_DIR/agent/tasks" -maxdepth 1 -name "*.template.md" -exec cp {} "agent/tasks/" \; 2>/dev/null || true
-    mkdir -p "agent/commands"
-    acp_copy_framework_file "agent/commands/command.template.md" C
-else
-    echo "  ↻ would update (tier C): agent/design/*.template.md"
-    echo "  ↻ would update (tier C): agent/commands/command.template.md"
-fi
+acp_sync_framework_assets
+acp_copy_framework_file "agent/commands/command.template.md" C
 
 # Tier C: framework commands only (P-081-01) — third-party namespaces preserved
 for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
@@ -166,33 +160,10 @@ for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*
     acp_copy_framework_file "$_rel" C
 done
 
-# Tier C: templates and schemas
-for _tpl in progress.template.yaml manifest.template.yaml package.template.yaml; do
-    acp_copy_framework_file "agent/${_tpl}" C
-done
-if [ -d "$TEMP_DIR/agent/schemas" ]; then
-    mkdir -p agent/schemas
-    for _sch in "$TEMP_DIR/agent/schemas"/*; do
-        [ -f "$_sch" ] || continue
-        acp_copy_framework_file "agent/schemas/$(basename "$_sch")" C
-    done
-fi
-
-# Tier C: protocol docs (triple-sync)
-if [ -f "$TEMP_DIR/AGENTS.md" ]; then
-    acp_copy_framework_file "AGENTS.md" C
-elif [ -f "$TEMP_DIR/AGENT.md" ]; then
-    if [ "$ACP_DIFF_ONLY" = true ]; then
-        echo "  ↻ would update (tier C): AGENTS.md (from AGENT.md)"
-    else
-        cp "$TEMP_DIR/AGENT.md" "AGENTS.md"
-        echo "  ↻ updated: AGENTS.md (from AGENT.md)"
-    fi
-fi
-if [ "$ACP_DIFF_ONLY" = false ] && [ -f "AGENTS.md" ]; then
-    cp AGENTS.md CLAUDE.md 2>/dev/null || true
-    mkdir -p .github
-    cp AGENTS.md .github/copilot-instructions.md 2>/dev/null || true
+# Tier C: protocol docs; the project's own "Who You Are" section is kept
+acp_sync_consumer_agents_md "$TEMP_DIR" "$(pwd)"
+if [ -f AGENT.md ]; then
+    acp_copy_framework_file "AGENT.md" C
 fi
 
 # Tier C: scripts (self-update — copy after helpers loaded)
@@ -200,7 +171,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
     if [ "$ACP_DIFF_ONLY" = true ]; then
         echo "  ↻ would update (tier C): agent/scripts/*.sh, *.py, *.ps1"
     else
-        find "$TEMP_DIR/agent/scripts" -maxdepth 1 \( -name "*.sh" -o -name "*.py" -o -name "*.ps1" \) -exec cp {} "agent/scripts/" \;
+        acp_copy_all_scripts "$(pwd)"
         chmod +x agent/scripts/*.sh 2>/dev/null || true
         echo "  ↻ updated: agent/scripts/*.sh, *.py, *.ps1"
     fi
@@ -214,8 +185,9 @@ echo ""
 echo "Updating ACP Enhanced context layer (tier-aware)..."
 mkdir -p agent/core agent/memory agent/routing/tasks agent/skills agent/wiki agent/routing
 
-# Tier B: core
-for _f in identity.yml constraints.yml routing.yml; do
+# Tier B: core (identity and network whitelist come from neutral templates)
+acp_sync_consumer_core
+for _f in constraints.yml routing.yml; do
     acp_copy_framework_file "agent/core/${_f}" B
 done
 
@@ -230,16 +202,6 @@ if [ -d "$TEMP_DIR/agent/skills" ]; then
         acp_copy_framework_file "agent/skills/${_base}" C
     done
 fi
-
-# Tier B: wiki — skip local.* (never overwrite consumer overlays; not in upstream glob)
-for _f in "$TEMP_DIR/agent/wiki/"*.yml "$TEMP_DIR/agent/wiki/"*.md; do
-    [ -e "$_f" ] || continue
-    _base=$(basename "$_f")
-    case "$_base" in
-        local.*) echo "  ⊘ preserved: agent/wiki/${_base}"; continue ;;
-    esac
-    acp_copy_framework_file "agent/wiki/${_base}" B
-done
 
 # Tier B: routing config
 for _f in taxonomy.yml rules.md config.yml; do
@@ -258,19 +220,19 @@ else
     echo "  ⊘ preserved (tier A): agent/memory/*, agent/progress.yaml"
 fi
 
-# Tier C: opencode + cursor commands
+# Tier C: IDE command wrappers
 if [ "$ACP_DIFF_ONLY" = false ]; then
-    if [ -d "$TEMP_DIR/.opencode/commands" ]; then
-        mkdir -p .opencode/commands
-        cp "$TEMP_DIR/.opencode/commands/"*.md .opencode/commands/ 2>/dev/null || true
-    fi
-    if [ -f "agent/scripts/acp.cursor-commands-sync.sh" ]; then
-        echo "Regenerating Cursor slash commands..."
-        bash agent/scripts/acp.cursor-commands-sync.sh || echo "${YELLOW}Note: Cursor slash command sync skipped${NC}"
-    fi
-    if [ -f "agent/scripts/acp.claude-commands-sync.sh" ]; then
-        echo "Regenerating Claude Code slash commands..."
-        bash agent/scripts/acp.claude-commands-sync.sh || echo "${YELLOW}Note: Claude Code slash command sync skipped${NC}"
+    echo "Regenerating IDE command wrappers..."
+    # Reload helpers: the copy loaded above may predate this function.
+    . "agent/scripts/acp.common.sh"
+    if command -v acp_sync_enabled_wrappers >/dev/null 2>&1; then
+        acp_sync_enabled_wrappers "$(pwd)"
+    else
+        # The upstream helpers predate this updater: run the sync scripts it shipped.
+        for _sync in cursor-commands claude-commands; do
+            [ -f "agent/scripts/acp.${_sync}-sync.sh" ] || continue
+            bash "agent/scripts/acp.${_sync}-sync.sh" || echo "Warning: ${_sync} sync failed" >&2
+        done
     fi
 fi
 
@@ -312,7 +274,7 @@ if [ "$ACP_DIFF_ONLY" = true ]; then
     if [ -f "agent/upstream-delta.yml" ]; then
       echo "${YELLOW}Note:${NC} upstream-delta.yml present — upgrade-guard skipped in --diff mode (FG-6)"
     fi
-    exit 0
+    { ACP_DONE=true; exit 0; }
 fi
 
 # ── M86 P-UG-1: upgrade-guard HARD fail (before success banner) ──────────
@@ -342,7 +304,7 @@ echo ""
 echo "${BLUE}What was updated:${NC}"
 echo "  ✓ Framework commands (acp.*, git.* only)"
 echo "  ✓ Scripts, schemas, templates"
-echo "  ✓ AGENTS.md + sync copies"
+echo "  ✓ AGENTS.md + sync copies (your 'Who You Are' section kept)"
 echo "  ✓ Unmodified project core/wiki/routing preserved"
 echo ""
 echo "${BLUE}Next steps:${NC}"

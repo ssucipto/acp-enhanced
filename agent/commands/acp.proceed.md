@@ -44,7 +44,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-06-03  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh  
 
 ---
 
@@ -71,9 +71,15 @@ This command supports both CLI-style flags and natural language arguments.
 
 | Flag | Description |
 |------|-------------|
-| `--commit` | Run `@git.commit` after each task |
+| `--commit` | Run `/git-commit` after each task |
 | `--commit-each` | Same as `--commit` (explicit name) |
 | `--with-commits` | Same as `--commit` (modifier style) |
+
+| `--no-commit` | Single-task mode: do not commit, whatever the preference says |
+
+**Preference**: with `git.auto_commit.enabled: true` (see `bash agent/scripts/acp.preferences.sh generate acp yaml`),
+single-task mode behaves as if `--commit` was passed, unless `--no-commit` is present.
+`output.verbosity.level` sets how much progress output to print (`quiet`, `normal`, `verbose`).
 
 **Note**: `--complete` implies `--commit`. There is no autonomous completion mode without per-task commits.  
 
@@ -172,7 +178,7 @@ The agent should detect autonomous intent from natural language following `/acp-
 | `--complete --dry-run` | Preview task list, no execution |
 | `--dry-run` (alone) | Preview next task only |
 | `--commit` (alone) | Single-task mode, commit after completion |
-| (no flags) | Single-task mode, no auto-commit |
+| (no flags) | Single-task mode; commits only if `git.auto_commit.enabled` is `true` |
 
 ---
 
@@ -195,7 +201,7 @@ When you invoke `/acp-proceed --complete` (or equivalent):
 1. Scan remaining tasks in current milestone
 2. Show confirmation prompt with task list
 3. After user confirms, **implement ALL remaining tasks sequentially**
-4. After each task: run full `@git.commit` subroutine (version bump, changelog, progress)
+4. After each task: run full `/git-commit` subroutine (version bump, changelog, progress)
 5. Display progress indicators between tasks
 6. Continue until milestone complete or blocker encountered
 7. Display summary report at end
@@ -245,7 +251,7 @@ Display the following informational header, then continue immediately:
     /acp-init      Load full project context first
     /acp-status    Check which task is current
     /acp-ci        Run /acp-ci --static after product/framework code changes
-    @git.commit    Git commit (used per-task in autonomous)
+    /git-commit    Git commit (used per-task in autonomous)
 ```
 
 ### 1. Identify Current Task (30 seconds max)
@@ -325,7 +331,7 @@ Load the design document for supplementary implementation context.
   - If field contains a markdown link (e.g., `[Design Name](../design/local.feature.md)`): Extract the path and read that design document
   - If field is `None`: Invoke `/acp-design-reference` directive ([`agent/commands/acp.design-reference.md`](acp.design-reference.md)) to dynamically search by topic keywords from the task name and milestone
   - If field is missing (older task without the field): Invoke `/acp-design-reference` directive to dynamically search
-- If a design document was found, read it and note key sections: Solution, Implementation, Key Design Decisions, Trade-offs
+- If a design document was found, read it and note key sections: Solution, Implementation, Key Design Requirements, Trade-offs
 - Hold this context for use during implementation
 
 **Display**:
@@ -333,7 +339,7 @@ Load the design document for supplementary implementation context.
 When design loaded:
 ```
 Design Context: Loaded local.design-reference-system.md
-  Sections: Solution, Implementation, Key Design Decisions, Trade-offs
+  Sections: Solution, Implementation, Key Design Requirements, Trade-offs
   Use as supplementary context during implementation.
 ```
 
@@ -408,7 +414,7 @@ Load the full task file fresh from disk. Do not rely on memory of what the task 
 - `Expected Output` — `Files Created`, `Files Modified`
 - `Verification` checklist
 - `User-Observable Acceptance` (REQUIRED section in every task)
-- `Spec Coverage` (present only when a spec applies)
+- `Functional Requirements Covered` / `Design Requirements Covered` (present only when they apply; older tasks: `Spec Coverage`)
 
 #### Step B — Mechanical file checks
 
@@ -448,14 +454,17 @@ If the task has `N/A — <reason>` instead of acceptance criteria, verify the ju
 
 An unverifiable acceptance claim is drift. Log it.
 
-#### Step E — Audit `Spec Coverage` (when present)
+#### Step E — Audit `Functional Requirements Covered` and `Design Requirements Covered` (when present)
 
-For each `R<N>` requirement claimed:
+Older tasks use `Spec Coverage` and `R<N>` / `D<N>`; audit those the same way.
+For each `DR<N>` listed, confirm the implementation follows that design unit.
+
+For each `FR<N>` requirement claimed:
 - Find where it is implemented. This is typically code (a function, a handler, a schema) and optionally a test.
-- Verify the implementation actually satisfies the requirement's MUST/SHOULD/MAY language. If R10 says "MUST create a user_pen_pals row on Tier 2 quest completion", confirm that row creation actually happens in the code path.
+- Verify the implementation actually satisfies the requirement's MUST/SHOULD/MAY language. If FR10 says "MUST create a user_pen_pals row on Tier 2 quest completion", confirm that row creation actually happens in the code path.
 - For each `Covered behaviors` test case, confirm the test file exists and actually runs the specified scenario.
 
-If a claimed R<N> has no implementation, that is drift. If a test case is missing, that is drift.
+If a claimed FR<N> has no implementation, that is drift. If a test case is missing, that is drift.
 
 #### Step F — Produce the traceability table
 
@@ -466,10 +475,10 @@ Task: task-<N>-<name>.md
 Deliverables: X/Y files present
 Verification: X/Y checklist items pass
 User-Observable Acceptance: X/Y criteria verified
-Spec Coverage (R<range>): X/Y requirements implemented
+Functional Requirements Covered (FR<range>): X/Y requirements implemented
 
 Drift detected:
-  ⚠️ R12 → claimed but implementation missing letter frequency enforcement
+  ⚠️ FR12 → claimed but implementation missing letter frequency enforcement
   ❌ "Help button visible in character conversation" → no evidence in client code
 ```
 
@@ -489,7 +498,7 @@ Any ✗ / ❌ / ⚠️ items must be resolved before the task is marked complete
 - Do NOT trust a sub-agent's "done" report without this audit.
 - Do NOT check the `Verification` boxes without verifying the underlying claims.
 - Do NOT skip `User-Observable Acceptance` — every task has it.
-- Do NOT skip `Spec Coverage` when it's present.
+- Do NOT skip `Functional Requirements Covered` or `Design Requirements Covered` when present.
 - Do NOT mark a task complete with outstanding drift.
 
 A task with passing tests but a missing user-observable outcome is NOT complete. A task with satisfied verification but unmet spec requirements is NOT complete. "Sub-agent said done" is not complete.
@@ -576,7 +585,7 @@ Display the following to the user:
 
   After each task:
     - Update progress.yaml, CHANGELOG.md, AGENT.md version
-    - Run @git.commit (full subroutine)
+    - Run /git-commit (full subroutine)
     - Display progress bar
 
   At end of run:
@@ -640,7 +649,7 @@ FOR each remaining task in planned order:
      - If this was the LAST task: set milestone `status` to `completed`, set milestone `completed` to today's date, update `current_milestone` to next incomplete milestone
      - Add recent_work entry
 
-  7. RUN @git.commit subroutine
+  7. RUN /git-commit subroutine
      - Determine version bump (patch for most tasks, minor for features)
      - Update AGENT.md version
      - Update CHANGELOG.md with task completion entry
@@ -693,7 +702,7 @@ This sweep catches files that may have been missed during individual task execut
 
 ### A4. Per-Task Git Commit
 
-After each successfully completed task, run the full `@git.commit` subroutine:
+After each successfully completed task, run the full `/git-commit` subroutine:
 
 1. **Analyze changes** — determine version impact (usually patch for individual tasks)
 2. **Bump version** — update AGENT.md version field
@@ -942,7 +951,7 @@ main (untouched)
       - Same implementation approach as A3 steps 2-4 (implement, verify, check failure)
       - All file operations happen in the worktree directory
 
-   c. RUN @git.commit in the worktree
+   c. RUN /git-commit in the worktree
       - Version bump, changelog, progress updates — identical to normal autonomous mode
       - Commit lands on the task's branch within the worktree
 
@@ -1038,7 +1047,7 @@ If a task fails mid-stack:
 - [ ] Confirmation prompt shown and user approved
 - [ ] Each task implemented fully before moving to next
 - [ ] Deliverables verified for each task before marking complete
-- [ ] `@git.commit` ran after each task (version bump, changelog, progress)
+- [ ] `/git-commit` ran after each task (version bump, changelog, progress)
 - [ ] Progress indicator displayed between tasks
 - [ ] Milestone completion sweep performed (all deliverables across all tasks verified)
 - [ ] No push until end of run
@@ -1052,7 +1061,7 @@ If a task fails mid-stack:
 - [ ] Branch naming follows `acp/stack/{milestone-slug}/task-{id}` pattern
 - [ ] Worktrees created in `.claude/worktrees/stack/{milestone-slug}/task-{id}/`
 - [ ] Tasks executed sequentially in their respective worktrees
-- [ ] `@git.commit` ran per-task within each worktree
+- [ ] `/git-commit` ran per-task within each worktree
 - [ ] Main branch untouched throughout entire run
 - [ ] Final merge approval prompt shown after all tasks complete
 - [ ] Merge preserves atomic per-task commits (no squash)
@@ -1199,7 +1208,7 @@ Estimated: 3 hours
 
 **Invocation**: `/acp-proceed --commit`
 
-**Result**: Implements next task, runs `@git.commit` after completion
+**Result**: Implements next task, runs `/git-commit` after completion
 
 ### Example 7: Yolo with Worktrees and Safe Merge (Multiple Agents)
 
@@ -1234,7 +1243,7 @@ Estimated: 3 hours
 - [`/acp-ci`](acp.ci.md) - Run `/acp-ci --static` before marking product/framework tasks complete
 - [`/acp-update`](acp.update.md) - Use to manually update progress if needed
 - [`/acp-sync`](acp.sync.md) - Use after completing tasks to sync documentation
-- [`@git.commit`](git.commit.md) - Git commit subroutine (used per-task in autonomous mode)
+- [`/git-commit`](git.commit.md) - Git commit subroutine (used per-task in autonomous mode)
 
 ---
 
@@ -1329,7 +1338,7 @@ Estimated: 3 hours
 **Command**: proceed  
 **Version**: 2.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-04-24  
+**Last Updated**: 2026-06-03  
 **Status**: Active  
 **Compatibility**: ACP 5.0.0+  
 **Author**: ACP Project  

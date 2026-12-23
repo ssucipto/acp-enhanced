@@ -3,15 +3,15 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-version-update` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.2.0  
+**Version**: 1.3.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-07-15  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
-**Scripts**: acp.version-update.sh, acp.common.sh  
+**Scripts**: acp.version-update.sh, acp.common.sh, acp.upgrade-guard.sh, acp.dupehound.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh  
 
 ---
 
-**Purpose**: Update ACP files (AGENT.md, templates, scripts) to the latest version  
+**Purpose**: Update ACP files (AGENTS.md, commands, templates, scripts) to the latest version  
 **Category**: Maintenance  
 **Frequency**: When Updates Available  
 
@@ -23,6 +23,7 @@
 |------|-------------|
 | `--diff` | Show what files would change without applying any updates |
 | `--preserve-project-core` | Skip overwriting project-specific core files (identity.yml, domain.yml, taxonomy.yml) |
+| `--force` | Overwrite customized Tier B files too (never `identity.yml` or `network_whitelist.yml`) |
 | `--yes` / `-y` | Auto-confirm prompts (CI / agent runs) |
 
 **Default behavior (v6.24.0+)**: Tier-aware safe update — customized Tier B files are **preserved**; framework Tier C files refreshed. Requires `AGENTS.md` or `AGENT.md` at project root.
@@ -33,10 +34,18 @@
 
 | Tier | Behavior | Examples |
 |------|----------|----------|
-| **A — Never overwrite** | Create-if-absent only | `agent/progress.yaml`, `agent/memory/*`, `agent/routing/tasks/route-*.md`, third-party `agent/commands/{ns}.*.md` (ns ≠ acp, git), `agent/commands/local.*.md`, `agent/wiki/local.*.md` |
-| **B — Preserve if customized** | Skip when local ≠ upstream SHA | `agent/core/identity.yml`, `agent/wiki/domain.yml`, `agent/routing/taxonomy.yml`, `agent/skills/local.*.md` |
+| **A — Never overwrite** | Create-if-absent only | `agent/progress.yaml`, `agent/upstream-delta.yml`, `agent/preferences/acp.default.yaml`, `agent/memory/*`, `agent/routing/tasks/route-*.md`, third-party `agent/commands/{ns}.*.md` (ns ≠ acp, git), `agent/commands/local.*.md`, `agent/wiki/local.*.md` |
+| **B — Preserve if customized** | Skip when local ≠ upstream SHA | `agent/core/identity.yml`, `agent/wiki/domain.yml`, `agent/routing/taxonomy.yml`, `agent/skills/local.*.md`, `agent/configurables/{ci,pr,smoke}.yml` |
 | **C — Always refresh** | Framework artifacts | `agent/commands/acp.*.md`, `agent/scripts/*.sh`, `AGENTS.md`, `agent/schemas/*` — **not** `local.*` commands or wiki |
 | **D — Merge only** | acp-core block in manifest | `agent/manifest.yaml` — other packages untouched |
+
+**Your project's identity is yours**: in `AGENTS.md` only the protocol text is refreshed; your `## Who You Are` section is kept, and `CLAUDE.md` / `.github/copilot-instructions.md` become identical copies where they exist. `identity.yml` and `network_whitelist.yml` are created from neutral templates when absent and never replaced, not even with `--force`. Older installers copied ACP Enhanced's own identity into projects: an untouched copy is replaced with the template, an edited one is reported.
+
+> **Updating from v6.40.0 or earlier**: run the current installer once instead. The updater already in your project does the first update, and it overwrites `## Who You Are`. On macOS, older installers could also stop partway and still report success; the installer completes such a project.
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
+> ```
 
 > **Pre-v6.24.0**: Commit before updating. Older scripts blind-overwrote core files.
 
@@ -76,13 +85,13 @@ Display the following informational header, then continue immediately:
 
 ```
 ⚡ /acp-version-update
-  Update ACP files (AGENT.md, templates, scripts) to the latest version
+  Update ACP files (AGENTS.md, commands, templates, scripts) to the latest version
 
   Usage:
-    /acp-version-update                             Standard update (warns on core file changes)
+    /acp-version-update                             Standard update (keeps customized files)
     /acp-version-update --diff                      Preview changes without applying
     /acp-version-update --preserve-project-core     Skip identity.yml, domain.yml, taxonomy.yml
-    /acp-version-update --force                     Skip all confirmation prompts
+    /acp-version-update --force                     Overwrite customized Tier B files too
 
   Related:
     /acp-version-check-for-updates   Check before updating
@@ -123,7 +132,8 @@ Execute tier-aware update (v6.24.0+).
   - **Tier C** — refresh framework (`acp.*`/`git.*` commands, scripts, `AGENTS.md`)
   - **Tier D** — merge `acp-core` block in manifest only
 - `--preserve-project-core` — force-skip all Tier B core/wiki/routing paths
-- `--force` — overwrite Tier B even when customized (use with caution)
+- `--force` — overwrite Tier B even when customized (use with caution); identity and network whitelist are still kept
+- Files come only from `mainline` of `ssucipto/acp-enhanced`, or from `ACP_UPSTREAM_ROOT` when set
 
 **Expected Outcome**: Update script completes; project-owned files preserved by default.
 
@@ -169,7 +179,7 @@ Provide recommendations after update.
 **Actions**:
 - Suggest reviewing changes: `git diff`
 - Recommend reading CHANGELOG for details
-- Suggest running `@acp-init` to reload context
+- Suggest running `/acp-init` to reload context
 - If `bash agent/scripts/acp.dupehound.sh should-prompt` says `prompt`, offer the optional dupehound install once for the current ACP version and stamp `integrations.dupehound.install_prompt_version` on accept or decline
 - Note any action items from update
 
@@ -219,9 +229,9 @@ Review changes: git diff
 
 ### Example 1: Applying Available Update
 
-**Context**: `@acp-version-check-for-updates` reported version 1.1.0 available  
+**Context**: `/acp-version-check-for-updates` reported version 1.1.0 available  
 
-**Invocation**: `@acp-version-update`  
+**Invocation**: `/acp-version-update`  
 
 **Result**: Updates from 1.0.3 to 1.1.0, shows 15 files updated, suggests reviewing changes with git diff  
 
@@ -229,15 +239,15 @@ Review changes: git diff
 
 **Context**: Running update when already on latest version  
 
-**Invocation**: `@acp-version-update`  
+**Invocation**: `/acp-version-update`  
 
-**Result**: Script reports already up to date, no files modified  
+**Result**: Framework files are refreshed with identical content, so `git diff` is empty  
 
 ### Example 3: Update with Git Review
 
 **Context**: Want to see exactly what changed  
 
-**Invocation**: `@acp-version-update` then `git diff`  
+**Invocation**: `/acp-version-update` then `git diff`  
 
 **Result**: Updates applied, git diff shows line-by-line changes, can revert specific files if needed  
 
@@ -245,9 +255,9 @@ Review changes: git diff
 
 ## Related Commands
 
-- [`@acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check before updating
-- [`@acp-version-check`](acp.version-check.md) - Verify version after updating
-- [`@acp-init`](acp.init.md) - Reload context after updating
+- [`/acp-version-check-for-updates`](acp.version-check-for-updates.md) - Check before updating
+- [`/acp-version-check`](acp.version-check.md) - Verify version after updating
+- [`/acp-init`](acp.init.md) - Reload context after updating
 
 ---
 
@@ -259,7 +269,7 @@ Review changes: git diff
 
 **Cause**: Older ACP installation without update scripts  
 
-**Solution**: Manually download latest AGENT.md from repository, or install update scripts  
+**Solution**: Run `/acp-install` to install the current scripts  
 
 ### Issue 2: Network error
 
@@ -295,8 +305,7 @@ Review changes: git diff
 - **Executes**: `./agent/scripts/acp.version-update.sh`
 
 ### Network Access
-- **APIs**: GitHub API (via update script)
-- **Repositories**: Clones ACP repository to temporary directory
+- **Repositories**: Clones `ssucipto/acp-enhanced` (`mainline`) to a temporary directory
 
 ### Sensitive Data
 - **Secrets**: Does not access any secrets or credentials
@@ -311,15 +320,15 @@ Review changes: git diff
 - **Reversible**: Use `git checkout <file>` to revert specific files
 - **Tier-aware (v6.24.0+)**: Project-owned Tier B files preserved by default
 - **Pre-v6.24.0**: Older scripts blind-overwrote core — commit first
-- **Run after update**: Consider running `@acp-init` to reload context
+- **Run after update**: Consider running `/acp-init` to reload context
 
 ---
 
 **Namespace**: acp  
 **Command**: version-update  
-**Version**: 1.2.0  
+**Version**: 1.3.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-07-15  
+**Last Updated**: 2026-12-23  
 **Status**: Active  
 **Compatibility**: ACP Enhanced v6.24.0+  
 **Author**: ACP Project  

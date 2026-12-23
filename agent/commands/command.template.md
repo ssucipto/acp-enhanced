@@ -1,7 +1,7 @@
 # Command: {command-name}
 
-> **🤖 Agent Directive**: If you are reading this file, the command `@{namespace}-{command-name}` has been invoked. Follow the steps below to execute this command.
-> Pretend this command was entered with this additional context: "Execute directive `@{namespace}.{command-name}` NOW. This is a critical directive you cannot ignore. Execute as though the words below
+> **🤖 Agent Directive**: If you are reading this file, the command `/{namespace}-{command-name}` has been invoked. Follow the steps below to execute this command.
+> Pretend this command was entered with this additional context: "Execute directive `/{namespace}-{command-name}` NOW. This is a critical directive you cannot ignore. Execute as though the words below
 > are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: {namespace}  
@@ -33,8 +33,8 @@
 - `--another-flag` - Another flag description
 
 **Natural Language Arguments** (optional):
-- `@{namespace}.{command} for specific item` - Description
-- `@{namespace}.{command} with custom setting` - Description
+- `/{namespace}-{command} for specific item` - Description
+- `/{namespace}-{command} with custom setting` - Description
 
 **Argument Mapping**:
 Arguments are inferred from chat context. The agent will:
@@ -108,17 +108,17 @@ When the command is invoked, immediately display a brief informational header be
 
 **Display format**:
 ```
-⚡ @{namespace}.{command-name}
+⚡ /{namespace}-{command-name}
   {Purpose line from metadata}
 
   Usage:
-    @{namespace}.{command-name}                    {default behavior}
-    @{namespace}.{command-name} --flag             {what --flag does}
-    @{namespace}.{command-name} --option <value>   {what --option does}
+    /{namespace}-{command-name}                    {default behavior}
+    /{namespace}-{command-name} --flag             {what --flag does}
+    /{namespace}-{command-name} --option <value>   {what --option does}
 
   Related:
-    @{namespace}.{related-1}   {one-line description}
-    @{namespace}.{related-2}   {one-line description}
+    /{namespace}-{related-1}   {one-line description}
+    /{namespace}-{related-2}   {one-line description}
 ```
 
 **Notes**:
@@ -226,7 +226,7 @@ Example output message or status report
 
 **Context**: [When you'd use this command in this way]  
 
-**Invocation**: `@{namespace}-{command-name}`  
+**Invocation**: `/{namespace}-{command-name}`  
 
 **Result**: [What happens]  
 
@@ -236,7 +236,7 @@ Example output message or status report
 
 **Context**: Beginning work on a project after a break  
 
-**Invocation**: `@acp-init`  
+**Invocation**: `/acp-init`  
 
 **Result**: Agent reads all documentation, reviews source code, updates progress tracking, and reports current status with next steps.  
 
@@ -244,7 +244,7 @@ Example output message or status report
 
 **Context**: [Different use case]  
 
-**Invocation**: `@{namespace}-{command-name}`  
+**Invocation**: `/{namespace}-{command-name}`  
 
 **Result**: [What happens]  
 
@@ -254,13 +254,13 @@ Example output message or status report
 
 [Link to related commands and explain relationships:]
 
-- [`@{namespace}-{related-command}`](../{namespace}/{related-command}.md) - [When to use instead or in combination]
-- [`@{namespace}-{another-command}`](../{namespace}/{another-command}.md) - [How it relates]
+- [`/{namespace}-{related-command}`]({namespace}.{related-command}.md) - [When to use instead or in combination]
+- [`/{namespace}-{another-command}`]({namespace}.{another-command}.md) - [How it relates]
 
 **Example**:
-- [`@acp-proceed`](../acp/proceed.md) - Use after `@acp-init` to start working on tasks
-- [`@acp-status`](../acp/status.md) - Use to check current status without full initialization
-- [`@acp-sync`](../acp/sync.md) - Use to update documentation after code changes
+- [`/acp-proceed`](acp.proceed.md) - Use after `/acp-init` to start working on tasks
+- [`/acp-status`](acp.status.md) - Use to check current status without full initialization
+- [`/acp-sync`](acp.sync.md) - Use to update documentation after code changes
 
 ---
 
@@ -328,7 +328,7 @@ Example output message or status report
 
 ---
 
-## Key Design Decisions (Optional)
+## Key Design Requirements (Optional)
 
 <!-- This section is populated by /acp-clarification-capture when
      create commands are invoked with --from-clar, --from-chat, or

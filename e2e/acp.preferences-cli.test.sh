@@ -93,6 +93,39 @@ bash "$PREF" generate > /dev/null 2>&1
 assert_false "'generate' with no args exits non-zero" "$?"
 
 # ---------------------------------------------------------------------------
+# Test 11: generate is fast, well formed, and quote-safe (M96 task-411)
+# ---------------------------------------------------------------------------
+cd "$PROJECT_ROOT"
+start=$SECONDS
+gen="$(bash "$PREF" generate acp yaml)"
+assert_true "'generate acp yaml' exits 0" "$?"
+case "${OSTYPE:-}" in msys*|cygwin*) limit=15 ;; *) limit=2 ;; esac
+[ $((SECONDS - start)) -lt "$limit" ]
+assert_true "'generate' finishes in under ${limit}s" "$?"
+assert_contains "$gen" "plan.draft.create_mode: 'structured'" "generate resolves a value"
+quotes="''"
+assert_not_contains "$gen" "${quotes}${quotes}" "empty string is not double quoted"
+
+if [ "$limit" -eq 2 ]; then  # the pure-Bash parser takes many minutes on Windows
+    fallback="$(bash -c '. "$1"; _pref_fast_path_available() { return 1; }; generate_preferences acp yaml' _ "$PREF" 2>/dev/null)"
+    assert_equals "$gen" "$fallback" "bash fallback output matches the python path"
+fi
+
+# ---------------------------------------------------------------------------
+# Test 12: shipped presets
+# ---------------------------------------------------------------------------
+presets="$(bash "$PREF" list-presets acp)"
+for preset in batch-planning interactive-planning rapid-prototyping; do
+    assert_contains "$presets" "$preset" "list-presets shows ${preset}"
+done
+assert_equals "$(bash "$PREF" load-preset acp batch-planning)" \
+    "$(bash "$PREF" load-preset acp acp.batch-planning)" "namespace prefix on a preset name is accepted"
+with_preset="$(bash "$PREF" generate-with-preset acp acp.batch-planning)"
+assert_contains "$with_preset" "plan.batch.auto_confirm: 'true'" "preset overrides the stored value"
+bash "$PREF" generate-with-preset acp no-such-preset >/dev/null 2>&1
+assert_false "unknown preset exits non-zero" "$?"
+
+# ---------------------------------------------------------------------------
 # Print summary
 # ---------------------------------------------------------------------------
 echo ""

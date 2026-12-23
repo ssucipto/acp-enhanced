@@ -410,7 +410,7 @@ Summary:
 - Include reports in project documentation
 - Consider automating report generation (weekly/monthly)
 - Reports can be converted to PDF or HTML if needed
-- Keep reports in version control for history
+- Reports are local-only in the ACP Enhanced repo (ADR-27); a consumer project may track its own by un-ignoring `agent/reports/`
 
 ---
 
