@@ -587,6 +587,36 @@ export function validatePackageYamlVersion(root?: string): ValidationError[] {
   return errors;
 }
 
+/** Every manifest entry must exist and match its recorded SHA-256 (IG-42). */
+export function validateIntegrityManifest(root?: string): ValidationError[] {
+  const base = root ?? getRepoRoot();
+  const manifestPath = path.join(base, "agent", "integrity-manifest.yaml");
+  if (!existsSync(manifestPath)) return [];
+
+  const manifest = yaml.load(readFileSync(manifestPath, "utf-8")) as {
+    files?: { path: string; sha256: string }[];
+  } | null;
+  const files = manifest?.files ?? [];
+  const problems: string[] = files.length === 0 ? ["lists no files"] : [];
+  for (const { path: file, sha256 } of files) {
+    const fullPath = path.join(base, file);
+    const actual = existsSync(fullPath)
+      ? createHash("sha256").update(readFileSync(fullPath)).digest("hex")
+      : "MISSING";
+    if (actual === sha256) continue;
+    problems.push(actual === "MISSING" ? `${file} is listed but missing` : `${file} does not match its recorded SHA-256`);
+  }
+  if (problems.length === 0) {
+    console.log(`✅ Integrity manifest: ${files.length} file hashes match`);
+  }
+  return problems.map((problem) => ({
+    file: manifestPath,
+    line: 0,
+    message: `${problem} — run: bash agent/scripts/acp.manifest-hash.sh --generate`,
+    severity: "error" as const,
+  }));
+}
+
 export function validateScriptRegistration(root?: string): ValidationError[] {
   const errors: ValidationError[] = [];
   const base = root ?? getRepoRoot();
@@ -630,7 +660,7 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
         file: manifestPath,
         line: 0,
         message: `${manifestKey} not listed in integrity-manifest.yaml`,
-        severity: "warning",
+        severity: "error",
       });
     }
   }
@@ -702,6 +732,10 @@ function runInstructionAndPackageChecks(): boolean {
   for (const err of validateScriptRegistration()) {
     const prefix = err.severity === "error" ? "❌" : "⚠️";
     console.log(`${prefix} ${err.file}: ${err.message}`);
+    if (err.severity === "error") ok = false;
+  }
+  for (const err of validateIntegrityManifest()) {
+    console.error(`❌ ${err.file}: ${err.message}`);
     if (err.severity === "error") ok = false;
   }
   for (const err of validateProtocolDirAddability()) {

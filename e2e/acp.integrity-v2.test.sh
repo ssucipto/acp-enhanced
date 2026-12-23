@@ -66,6 +66,17 @@ assert_contains "${mem_out}" "constraints_hard_rules" "Memory scan outputs hard 
 assert_contains "${mem_out}" "memory_files" "Memory scan lists memory files"
 assert_contains "${mem_out}" "EXIT:0" "memory-scan exits 0"
 
+print_test_header "B11b — memory-scan works with and without PyYAML"
+NOYAML_DIR="$(mktemp -d)"
+echo 'raise ImportError("hidden by test")' > "${NOYAML_DIR}/yaml.py"
+noyaml_out=$(PYTHONPATH="$NOYAML_DIR" bash "${PROJECT_ROOT}/agent/scripts/acp.memory-scan.sh" 2>&1; echo "EXIT:$?")
+rm -rf "$NOYAML_DIR"
+assert_contains "${noyaml_out}" "id: never_load_all_wiki_files" "fallback reads rule ids"
+assert_contains "${noyaml_out}" "write immediately when a bug" "fallback joins wrapped rule text"
+assert_not_contains "${noyaml_out}" "id: task_id" "fallback stops at the end of rules:"
+assert_contains "${noyaml_out}" "file: agent/memory/sessions.md" "fallback lists memory files"
+assert_contains "${noyaml_out}" "EXIT:0" "fallback exits 0"
+
 print_test_header "B12 — Phase 2 scripts pass bash -n"
 for s in acp.taint-scan.sh acp.memory-scan.sh; do
   bash -n "${PROJECT_ROOT}/agent/scripts/${s}" 2>/dev/null

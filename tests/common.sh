@@ -279,6 +279,8 @@ print_suite_summary() {
         echo -e "${RED}${BOLD}✗ Some tests failed${NC}"
     fi
     echo ""
+    # A suite that ends with this call must exit non-zero when an assertion failed.
+    [ "$TESTS_FAILED" -eq 0 ]
 }
 
 # Original assert_false implementation continues here

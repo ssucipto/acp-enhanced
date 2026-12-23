@@ -10,10 +10,8 @@ trap 'echo "Error: manifest-hash.sh failed at line $LINENO" >&2; exit 3' ERR
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 MANIFEST_FILE="${PROJECT_ROOT}/agent/integrity-manifest.yaml"
-source "${SCRIPT_DIR}/acp.common.sh"
 # shellcheck source=acp.integrity-output.sh
 source "${SCRIPT_DIR}/acp.integrity-output.sh"
-source "${SCRIPT_DIR}/acp.yaml-parser.sh"
 
 TRACKED_FILES=(
   "AGENTS.md"
@@ -30,6 +28,9 @@ TRACKED_DIRS=(
   "agent/skills"
   "agent/scripts"
   ".cursor/commands"
+  ".claude/commands"
+  ".github/prompts"
+  ".opencode/commands"
 )
 
 MODE=""
@@ -55,35 +56,38 @@ done
 IG_PREFS_ROOT="${IG_PREFS_ROOT:-$PROJECT_ROOT}"
 ig_load_rule_overrides
 
-hash_file() {
-  local file="$1"
-  if [[ -f "$file" ]]; then
-    calculate_checksum "$file" 2>/dev/null || echo "MISSING"
-  else
-    echo "MISSING"
-  fi
+collect_tracked_paths() {
+  local d dirs=()
+  for d in "${TRACKED_DIRS[@]}"; do
+    [[ -d "${PROJECT_ROOT}/${d}" ]] && dirs+=("$d")
+  done
+  {
+    printf '%s\n' "${TRACKED_FILES[@]}"
+    [[ -z "$SINGLE_FILE" ]] || printf '%s\n' "$SINGLE_FILE"
+    if [[ ${#dirs[@]} -gt 0 ]]; then
+      (cd "$PROJECT_ROOT" && find "${dirs[@]}" -type f \
+        ! -path '*/node_modules/*' ! -path '*/.git/*' ! -path '*/__pycache__/*' ! -name '.DS_Store')
+    fi
+  } | LC_ALL=C sort -u
 }
 
-collect_tracked_paths() {
-  local paths=()
-  local f d
-  for f in "${TRACKED_FILES[@]}"; do paths+=("$f"); done
-  for d in "${TRACKED_DIRS[@]}"; do
-    if [[ -d "${PROJECT_ROOT}/${d}" ]]; then
-      while IFS= read -r fp; do
-        case "$fp" in
-          */node_modules/*|*/.git/*) continue ;;
-        esac
-        rel="${fp#${PROJECT_ROOT}/}"
-        rel="${rel#./}"
-        paths+=("$rel")
-      done < <(find "${PROJECT_ROOT}/${d}" -type f 2>/dev/null || true)
-    fi
-  done
-  if [[ -n "$SINGLE_FILE" ]]; then
-    paths+=("$SINGLE_FILE")
-  fi
-  printf '%s\n' "${paths[@]}" | sort -u
+# Print "<sha256><TAB><path>" for every tracked path, hashing in batches rather
+# than one process per file. A path that is not on disk gets the hash MISSING.
+hash_tracked_paths() {
+  local paths f hasher
+  if command -v sha256sum >/dev/null 2>&1; then hasher=(sha256sum)
+  elif command -v shasum >/dev/null 2>&1; then hasher=(shasum -a 256)
+  else echo "Error: sha256sum or shasum required" >&2; return 2; fi
+  paths="$(collect_tracked_paths)"
+  {
+    while IFS= read -r f; do
+      [[ -f "${PROJECT_ROOT}/${f}" ]] || printf 'MISSING\t%s\n' "$f"
+    done <<< "$paths"
+    while IFS= read -r f; do
+      [[ ! -f "${PROJECT_ROOT}/${f}" ]] || printf '%s\0' "$f"
+    done <<< "$paths" | (cd "$PROJECT_ROOT" && xargs -0 "${hasher[@]}") |
+      awk '{ print substr($0, 1, 64) "\t" substr($0, 67) }'
+  } | LC_ALL=C sort -t "$(printf '\t')" -k2
 }
 
 if [[ -z "$MODE" ]]; then
@@ -92,65 +96,66 @@ if [[ -z "$MODE" ]]; then
 fi
 
 if [[ "$MODE" == "generate" ]]; then
+  today="$(date +%Y-%m-%d)"
+  hashes="$(hash_tracked_paths)"
   {
     echo "# agent/integrity-manifest.yaml"
-    echo "# SHA-256 hashes of ACP framework files — generated $(date +%Y-%m-%d)"
+    echo "# SHA-256 hashes of ACP framework files — generated ${today}"
     echo "# Used by /acp-integrity --diff for tamper detection (separate from package manifest.yaml)"
     echo ""
     echo "version: \"1.1\""
-    echo "generated: \"$(date +%Y-%m-%d)\""
+    echo "generated: \"${today}\""
     echo "files:"
-    while IFS= read -r f; do
-      [[ -z "$f" ]] && continue
-      h=$(hash_file "${PROJECT_ROOT}/${f}")
-      echo "  - path: \"$f\""
-      echo "    sha256: \"$h\""
-      echo "    last_verified: \"$(date +%Y-%m-%d)\""
-    done < <(collect_tracked_paths)
-  } | if [[ -n "$OUTPUT_FILE" ]]; then
-    tee "$OUTPUT_FILE"
-  else
-    tee "$MANIFEST_FILE"
-  fi
+    awk -F '\t' -v today="$today" '{
+      printf "  - path: \"%s\"\n    sha256: \"%s\"\n    last_verified: \"%s\"\n", $2, $1, today
+    }' <<< "$hashes"
+  } | tee "${OUTPUT_FILE:-$MANIFEST_FILE}"
   echo "✓ Manifest generated" >&2
   exit 0
 fi
-
-lookup_manifest_sha256() {
-  local target="$1"
-  awk -v path="$target" '
-    /^[[:space:]]*- path:/ {
-      if (index($0, "\"" path "\"")) { found=1 } else { found=0 }
-      next
-    }
-    found && /^[[:space:]]*sha256:/ {
-      gsub(/^[[:space:]]*sha256:[[:space:]]*"/, "")
-      gsub(/".*$/, "")
-      print
-      exit
-    }
-  ' "$MANIFEST_FILE"
-}
 
 if [[ ! -f "$MANIFEST_FILE" ]]; then
   echo "Error: $MANIFEST_FILE not found. Run --generate first." >&2
   exit 2
 fi
 
-yaml_parse "$MANIFEST_FILE" >/dev/null 2>&1 || {
-  ig_emit_finding "$MANIFEST_FILE" "0" "IG-42" "integrity-manifest.yaml failed YAML parse"
-  ig_finalize_scan "manifest-hash"
-}
+# One awk pass: read the manifest into a map (checking its shape), then compare
+# it with the hashes on disk. Prints "<path><TAB><message>" per problem.
+actual_hashes="$(hash_tracked_paths)"
+problems="$(awk -F '\t' '
+  function value(line) { sub(/^[^"]*"/, "", line); sub(/".*$/, "", line); return line }
+  FNR == NR {
+    sub(/\r$/, "")
+    if ($0 ~ /^files:[[:space:]]*$/) { in_files = 1; next }
+    if (!in_files || $0 ~ /^[[:space:]]*(#|$)/) next
+    if ($0 ~ /^  - path: "[^"]+"$/) {
+      if (path != "") bad = 1
+      path = value($0)
+      next
+    }
+    if ($0 ~ /^    sha256: "([0-9a-f]+|MISSING)"$/) {
+      hash = value($0)
+      if (path == "" || (hash != "MISSING" && length(hash) != 64)) bad = 1
+      expected[path] = hash; path = ""
+      next
+    }
+    if ($0 !~ /^    last_verified: "[^"]*"$/) bad = 1
+    next
+  }
+  $2 != "" {
+    seen[$2] = 1
+    if (!($2 in expected)) print $2 "\tfile not in manifest (sha256: " substr($1, 1, 12) "...)"
+    else if ($1 != expected[$2])
+      print $2 "\thash mismatch (expected " substr(expected[$2], 1, 12) "..., actual " substr($1, 1, 12) "...)"
+  }
+  END {
+    if (!in_files || bad || path != "") print "agent/integrity-manifest.yaml\tintegrity-manifest.yaml is malformed"
+    for (p in expected) if (!(p in seen)) print p "\tlisted in manifest but missing or no longer tracked"
+  }
+' "$MANIFEST_FILE" - <<< "$actual_hashes")"
 
-while IFS= read -r f; do
-  [[ -z "$f" ]] && continue
-  actual=$(hash_file "${PROJECT_ROOT}/${f}")
-  expected=$(lookup_manifest_sha256 "$f")
-  if [[ -z "$expected" ]]; then
-    ig_emit_finding "$f" "0" "IG-42" "file not in manifest (sha256: ${actual:0:12}...)"
-  elif [[ "$actual" != "$expected" ]]; then
-    ig_emit_finding "$f" "0" "IG-42" "hash mismatch (expected ${expected:0:12}..., actual ${actual:0:12}...)"
-  fi
-done < <(collect_tracked_paths)
+while IFS=$'\t' read -r f message; do
+  [[ -z "$f" ]] || ig_emit_finding "$f" "0" "IG-42" "$message"
+done <<< "$problems"
 
 ig_finalize_scan "manifest-hash"

@@ -4908,10 +4908,10 @@ tasks:
   - id: task-416
     name: "Fix e2e/acp.integrity.test.sh self-masking Shortcut S-09, expand IG-42 to all 4 wrapper surfaces, & optimize --verify"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-416-integrity-manifest-4surface-and-e2e-fix.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2
     notes: ''
