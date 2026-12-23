@@ -37,16 +37,17 @@ local:
       applies: acp.init, acp.design-create, acp.task-create, acp.plan, acp.proceed
 
     # Inline entries need no file: the description is the content.
+    # A note is background to know; a directive is an instruction to follow.
     # - path: null
     #   weight: 0.6
-    #   kind: note          # background the agent should know
+    #   kind: note
     #   description: |
     #     Staging data is reset every Monday.
     #   rationale: Avoids debugging expected data loss.
     #   applies: acp.proceed
     # - path: null
     #   weight: 0.8
-    #   kind: directive     # an instruction the agent must follow
+    #   kind: directive
     #   description: |
     #     Never edit generated files under dist/.
     #   rationale: Manual edits are overwritten by the build.
