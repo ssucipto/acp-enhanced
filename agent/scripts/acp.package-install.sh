@@ -153,7 +153,7 @@ if [ -d "$REPO_URL" ]; then
     # Local directory - copy contents instead of clone
     cp -r "$REPO_URL"/* "$TEMP_DIR/" 2>/dev/null || cp -r "$REPO_URL"/.[!.]* "$TEMP_DIR/" 2>/dev/null || true
     echo "${GREEN}✓${NC} Local directory copied"
-elif ! git clone --depth 1 "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+elif ! git clone -c core.autocrlf=false --depth 1 "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
     echo "${RED}Error: Failed to clone repository${NC}"
     exit 1
 else
@@ -870,7 +870,8 @@ if [ ${#ALL_INSTALLED_FILES[@]} -gt 0 ]; then
         shasum -a 256 "${ALL_INSTALLED_FILES[@]}" 2>/dev/null >> "$CHECKSUMS_FILE" || true
     fi
 fi
-_get_checksum() { awk -v p="$1" 'index($0, " " p) {print $1; exit}' "$CHECKSUMS_FILE"; }
+# Each line is "<hash>  <path>", or "<hash> *<path>" on Windows.
+_get_checksum() { awk -v p="$1" 'substr($0, 67) == p { print $1; exit }' "$CHECKSUMS_FILE"; }
 
 # ============================================================================
 # OPTIMIZATION: Batch manifest update

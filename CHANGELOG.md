@@ -47,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`acp.package-remove.sh --keep-modified`** deleted design documents you had edited. They are now kept, and a package's scripts are removed with it.
 - **`acp.package-update.sh`** never refreshed a package's designs or scripts. It now updates both and adds scripts that updated commands need.
 - **Incomplete installs fail.** `acp.install.sh` and `acp.package-install.sh` exit non-zero when a declared script is missing.
+- **Windows (Git Bash)**
+  - `/acp-review --ci` passed when it found critical problems in TypeScript, and the upgrade guard and `/acp-ci --doctor` failed.
+  - Package installs recorded no checksums, so `/acp-package-update` treated every file as edited and skipped it.
+  - Packages are cloned without line-ending conversion.
 - **Legacy `.agent/`** — files that were not migrated were deleted. The folder is now kept as `.agent.pre-acp.bak`.
 - **Dependency and provenance scans** could miss matches in large commits.
 - **Eight test suites** always exited `0`; they now fail when a check fails.

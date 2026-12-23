@@ -5,6 +5,16 @@
 # Contract: [SEVERITY] file:line ruleID — message
 # --ci exits 1 only on CRITICAL or HIGH findings (not MEDIUM/LOW).
 
+# Python on Windows writes CRLF and cannot print every UTF-8 character. Bash would
+# read "HIGH\r" and match nothing.
+case "${OSTYPE:-}" in
+  msys*|cygwin*)
+    if command -v python3 >/dev/null 2>&1; then
+      python3() { ( set -o pipefail; PYTHONUTF8=1 command python3 "$@" | tr -d '\r' ); }
+    fi
+    ;;
+esac
+
 # shellcheck disable=SC2034
 IG_JSON_MODE="${IG_JSON_MODE:-false}"
 IG_CI_MODE="${IG_CI_MODE:-false}"

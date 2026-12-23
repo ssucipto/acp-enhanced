@@ -324,7 +324,11 @@ rm -rf "$B28_DIR"
 
 print_test_header "B29 — entropy reuse catches secret-like assignment without analyzers"
 B29_OUT="$(PATH="/usr/bin:/bin:/usr/sbin:/sbin" bash "$SCAN" --include-tests "${PROJECT_ROOT}/tests/fixtures/review-scan/patterns/sc01-entropy.ts" 2>&1)" || true
-assert_contains "$B29_OUT" "SC-01" "entropy-backed SC-01 finding emitted"
+if PATH="/usr/bin:/bin:/usr/sbin:/sbin" command -v python3 >/dev/null 2>&1; then
+  assert_contains "$B29_OUT" "SC-01" "entropy-backed SC-01 finding emitted"
+else
+  assert_contains "$B29_OUT" "python3 required" "missing python3 is reported"  # e.g. Windows
+fi
 B29_HELPER="$(bash "${PROJECT_ROOT}/agent/scripts/acp.entropy-scan.sh" --review-sc01 --threshold 4.2 "${PROJECT_ROOT}/tests/fixtures/review-scan/patterns/sc01-entropy.ts" 2>&1)"
 assert_contains "$B29_HELPER" "high-entropy secret-like assignment" "shared entropy helper emits SC-01 machine output"
 

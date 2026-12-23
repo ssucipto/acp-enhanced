@@ -12,6 +12,16 @@
 #   source ./acp.preferences.sh
 #   get_preference "acp" "plan.draft.create_mode"
 
+# Python on Windows writes CRLF and cannot print every UTF-8 character. Bash would
+# read "HIGH\r" and match nothing.
+case "${OSTYPE:-}" in
+  msys*|cygwin*)
+    if command -v python3 >/dev/null 2>&1; then
+      python3() { ( set -o pipefail; PYTHONUTF8=1 command python3 "$@" | tr -d '\r' ); }
+    fi
+    ;;
+esac
+
 # Only apply strict mode when run directly (not when sourced by tests or other scripts).
 # set -euo pipefail + ERR trap must not bleed into the parent shell on source.
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then

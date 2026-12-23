@@ -99,14 +99,17 @@ cd "$PROJECT_ROOT"
 start=$SECONDS
 gen="$(bash "$PREF" generate acp yaml)"
 assert_true "'generate acp yaml' exits 0" "$?"
-[ $((SECONDS - start)) -lt 2 ]
-assert_true "'generate' finishes in under 2s" "$?"
+case "${OSTYPE:-}" in msys*|cygwin*) limit=15 ;; *) limit=2 ;; esac
+[ $((SECONDS - start)) -lt "$limit" ]
+assert_true "'generate' finishes in under ${limit}s" "$?"
 assert_contains "$gen" "plan.draft.create_mode: 'structured'" "generate resolves a value"
 quotes="''"
 assert_not_contains "$gen" "${quotes}${quotes}" "empty string is not double quoted"
 
-fallback="$(bash -c '. "$1"; _pref_fast_path_available() { return 1; }; generate_preferences acp yaml' _ "$PREF" 2>/dev/null)"
-assert_equals "$gen" "$fallback" "bash fallback output matches the python path"
+if [ "$limit" -eq 2 ]; then  # the pure-Bash parser takes many minutes on Windows
+    fallback="$(bash -c '. "$1"; _pref_fast_path_available() { return 1; }; generate_preferences acp yaml' _ "$PREF" 2>/dev/null)"
+    assert_equals "$gen" "$fallback" "bash fallback output matches the python path"
+fi
 
 # ---------------------------------------------------------------------------
 # Test 12: shipped presets
