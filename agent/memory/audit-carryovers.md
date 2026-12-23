@@ -5915,3 +5915,14 @@ carryovers:
     fix_applied_date: null
     verified_in_audit: null
     escalated_to: null
+  - audit_id: 151
+    finding_id: F-151-05
+    severity: high
+    file: e2e/acp.integrity.test.sh
+    finding: "Suite exits 0 although B24 fails (IG-37: commits 235fa94, 2d932f6, 7343436 have an author not in team_members)"
+    description: "Make the suite exit non-zero on failed assertions and resolve the IG-37 author finding (task-416)."
+    fix_target: "M96"
+    status: pending
+    fix_applied_date: null
+    verified_in_audit: null
+    escalated_to: null

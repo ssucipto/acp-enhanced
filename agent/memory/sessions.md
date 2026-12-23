@@ -1,5 +1,19 @@
 - date: 2026-12-23
   executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
+    - task-403-meta-markers-and-commit-schema
+    - task-404-four-surface-wrapper-sync-and-delegation-check
+    - task-405-consumer-gitignore-leakage
+  deferred:
+    - task-406-to-419 → route-244
+  key_fact: >
+    Tightening a validator can fail E2E fixtures outside scripts/*.test.ts
+    (tests/acp.validate-ts.test.sh), so run run-e2e-tests.sh before calling it done.
+
+- date: 2026-12-23
+  executor: claude-code
   branch: develop
   tasks: [route-244]
   done:

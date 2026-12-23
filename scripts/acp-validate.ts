@@ -239,6 +239,35 @@ function runFrontmatterScan(): void {
   }
 }
 
+// ── Corrupted metadata markers (M96 task-403) ────────────────
+/** `@acp.meta.*` sentinels must never be rewritten to slash form. */
+export function validateMetaMarkerSyntax(root?: string): ValidationError[] {
+  const base = root ?? getRepoRoot();
+  const commandsDir = path.join(base, "agent", "commands");
+  const files = [
+    ...(existsSync(commandsDir) ? readdirSync(commandsDir) : [])
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => path.join("agent", "commands", f)),
+    "AGENT.md",
+  ];
+  const errors: ValidationError[] = [];
+  for (const rel of files) {
+    const abs = path.join(base, rel);
+    if (!existsSync(abs)) continue;
+    readFileSync(abs, "utf8").split("\n").forEach((text, idx) => {
+      if (text.includes("/acp-meta.")) {
+        errors.push({
+          file: rel,
+          line: idx + 1,
+          message: "Corrupted marker '/acp-meta.' — use '@acp.meta.'",
+          severity: "error",
+        });
+      }
+    });
+  }
+  return errors;
+}
+
 // ── Five-surface parity check (D5) ────────────────────────────
 const PROMPTS_DIR =
   process.env["ACP_PROMPTS_DIR"] ?? repoPath(".github", "prompts");
@@ -343,6 +372,15 @@ export function validateParityCheck(options?: {
       .map((f) => f.replace(/^(acp|git)-/, "").replace(/\.md$/, ""))
   );
 
+  const gitStems = (dir: string, suffix: RegExp) =>
+    new Set(
+      listDirSafe(dir)
+        .filter((f) => f.startsWith("git-") && suffix.test(f))
+        .map((f) => f.replace(/^git-/, "").replace(suffix, ""))
+    );
+  const gitPromptSet = gitStems(promptsDir, /\.prompt\.md$/);
+  const gitOpencodeSet = gitStems(opencodeDir, /\.md$/);
+
   const requireSurface = (
     stem: string,
     prefix: "acp" | "git",
@@ -368,6 +406,8 @@ export function validateParityCheck(options?: {
   }
 
   for (const stem of gitCommands) {
+    requireSurface(stem, "git", gitPromptSet, "prompt", path.join(promptsDir, `git-${stem}.prompt.md`));
+    requireSurface(stem, "git", gitOpencodeSet, "opencode", path.join(opencodeDir, `git-${stem}.md`));
     requireSurface(stem, "git", cursorSet, "cursor", path.join(cursorDir, `git-${stem}.md`));
     requireSurface(stem, "git", claudeSet, "claude", path.join(claudeDir, `git-${stem}.md`));
   }
@@ -392,6 +432,45 @@ export function validateParityCheck(options?: {
         message: `Orphan opencode wrapper — no agent/commands/acp.${name}.md`,
         severity: "error",
       });
+    }
+  }
+
+  // Git orphans on the two surfaces tracked separately from acp-*
+  for (const [set, dir, ext, label] of [
+    [gitPromptSet, promptsDir, ".prompt.md", "prompt"],
+    [gitOpencodeSet, opencodeDir, ".md", "opencode"],
+  ] as const) {
+    for (const name of set) {
+      if (!gitCommands.includes(name)) {
+        errors.push({
+          file: path.join(dir, `git-${name}${ext}`),
+          line: 0,
+          message: `Orphan ${label} wrapper — no agent/commands/git.${name}.md`,
+          severity: "error",
+        });
+      }
+    }
+  }
+
+  // Every wrapper must delegate to its own canonical command doc
+  for (const [dir, ext] of [
+    [promptsDir, ".prompt.md"],
+    [opencodeDir, ".md"],
+    [cursorDir, ".md"],
+    [claudeDir, ".md"],
+  ] as const) {
+    for (const f of commandFiles) {
+      const parsed = commandStem(f);
+      if (!parsed) continue;
+      const wrapper = path.join(dir, `${hyphenWrapperName(parsed.prefix, parsed.stem)}${ext}`);
+      if (existsSync(wrapper) && !readFileSync(wrapper, "utf8").includes(`agent/commands/${f}`)) {
+        errors.push({
+          file: wrapper,
+          line: 0,
+          message: `Wrapper does not delegate to agent/commands/${f}`,
+          severity: "error",
+        });
+      }
     }
   }
 
@@ -2469,6 +2548,18 @@ function runInstallUpdateSafetyValidation(): boolean {
   return false;
 }
 
+function runMetaMarkerValidation(): boolean {
+  const errors = validateMetaMarkerSyntax();
+  if (errors.length === 0) {
+    console.log("✅ Meta markers: no corrupted '/acp-meta.' references");
+    return true;
+  }
+  for (const err of errors) {
+    console.log(`❌ ${err.file}:${err.line}: ${err.message}`);
+  }
+  return false;
+}
+
 function runActiveHandoffValidation(): boolean {
   const strict =
     process.env["ACP_VALIDATE_STRICT"] === "true" || process.argv.includes("--strict");
@@ -2520,6 +2611,7 @@ if (taskFileArgs.length === 0) {
   runPlaceholderScan();
   runFrontmatterScan();
   const parityOk = runParityCheck();
+  const metaOk = runMetaMarkerValidation();
   const instructionOk = runInstructionAndPackageChecks();
   const sizeOk = validateAgentsMdSize();
   const sessionsValid = validateSessionsMemory();
@@ -2538,7 +2630,7 @@ if (taskFileArgs.length === 0) {
   const consistencyOk = runConsistencyScan();
   checkStaleness(); // informational — non-blocking, does not affect exit code
   process.exit(
-    parityOk &&
+    parityOk && metaOk &&
       instructionOk &&
       sizeOk &&
       sessionsValid &&

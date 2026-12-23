@@ -185,7 +185,7 @@ Create design file from template:
 
   Prose context surrounding a D-ID is just context — do NOT assign D-IDs to every paragraph. Only atomic units get IDs.
 
-- **Populate the `/acp-meta.design` marker block** — the template ships with `{placeholder}` values; every one MUST be replaced before saving:
+- **Populate the `@acp.meta.design` marker block** — the template ships with `{placeholder}` values; every one MUST be replaced before saving:
   - `topic:` — comma-separated keywords from the design name + user description
   - `description:` — one-line summary, <=150 chars (truncate with `…` if needed)
   - `informs:` — if the user named a spec this design derived (or will derive) into, use that spec path; otherwise omit the line

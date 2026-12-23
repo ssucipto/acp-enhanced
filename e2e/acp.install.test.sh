@@ -50,6 +50,38 @@ grep -q '.github/prompts' "$BOOTSTRAP" > /dev/null 2>&1
 assert_true "bootstrap declares .github/prompts directory" "$?"
 
 # ---------------------------------------------------------------------------
+# M96 task-405: consumer .gitignore scaffolding must not hide project plans
+# ---------------------------------------------------------------------------
+check_consumer_gitignore() {
+    local label="$1" source_file="$2" opener="$3" dest="$4" repo prefix=""
+    repo="$(mktemp -d)"
+    git -C "$repo" init -q
+    mkdir -p "$repo/agent"
+    awk -v o="$opener" 'f && /^(EOF|```)$/ {exit} f {print} index($0,o) {f=1}' \
+        "$source_file" > "$repo/$dest"
+    [ -s "$repo/$dest" ]
+    assert_true "$label: gitignore block extracted" "$?"
+    local path
+    for path in agent/milestones/milestone-1-init.md agent/tasks/milestone-1-init/task-1-setup.md IP_REGISTER.md; do
+        git -C "$repo" check-ignore -q "$path"
+        [ "$?" -eq 1 ]
+        assert_true "$label: ${path} is not ignored" "$?"
+    done
+    for path in agent/reports/audit-1.md agent/preferences/acp.default.yaml; do
+        git -C "$repo" check-ignore -q "$path"
+        assert_true "$label: ${path} stays local" "$?"
+    done
+    rm -rf "$repo"
+}
+
+check_consumer_gitignore "install" "${PROJECT_ROOT}/agent/scripts/acp.install.sh" \
+    'cat > "$TARGET_DIR/agent/.gitignore"' "agent/.gitignore"
+check_consumer_gitignore "package-create" "${PROJECT_ROOT}/agent/scripts/acp.package-create.sh" \
+    'cat > ".gitignore"' ".gitignore"
+check_consumer_gitignore "project-create" "${PROJECT_ROOT}/agent/commands/acp.project-create.md" \
+    '# Environment files' ".gitignore"
+
+# ---------------------------------------------------------------------------
 # Print summary
 # ---------------------------------------------------------------------------
 echo ""

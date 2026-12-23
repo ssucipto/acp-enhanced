@@ -289,7 +289,7 @@ Generate clarification document from template:
   - Do NOT add a `**Status**` prose field. The marker supersedes it via `status:` and `resolved:`.
 - Fill in Items and Questions sections with generated questions
 - Include "How to Use This Document" section from template
-- **Populate the `/acp-meta.clarification` marker block** — the template ships with `{placeholder}` values; replace every one:
+- **Populate the `@acp.meta.clarification` marker block** — the template ships with `{placeholder}` values; replace every one:
   - `topic:` — comma-separated keywords from the clarification title + source file topic
   - `resolves:` — path to the task/design/spec this clarification targets (from Step 2 or Step 3)
   - `resolved:` — literal `false`
@@ -315,7 +315,7 @@ Questions: {count} questions across {item-count} topics
 
 ✓ Clarification file created
 ✓ {count} questions generated
-✓ /acp-meta.clarification marker populated (resolved: false)
+✓ @acp.meta.clarification marker populated (resolved: false)
 
 Next steps:
 - Review the clarification file

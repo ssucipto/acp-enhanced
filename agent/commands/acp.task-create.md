@@ -225,7 +225,7 @@ Invoke the `/acp-design-reference` shared directive to discover and extract desi
   4. Flag any design gaps (suggest clarification if needed)
   5. Return structured data: design elements, gaps, and paths
 - Hold the returned design elements for use in Step 6
-- **Record D-ID incorporation.** As you extract atomic design units, note their `D<N>` IDs. If the design uses D-IDs (look for `\*\*D\d+[:\s*]` bold-prefix or `### D\d+:` heading forms), record the specific D-IDs you intend to inline in the task body. These become the `incorporates:` field in the task's `/acp-meta.task` marker during Step 6. If the design has no D-IDs (legacy, pre-v5.41), skip this; validate will warn and suggest backfilling D-IDs via `/acp-sync`.
+- **Record D-ID incorporation.** As you extract atomic design units, note their `D<N>` IDs. If the design uses D-IDs (look for `\*\*D\d+[:\s*]` bold-prefix or `### D\d+:` heading forms), record the specific D-IDs you intend to inline in the task body. These become the `incorporates:` field in the task's `@acp.meta.task` marker during Step 6. If the design has no D-IDs (legacy, pre-v5.41), skip this; validate will warn and suggest backfilling D-IDs via `/acp-sync`.
 
 **If no design found**: The directive warns and returns empty. Proceed to Step 6 with available context only (user input, draft, clarifications).  
 
@@ -286,7 +286,7 @@ Create task file from template:
   - `created:` — today's ISO date (`YYYY-MM-DD`)
   - `completed:` — leave blank (value set by `/acp-commit` automatically — do not edit manually)
   - Do NOT add `**Status**:` or `**Dependencies**:` prose fields to the task body. These fields are deprecated. Use the YAML frontmatter `completed:` field and the `meta.task` `depends_on:` field instead.
-- **Populate the `/acp-meta.task` marker block at the top** — the template ships with `{placeholder}` values; every one of them MUST be replaced before saving:
+- **Populate the `@acp.meta.task` marker block at the top** — the template ships with `{placeholder}` values; every one of them MUST be replaced before saving:
   - `topic:` — comma-separated keywords derived from task name + milestone name (reuse the keywords computed for Step 5.5/5.6)
   - `description:` — user-provided task description from Step 4, one line, <=150 chars (truncate with `…` if needed)
   - `milestone:` — milestone ID string (e.g. `M10`) from Step 1. If no milestone, omit the line entirely.
@@ -417,7 +417,7 @@ Estimated Time: {hours}
 
 ✓ Task file created
 ✓ progress.yaml updated
-✓ /acp-meta.task marker populated (verified no {placeholder} text remains)
+✓ @acp.meta.task marker populated (verified no {placeholder} text remains)
 ✓ Draft file deleted (if requested)
 
 Next steps:
@@ -460,7 +460,7 @@ If yes, prompt for weight, description, rationale, and applies values. Add entry
 - [ ] `User-Observable Acceptance` section present and populated (at least one criterion OR justified N/A)
 - [ ] `Spec Coverage` section present if a matching spec was found in Step 5.6; absent otherwise
 - [ ] Spec requirements (when present) copied verbatim from `agent/specs/` — not paraphrased
-- [ ] `/acp-meta.task` marker block fully populated — every `{placeholder}` replaced, `updated:` is today's date, optional lines (`spec:`, `covers:`, `depends_on:`) omitted if not applicable
+- [ ] `@acp.meta.task` marker block fully populated — every `{placeholder}` replaced, `updated:` is today's date, optional lines (`spec:`, `covers:`, `depends_on:`) omitted if not applicable
 - [ ] Running `./agent/scripts/acp.meta-scan.sh --kind task <task-path>` returns the task's metadata correctly
 
 ---

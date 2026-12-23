@@ -585,12 +585,12 @@ milestones:
   M96:
     name: Upstream v7.2.3+ parity, fork specialty preservation, source isolation, & zero-shortcut hardening
     priority: 5
-    status: not_started
-    progress: 0
-    started: null
+    status: in_progress
+    progress: 18
+    started: '2026-12-23'
     completed: null
     estimated_weeks: 2.5
-    tasks_completed: 0
+    tasks_completed: 3
     tasks_total: 17
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
@@ -4778,30 +4778,30 @@ tasks:
   - id: task-403
     name: "Restore @acp.meta.* markers, fix e2e meta regex, & align acp.commit.md schema"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-403-restore-meta-markers-and-commit-schema.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2.5
     notes: ''
   - id: task-404
     name: "Build 4-surface IDE wrapper sync scripts, repair 20 divergent wrappers, & harden validateParityCheck"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-404-four-surface-wrapper-sync-and-validation.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 3.5
     notes: ''
   - id: task-405
     name: "Remove self-repo gitignore leakage from acp.project-create.md, acp.install.sh, & acp.package-create.sh"
     priority: 5
-    status: not_started
+    status: completed
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-405-fix-consumer-gitignore-leakage.md
-    started: null
-    completed_date: null
+    started: '2026-12-23'
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2
     notes: ''

@@ -25,6 +25,7 @@ import {
   validateSchemaListEntries,
   assertRepoRoot,
   validateParityCheck,
+  validateMetaMarkerSyntax,
   validateInstructionFileHash,
   validatePackageYamlVersion,
   validateProtocolDirAddability,
@@ -463,6 +464,49 @@ describe("validateParityCheck (M72)", () => {
     expect(errors.length).toBeGreaterThan(0);
     expect(errors.some((e) => e.file.includes("claude"))).toBe(true);
   });
+});
+
+describe("validateMetaMarkerSyntax (M96)", () => {
+  const fixture = (body: string) => {
+    const root = mkdtempSync(path.join(testDir, "meta-"));
+    mkdirSync(path.join(root, "agent", "commands"), { recursive: true });
+    writeFileSync(path.join(root, "agent", "commands", "acp.demo.md"), body, "utf-8");
+    return root;
+  };
+
+  it("allows @acp.meta.* markers", () => {
+    expect(validateMetaMarkerSyntax(fixture("<!-- @acp.meta.task\n@acp.meta.end -->\n"))).toEqual([]);
+  });
+
+  it("rejects /acp-meta. with file and line", () => {
+    const errors = validateMetaMarkerSyntax(fixture("ok\n/acp-meta.task\n"));
+    expect(errors).toHaveLength(1);
+    expect(errors[0].line).toBe(2);
+  });
+});
+
+describe("validateParityCheck wrapper delegation (M96)", () => {
+  const fixture = (cmd: string, body: string) => {
+    const root = mkdtempSync(path.join(testDir, "deleg-"));
+    const dirs = ["cmds", "prompts", "oc", "cur", "cl"].map((d) => path.join(root, d));
+    dirs.forEach((d) => mkdirSync(d, { recursive: true }));
+    const [commandsDir, promptsDir, opencodeDir, cursorDir, claudeDir] = dirs;
+    const name = cmd.replace(".", "-");
+    writeFileSync(path.join(commandsDir, `${cmd}.md`), "# demo\n", "utf-8");
+    writeFileSync(path.join(promptsDir, `${name}.prompt.md`), body, "utf-8");
+    for (const d of [opencodeDir, cursorDir, claudeDir]) writeFileSync(path.join(d, `${name}.md`), body, "utf-8");
+    return { commandsDir, promptsDir, opencodeDir, cursorDir, claudeDir };
+  };
+
+  for (const cmd of ["acp.demo", "git.demo"]) {
+    it(`accepts delegating ${cmd} wrappers`, () => {
+      expect(validateParityCheck(fixture(cmd, `Read agent/commands/${cmd}.md`))).toEqual([]);
+    });
+    it(`rejects non-delegating ${cmd} wrappers on all 4 surfaces`, () => {
+      const errors = validateParityCheck(fixture(cmd, "Rewrite agent/wiki yourself"));
+      expect(errors.filter((e) => e.message.includes("does not delegate"))).toHaveLength(4);
+    });
+  }
 });
 
 describe("validateInstructionFileHash (M72)", () => {

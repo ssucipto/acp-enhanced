@@ -119,10 +119,10 @@ EOF
 
 # Matching prompt/opencode/cursor/claude wrappers (5-surface parity — M72)
 for f in valid-command placeholder-line3 placeholder-line4 code-block-placeholder numeric-braces missing-status missing-multi; do
-  touch "${TMPDIR_PROMPTS}/acp-${f}.prompt.md"
-  touch "${TMPDIR_OPENCODE}/acp-${f}.md"
-  touch "${TMPDIR_CURSOR}/acp-${f}.md"
-  touch "${TMPDIR_CLAUDE}/acp-${f}.md"
+  echo "Read agent/commands/acp.${f}.md" > "${TMPDIR_PROMPTS}/acp-${f}.prompt.md"
+  echo "Read agent/commands/acp.${f}.md" > "${TMPDIR_OPENCODE}/acp-${f}.md"
+  echo "Read agent/commands/acp.${f}.md" > "${TMPDIR_CURSOR}/acp-${f}.md"
+  echo "Read agent/commands/acp.${f}.md" > "${TMPDIR_CLAUDE}/acp-${f}.md"
 done
 
 print_suite_header "acp-validate.ts — E2E Tests (M35)"
