@@ -133,7 +133,20 @@ fi
 # Create temporary directory
 TEMP_DIR=$(mktemp -d)
 CHECKSUMS_FILE=$(mktemp)
-trap "rm -rf $TEMP_DIR; rm -f $CHECKSUMS_FILE" EXIT
+# Bash 3.2 reports status 0 to an EXIT trap after an unbound-variable abort, so
+# success must be stated explicitly instead of read from $?.
+INSTALL_FINISHED=false
+_install_exit() {
+    local rc=$?
+    rm -rf "$TEMP_DIR"
+    rm -f "$CHECKSUMS_FILE"
+    if [ "$INSTALL_FINISHED" != true ] && [ "$rc" -eq 0 ]; then
+        echo "ERROR: install did not finish" >&2
+        rc=1
+    fi
+    exit "$rc"
+}
+trap _install_exit EXIT
 
 echo "Cloning repository..."
 if [ -d "$REPO_URL" ]; then
@@ -228,6 +241,7 @@ get_manifest_key() {
 # _A_ALL_FILES_TO_INSTALL__<dir> = space-separated file paths
 # _AFTI_DIRS tracks which dirs have files (for iteration)
 _AFTI_DIRS=()
+HAS_FILE_METADATA=false # true when package.yaml lists contents.files
 
 # _A_FILE_METADATA__<dir__S__filename> = "version|experimental"
 # _A_FILE_TARGETS__files__S__<relpath> = target directory path
@@ -522,6 +536,7 @@ echo ""
 
 if [ "$LIST_ONLY" = true ]; then
     echo "${BLUE}(dry run — no files were installed)${NC}"
+    INSTALL_FINISHED=true
     exit 0
 fi
 
@@ -530,6 +545,7 @@ if [ "$SKIP_CONFIRM" = false ]; then
     echo
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         echo "Installation cancelled."
+        INSTALL_FINISHED=true
         exit 0
     fi
 else
@@ -958,3 +974,4 @@ echo ""
 echo "${YELLOW}⚠️  Security Reminder:${NC}"
 echo "Review installed files before using them."
 echo ""
+INSTALL_FINISHED=true

@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`acp-bootstrap.sh --team-size solo`** no longer crashes.
 - **YAML parser** — an indented comment containing a second `#` is no longer read as a key.
 - **`acp.package-search.sh`** — uses each repository's default branch and shows its description.
+- **`acp.package-install.sh`** — packages with `agent/files/` but no `contents.files` list install again. The script stopped partway and still exited `0`; an unfinished install now exits non-zero.
 - **Eight test suites** always exited `0`; they now fail when a check fails.
 - **Command docs** — removed contradictions, legacy paths and `@` invocations.
 - **`acp.version-update.sh`**: deliver `*.py` and `*.ps1` from `agent/scripts/`, not only `*.sh`. Projects on 6.40.0 reported that version while `acp.pattern-scan.py`, `acp.taint-scan.py` and `acp.review-rule-overrides.py` were missing.
