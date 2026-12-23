@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Git Bash on Windows, imitated: native Python writes CRLF in a legacy code page,
-# and sha256sum marks files with "*". Runs everywhere; no Windows needed.
+# sha256sum marks files with "*", and path-like arguments are rewritten. Runs everywhere; no Windows needed.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 . "${PROJECT_ROOT}/tests/common.sh"
@@ -13,6 +13,7 @@ REAL_PYTHON="$(command -v python3)"
 cat > "$WORK/bin/python3" <<EOF
 #!/bin/bash
 [ "\${PYTHONUTF8:-}" = 1 ] && enc=utf-8 || enc=cp1252
+for a in "\$@"; do shift; case "\$a" in /*) a="/\$a" ;; esac; set -- "\$@" "\$a"; done
 PYTHONIOENCODING=\$enc "$REAL_PYTHON" "\$@" > "$WORK/out.\$\$"; rc=\$?
 awk '{ printf "%s\r\n", \$0 }' "$WORK/out.\$\$"; rm -f "$WORK/out.\$\$"
 exit \$rc
@@ -36,6 +37,13 @@ assert_contains "$out" "validate-ts" "every step listed"
 print_test_header "review --ci fails on a critical finding"
 win "$SCRIPTS/acp.review-scan.sh" --ci --include-tests "${PROJECT_ROOT}/tests/fixtures/review-scan/multi-a" >/dev/null
 assert_equals "1" "$?" "exit 1"
+
+print_test_header "a review baseline suppresses the findings it recorded"
+echo 'const token = "ghp_fixture_baseline_token";' > "$WORK/secret.ts"
+win "$SCRIPTS/acp.review-scan.sh" --write-baseline "$WORK/baseline.json" --include-tests "$WORK/secret.ts" >/dev/null
+assert_contains "$(cat "$WORK/baseline.json")" "\"$WORK/secret.ts\"" "path recorded unchanged"
+win "$SCRIPTS/acp.review-scan.sh" --ci --baseline "$WORK/baseline.json" --include-tests "$WORK/secret.ts" >/dev/null
+assert_equals "0" "$?" "recorded finding suppressed"
 
 print_test_header "package install records checksums, so an update refreshes files"
 PKG="$WORK/pkg"; PROJ="$WORK/proj"

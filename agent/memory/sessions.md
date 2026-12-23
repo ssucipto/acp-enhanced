@@ -3,6 +3,24 @@
   branch: feature/m96-parity-hardening
   tasks: [route-244]
   done:
+    - pr-21-opened-into-develop
+    - line-by-line-pr-review-013-findings-fixed-repo-wide
+    - package-update-remove-and-incomplete-install-fixes
+    - windows-git-bash-fixes-checksums-crlf-baseline-paths
+    - sync-suites-no-longer-write-tracked-wrappers
+  deferred:
+    - npm-major-upgrades-F-152-07 → next milestone
+    - windows-skipped-suites-F-152-08 → next milestone
+    - overdue-weekly-review-integrity-scan-and-monthly-dependency-audit → after release
+  key_fact: >
+    Git Bash rewrites path-like arguments and Python there prints CRLF in cp1252.
+    Pass text to Python on stdin; tests/acp.m96-windows.test.sh imitates all of it.
+
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m96-parity-hardening
+  tasks: [route-244]
+  done:
     - audit-152-of-m96-implementation
     - task-420-honest-exit-codes-and-complete-installs
     - upgrade-from-6.40.0-simulated-three-routes
