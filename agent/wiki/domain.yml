@@ -1,21 +1,26 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-08-14 (acp-sync — README/progress aligned to v6.32.1; M81+M86 shipped)
+# last_verified: 2026-12-23 (M96 — v6.41.0; 76 user commands, 4 wrapper surfaces)
 
 commands:
-  count: 73  # 73 acp.* commands (M90 +acp.smoke); plus 2 git.* + 1 command.template.md
+  count: 76  # 74 acp.* + 2 git.*; command.template.md not counted
+  wrapper_surfaces:  # generated from agent/commands/ — never edit by hand
+    .cursor/commands: acp.cursor-commands-sync.sh
+    .claude/commands: acp.claude-commands-sync.sh
+    .github/prompts: acp.github-prompts-sync.sh
+    .opencode/commands: acp.opencode-commands-sync.sh
   location: agent/commands/
   naming: "acp.{command-name}.md — dot notation, acp namespace for core; git.{command}.md for git namespace"
   categories:
-    core: [acp.audit, acp.carryover-query, acp.ci, acp.commit, acp.decide, acp.dispatch, acp.feedback, acp.handoff, acp.index, acp.init, acp.install, acp.integrity, acp.memory-sync, acp.plan, acp.pr, acp.proceed, acp.receive, acp.repair-tools, acp.report, acp.resume, acp.review, acp.route, acp.sessions, acp.smoke, acp.spec, acp.status, acp.sync, acp.task, acp.task-create, acp.update, acp.validate, acp.wiki-update]
+    core: [acp.audit, acp.carryover-query, acp.ci, acp.commit, acp.decide, acp.dispatch, acp.feedback, acp.handoff, acp.help, acp.index, acp.init, acp.install, acp.integrity, acp.memory-sync, acp.plan, acp.pr, acp.proceed, acp.receive, acp.report, acp.resume, acp.review, acp.route, acp.sessions, acp.smoke, acp.spec, acp.status, acp.sync, acp.task, acp.task-create, acp.update, acp.validate, acp.wiki-update, acp.pattern-sync, acp.rule-file-audit, acp.session-sync, acp.visualize]
     artifact: [acp.artifact-glossary, acp.artifact-reference, acp.artifact-research]
     clarification: [acp.clarification-address, acp.clarification-capture, acp.clarification-create]
-    design: [acp.command-create, acp.design-create, acp.design-reference, acp.pattern-create]
+    design: [acp.command-create, acp.design-create, acp.design-reference, acp.design-spec, acp.pattern-create]
     package: [acp.package-create, acp.package-info, acp.package-install, acp.package-list, acp.package-publish, acp.package-remove, acp.package-search, acp.package-update, acp.package-validate]
     project: [acp.project-create, acp.project-info, acp.project-list, acp.project-remove, acp.project-set, acp.project-update, acp.projects-restore, acp.projects-sync]
     preferences: [acp.preferences-create, acp.preferences-get, acp.preferences-set, acp.preferences-show, acp.preferences-validate]
     version: [acp.version-check, acp.version-check-for-updates, acp.version-update]
-    local: [acp.cost-report]
+    local: [acp.cost-report, acp.stakeholder-report]
     git: [git.commit, git.init]
   entries:
     - command: acp.audit
@@ -228,9 +233,30 @@ commands:
     - command: git.init
       category: git
       purpose: Initialize a git repository with an intelligent .gitignore based on detected project type.
+    - command: acp.design-spec
+      category: design
+      purpose: "Generate a structured Application Interface & Data-Flow Design Specification from the live codebase"
+    - command: acp.help
+      category: core
+      purpose: "List available ACP commands by category, or summarize a single command"
+    - command: acp.pattern-sync
+      category: core
+      purpose: "Manual repair tool — sync pattern documents from registry. Same engine as `/acp-commit` step 3b, callable without a full commit."
+    - command: acp.rule-file-audit
+      category: core
+      purpose: "Fast scan of ACP rule files for Unicode injection and hidden instructions (alias for `/acp-integrity --self --fast`)"
+    - command: acp.session-sync
+      category: core
+      purpose: "Manual repair tool — sync session documents from registry. Same engine as `/acp-commit` step 2b, callable without a full commit."
+    - command: acp.stakeholder-report
+      category: local
+      purpose: "Generate a concise weekly or monthly stakeholder progress summary (RAG health, outcomes, decisions needed)"
+    - command: acp.visualize
+      category: core
+      purpose: "Launch the ACP Progress Visualizer dashboard for the current project"
 
 scripts:
-  count: 60
+  count: 71
   location: agent/scripts/
   naming: "acp.{feature}.sh"
   key_scripts:
@@ -330,9 +356,61 @@ scripts:
       implements: Optional gitleaks detection helpers and local install hints for SC-01 secret scanning.
     - script: acp.dupehound.sh
       implements: Optional dupehound detection helpers, JSON mapping, and assisted install flow for CH-05 duplicate-code detection.
+    - script: acp.atomic-write.sh
+      implements: "Atomic file write via temp + rename (M70 GAP-041-08)."
+    - script: acp.backfill-markers.sh
+      implements: "Batch backfill @acp.meta.* markers for design/task/pattern files."
+    - script: acp.branch-protection-setup.sh
+      implements: "Enable GitHub branch protection (M70 CRIT-065-002)."
+    - script: acp.claude-commands-sync.sh
+      implements: "Generate Claude Code slash commands (.claude/commands/) from ACP command sources."
+    - script: acp.cursor-commands-sync.sh
+      implements: "Generate Cursor slash commands (.cursor/commands/) from ACP command sources."
+    - script: acp.dependency-diff.sh
+      implements: "Shadow Dependency & Supply Chain Checker."
+    - script: acp.driver-yaml.sh
+      implements: "Pluggable Driver System helpers."
+    - script: acp.exec-host.windows-install.ps1
+      implements: "generic OpenSSH host prep (M91 / D10)."
+    - script: acp.exec-host.windows-prepare.ps1
+      implements: "generic Windows prepare (M91 / D10)."
+    - script: acp.exec-host.windows.ps1
+      implements: "generic Windows run (M91 / D10)."
+    - script: acp.git-provenance.sh
+      implements: "Git Commit Provenance Verifier."
+    - script: acp.github-prompts-sync.sh
+      implements: "Generate GitHub Copilot prompts (.github/prompts/) from ACP command sources."
+    - script: acp.m95-name-scan.sh
+      implements: "encoded deny-list scanner (M95 / ADR-30)."
+    - script: acp.memory-scan.sh
+      implements: "Memory vs constraints prep for Phase 2 LLM analysis (M58)."
+    - script: acp.network-whitelist-validate.sh
+      implements: "Outbound Network Call Validator."
+    - script: acp.opencode-commands-sync.sh
+      implements: "Generate OpenCode commands (.opencode/commands/) from ACP command sources."
+    - script: acp.pattern-scan.py
+      implements: "Pattern scanner for /acp-integrity — exfiltration & persistence rules (M64)."
+    - script: acp.pattern-scan.sh
+      implements: "Exfiltration & Persistence Pattern Scanner."
+    - script: acp.post-milestone-sweep.sh
+      implements: "Post-Milestone Verification Gate."
+    - script: acp.pref-resolve.py
+      implements: "ACP single-pass preference resolver (M85 task-301)."
+    - script: acp.recurring-complete.sh
+      implements: "Mark a recurring task complete and advance next_due (F-068-03 / F-062-03)."
+    - script: acp.review-rule-overrides.py
+      implements: "Load merged review.rule_overrides for acp.integrity-output.sh (M84 / F-105-01)."
+    - script: acp.review-scan-ts.py
+      implements: "TS/JS rule engine for acp.review-scan.sh (M83 task-282)."
+    - script: acp.taint-scan.py
+      implements: "Taint source/sink extractor for /acp-integrity Phase 2 (M58)."
+    - script: acp.taint-scan.sh
+      implements: "Taint source/sink extractor + heuristic detector (M58 Phase 2)."
+    - script: acp.unicode-scan.sh
+      implements: "Hidden Unicode Character Scanner."
 
 schemas:
-  count: 5
+  count: 16
   location: agent/schemas/
   entries:
     - schema: package.schema.yaml
@@ -350,6 +428,28 @@ schemas:
     - schema: task.schema.yaml
       validates: sub-task DAG for parallel + orchestrator-workers task types
       key_fields: [id, title, executor, depends_on]
+    - schema: audit-carryovers.schema.yaml
+      validates: "Audit Carryovers Schema"
+    - schema: ci.config.schema.yaml
+      validates: "ci.config.schema.yaml — schema for agent/configurables/ci.yml (M86)"
+    - schema: clarification.schema.yaml
+      validates: "Clarification Entry Schema"
+    - schema: command-e2e-coverage.yaml
+      validates: "Map of commands to the E2E suites that cover them (data file)"
+    - schema: decisions.schema.yaml
+      validates: "ADR Entry Schema"
+    - schema: feedback.schema.yaml
+      validates: "Feedback Entry Schema"
+    - schema: install-tier-registry.yaml
+      validates: "Install/update tier registry (M68) — authoritative path lists for docs + validate"
+    - schema: lessons.schema.yaml
+      validates: "Lessons Entry Schema"
+    - schema: milestone.schema.yaml
+      validates: "Milestone Schema"
+    - schema: patterns.schema.yaml
+      validates: "Pattern Entry Schema"
+    - schema: session.schema.yaml
+      validates: "Session Entry Schema"
 
 test_suites:
   e2e_location: e2e/
@@ -573,3 +673,13 @@ ux_review:
   file: "agent/design/acp-ux-review.md"
   category: design
   version_introduced: "6.8.0"
+
+requirement_ids:
+  specs: "FR<N> — functional requirement; tasks cite them in covers: (R<N> still accepted)"
+  designs: "DR<N> — design requirement; tasks cite them in incorporates: (D<N> still accepted)"
+  marker_field: "design_requirements: (older docs: decisions:)"
+
+preference_presets:
+  location: agent/preferences/
+  presets: [acp.rapid-prototyping, acp.interactive-planning, acp.batch-planning]
+  precedence: "command-line override > --preset > project > workspace > user > built-in default"

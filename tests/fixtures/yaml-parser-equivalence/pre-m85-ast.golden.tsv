@@ -10917,65 +10917,65 @@
        3	map	models		0	       4,      11,      18,      25,      32,      39,      46,      53,      60
        4	map	claude-sonnet		       3	       5,       6,       7,       8,       9,      10
        5	scalar	provider	anthropic	       4	
-       6	scalar	model_id	anthropic/claude-sonnet-4-5	       4	
+       6	scalar	model_id	anthropic/claude-sonnet-4.5	       4	
        7	scalar	cost_input_per_1m	3.00	       4	
        8	scalar	cost_output_per_1m	15.00	       4	
-       9	scalar	last_verified	2026-05-11	       4	
-      10	scalar	use_for	[architecture-plan, design-document, complex-bash-script, security-review]	       4	
+       9	scalar	last_verified	2026-12-23	       4	
+      10	scalar	use_for	[architecture-plan, design-document, complex-bash-script, security-review, upstream-sync]	       4	
       11	map	deepseek-v4-flash		       3	      12,      13,      14,      15,      16,      17
       12	scalar	provider	deepseek	      11	
       13	scalar	model_id	deepseek/deepseek-v4-flash	      11	
-      14	scalar	cost_input_per_1m	0.14	      11	
-      15	scalar	cost_output_per_1m	0.28	      11	
-      16	scalar	last_verified	2026-05-11	      11	
+      14	scalar	cost_input_per_1m	0.09	      11	
+      15	scalar	cost_output_per_1m	0.18	      11	
+      16	scalar	last_verified	2026-12-23	      11	
       17	scalar	use_for	[command-doc-update, yaml-schema, documentation-sync, typescript-feature, bash-script-fix, e2e-test-write, bug-fix-simple]	      11	
       18	map	deepseek-v4-pro		       3	      19,      20,      21,      22,      23,      24
       19	scalar	provider	deepseek	      18	
       20	scalar	model_id	deepseek/deepseek-v4-pro	      18	
-      21	scalar	cost_input_per_1m	0.435	      18	
-      22	scalar	cost_output_per_1m	0.87	      18	
-      23	scalar	last_verified	2026-05-11	      18	
+      21	scalar	cost_input_per_1m	0.8882	      18	
+      22	scalar	cost_output_per_1m	1.5082	      18	
+      23	scalar	last_verified	2026-12-23	      18	
       24	scalar	use_for	[bash-script-create, command-doc-write, preference-system, code-review-targeted]	      18	
       25	map	gemini-flash		       3	      26,      27,      28,      29,      30,      31
       26	scalar	provider	google	      25	
-      27	scalar	model_id	google/gemini-2.0-flash-exp	      25	
-      28	scalar	cost_input_per_1m	0.075	      25	
-      29	scalar	cost_output_per_1m	0.30	      25	
-      30	scalar	last_verified	2026-05-11	      25	
+      27	scalar	model_id	google/gemini-3.1-flash-lite	      25	
+      28	scalar	cost_input_per_1m	0.25	      25	
+      29	scalar	cost_output_per_1m	1.50	      25	
+      30	scalar	last_verified	2026-12-23	      25	
       31	array	use_for		      25	
       32	map	copilot		       3	      33,      34,      35,      36,      37,      38
       33	scalar	provider	github	      32	
       34	scalar	model_id	github/copilot	      32	
       35	scalar	cost_input_per_1m	0.00	      32	
       36	scalar	cost_output_per_1m	0.00	      32	
-      37	scalar	last_verified	2026-06-07	      32	
+      37	scalar	last_verified	2026-12-23	      32	
       38	scalar	use_for	[code-review-full, code-review-security, design-spec, stakeholder-report, adr-write, audit-run, milestone-create, route-create, memory-write, ci-cd-setup]	      32	
       39	map	composer-2.5		       3	      40,      41,      42,      43,      44,      45
       40	scalar	provider	cursor	      39	
       41	scalar	model_id	cursor/composer-2.5	      39	
       42	scalar	cost_input_per_1m	0.00	      39	
       43	scalar	cost_output_per_1m	0.00	      39	
-      44	scalar	last_verified	2026-06-07	      39	
+      44	scalar	last_verified	2026-12-23	      39	
       45	scalar	use_for	[code-review-full, code-review-security]	      39	
       46	map	kimi-k2.6		       3	      47,      48,      49,      50,      51,      52
       47	scalar	provider	moonshot	      46	
-      48	scalar	model_id	moonshot/kimi-k2.6	      46	
-      49	scalar	cost_input_per_1m	0.50	      46	
-      50	scalar	cost_output_per_1m	1.00	      46	
-      51	scalar	last_verified	2026-06-07	      46	
+      48	scalar	model_id	moonshotai/kimi-k2.6	      46	
+      49	scalar	cost_input_per_1m	0.65	      46	
+      50	scalar	cost_output_per_1m	3.41	      46	
+      51	scalar	last_verified	2026-12-23	      46	
       52	scalar	use_for	[code-review-full, code-review-security]	      46	
       53	map	qwen3-235b		       3	      54,      55,      56,      57,      58,      59
       54	scalar	provider	alibaba	      53	
-      55	scalar	model_id	alibaba/qwen3-235b-a22b	      53	
-      56	scalar	cost_input_per_1m	0.05	      53	
-      57	scalar	cost_output_per_1m	0.10	      53	
-      58	scalar	last_verified	2026-06-07	      53	
+      55	scalar	model_id	qwen/qwen3-235b-a22b-2507	      53	
+      56	scalar	cost_input_per_1m	0.14	      53	
+      57	scalar	cost_output_per_1m	0.80	      53	
+      58	scalar	last_verified	2026-12-23	      53	
       59	scalar	use_for	[code-review-ci]	      53	
       60	map	local-script		       3	      61,      62,      63,      64,      65
       61	scalar	provider	local	      60	
       62	scalar	cost_input_per_1m	0.00	      60	
       63	scalar	cost_output_per_1m	0.00	      60	
-      64	scalar	last_verified	2026-05-11	      60	
+      64	scalar	last_verified	2026-12-23	      60	
       65	scalar	use_for	[test-run, lint, e2e-run]	      60	
       66	map	complexity_thresholds		0	      67,      68,      69
       67	scalar	low	{ max_files: 3,  tokens_est: 5000  }	      66	
@@ -13070,11 +13070,11 @@
       10	array	tests		       5	
 @@COUNT 11
 @@FILE agent/upstream-delta.yml
-0	map		root	-1	       1,       2,       3,       4,      35
-       1	scalar	acp_core_version	6.29.3	0	
+0	map		root	-1	       1,       2,       3,       4,     165
+       1	scalar	acp_core_version	6.41.0	0	
        2	scalar	upstream	https://github.com/prmichaelsen/agent-context-protocol	0	
-       3	scalar	last_reviewed	2026-08-14	0	
-       4	array	collisions		0	       5,      11,      18,      24,      29
+       3	scalar	last_reviewed	2026-12-23	0	
+       4	array	collisions		0	       5,      11,      18,      24,      29,      35,      40,      45,      50,      55,      60,      65,      70,      75,      80,      85,      90,      95,     100,     105,     110,     115,     120,     125,     130,     135,     140,     145,     150,     155,     160
        5	map			       4	       6,       7,       8,       9,      10
        6	scalar	path	agent/core/routing.yml	       5	
        7	scalar	change	>	       5	
@@ -13105,25 +13105,243 @@
       32	scalar	sentinel	"set_plus_e_does_not_suppress_err_trap"	      29	
       33	scalar	upstream_ref	F-114-05	      29	
       34	scalar	supersede_when	upstream adopts FG contracts	      29	
-      35	map	local_only		0	      36,      39,      44,      47,      49
-      36	array	commands		      35	      37,      38
-      37	scalar		agent/commands/acp.ci.md	      36	
-      38	scalar		agent/commands/acp.pr.md	      36	
-      39	array	scripts		      35	      40,      41,      42,      43
-      40	scalar		agent/scripts/acp.ci.sh	      39	
-      41	scalar		agent/scripts/acp.ci-steps.sh	      39	
-      42	scalar		agent/scripts/acp.pr.sh	      39	
-      43	scalar		agent/scripts/acp.upgrade-guard.sh	      39	
-      44	array	config		      35	      45,      46
-      45	scalar		agent/configurables/ci.yml	      44	
-      46	scalar		agent/upstream-delta.yml	      44	
-      47	array	schemas		      35	      48
-      48	scalar		agent/schemas/ci.config.schema.yaml	      47	
-      49	array	tests		      35	      50,      51,      52
-      50	scalar		e2e/acp.ci.test.sh	      49	
-      51	scalar		e2e/acp.pr.test.sh	      49	
-      52	scalar		e2e/acp.upgrade-guard.test.sh	      49	
-@@COUNT 53
+      35	map			       4	      36,      37,      38,      39
+      36	scalar	path	agent/commands/acp.audit.md	      35	
+      37	scalar	change	"--pre-impl readiness protocol and local-only report policy."	      35	
+      38	scalar	sentinel	'	      35	
+      39	scalar	supersede_when	upstream ships an equivalent	      35	
+      40	map			       4	      41,      42,      43,      44
+      41	scalar	path	agent/commands/acp.handoff.md	      40	
+      42	scalar	change	"Executor mode with git pins, ADR locks and task sequence."	      40	
+      43	scalar	sentinel	'**Executor mode**'	      40	
+      44	scalar	supersede_when	upstream ships an equivalent	      40	
+      45	map			       4	      46,      47,      48,      49
+      46	scalar	path	agent/commands/acp.help.md	      45	
+      47	scalar	change	"Catalog covers every command shipped by this fork."	      45	
+      48	scalar	sentinel	'/acp-receive'	      45	
+      49	scalar	supersede_when	upstream ships an equivalent	      45	
+      50	map			       4	      51,      52,      53,      54
+      51	scalar	path	agent/commands/acp.index.md	      50	
+      52	scalar	change	"index init bootstrap from real project files."	      50	
+      53	scalar	sentinel	'**Hard bootstrap gate**'	      50	
+      54	scalar	supersede_when	upstream ships an equivalent	      50	
+      55	map			       4	      56,      57,      58,      59
+      56	scalar	path	agent/commands/acp.init.md	      55	
+      57	scalar	change	"Pattern review step and its --skip item."	      55	
+      58	scalar	sentinel	'	      55	
+      59	scalar	supersede_when	upstream ships an equivalent	      55	
+      60	map			       4	      61,      62,      63,      64
+      61	scalar	path	agent/commands/acp.plan.md	      60	
+      62	scalar	change	"Preference and preset resolution."	      60	
+      63	scalar	sentinel	'--plan.draft.create_mode'	      60	
+      64	scalar	supersede_when	upstream ships an equivalent	      60	
+      65	map			       4	      66,      67,      68,      69
+      66	scalar	path	agent/commands/acp.report.md	      65	
+      67	scalar	change	"Reports are local only; pointer to the stakeholder summary."	      65	
+      68	scalar	sentinel	'/acp-stakeholder-report'	      65	
+      69	scalar	supersede_when	upstream ships an equivalent	      65	
+      70	map			       4	      71,      72,      73,      74
+      71	scalar	path	agent/commands/acp.resume.md	      70	
+      72	scalar	change	"Receives and verifies a handoff before initialization."	      70	
+      73	scalar	sentinel	'Optional Handoff Receive'	      70	
+      74	scalar	supersede_when	upstream ships an equivalent	      70	
+      75	map			       4	      76,      77,      78,      79
+      76	scalar	path	agent/commands/acp.sessions.md	      75	
+      77	scalar	change	"Concurrent-session overlap warning."	      75	
+      78	scalar	sentinel	'	      75	
+      79	scalar	supersede_when	upstream ships an equivalent	      75	
+      80	map			       4	      81,      82,      83,      84
+      81	scalar	path	agent/commands/acp.status.md	      80	
+      82	scalar	change	"--health YAML and git drift checks."	      80	
+      83	scalar	sentinel	'	      80	
+      84	scalar	supersede_when	upstream ships an equivalent	      80	
+      85	map			       4	      86,      87,      88,      89
+      86	scalar	path	agent/commands/acp.sync.md	      85	
+      87	scalar	change	"Uses this fork's driver.yaml model."	      85	
+      88	scalar	sentinel	'**1.3.0 — Driver check**'	      85	
+      89	scalar	supersede_when	upstream ships an equivalent	      85	
+      90	map			       4	      91,      92,      93,      94
+      91	scalar	path	agent/commands/acp.update.md	      90	
+      92	scalar	change	"Quoting rule that keeps progress.yaml parseable."	      90	
+      93	scalar	sentinel	'YAML quoting rule'	      90	
+      94	scalar	supersede_when	upstream ships an equivalent	      90	
+      95	map			       4	      96,      97,      98,      99
+      96	scalar	path	agent/commands/acp.validate.md	      95	
+      97	scalar	change	"Validates this fork's driver.yaml model."	      95	
+      98	scalar	sentinel	'	      95	
+      99	scalar	supersede_when	upstream ships an equivalent	      95	
+     100	map			       4	     101,     102,     103,     104
+     101	scalar	path	agent/commands/acp.version-check.md	     100	
+     102	scalar	change	"Reads the version from the manifest, AGENTS.md or AGENT.md."	     100	
+     103	scalar	sentinel	'agent/manifest.yaml'	     100	
+     104	scalar	supersede_when	upstream ships an equivalent	     100	
+     105	map			       4	     106,     107,     108,     109
+     106	scalar	path	agent/commands/acp.version-check-for-updates.md	     105	
+     107	scalar	change	"Checks this fork, not the original project."	     105	
+     108	scalar	sentinel	'ssucipto/acp-enhanced'	     105	
+     109	scalar	supersede_when	upstream ships an equivalent	     105	
+     110	map			       4	     111,     112,     113,     114
+     111	scalar	path	agent/commands/acp.version-update.md	     110	
+     112	scalar	change	"Tier policy that preserves project-owned files."	     110	
+     113	scalar	sentinel	'	     110	
+     114	scalar	supersede_when	upstream ships an equivalent	     110	
+     115	map			       4	     116,     117,     118,     119
+     116	scalar	path	agent/scripts/acp.common.sh	     115	
+     117	scalar	change	"Consumer identity and core-file preservation helpers."	     115	
+     118	scalar	sentinel	'acp_is_self_repo()'	     115	
+     119	scalar	supersede_when	upstream ships an equivalent	     115	
+     120	map			       4	     121,     122,     123,     124
+     121	scalar	path	agent/scripts/acp.driver-yaml.sh	     120	
+     122	scalar	change	"drivers/overrides model; upstream uses a single bound driver."	     120	
+     123	scalar	sentinel	'_driver_section()'	     120	
+     124	scalar	supersede_when	upstream ships an equivalent	     120	
+     125	map			       4	     126,     127,     128,     129
+     126	scalar	path	agent/scripts/acp.install.sh	     125	
+     127	scalar	change	"Tier-aware install, legacy migration, wrapper sync."	     125	
+     128	scalar	sentinel	'acp_is_experimental_command'	     125	
+     129	scalar	supersede_when	upstream ships an equivalent	     125	
+     130	map			       4	     131,     132,     133,     134
+     131	scalar	path	agent/scripts/acp.meta-scan.sh	     130	
+     132	scalar	change	"BSD xargs compatibility."	     130	
+     133	scalar	sentinel	'xargs -d is GNU-only'	     130	
+     134	scalar	supersede_when	upstream ships an equivalent	     130	
+     135	map			       4	     136,     137,     138,     139
+     136	scalar	path	agent/scripts/acp.package-install.sh	     135	
+     137	scalar	change	"Bash 3.2 replacement for associative arrays."	     135	
+     138	scalar	sentinel	'_aenc()'	     135	
+     139	scalar	supersede_when	upstream ships an equivalent	     135	
+     140	map			       4	     141,     142,     143,     144
+     141	scalar	path	agent/scripts/acp.package-search.sh	     140	
+     142	scalar	change	"Reads default branch and description from any JSON layout."	     140	
+     143	scalar	sentinel	'parse_repos()'	     140	
+     144	scalar	supersede_when	upstream ships an equivalent	     140	
+     145	map			       4	     146,     147,     148,     149
+     146	scalar	path	agent/scripts/acp.package-update.sh	     145	
+     147	scalar	change	"Refuses acp-core and points at the version updater."	     145	
+     148	scalar	sentinel	'acp.version-update.sh'	     145	
+     149	scalar	supersede_when	upstream ships an equivalent	     145	
+     150	map			       4	     151,     152,     153,     154
+     151	scalar	path	agent/scripts/acp.version-check-for-updates.sh	     150	
+     152	scalar	change	"Real version comparison; exit 2 when it cannot check."	     150	
+     153	scalar	sentinel	'_acp_semver_after'	     150	
+     154	scalar	supersede_when	upstream ships an equivalent	     150	
+     155	map			       4	     156,     157,     158,     159
+     156	scalar	path	agent/scripts/acp.version-update.sh	     155	
+     157	scalar	change	"Tier-aware update that keeps customized files."	     155	
+     158	scalar	sentinel	'acp_sync_consumer_core'	     155	
+     159	scalar	supersede_when	upstream ships an equivalent	     155	
+     160	map			       4	     161,     162,     163,     164
+     161	scalar	path	agent/scripts/acp.yaml-parser.sh	     160	
+     162	scalar	change	"Values containing a pipe survive parsing."	     160	
+     163	scalar	sentinel	'Percent-encode / decode the record delimiter'	     160	
+     164	scalar	supersede_when	upstream ships an equivalent	     160	
+     165	map	local_only		0	     166,     195,     239,     252,     257,     265
+     166	array	commands		     165	     167,     168,     169,     170,     171,     172,     173,     174,     175,     176,     177,     178,     179,     180,     181,     182,     183,     184,     185,     186,     187,     188,     189,     190,     191,     192,     193,     194
+     167	scalar		agent/commands/acp.carryover-query.md	     166	
+     168	scalar		agent/commands/acp.ci.md	     166	
+     169	scalar		agent/commands/acp.commit.md	     166	
+     170	scalar		agent/commands/acp.cost-report.md	     166	
+     171	scalar		agent/commands/acp.decide.md	     166	
+     172	scalar		agent/commands/acp.design-spec.md	     166	
+     173	scalar		agent/commands/acp.dispatch.md	     166	
+     174	scalar		agent/commands/acp.feedback.md	     166	
+     175	scalar		agent/commands/acp.install.md	     166	
+     176	scalar		agent/commands/acp.integrity.md	     166	
+     177	scalar		agent/commands/acp.memory-sync.md	     166	
+     178	scalar		agent/commands/acp.pattern-sync.md	     166	
+     179	scalar		agent/commands/acp.pr.md	     166	
+     180	scalar		agent/commands/acp.preferences-create.md	     166	
+     181	scalar		agent/commands/acp.preferences-get.md	     166	
+     182	scalar		agent/commands/acp.preferences-set.md	     166	
+     183	scalar		agent/commands/acp.preferences-show.md	     166	
+     184	scalar		agent/commands/acp.preferences-validate.md	     166	
+     185	scalar		agent/commands/acp.receive.md	     166	
+     186	scalar		agent/commands/acp.review.md	     166	
+     187	scalar		agent/commands/acp.route.md	     166	
+     188	scalar		agent/commands/acp.rule-file-audit.md	     166	
+     189	scalar		agent/commands/acp.session-sync.md	     166	
+     190	scalar		agent/commands/acp.smoke.md	     166	
+     191	scalar		agent/commands/acp.stakeholder-report.md	     166	
+     192	scalar		agent/commands/acp.task.md	     166	
+     193	scalar		agent/commands/acp.visualize.md	     166	
+     194	scalar		agent/commands/acp.wiki-update.md	     166	
+     195	array	scripts		     165	     196,     197,     198,     199,     200,     201,     202,     203,     204,     205,     206,     207,     208,     209,     210,     211,     212,     213,     214,     215,     216,     217,     218,     219,     220,     221,     222,     223,     224,     225,     226,     227,     228,     229,     230,     231,     232,     233,     234,     235,     236,     237,     238
+     196	scalar		agent/scripts/acp.atomic-write.sh	     195	
+     197	scalar		agent/scripts/acp.backfill-markers.sh	     195	
+     198	scalar		agent/scripts/acp.branch-protection-setup.sh	     195	
+     199	scalar		agent/scripts/acp.ci-steps.sh	     195	
+     200	scalar		agent/scripts/acp.ci.sh	     195	
+     201	scalar		agent/scripts/acp.claude-commands-sync.sh	     195	
+     202	scalar		agent/scripts/acp.coderabbit.sh	     195	
+     203	scalar		agent/scripts/acp.cursor-commands-sync.sh	     195	
+     204	scalar		agent/scripts/acp.dependency-diff.sh	     195	
+     205	scalar		agent/scripts/acp.dupehound.sh	     195	
+     206	scalar		agent/scripts/acp.entropy-scan.sh	     195	
+     207	scalar		agent/scripts/acp.exec-host-ssh.sh	     195	
+     208	scalar		agent/scripts/acp.exec-host.windows-install.ps1	     195	
+     209	scalar		agent/scripts/acp.exec-host.windows-prepare.ps1	     195	
+     210	scalar		agent/scripts/acp.exec-host.windows.ps1	     195	
+     211	scalar		agent/scripts/acp.findings-import.sh	     195	
+     212	scalar		agent/scripts/acp.git-provenance.sh	     195	
+     213	scalar		agent/scripts/acp.github-prompts-sync.sh	     195	
+     214	scalar		agent/scripts/acp.gitleaks.sh	     195	
+     215	scalar		agent/scripts/acp.integrity-output.sh	     195	
+     216	scalar		agent/scripts/acp.m94-purge-paths.sh	     195	
+     217	scalar		agent/scripts/acp.m95-name-scan.sh	     195	
+     218	scalar		agent/scripts/acp.manifest-hash.sh	     195	
+     219	scalar		agent/scripts/acp.memory-scan.sh	     195	
+     220	scalar		agent/scripts/acp.network-whitelist-validate.sh	     195	
+     221	scalar		agent/scripts/acp.opencode-commands-sync.sh	     195	
+     222	scalar		agent/scripts/acp.pattern-scan.py	     195	
+     223	scalar		agent/scripts/acp.pattern-scan.sh	     195	
+     224	scalar		agent/scripts/acp.post-milestone-sweep.sh	     195	
+     225	scalar		agent/scripts/acp.pr.sh	     195	
+     226	scalar		agent/scripts/acp.pref-resolve.py	     195	
+     227	scalar		agent/scripts/acp.preferences.sh	     195	
+     228	scalar		agent/scripts/acp.private-pack.sh	     195	
+     229	scalar		agent/scripts/acp.recurring-complete.sh	     195	
+     230	scalar		agent/scripts/acp.review-measure.sh	     195	
+     231	scalar		agent/scripts/acp.review-rule-overrides.py	     195	
+     232	scalar		agent/scripts/acp.review-scan-ts.py	     195	
+     233	scalar		agent/scripts/acp.review-scan.sh	     195	
+     234	scalar		agent/scripts/acp.smoke.sh	     195	
+     235	scalar		agent/scripts/acp.taint-scan.py	     195	
+     236	scalar		agent/scripts/acp.taint-scan.sh	     195	
+     237	scalar		agent/scripts/acp.unicode-scan.sh	     195	
+     238	scalar		agent/scripts/acp.upgrade-guard.sh	     195	
+     239	array	schemas		     165	     240,     241,     242,     243,     244,     245,     246,     247,     248,     249,     250,     251
+     240	scalar		agent/schemas/audit-carryovers.schema.yaml	     239	
+     241	scalar		agent/schemas/ci.config.schema.yaml	     239	
+     242	scalar		agent/schemas/clarification.schema.yaml	     239	
+     243	scalar		agent/schemas/command-e2e-coverage.yaml	     239	
+     244	scalar		agent/schemas/decisions.schema.yaml	     239	
+     245	scalar		agent/schemas/feedback.schema.yaml	     239	
+     246	scalar		agent/schemas/install-tier-registry.yaml	     239	
+     247	scalar		agent/schemas/lessons.schema.yaml	     239	
+     248	scalar		agent/schemas/milestone.schema.yaml	     239	
+     249	scalar		agent/schemas/patterns.schema.yaml	     239	
+     250	scalar		agent/schemas/session.schema.yaml	     239	
+     251	scalar		agent/schemas/task.schema.yaml	     239	
+     252	array	presets		     165	     253,     254,     255,     256
+     253	scalar		agent/preferences/acp.batch-planning.yaml	     252	
+     254	scalar		agent/preferences/acp.default.yaml	     252	
+     255	scalar		agent/preferences/acp.interactive-planning.yaml	     252	
+     256	scalar		agent/preferences/acp.rapid-prototyping.yaml	     252	
+     257	array	config		     165	     258,     259,     260,     261,     262,     263,     264
+     258	scalar		agent/configurables/acp.configurables.yaml	     257	
+     259	scalar		agent/configurables/ci.yml	     257	
+     260	scalar		agent/configurables/m95-name-deny.b64	     257	
+     261	scalar		agent/configurables/pr.yml	     257	
+     262	scalar		agent/configurables/smoke.yml	     257	
+     263	scalar		agent/upstream-delta.yml	     257	
+     264	scalar		agent/upstream-delta.template.yml	     257	
+     265	array	tests		     165	     266,     267,     268,     269,     270
+     266	scalar		e2e/acp.ci.test.sh	     265	
+     267	scalar		e2e/acp.pr.test.sh	     265	
+     268	scalar		e2e/acp.upgrade-guard.test.sh	     265	
+     269	scalar		e2e/acp.version-update-consumer.test.sh	     265	
+     270	scalar		e2e/acp.version-update-preserve.test.sh	     265	
+@@COUNT 271
 @@FILE agent/wiki/domain.yml
 0	map		root	-1	       1,     284,     400,     424,     590,     612,     629,     646,     668
        1	map	commands		0	       2,       3,       4,       5,      16

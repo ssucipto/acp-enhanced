@@ -1,38 +1,41 @@
 version: "1.0"
 default_model: claude-sonnet
-# Update last_verified in each model entry whenever prices are checked against provider pricing pages
+# Prices are OpenRouter list prices (acp-dispatch.ts calls OpenRouter); check https://openrouter.ai/api/v1/models
+# and update last_verified. copilot and composer-2.5 are not dispatched: they
+# run on a subscription allowance (cost 0 here); usage beyond the allowance is billed by the vendor.
+# Keep acp-dispatch.ts MODEL_MAP in step with this file.
 
 models:
   claude-sonnet:
     provider: anthropic
-    model_id: anthropic/claude-sonnet-4-5
+    model_id: anthropic/claude-sonnet-4.5
     cost_input_per_1m: 3.00
     cost_output_per_1m: 15.00
-    last_verified: 2026-05-11
-    use_for: [architecture-plan, design-document, complex-bash-script, security-review]
+    last_verified: 2026-12-23
+    use_for: [architecture-plan, design-document, complex-bash-script, security-review, upstream-sync]
 
   deepseek-v4-flash:
     provider: deepseek
     model_id: deepseek/deepseek-v4-flash
-    cost_input_per_1m: 0.14
-    cost_output_per_1m: 0.28
-    last_verified: 2026-05-11
+    cost_input_per_1m: 0.09
+    cost_output_per_1m: 0.18
+    last_verified: 2026-12-23
     use_for: [command-doc-update, yaml-schema, documentation-sync, typescript-feature, bash-script-fix, e2e-test-write, bug-fix-simple]
 
   deepseek-v4-pro:
     provider: deepseek
     model_id: deepseek/deepseek-v4-pro
-    cost_input_per_1m: 0.435
-    cost_output_per_1m: 0.87
-    last_verified: 2026-05-11
+    cost_input_per_1m: 0.8882
+    cost_output_per_1m: 1.5082
+    last_verified: 2026-12-23
     use_for: [bash-script-create, command-doc-write, preference-system, code-review-targeted]
 
   gemini-flash:
     provider: google
-    model_id: google/gemini-2.0-flash-exp
-    cost_input_per_1m: 0.075
-    cost_output_per_1m: 0.30
-    last_verified: 2026-05-11
+    model_id: google/gemini-3.1-flash-lite
+    cost_input_per_1m: 0.25
+    cost_output_per_1m: 1.50
+    last_verified: 2026-12-23
     use_for: []
 
   copilot:
@@ -40,7 +43,7 @@ models:
     model_id: github/copilot
     cost_input_per_1m: 0.00
     cost_output_per_1m: 0.00
-    last_verified: 2026-06-07
+    last_verified: 2026-12-23
     use_for: [code-review-full, code-review-security, design-spec, stakeholder-report, adr-write, audit-run, milestone-create, route-create, memory-write, ci-cd-setup]
 
   composer-2.5:
@@ -48,30 +51,30 @@ models:
     model_id: cursor/composer-2.5
     cost_input_per_1m: 0.00
     cost_output_per_1m: 0.00
-    last_verified: 2026-06-07
+    last_verified: 2026-12-23
     use_for: [code-review-full, code-review-security]
 
   kimi-k2.6:
     provider: moonshot
-    model_id: moonshot/kimi-k2.6
-    cost_input_per_1m: 0.50
-    cost_output_per_1m: 1.00
-    last_verified: 2026-06-07
+    model_id: moonshotai/kimi-k2.6
+    cost_input_per_1m: 0.65
+    cost_output_per_1m: 3.41
+    last_verified: 2026-12-23
     use_for: [code-review-full, code-review-security]
 
   qwen3-235b:
     provider: alibaba
-    model_id: alibaba/qwen3-235b-a22b
-    cost_input_per_1m: 0.05
-    cost_output_per_1m: 0.10
-    last_verified: 2026-06-07
+    model_id: qwen/qwen3-235b-a22b-2507
+    cost_input_per_1m: 0.14
+    cost_output_per_1m: 0.80
+    last_verified: 2026-12-23
     use_for: [code-review-ci]
 
   local-script:
     provider: local
     cost_input_per_1m: 0.00
     cost_output_per_1m: 0.00
-    last_verified: 2026-05-11
+    last_verified: 2026-12-23
     use_for: [test-run, lint, e2e-run]
 
 complexity_thresholds:

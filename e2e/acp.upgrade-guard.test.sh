@@ -55,4 +55,25 @@ assert_true "missing sentinel exits non-zero" "$([ "${FAIL_RC}" -ne 0 ] && echo 
 assert_contains "$(cat /tmp/ug-fail.out)" "REVERTED" "REVERTED row"
 rm -rf "${TMPD}"
 
+print_test_header "B3 — every sentinel in the live register is enforced"
+TMPD="$(mktemp -d)"
+mkdir -p "${TMPD}/agent/scripts"
+cp "${DELTA}" "${TMPD}/agent/upstream-delta.yml"
+paths="$(sed -n 's/^  - path: //p' "${DELTA}")"
+total="$(printf '%s\n' "${paths}" | grep -c .)"
+while IFS= read -r p; do
+  mkdir -p "${TMPD}/$(dirname "${p}")"
+  echo "upstream version" > "${TMPD}/${p}"
+done <<< "${paths}"
+cp "${UG}" "${TMPD}/agent/scripts/"
+out="$(cd "${TMPD}" && bash agent/scripts/acp.upgrade-guard.sh 2>&1)"; rc=$?
+assert_equals "1" "${rc}" "guard fails when upstream replaced every file"
+assert_equals "${total}" "$(printf '%s\n' "${out}" | grep -c '^  REVERTED ')" "all ${total} entries reported"
+rm -rf "${TMPD}"
+
+print_test_header "B4 — local_only lists only files that exist"
+missing="$(sed -n '/^local_only:/,$p' "${DELTA}" | sed -n 's/^    - //p' | while IFS= read -r p; do
+  [ -f "${PROJECT_ROOT}/${p}" ] || echo "${p}"; done)"
+assert_equals "" "${missing}" "no stale local_only paths"
+
 print_suite_summary

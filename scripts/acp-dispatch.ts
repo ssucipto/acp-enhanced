@@ -19,10 +19,10 @@ const AGENT_DIR = "agent";
 
 // ── Model Configuration ─────────────────────────────────────
 const MODEL_MAP: Record<string, { model: string; inputCost: number; outputCost: number }> = {
-  "claude-sonnet":    { model: "anthropic/claude-sonnet-4-5",    inputCost: 3.00,  outputCost: 15.00 },
-  "deepseek-v4-flash":{ model: "deepseek/deepseek-v4-flash",     inputCost: 0.14,  outputCost: 0.28  },
-  "deepseek-v4-pro":  { model: "deepseek/deepseek-v4-pro",       inputCost: 0.435, outputCost: 0.87  },
-  "gemini-flash":     { model: "google/gemini-2.0-flash-exp",    inputCost: 0.075, outputCost: 0.30  },
+  "claude-sonnet":    { model: "anthropic/claude-sonnet-4.5",    inputCost: 3.00,  outputCost: 15.00 },
+  "deepseek-v4-flash":{ model: "deepseek/deepseek-v4-flash",     inputCost: 0.09,  outputCost: 0.18  },
+  "deepseek-v4-pro":  { model: "deepseek/deepseek-v4-pro",       inputCost: 0.8882, outputCost: 1.5082 },
+  "gemini-flash":     { model: "google/gemini-3.1-flash-lite",   inputCost: 0.25,  outputCost: 1.50  },
   "local-script":     { model: "",                               inputCost: 0,     outputCost: 0     },
 };
 
