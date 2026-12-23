@@ -731,7 +731,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
 
                     # Add to required scripts (with deduplication)
                     already_added=false
-                    for existing in "${REQUIRED_SCRIPTS[@]}"; do
+                    for existing in ${REQUIRED_SCRIPTS[@]+"${REQUIRED_SCRIPTS[@]}"}; do
                         if [ "$existing" = "$script" ]; then
                             already_added=true
                             break
@@ -751,7 +751,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
         done
     done
 
-    echo "  Found ${#REQUIRED_SCRIPTS[@]} required script(s): ${REQUIRED_SCRIPTS[*]}"
+    echo "  Found ${#REQUIRED_SCRIPTS[@]} required script(s): ${REQUIRED_SCRIPTS[*]-}"
 
     # Install required scripts and add to ALL_FILES_TO_INSTALL for batch manifest update
     SCRIPT_FILES_LIST=""

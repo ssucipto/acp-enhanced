@@ -9,7 +9,7 @@
 **Created**: 2026-02-22  
 **Last Updated**: 2026-02-22  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.install.sh, acp.common.sh, acp.yaml-parser.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh  
 
 ---
 

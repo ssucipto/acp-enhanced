@@ -7,7 +7,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-03-17  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.meta-scan.sh, acp.driver-yaml.sh  
 
 ---
 

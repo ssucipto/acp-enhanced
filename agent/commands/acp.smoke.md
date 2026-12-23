@@ -10,7 +10,7 @@
 **Created**: 2026-08-28  
 **Last Updated**: 2026-08-29  
 **Status**: Active  
-**Scripts**: `agent/scripts/acp.smoke.sh`, `agent/scripts/acp.exec-host-ssh.sh`  
+**Scripts**: acp.smoke.sh, acp.exec-host-ssh.sh, acp.exec-host.windows.ps1, acp.exec-host.windows-install.ps1, acp.exec-host.windows-prepare.ps1  
 
 ---
 
