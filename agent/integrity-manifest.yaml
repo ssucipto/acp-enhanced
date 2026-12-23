@@ -1044,7 +1044,7 @@ files:
     sha256: "8506865576e26b2f103981bf5795a30e46c6d891b501610fa4a2a16cf1d679bf"
     last_verified: "2026-12-23"
   - path: "agent/scripts/acp.package-install.sh"
-    sha256: "d27346a483e3ee4bf6ad3ae4891f63ed1b8479de1c5f943a3332d6227e45fd38"
+    sha256: "a98ba4dbb22a6eed5c43d4829d7dceefb3df60ef93206fb7af7aa62b010f1fa8"
     last_verified: "2026-12-23"
   - path: "agent/scripts/acp.package-list.sh"
     sha256: "6dbcfb368dd159fec84b9ddf292065747292a99e17c81be30c7ab8ae66bcf56b"

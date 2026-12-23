@@ -389,9 +389,11 @@ test_legacy_files_backward_compat() {
 
     local output
     output=$(bash "$INSTALL_SCRIPT" --repo "$pkg_dir" -y 2>&1)
+    assert_equals "0" "$?" "Legacy package installs without error"
 
     # Legacy behavior: files install to ./ preserving structure
     assert_file_exists "./config/legacy.json" "Legacy file installed to ./config/"
+    assert_file_exists "./agent/commands/test-legacy-files.hello.md" "Legacy package command installed"
 
     cd "$PROJECT_ROOT"
     rm -rf "$test_dir" "$pkg_dir"
