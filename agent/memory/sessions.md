@@ -1,3 +1,68 @@
+- date: 2026-12-23
+  executor: claude-code
+  branch: develop
+  tasks: [route-244]
+  done:
+    - receive-m96-handoff-git-match
+    - m96-plan-review-log-f-151-01-to-04-and-amend-task-docs
+  deferred:
+    - m96-execution-task-403-to-419 → route-244 (awaiting go-ahead)
+    - weekly-code-review → overdue-since-2026-09-03
+  key_fact: >
+    Fresh acp.install.sh copies the self-repo identity.yml into consumers
+    (reproduced), so task-417 must detect the self-repo by git remote, not identity.yml.
+
+- date: 2026-12-19
+  executor: cursor
+  branch: develop
+  tasks: [route-244]
+  done:
+    - audit-149-fork-preservation-and-update-source-isolation
+    - m96-plan-expansion-task-417-to-419-fork-and-source-isolation
+    - audit-150-m96-fork-preservation-pre-impl
+    - m96-plan-amendment-17-tasks-ready-for-deployment-execution
+  deferred:
+    - m96-execution-task-403-to-419 → route-244
+    - weekly-review-integrity → overdue-since-2026-09-03
+    - monthly-dependency-audit → overdue-since-2026-09-26
+    - aikido-m76-m77 → adr-19
+  key_fact: >
+    Verified all active update/install/bootstrap scripts target
+    ssucipto/acp-enhanced (mainline), never prmichaelsen/agent-context-protocol,
+    while uncovering 14 additional findings (audit-149 F-149-01..08 + audit-150
+    F-150-01..06) and 3 shortcuts (S-11..S-13): consumer AGENTS.md '## Who You
+    Are' clobber on install/version-update, version-check-for-updates AGENT.md
+    crash + infinite update loop, 640-line rogue heredocs in acp-bootstrap.sh,
+    acp-core bypass in package-update/remove, and validateInstallUpdateSafety()
+    using process.cwd() (100% silent no-op in CI 'cd scripts && npx tsx
+    acp-validate.ts' since M68). Expanded M96 to 17 tasks (task-403..task-419,
+    52.5h) and verified READY.
+
+- date: 2026-12-19
+  executor: cursor
+  branch: develop
+  tasks: [route-244]
+  done:
+    - audit-146-upstream-command-parity-round1
+    - audit-147-upstream-parity-round2-gaps-and-shortcuts
+    - m96-initial-plan-route-244-task-403-to-416
+    - audit-148-m96-pre-impl-readiness
+    - m96-plan-amendment-task-403-to-417-ready
+  deferred:
+    - m96-execution-task-403-to-417 → route-244
+    - weekly-review-integrity → overdue-since-2026-09-03
+    - monthly-dependency-audit → overdue-since-2026-09-26
+    - aikido-m76-m77 → adr-19
+  key_fact: >
+    Three-stage audit+plan cycle (audit-146, audit-147, audit-148 --pre-impl)
+    surfaced 32 findings and 10 historical shortcuts (S-01..S-10), including
+    20 non-delegating .github/prompts + .opencode/commands wrappers, e2e
+    command-docs @acp.meta.* regex bug that caused 12 /acp-meta.* corruptions,
+    and e2e/acp.integrity.test.sh:122 running manifest-hash.sh --generate
+    in-place before B23 --verify (masking 14 live IG-42 mismatches on develop).
+    M96 amended to 15 zero-shortcut tasks (task-403..task-417, 44.0h est.) and
+    verified READY.
+
 - date: 2026-12-18
   executor: cursor
   branch: develop
