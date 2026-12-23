@@ -47,6 +47,8 @@ if [[ -f "$IDENTITY_FILE" ]]; then
     for ((i = 0; i < member_count; i++)); do
       email=$(yaml_get_nested "$IDENTITY_FILE" "team_members[${i}]" 2>/dev/null || true)
       email="${email//$'\r'/}"
+      # The parser keeps the quotes of a quoted list item.
+      email="${email//[\"\']/}"
       [[ -n "$email" ]] && TEAM_MEMBERS+=("$email")
     done
   fi
@@ -138,6 +140,6 @@ while IFS= read -r entry; do
   if ! echo "$commit_msg" | grep -qiE 'document|justif|reason|rationale|decision' 2>/dev/null; then
     ig_emit_finding "$binary_file" "0" "IG-36" "binary added in ${commit_hash:0:7} without documented justification"
   fi
-done < <(git log --diff-filter=A --name-only --format="%H" -n "$SINCE" -- '*.png' '*.jpg' '*.gif' '*.ico' '*.pdf' 2>/dev/null | awk 'NR%2==1{h=$0} NR%2==0{print h" "$0}' || true)
+done < <(git log --diff-filter=A --name-only --format="@%H" -n "$SINCE" -- '*.png' '*.jpg' '*.gif' '*.ico' '*.pdf' 2>/dev/null | awk '/^@/{h=substr($0,2);next} NF{print h" "$0}' || true)
 
 ig_finalize_scan "git-provenance"

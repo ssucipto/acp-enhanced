@@ -28,17 +28,20 @@ while [[ $# -gt 0 ]]; do
       ;;
     --require-tools) REQUIRE_TOOLS=true; shift ;;
     -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
-    *) TARGET="$1"; shift ;;
+    *) [[ -d "$1" ]] || { echo "Error: $1 is not a folder" >&2; exit 2; }; TARGET="$1"; shift ;;
   esac
 done
 
 command -v python3 >/dev/null 2>&1 || { echo "Error: python3 required" >&2; exit 2; }
-if [[ ! -d "$TARGET" ]]; then
+if ! compgen -G "$TARGET/*.yml" >/dev/null && ! compgen -G "$TARGET/*.yaml" >/dev/null; then
   echo "[ACP] no workflows at ${TARGET}; nothing to scan" >&2
   ig_finalize_scan "workflow-scan"
 fi
 
 work="$(mktemp -d)"
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; rm -rf "$work"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.workflow-scan.sh stopped before finishing" >&2; _rc=3; }; exit "$_rc"' EXIT
 zizmor_report="-"
 actionlint_report="-"
 enabled=false
@@ -53,11 +56,11 @@ if [[ "$enabled" == "true" ]] && command -v zizmor >/dev/null 2>&1; then
   if [[ $rc -eq 0 || ( $rc -ge 11 && $rc -le 14 ) ]]; then
     zizmor_report="$work/zizmor.json"
   else
-    cat "$work/zizmor.err" >&2; rm -rf "$work"
+    cat "$work/zizmor.err" >&2
     echo "Error: zizmor failed (exit $rc)" >&2; exit 3
   fi
 elif [[ "$REQUIRE_TOOLS" == "true" ]]; then
-  rm -rf "$work"; echo "Error: zizmor is required but not available" >&2; exit 2
+  echo "Error: zizmor is required but not available" >&2; exit 2
 fi
 
 if [[ "$enabled" == "true" ]] && command -v actionlint >/dev/null 2>&1; then
@@ -66,17 +69,19 @@ if [[ "$enabled" == "true" ]] && command -v actionlint >/dev/null 2>&1; then
   if [[ $rc -le 1 ]]; then
     actionlint_report="$work/actionlint.json"
   else
-    cat "$work/actionlint.err" >&2; rm -rf "$work"
+    cat "$work/actionlint.err" >&2
     echo "Error: actionlint failed (exit $rc)" >&2; exit 3
   fi
 elif [[ "$REQUIRE_TOOLS" == "true" ]]; then
-  rm -rf "$work"; echo "Error: actionlint is required but not available" >&2; exit 2
+  echo "Error: actionlint is required but not available" >&2; exit 2
 fi
 
 combined="$(python3 "${SCRIPT_DIR}/acp.workflow-scan.py" "$TARGET" "$zizmor_report" "$actionlint_report")"
-rm -rf "$work"
 while IFS=$'\t' read -r file line rule severity message; do
   [[ -z "$file" ]] || ig_emit_finding "$file" "$line" "$rule" "$message" "$severity"
 done <<< "$combined"
+
+rm -rf "$work"
+trap - EXIT
 
 ig_finalize_scan "workflow-scan"

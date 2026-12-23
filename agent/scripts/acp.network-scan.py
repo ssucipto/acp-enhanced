@@ -9,12 +9,16 @@ from pathlib import Path
 
 SKIP = {"node_modules", ".git"}
 EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
-URL = re.compile(r"https?://([A-Za-z0-9.-]+)")
+# Text before "@" is a user name, not the host: https://github.com@evil.example
+URL = re.compile(r"https?://(?:[^/\s\"'`@]*@)?([A-Za-z0-9.-]+)", re.I)
 IPV4 = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
 DECODED = re.compile(r"(atob|btoa|Buffer.*base64).*fetch|fetch.*(atob|btoa|Buffer.*base64)", re.I)
 CALL = re.compile(r"fetch|axios|http\.request|WebSocket|XMLHttpRequest")
 CATCH = re.compile(r"catch\s*\(")
 DNS_ENV = re.compile(r"dns\.(resolve|lookup).*process\.env", re.I)
+
+
+UNREADABLE = []
 
 
 def approved(domain: str, hosts: list) -> bool:
@@ -24,12 +28,14 @@ def approved(domain: str, hosts: list) -> bool:
 def scan(path: Path, hosts: list) -> None:
     try:
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    except OSError as exc:
+        print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
+        UNREADABLE.append(path)
         return
     previous = ""
     for i, line in enumerate(lines, 1):
         for match in URL.finditer(line):
-            domain = match.group(1)
+            domain = match.group(1).lower()
             if IPV4.match(domain):
                 print(f"{path.as_posix()}:{i}:IG-02:raw IP address: {match.group(0)}")
             elif not approved(domain, hosts):
@@ -48,12 +54,12 @@ def main() -> int:
     target = Path(os.environ.get("ACP_TARGET", "."))
     if target.is_file():
         scan(target, hosts)
-        return 0
+        return 3 if UNREADABLE else 0
     for path in sorted(target.rglob("*")):
         if path.suffix in EXT and path.is_file() and not path.name.endswith(".min.js"):
             if not any(part in SKIP for part in path.parts):
                 scan(path, hosts)
-    return 0
+    return 3 if UNREADABLE else 0
 
 
 if __name__ == "__main__":

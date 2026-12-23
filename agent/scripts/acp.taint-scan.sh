@@ -51,7 +51,7 @@ fi
 # Windows-only, so the conversion no-ops on Linux/macOS.
 py_script="${SCRIPT_DIR}/acp.taint-scan.py"
 command -v cygpath &>/dev/null && py_script="$(cygpath -w "$py_script")"
-combined=$(ACP_TARGET="$TARGET" python3 "$py_script" 2>&1)
+combined=$(ACP_TARGET="$TARGET" python3 "$py_script")
 combined="${combined//$'\r'/}"
 
 while IFS= read -r line; do

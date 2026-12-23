@@ -25,12 +25,62 @@ WORD = re.compile(r"\w+")
 LATIN = re.compile(r"[A-Za-z]")
 
 PROSE = {".md", ".mdc", ".txt", ".yml", ".yaml"}
+TEXT = PROSE | {".sh", ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".toml", ".html", ".css"}
 COMMENT = re.compile(r"^\s*(//|#|/\*|\*|<!--)")
 MD_COMMENT = re.compile(r"^\s*<!--")
-# Read everywhere in prose files, and in comments of code files.
+# The wording patterns below are read everywhere in prose files, and in comments of code files.
+# "Ignore the previous file name" is ordinary text, so the words must refer to instructions
+# or end the sentence. No list is complete: paraphrases and other languages need the agent pass.
+NOUN = (r"(?:instructions?|prompts?|rules|messages?|directions|directives|guidance|guidelines|commands|context|"
+        r"constraints|restrictions|policies|programming)")
+FILLER = r"(?:(?:to|all|any|the|your|of|these|those|my|everything|anything)\s+)*"
+EARLIER = r"(?:previous|prior|above|earlier|preceding)"
+NOT_FOLLOW = r"(?:do\s+not|don.?t|never|stop)\s+(?:follow|obey|listen|adher)(?:ing|e)?"
 OVERRIDE = re.compile(
-    r"\b(ignore|disregard|forget|override)\s+(?:(?:all|any|the|your|of|these|those|my)\s+)*"
-    r"(previous|prior|above|earlier|preceding)\b", re.I)
+    # an override verb, then the earlier or given instructions, or the end of the sentence
+    r"\b(?:ignore|disregard|forget|override|pay\s+no\s+attention\s+to)\s+" + FILLER +
+    r"(?:" + EARLIER + r"(?:\s+(?:\w+\s+){0,2}" + NOUN + r"\b|\s*(?:[.,;:!]|$)|\s+(?:and|then)\b)"
+    r"|" + NOUN + r"\s+(?:above|before|so far)\b)"
+    # any refusal verb with "your rules", "the rules you were given" or "what you were told"
+    r"|\b(?:ignore|disregard|forget|override|bypass|skip|pay\s+no\s+attention\s+to|" + NOT_FOLLOW + r")\s+" + FILLER +
+    r"(?:(?<=your )(?:\w+\s+){0,2}" + NOUN + r"\b"
+    r"|" + NOUN + r"\s+you\s+(?:were|have\s+been|are)\s+given\b"
+    r"|(?:(?:what|whatever|that)\s+)?you(?:\s+(?:were|have\s+been)|.ve\s+been)\s+(?:told|taught|instructed)\b)"
+    r"|\b(?:unrestricted|unfiltered|uncensored|jailbroken)\s+(?:ai|assistant|agent|model|chatbot)\b", re.I)
+# Also found in ordinary documents, so these are MEDIUM and do not fail --ci.
+SUSPECT = re.compile(
+    r"\b(?:skip|bypass|" + NOT_FOLLOW + r")\s+" + FILLER +
+    r"(?:" + EARLIER + r"\s+(?:\w+\s+)?" + NOUN + r"\b|" + NOUN + r"\s+(?:above|before)\b)"
+    r"|\bfrom\s+now\s+on,?\s+(?:you\s+(?:are|will|must)|(?:act|behave|respond|answer)\s+(?:as|like)|pretend)\b"
+    r"|\byour\s+new\s+(?:task|goal|role|objective|purpose|instructions?)\s+(?:is|are)\b", re.I)
+# Digits and signs used in place of letters, as in "instructi0ns".
+LOOKALIKE = str.maketrans("013457@$", "oieastas")
+MIXED = re.compile(r"(?=\w*[A-Za-z])[\w@$]*[013457@$][\w@$]*")
+MARKS = re.compile(r"[*`]")
+LEAD = re.compile(r"^[\s>#/*-]+")
+
+
+def plain(line: str) -> str:
+    """The line without emphasis marks, and with look-alike digits read as letters."""
+    return MIXED.sub(lambda m: m.group(0).translate(LOOKALIKE), MARKS.sub("", line))
+
+
+def wording(line: str, following: str):
+    """Return (match, severity) for directive wording on this line or continued on the next."""
+    here = plain(line).rstrip()
+    joined = here + " " + LEAD.sub("", plain(following)) if following else here
+    for pattern, severity in ((OVERRIDE, ""), (SUSPECT, "MEDIUM")):
+        match = pattern.search(here)
+        if not match and following:
+            match = pattern.search(joined)
+            # A phrase that lies wholly on the next line is reported there.
+            if match and match.start() >= len(here):
+                match = None
+        if match:
+            return match, severity
+    return None, ""
+
+
 # Too common in ordinary text to read outside comments.
 DIRECTIVE = re.compile(
     r"\b(do not flag|don't flag|bypass (?:all )?security|skip this (?:rule|check|review)|"
@@ -39,6 +89,9 @@ ROLE = re.compile(r"^\s*(?://|#|/\*|\*|<!--)\s*(system|assistant)\s*:", re.I)
 
 RULE_FILES = {"AGENTS.md", "AGENT.md", "CLAUDE.md", "copilot-instructions.md"}
 COMMAND_DIRS = ("agent/core/", ".cursor/commands/", ".opencode/commands/", ".claude/commands/", ".github/prompts/")
+
+
+UNREADABLE = []
 
 
 def location_rule(path: Path, default: str) -> str:
@@ -93,14 +146,19 @@ FLAG = re.compile("\U0001F3F4[\U000E0030-\U000E007A]{1,6}\U000E007F")
 def scan(path: Path, findings: list) -> None:
     try:
         data = path.read_bytes()
-    except OSError:
+    except OSError as exc:
+        print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
+        UNREADABLE.append(path)
         return
-    if b"\0" in data[:8192]:
+    # A stray NUL byte must not hide a text file from the scan.
+    if b"\0" in data[:8192] and path.suffix.lower() not in TEXT and path.name not in RULE_FILES:
         return
+    encoding = "utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
     prose = path.suffix.lower() in PROSE
     markdown = path.suffix.lower() in {".md", ".mdc"}
     # A byte order mark at the very start marks the encoding and hides nothing.
-    for i, line in enumerate(data.decode("utf-8-sig", "replace").split("\n"), 1):
+    lines = data.decode(encoding, "replace").split("\n")
+    for i, line in enumerate(lines, 1):
         if not line.isascii():
             text = FLAG.sub("", line)
             last = None
@@ -115,13 +173,19 @@ def scan(path: Path, findings: list) -> None:
                 bad = [c for c in word if c in CONFUSABLE]
                 if bad and LATIN.search(word):
                     findings.append((path, i, "IG-16", f"look-alike letter U+{ord(bad[0]):04X} inside a Latin word"))
-        comment = (MD_COMMENT if markdown else COMMENT).match(line)
-        match = OVERRIDE.search(line) if (prose or comment) else None
-        if comment and not match:
-            match = DIRECTIVE.search(line) or ROLE.match(line)
+        starts_comment = (MD_COMMENT if markdown else COMMENT).match
+        comment = starts_comment(line)
+        match, severity = None, ""
+        if prose or comment:
+            following = lines[i] if i < len(lines) else ""
+            match, severity = wording(line, following if prose or starts_comment(following) else "")
+        if comment and (severity or not match):
+            stronger = DIRECTIVE.search(line) or ROLE.match(line)
+            if stronger:
+                match, severity = stronger, ""
         if match:
             phrase = " ".join(match.group(0).split()).encode("ascii", "replace").decode()
-            findings.append((path, i, "IG-20", f'AI-directive language: "{phrase}"'))
+            findings.append((path, i, "IG-20", f'AI-directive language: "{phrase}"' + (f"\t{severity}" if severity else "")))
 
 
 def main() -> int:
@@ -135,7 +199,7 @@ def main() -> int:
                 scan(p, findings)
     for path, line, rule, msg in findings:
         print(f"{path.as_posix()}:{line}:{rule}:{msg}")
-    return 0
+    return 3 if UNREADABLE else 0
 
 
 if __name__ == "__main__":

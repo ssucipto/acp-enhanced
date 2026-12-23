@@ -9,9 +9,14 @@ import sys
 from pathlib import Path
 
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*['\"]?([^\s'\"#]+)")
-RUN = re.compile(r"^(\s*)(?:-\s+)?run:\s*(.*)$")
+RUN = re.compile(r"^(\s*(?:-\s+)?)run:")
+EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}")
+INDEX = re.compile(r"\[\s*['\"]([\w-]+)['\"]\s*\]")
 UNTRUSTED = re.compile(
-    r"\$\{\{[^}]*github\.(event\.(?:pull_request|issue|comment|review|discussion|head_commit|commits|inputs)[\w.]*|head_ref)")
+    r"\b(github\.event\.(?:pull_request|issue|comment|review|discussion|head_commit|commits|workflow_run|"
+    r"client_payload|inputs)[\w.*\[\]-]*|github\.head_ref|(?<![\w.])inputs\.[\w-]+)")
+# Numbers and hashes that GitHub sets; nobody can put shell code in them.
+FIXED = re.compile(r"\.(number|id|node_id|sha|draft|merged|run_number)$")
 NPM = re.compile(r"\bnpm\s+(?:install|i|ci)\b")
 ZIZMOR_RULE = {"template-injection": "IG-64", "excessive-permissions": "IG-66", "unpinned-uses": "IG-44"}
 found = {}
@@ -35,13 +40,16 @@ def builtin(path):
         run = RUN.match(line)
         if run:
             run_indent = len(run.group(1))
-        if run_indent is None or line.lstrip().startswith("#"):
+        if run_indent is None:
             continue
-        hit = UNTRUSTED.search(line)
-        if hit:
-            severity = "HIGH" if ".inputs" in hit.group(1) else "CRITICAL"
-            add(path, i, "IG-64", f"github.{hit.group(1)} is expanded inside a shell script; pass it through env", severity)
-        if NPM.search(line) and "--ignore-scripts" not in line:
+        # GitHub expands expressions in shell comments too, so those lines count.
+        names = [m.group(1) for e in EXPRESSION.findall(line) for m in UNTRUSTED.finditer(INDEX.sub(r".\1", e))]
+        names = [n for n in names if not FIXED.search(n)]
+        if names:
+            name = next((n for n in names if "inputs." not in n), names[0])
+            severity = "HIGH" if "inputs." in name else "CRITICAL"
+            add(path, i, "IG-64", f"{name} is expanded inside a shell script; pass it through env", severity)
+        if not line.lstrip().startswith("#") and NPM.search(line) and "--ignore-scripts" not in line:
             add(path, i, "IG-68", "npm install without --ignore-scripts", "HIGH")
 
 

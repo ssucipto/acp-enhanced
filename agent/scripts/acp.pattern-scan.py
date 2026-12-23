@@ -17,7 +17,9 @@ TOKEN_LOG = re.compile(
 TOKEN_URL = re.compile(r"https?://[^\s\"']*(token|api[_-]?key|password|secret)=", re.I)
 PII_BODY = re.compile(r"(email|ssn|social.security|credit.card).*(fetch|axios|post|send)", re.I)
 SCREENSHOT = re.compile(r"(html2canvas|screenshot|capturePage|getDisplayMedia)", re.I)
-EXEC_DYN = re.compile(r"\b(exec|execSync|execFile|spawn|spawnSync|system)\(", re.I)
+# "system (cached)" is ordinary text, so only the others may have a space.
+# execFile passes arguments without a shell, so it is not listed.
+EXEC_DYN = re.compile(r"\b(?:(?:exec|execSync|spawn|spawnSync)\s*|system)\(", re.I)
 WRITE_SYS = re.compile(r"writeFile(Sync)?\s*\([^)]*['\"](/etc/|/usr/|C:\\Windows|System32)", re.I)
 CRON = re.compile(r"node-cron|cron\.schedule|crontab|schtasks", re.I)
 SELF_MOD = re.compile(r"\beval\s*\(|\bFunction\s*\(")
@@ -29,6 +31,9 @@ SKIP = {"node_modules", ".git"}
 # Scanner sources contain pattern literals for documentation — skip self-scan (INT-004)
 SELF_SCANNER_NAMES = {"acp.pattern-scan.py", "acp.taint-scan.py", "acp.network-scan.py", "acp.review-scan-ts.py"}
 EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py"}
+
+
+UNREADABLE = []
 
 
 def iter_files(root: Path):
@@ -48,7 +53,9 @@ def iter_files(root: Path):
 def scan_file(path: Path, findings: list):
     try:
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    except OSError as exc:
+        print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
+        UNREADABLE.append(path)
         return
     block = "\n".join(lines)
 
@@ -99,7 +106,7 @@ def main():
     for file, line, rule, msg in findings:
         print(f"{file}:{line}:{rule}:{msg}")
     print(f"ACP_FINDING_COUNT={len(findings)}")
-    return 0
+    return 3 if UNREADABLE else 0
 
 
 if __name__ == "__main__":

@@ -21,32 +21,14 @@ TESTS_PASSED=0
 # Sessions script path
 SESSIONS_SCRIPT="${PROJECT_ROOT}/agent/scripts/acp.sessions.sh"
 
-# Backup and restore helpers
+# The script writes to ~/.acp, so every test runs with a private home folder.
+export HOME="$(mktemp -d)"
+trap 'rm -rf "$HOME"' EXIT
 ORIG_SESSIONS_FILE="${HOME}/.acp/sessions.yaml"
-BACKUP_FILE=""
 
 setup_test_env() {
-    # Backup existing sessions.yaml if present
-    if [ -f "$ORIG_SESSIONS_FILE" ]; then
-        BACKUP_FILE=$(mktemp)
-        cp "$ORIG_SESSIONS_FILE" "$BACKUP_FILE"
-    fi
-    # Remove sessions.yaml for clean test state
     rm -f "$ORIG_SESSIONS_FILE"
 }
-
-cleanup_test_env() {
-    # Remove test sessions.yaml
-    rm -f "$ORIG_SESSIONS_FILE"
-    # Restore backup if one existed
-    if [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
-        cp "$BACKUP_FILE" "$ORIG_SESSIONS_FILE"
-        rm -f "$BACKUP_FILE"
-    fi
-}
-
-# Trap to ensure cleanup runs
-trap cleanup_test_env EXIT
 
 # ============================================================================
 # TEST SUITE

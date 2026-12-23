@@ -204,10 +204,14 @@ scan_ts_js() {
   done < "$_rs_out"
   rm -f "$_rs_out"
 
+  # A failed secret scan must not look like a clean one.
+  local entropy_findings
+  entropy_findings="$(bash "${SCRIPT_DIR}/acp.entropy-scan.sh" --review-sc01 --threshold 4.2 "$file")" \
+    || { echo "Error: acp.entropy-scan.sh failed on $file" >&2; exit 2; }
   while IFS=$'\t' read -r out_file line_num rule message severity || [[ -n "${out_file:-}" ]]; do
     [[ -z "${out_file:-}" ]] && continue
     emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
-  done < <(bash "${SCRIPT_DIR}/acp.entropy-scan.sh" --review-sc01 --threshold 4.2 "$file" 2>/dev/null || true)
+  done <<< "$entropy_findings"
 }
 
 # Cached because this spawns node; called once per scanned markdown/YAML file.
@@ -771,11 +775,13 @@ PY
 scan_shell_duplicates() {
   [[ ${#SCANNED_FILES[@]} -gt 1 && "$INCLUDE_TESTS" != "true" ]] || return 0
   command -v python3 >/dev/null 2>&1 || return 0
-  local out_file line_num rule message severity
+  local out_file line_num rule message severity copies
+  copies="$(printf '%s\n' "${SCANNED_FILES[@]}" | { grep '\.sh$' || true; } | acp_native_paths | python3 "${SCRIPT_DIR}/acp.review-shell-dup.py")" \
+    || { echo "Error: acp.review-shell-dup.py failed" >&2; exit 2; }
   while IFS=$'\t' read -r out_file line_num rule message severity; do
     [[ -n "$out_file" ]] || continue
     emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
-  done < <(printf '%s\n' "${SCANNED_FILES[@]}" | { grep '\.sh$' || true; } | acp_native_paths | python3 "${SCRIPT_DIR}/acp.review-shell-dup.py")
+  done <<< "$copies"
 }
 
 scan_path() {

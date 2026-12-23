@@ -38,6 +38,16 @@ jobs:
         env:
           TITLE: ${{ github.event.issue.title }}
         run: echo "$TITLE"
+      - run: echo "$TITLE"
+        env:
+          TITLE: ${{ github.event.issue.title }}
+      - run: echo "${{ inputs.task }}"
+      - run: echo "${{ github.event['issue']['body'] }}"
+      - run: echo "${{ format('{0}', github.event.workflow_run.head_branch) }}"
+      - run: echo "${{ github.event.issue.number }} ${{ steps.x.outputs.inputs.y }}"
+      - run: |
+          # ${{ github.event.comment.body }}
+          true
 """)
 PY
 ( cd "$R" && git init -q && git add -A && git -c user.name=t -c user.email=t@example.com commit -q -m init ) >/dev/null 2>&1
@@ -57,6 +67,18 @@ assert_contains "$OUT" "bad.yml:8 IG-44" "unpinned action"
 assert_contains "$OUT" "bad.yml:12 IG-64" "issue title expanded in a shell script"
 assert_contains "$OUT" "bad.yml:13 IG-68" "npm install without --ignore-scripts"
 assert_not_contains "$OUT" "bad.yml:16 IG-64" "a value passed through env is fine"
+
+assert_not_contains "$OUT" "bad.yml:20 IG-64" "env after an inline run is fine"
+assert_contains "$OUT" "HIGH. .github/workflows/bad.yml:21 IG-64" "workflow input"
+assert_contains "$OUT" "CRITICAL. .github/workflows/bad.yml:22 IG-64" "index syntax"
+assert_contains "$OUT" "CRITICAL. .github/workflows/bad.yml:23 IG-64" "expression that contains braces"
+assert_not_contains "$OUT" "bad.yml:24 IG-64" "issue numbers and step outputs are fine"
+assert_contains "$OUT" "bad.yml:26 IG-64" "expression in a shell comment is expanded too"
+mkdir -p "$WORK/none"
+bash "$R/agent/scripts/acp.workflow-scan.sh" "$WORK/none" >/dev/null 2>&1
+assert_equals "0" "$?" "a folder without workflows is fine"
+bash "$R/agent/scripts/acp.workflow-scan.sh" "$WORK/typo" >/dev/null 2>&1
+assert_equals "2" "$?" "a folder that does not exist is an error"
 
 print_test_header "SARIF and JSON output are valid"
 python3 - "$WORK/out.sarif" <<'PY'
@@ -78,6 +100,9 @@ print_test_header "A baseline accepts old findings and blocks new ones"
 scan --write-baseline "$WORK/base.json" >/dev/null
 scan --ci --baseline "$WORK/base.json" >/dev/null
 assert_equals "0" "$?" "baselined findings pass"
+( cd "$WORK" && scan --ci --baseline base.json --sarif rel.sarif >/dev/null )
+assert_equals "0" "$?" "file arguments are relative to the caller's folder"
+assert_file_exists "$WORK/rel.sarif" "SARIF is written to the caller's folder"
 printf 'exec(`rm ${c}`);\n' > "$R/src/new.js"
 OUT="$(scan --ci --baseline "$WORK/base.json")"; RC=$?
 assert_equals "1" "$RC" "a new finding fails"

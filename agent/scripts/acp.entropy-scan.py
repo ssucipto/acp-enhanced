@@ -48,12 +48,16 @@ def mixed(value: str) -> bool:
 
 legacy_skip = re.compile(r"^\s*(?:const|let|var|#define|0x[0-9a-fA-F]{1,8}\b)")
 
+UNREADABLE = []
+
+
 def scan(filepath: str) -> None:
     try:
         with open(filepath, "r", encoding="utf-8", errors="ignore") as fh:
             lines = fh.readlines()
     except OSError as exc:
-        print(f"Error reading {filepath}: {exc}", file=sys.stderr)
+        print(f"Error: cannot read {filepath}: {exc}", file=sys.stderr)
+        UNREADABLE.append(filepath)
         return
     for line_num, line in enumerate(lines, 1):
         for match in string_pattern.finditer(line):
@@ -81,3 +85,4 @@ def scan(filepath: str) -> None:
 for name in sys.stdin.read().splitlines():
     if name:
         scan(name)
+sys.exit(3 if UNREADABLE else 0)

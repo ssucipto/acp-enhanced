@@ -47,7 +47,7 @@
 | IG-17 | Shannon entropy >4.5 bits/char | HIGH | Script — entropy-scan.sh |
 | IG-18 | Hex/base64 decoded at runtime without comment | HIGH | Script — entropy-scan.sh (pattern) |
 | IG-19 | Minified blocks in human-authored source | HIGH | LLM — mixed deterministic/semantic |
-| IG-20 | AI-directive language in comments | CRITICAL | Script — unicode-scan.sh (grep) |
+| IG-20 | Wording that tells an agent to drop its instructions, in prose and comments (MEDIUM when it is also common in ordinary text) | CRITICAL | Script — unicode-scan.sh (grep) |
 
 ---
 
