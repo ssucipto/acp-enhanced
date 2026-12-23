@@ -20,6 +20,7 @@ import {
   validateCarryoverFreshness,
   validateCarryoverAuditStamps,
   findDuplicateEntryKeys,
+  validateIntegrityManifest,
   validateScriptRegistration,
   validateBranchProtectionDocs,
   validateSchemaListEntries,
@@ -508,6 +509,32 @@ describe("validateParityCheck wrapper delegation (M96)", () => {
       expect(errors.filter((e) => e.message.includes("does not delegate"))).toHaveLength(4);
     });
   }
+});
+
+describe("validateIntegrityManifest (M96)", () => {
+  const fixture = (content: string | null) => {
+    const root = mkdtempSync(path.join(testDir, "manifest-"));
+    mkdirSync(path.join(root, "agent"), { recursive: true });
+    if (content !== null) writeFileSync(path.join(root, "a.sh"), content, "utf-8");
+    // SHA-256 of "hello\n"
+    const sha = "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03";
+    writeFileSync(
+      path.join(root, "agent", "integrity-manifest.yaml"),
+      `files:\n  - path: "a.sh"\n    sha256: "${sha}"\n`,
+      "utf-8"
+    );
+    return validateIntegrityManifest(root).map((e) => `${e.severity}: ${e.message}`);
+  };
+
+  it("accepts a matching hash", () => expect(fixture("hello\n")).toEqual([]));
+
+  it("errors when one byte changes", () => {
+    expect(fixture("hellO\n")).toEqual([expect.stringMatching(/^error: a\.sh does not match its recorded SHA-256/)]);
+  });
+
+  it("errors when a listed file is missing", () => {
+    expect(fixture(null)).toEqual([expect.stringMatching(/^error: a\.sh is listed but missing/)]);
+  });
 });
 
 describe("validateScriptRegistration bindings (M96)", () => {

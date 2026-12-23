@@ -17,6 +17,40 @@ WHITELIST_FILE="${PROJECT_ROOT}/agent/core/network_whitelist.yml"
 
 print_suite_header "/acp-integrity — E2E Tests (M56 v1.0)"
 
+# Runs first, on the checkout as committed: nothing may regenerate the manifest before it.
+MANIFEST_BEFORE="$(cat "${PROJECT_ROOT}/agent/integrity-manifest.yaml")"
+print_test_header "B23 — integrity-manifest.yaml verifies clean (INT-001 remediation)"
+assert_file_exists "${PROJECT_ROOT}/agent/integrity-manifest.yaml" "integrity-manifest.yaml exists"
+manifest_verify_out=$(bash "${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" --verify --ci 2>&1; echo "EXIT:$?")
+assert_contains "${manifest_verify_out}" "No findings" "manifest --verify reports clean"
+assert_contains "${manifest_verify_out}" "EXIT:0" "manifest --verify exits 0"
+
+print_test_header "B23b — one changed byte on any tracked surface raises IG-42"
+TAMPER_ROOT="$(mktemp -d)"
+mkdir -p "${TAMPER_ROOT}/agent/core" "${TAMPER_ROOT}/agent/scripts" "${TAMPER_ROOT}/.cursor/commands" \
+  "${TAMPER_ROOT}/.claude/commands" "${TAMPER_ROOT}/.github/prompts" "${TAMPER_ROOT}/.opencode/commands"
+cp "${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" "${PROJECT_ROOT}/agent/scripts/acp.integrity-output.sh" "${TAMPER_ROOT}/agent/scripts/"
+TAMPER_FILES=(agent/scripts/x.sh .cursor/commands/x.md .claude/commands/x.md .github/prompts/x.prompt.md .opencode/commands/x.md)
+for f in "${TAMPER_FILES[@]}"; do echo "original" > "${TAMPER_ROOT}/${f}"; done
+bash "${TAMPER_ROOT}/agent/scripts/acp.manifest-hash.sh" --generate >/dev/null 2>&1
+bash "${TAMPER_ROOT}/agent/scripts/acp.manifest-hash.sh" --verify --ci >/dev/null 2>&1
+assert_true "untouched copy verifies clean" $?
+for f in "${TAMPER_FILES[@]}"; do echo "0riginal" > "${TAMPER_ROOT}/${f}"; done
+echo "new" > "${TAMPER_ROOT}/.claude/commands/added.md"
+tamper_out=$(bash "${TAMPER_ROOT}/agent/scripts/acp.manifest-hash.sh" --verify --ci 2>&1; echo "EXIT:$?")
+for f in "${TAMPER_FILES[@]}"; do
+  assert_contains "${tamper_out}" "${f} IG-42 — hash mismatch" "tampered ${f} reported"
+done
+assert_contains "${tamper_out}" "added.md IG-42 — file not in manifest" "unlisted file reported"
+assert_contains "${tamper_out}" "EXIT:1" "tampering fails --ci"
+rm "${TAMPER_ROOT}/.cursor/commands/x.md"
+tamper_out=$(bash "${TAMPER_ROOT}/agent/scripts/acp.manifest-hash.sh" --verify --ci 2>&1 || true)
+assert_contains "${tamper_out}" ".cursor/commands/x.md IG-42 — listed in manifest but missing" "deleted file reported"
+echo "  garbage" >> "${TAMPER_ROOT}/agent/integrity-manifest.yaml"
+tamper_out=$(bash "${TAMPER_ROOT}/agent/scripts/acp.manifest-hash.sh" --verify --ci 2>&1 || true)
+assert_contains "${tamper_out}" "is malformed" "malformed manifest reported"
+rm -rf "${TAMPER_ROOT}"
+
 # ── Structural Assertions ─────────────────────────────────────────────────────
 
 print_test_header "S1 — acp.integrity.md exists with Agent Directive"
@@ -119,7 +153,10 @@ done
 assert_true "AGENTS.md is clean of known AI-directive phrases" "$([ "$CLEAN" = true ] && echo 0 || echo 1)"
 
 print_test_header "B5 — Manifest hash generates valid YAML"
-output=$("${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" --generate 2>&1 || true)
+TMP_MANIFEST="$(mktemp)"
+bash "${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" --generate --output "$TMP_MANIFEST" >/dev/null 2>&1
+output="$(cat "$TMP_MANIFEST")"
+rm -f "$TMP_MANIFEST"
 assert_contains "${output}" "sha256:" "Manifest output contains SHA-256 hashes"
 
 print_test_header "B6 — Command doc has Remediation Playbook"
@@ -253,12 +290,6 @@ for s in "${SCRIPTS_M64[@]}"; do
   bash -n "${PROJECT_ROOT}/${s}" 2>/dev/null || assert_true "bash -n ${s}" 1
 done
 
-print_test_header "B23 — integrity-manifest.yaml verifies clean (INT-001 remediation)"
-assert_file_exists "${PROJECT_ROOT}/agent/integrity-manifest.yaml" "integrity-manifest.yaml exists"
-manifest_verify_out=$(bash "${PROJECT_ROOT}/agent/scripts/acp.manifest-hash.sh" --verify 2>&1; echo "EXIT:$?")
-assert_contains "${manifest_verify_out}" "No findings" "manifest --verify reports clean"
-assert_contains "${manifest_verify_out}" "EXIT:0" "manifest --verify exits 0"
-
 print_test_header "B24 — git-provenance team_members parse (INT-002 remediation)"
 provenance_out=$(bash "${PROJECT_ROOT}/agent/scripts/acp.git-provenance.sh" 2>&1; echo "EXIT:$?")
 assert_not_contains "${provenance_out}" "IG-37" "No false IG-37 author alerts when team_members configured"
@@ -292,5 +323,9 @@ do
   assert_not_contains "$B26_OUT" "not found" "${B26_SCANNER} no-arg invocation does not abort on an empty path"
 done
 rm -rf "$B26_DIR"
+
+print_test_header "B27 — the suite leaves integrity-manifest.yaml untouched"
+[ "$(cat "${PROJECT_ROOT}/agent/integrity-manifest.yaml")" = "$MANIFEST_BEFORE" ]
+assert_true "integrity-manifest.yaml unchanged by this suite" $?
 
 print_suite_summary

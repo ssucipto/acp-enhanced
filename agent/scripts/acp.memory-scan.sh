@@ -24,19 +24,65 @@ fi
 
 # Git Bash does not convert every path for native Python, so convert it here when cygpath exists.
 ACP_PROJECT_ROOT="$(cygpath -m "$PROJECT_ROOT" 2>/dev/null || echo "$PROJECT_ROOT")" python3 -c "
+import json
 import os
+import re
 import sys
-import yaml
 from pathlib import Path
+
+try:
+    import yaml
+except ImportError:  # e.g. the macOS system python3
+    yaml = None
+
+
+def load_rules(text):
+    # Without PyYAML, read only the top-level rules: list: one-line or wrapped scalars.
+    if yaml:
+        return (yaml.safe_load(text) or {}).get('rules', []) or []
+    rules = []
+    inside = False
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        if not line[0].isspace() and not line.startswith('-'):
+            inside = line.startswith('rules:')
+        elif inside and re.match(r'\s*- ', line):
+            key, sep, value = line.strip()[2:].partition(': ')
+            rules.append({key: value.strip()} if sep else key.strip())
+        elif inside and rules:
+            if isinstance(rules[-1], dict):
+                key = next(iter(rules[-1]))
+                rules[-1][key] = (rules[-1][key] + ' ' + line.strip()).strip()
+            else:
+                rules[-1] += ' ' + line.strip()
+    return rules
+
+
+def dump(out):
+    if yaml:
+        return yaml.dump(out, default_flow_style=False, allow_unicode=True)
+    # JSON scalars are valid YAML, so quoting is left to json.dumps.
+    lines = []
+    for key, value in out.items():
+        if not isinstance(value, list):
+            lines.append(f'{key}: {value}')
+            continue
+        lines.append(f'{key}:' if value else f'{key}: []')
+        for item in value:
+            for i, (k, v) in enumerate(item.items()):
+                plain = isinstance(v, int) or re.fullmatch(r'[A-Za-z_][\w./-]*', v)
+                lines.append(('- ' if i == 0 else '  ') + f'{k}: ' + (str(v) if plain else json.dumps(v, ensure_ascii=False)))
+    return '\n'.join(lines) + '\n'
+
 
 sys.stdout.reconfigure(encoding='utf-8')
 root = Path(os.environ['ACP_PROJECT_ROOT'])
 constraints_path = root / 'agent/core/constraints.yml'
 memory_dir = root / 'agent/memory'
 
-constraints = yaml.safe_load(constraints_path.read_text(encoding='utf-8'))
 hard_rules = []
-for item in constraints.get('rules', []) or []:
+for item in load_rules(constraints_path.read_text(encoding='utf-8')):
     if isinstance(item, dict):
         for k, v in item.items():
             hard_rules.append({'id': k, 'text': str(v).strip()})
@@ -59,7 +105,7 @@ out = {
     'constraints_hard_rules': hard_rules,
     'memory_files': entries,
 }
-print(yaml.dump(out, default_flow_style=False, allow_unicode=True))
+print(dump(out))
 " 2>&1
 
 exit 0
