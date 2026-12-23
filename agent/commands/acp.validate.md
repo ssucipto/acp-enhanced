@@ -597,6 +597,7 @@ Validate links between documents.
 > This step is a no-op if `agent/driver.yaml` does not exist.
 
 If `agent/driver.yaml` exists:
+- `source agent/scripts/acp.driver-yaml.sh && driver_validate` checks `drivers:` and, when present, `overrides:` (command docs must exist; step values must be `skip`). Report each message it prints as an error.
 
 **Actions**:
 1. Source `agent/scripts/acp.driver-yaml.sh`

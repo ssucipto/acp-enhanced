@@ -127,6 +127,42 @@ print_test_header "driver_type — returns native when driver.yaml absent"
 result="$(driver_type git)"
 assert_equals "native" "${result}" "driver_type git = native when driver.yaml absent"
 
+# ── overrides: (M96 task-413) ─────────────────────────────────────────────────
+
+mkdir -p "${TMPDIR_ROOT}/commands"
+touch "${TMPDIR_ROOT}/commands/acp.proceed.md"
+export DRIVER_YAML="${TMPDIR_ROOT}/overrides.yaml"
+write_override_fixture() {
+    printf 'drivers:\n  git:\n    type: native\noverrides:\n  acp.proceed:\n    step_3_5_audit: %s\n' "$1" >"$DRIVER_YAML"
+}
+
+print_test_header "overrides — listed separately from drivers"
+write_override_fixture skip
+assert_equals "git" "$(driver_list)" "driver_list ignores overrides"
+assert_equals "acp.proceed" "$(driver_override_commands)" "override commands listed"
+assert_equals "skip" "$(driver_step_override acp.proceed step_3_5_audit)" "step override is skip"
+assert_equals "" "$(driver_step_override acp.proceed step_1)" "unlisted step is empty"
+driver_validate 2>/dev/null
+assert_true "driver_validate accepts skip overrides" $?
+
+print_test_header "overrides — invalid value and unknown command fail"
+write_override_fixture disable
+driver_validate 2>/dev/null
+assert_false "non-skip value rejected" $?
+printf 'drivers:\n  git:\n    type: native\noverrides:\n  acp.nope:\n    step_1: skip\n' >"$DRIVER_YAML"
+driver_validate 2>/dev/null
+assert_false "unknown command rejected" $?
+
+print_test_header "driver_override — writes stay inside drivers:"
+write_override_fixture skip
+driver_override lint type native
+assert_equals "git lint" "$(driver_list | tr '\n' ' ' | sed 's/ $//')" "new tool added under drivers"
+assert_equals "acp.proceed" "$(driver_override_commands)" "overrides untouched"
+driver_override lint type custom
+assert_equals "custom" "$(driver_query lint type)" "field updated"
+assert_equals "native" "$(driver_query git type)" "same field of another tool unchanged"
+unset DRIVER_YAML
+
 # ── Cleanup ───────────────────────────────────────────────────────────────────
 
 rm -rf "${TMPDIR_ROOT}"
