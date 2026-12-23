@@ -71,7 +71,7 @@ This command supports both CLI-style flags and natural language arguments.
 
 | Flag | Description |
 |------|-------------|
-| `--commit` | Run `@git.commit` after each task |
+| `--commit` | Run `/git-commit` after each task |
 | `--commit-each` | Same as `--commit` (explicit name) |
 | `--with-commits` | Same as `--commit` (modifier style) |
 
@@ -201,7 +201,7 @@ When you invoke `/acp-proceed --complete` (or equivalent):
 1. Scan remaining tasks in current milestone
 2. Show confirmation prompt with task list
 3. After user confirms, **implement ALL remaining tasks sequentially**
-4. After each task: run full `@git.commit` subroutine (version bump, changelog, progress)
+4. After each task: run full `/git-commit` subroutine (version bump, changelog, progress)
 5. Display progress indicators between tasks
 6. Continue until milestone complete or blocker encountered
 7. Display summary report at end
@@ -251,7 +251,7 @@ Display the following informational header, then continue immediately:
     /acp-init      Load full project context first
     /acp-status    Check which task is current
     /acp-ci        Run /acp-ci --static after product/framework code changes
-    @git.commit    Git commit (used per-task in autonomous)
+    /git-commit    Git commit (used per-task in autonomous)
 ```
 
 ### 1. Identify Current Task (30 seconds max)
@@ -585,7 +585,7 @@ Display the following to the user:
 
   After each task:
     - Update progress.yaml, CHANGELOG.md, AGENT.md version
-    - Run @git.commit (full subroutine)
+    - Run /git-commit (full subroutine)
     - Display progress bar
 
   At end of run:
@@ -649,7 +649,7 @@ FOR each remaining task in planned order:
      - If this was the LAST task: set milestone `status` to `completed`, set milestone `completed` to today's date, update `current_milestone` to next incomplete milestone
      - Add recent_work entry
 
-  7. RUN @git.commit subroutine
+  7. RUN /git-commit subroutine
      - Determine version bump (patch for most tasks, minor for features)
      - Update AGENT.md version
      - Update CHANGELOG.md with task completion entry
@@ -702,7 +702,7 @@ This sweep catches files that may have been missed during individual task execut
 
 ### A4. Per-Task Git Commit
 
-After each successfully completed task, run the full `@git.commit` subroutine:
+After each successfully completed task, run the full `/git-commit` subroutine:
 
 1. **Analyze changes** — determine version impact (usually patch for individual tasks)
 2. **Bump version** — update AGENT.md version field
@@ -951,7 +951,7 @@ main (untouched)
       - Same implementation approach as A3 steps 2-4 (implement, verify, check failure)
       - All file operations happen in the worktree directory
 
-   c. RUN @git.commit in the worktree
+   c. RUN /git-commit in the worktree
       - Version bump, changelog, progress updates — identical to normal autonomous mode
       - Commit lands on the task's branch within the worktree
 
@@ -1047,7 +1047,7 @@ If a task fails mid-stack:
 - [ ] Confirmation prompt shown and user approved
 - [ ] Each task implemented fully before moving to next
 - [ ] Deliverables verified for each task before marking complete
-- [ ] `@git.commit` ran after each task (version bump, changelog, progress)
+- [ ] `/git-commit` ran after each task (version bump, changelog, progress)
 - [ ] Progress indicator displayed between tasks
 - [ ] Milestone completion sweep performed (all deliverables across all tasks verified)
 - [ ] No push until end of run
@@ -1061,7 +1061,7 @@ If a task fails mid-stack:
 - [ ] Branch naming follows `acp/stack/{milestone-slug}/task-{id}` pattern
 - [ ] Worktrees created in `.claude/worktrees/stack/{milestone-slug}/task-{id}/`
 - [ ] Tasks executed sequentially in their respective worktrees
-- [ ] `@git.commit` ran per-task within each worktree
+- [ ] `/git-commit` ran per-task within each worktree
 - [ ] Main branch untouched throughout entire run
 - [ ] Final merge approval prompt shown after all tasks complete
 - [ ] Merge preserves atomic per-task commits (no squash)
@@ -1208,7 +1208,7 @@ Estimated: 3 hours
 
 **Invocation**: `/acp-proceed --commit`
 
-**Result**: Implements next task, runs `@git.commit` after completion
+**Result**: Implements next task, runs `/git-commit` after completion
 
 ### Example 7: Yolo with Worktrees and Safe Merge (Multiple Agents)
 
@@ -1243,7 +1243,7 @@ Estimated: 3 hours
 - [`/acp-ci`](acp.ci.md) - Run `/acp-ci --static` before marking product/framework tasks complete
 - [`/acp-update`](acp.update.md) - Use to manually update progress if needed
 - [`/acp-sync`](acp.sync.md) - Use after completing tasks to sync documentation
-- [`@git.commit`](git.commit.md) - Git commit subroutine (used per-task in autonomous mode)
+- [`/git-commit`](git.commit.md) - Git commit subroutine (used per-task in autonomous mode)
 
 ---
 
@@ -1338,7 +1338,7 @@ Estimated: 3 hours
 **Command**: proceed  
 **Version**: 2.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-04-24  
+**Last Updated**: 2026-06-03  
 **Status**: Active  
 **Compatibility**: ACP 5.0.0+  
 **Author**: ACP Project  

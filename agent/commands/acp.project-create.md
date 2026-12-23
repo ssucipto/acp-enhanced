@@ -182,7 +182,7 @@ Generate project-focused README with metadata:
 
 {Description}
 
-> Built with [Agent Context Protocol](https://github.com/prmichaelsen/agent-context-protocol)
+> Built with [ACP Enhanced](https://github.com/ssucipto/acp-enhanced)
 
 ## Quick Start
 
@@ -628,7 +628,7 @@ Location: ~/dev/experiments/experiment/
 - [`/acp-package-create`](acp.package-create.md) - Create distributable ACP packages
 - [`/acp-init`](acp.init.md) - Initialize context in created project
 - [`/acp-plan`](acp.plan.md) - Plan milestones and tasks
-- [`@git.init`](git.init.md) - Initialize git repository
+- [`/git-init`](git.init.md) - Initialize git repository
 - [`/acp-projects-restore`](acp.projects-restore.md) - Restore projects from git origins on new machines
 
 ---

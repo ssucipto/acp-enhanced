@@ -966,9 +966,9 @@ npx tsx scripts/acp-validate.ts --memory  # + memory field lint
 
 **Namespace**: acp  
 **Command**: validate  
-**Version**: 2.0.0  
+**Version**: 2.4.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-21  
+**Last Updated**: 2026-06-15  
 **Status**: Active  
 **Compatibility**: ACP 2.0.0+  
 **Author**: ACP Project  

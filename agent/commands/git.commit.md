@@ -232,7 +232,7 @@ Version: X.Y.Z
 
 **Example**:
 ```
-feat(commands): add @git.commit command for intelligent version management
+feat(commands): add /git-commit command for intelligent version management
 
 Implemented automated version detection and changelog management:
 - Detects version impact (major/minor/patch)
@@ -342,7 +342,7 @@ After running this command, verify:
 
 ### Example 1: New Feature (Minor Version)
 
-**Context**: Added `@git.commit` command  
+**Context**: Added `/git-commit` command  
 
 **Detection**:
 - New command file created
@@ -355,14 +355,14 @@ After running this command, verify:
 ## [1.3.0] - 2026-02-16
 
 ### Added
-- `@git.commit` command for intelligent version management
+- `/git-commit` command for intelligent version management
 - Automated version detection and changelog updates
 - Conventional Commits format support
 ```
 
 **Commit Message**:
 ```
-feat: add @git.commit command for intelligent version management
+feat: add /git-commit command for intelligent version management
 
 Implemented automated version detection and changelog management.
 
@@ -537,4 +537,4 @@ Is this a breaking change?
 ---
 
 **Status**: Production Ready  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-06-03  

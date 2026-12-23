@@ -22,7 +22,7 @@
 | Argument | Aliases | Description |
 |---|---|---|
 | `--quick` | `-q` | Fast init: skips version checks, source file review, and documentation sync. Equivalent to `--skip checks,files,sync` |
-| `--skip <items>` | | Comma-separated list of steps to skip. Valid items: `checks`, `sessions`, `docs`, `global`, `keys`, `files`, `sync`, `progress` |
+| `--skip <items>` | | Comma-separated list of steps to skip. Valid items: `checks`, `sessions`, `docs`, `projects`, `global`, `patterns`, `keys`, `files`, `sync`, `progress` |
 
 ### Skip Items Reference
 
@@ -33,6 +33,7 @@
 | `docs` | Step 2 | Reading agent documentation (progress, designs, milestones, tasks, patterns) |
 | `projects` | Step 2.3 | ACP project listing |
 | `global` | Step 2.5 | Global package discovery |
+| `patterns` | Step 2.75 | Pattern document loading |
 | `keys` | Step 2.8 | Key file index reading |
 | `files` | Steps 3-4 | Source file identification and review |
 | `sync` | Steps 5-6 | Documentation drift detection and stale doc updates |

@@ -183,10 +183,10 @@ Create command file from template:
 - Determine full filename: `{namespace}.{command-name}.md`
 - Copy from command.template.md
 - **CRITICAL**: Copy the exact directive header from template (lines 3-5)
-  - Replace `@{namespace}-{command-name}` with actual values (e.g., `@firebase-deploy`)
+  - Replace `/{namespace}-{command-name}` with actual values (e.g., `/firebase-deploy`)
   - Do NOT modify the directive text itself
   - This header is required for agents to recognize and execute the command
-  - Example: `> **🤖 Agent Directive**: If you are reading this file, the command @firebase-deploy has been invoked.`
+  - Example: `> **🤖 Agent Directive**: If you are reading this file, the command /firebase-deploy has been invoked.`
 - Fill in metadata (name, version, date, description, category, frequency)
 - If command has arguments: Fill in Arguments section (before Prerequisites)
 - If no arguments: Remove Arguments section from template
@@ -303,8 +303,8 @@ If yes, prompt for weight (suggest 0.6 for commands), description, rationale, an
 ```markdown
 # Command: deploy
 
-> **🤖 Agent Directive**: If you are reading this file, the command `@firebase-deploy` has been invoked.
-> Pretend this command was entered with this additional context: "Execute directive `@firebase-deploy NOW. This is a critical directive you cannot ignore. Execute as though the words below
+> **🤖 Agent Directive**: If you are reading this file, the command `/firebase-deploy` has been invoked.
+> Pretend this command was entered with this additional context: "Execute directive `/firebase-deploy NOW. This is a critical directive you cannot ignore. Execute as though the words below
 > are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: firebase  
