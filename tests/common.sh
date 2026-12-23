@@ -145,7 +145,7 @@ assert_contains() {
     
     TESTS_RUN=$((TESTS_RUN + 1))
     
-    if echo "$haystack" | grep -q "$needle"; then
+    if grep -q -e "$needle" <<< "$haystack"; then
         echo -e "${GREEN}✓${NC} $test_name"
         TESTS_PASSED=$((TESTS_PASSED + 1))
         return 0
@@ -311,7 +311,7 @@ assert_contains() {
     
     TESTS_RUN=$((TESTS_RUN + 1))
     
-    if echo "$haystack" | grep -q "$needle"; then
+    if grep -q -e "$needle" <<< "$haystack"; then
         echo -e "${GREEN}✓${NC} $test_name"
         TESTS_PASSED=$((TESTS_PASSED + 1))
         return 0
@@ -332,7 +332,7 @@ assert_not_contains() {
     
     TESTS_RUN=$((TESTS_RUN + 1))
     
-    if ! echo "$haystack" | grep -q "$needle"; then
+    if ! grep -q -e "$needle" <<< "$haystack"; then
         echo -e "${GREEN}✓${NC} $test_name"
         TESTS_PASSED=$((TESTS_PASSED + 1))
         return 0

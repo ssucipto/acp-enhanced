@@ -54,7 +54,7 @@ fi
 is_whitelisted() {
   local domain="$1"
   local wd pattern suffix
-  for wd in "${WHITELISTED_DOMAINS[@]}"; do
+  for wd in ${WHITELISTED_DOMAINS[@]+"${WHITELISTED_DOMAINS[@]}"}; do
     if [[ "$wd" == *"*"* ]]; then
       suffix="${wd#\*}"
       suffix="${suffix//./\\.}"

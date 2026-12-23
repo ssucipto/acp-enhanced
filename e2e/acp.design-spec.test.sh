@@ -63,7 +63,7 @@ fi
 # Assertion 5: Report Structure lists §1–§19
 # ═══════════════════════════════════════════════════════════════════════════════
 print_test_header "acp.design-spec.md: Report Structure has §1–§19"
-section_count=$(grep -cE '^## [0-9]+\.' "$CMD_FILE" 2>/dev/null || echo 0)
+section_count=$(grep -cE '^## [0-9]+\.' "$CMD_FILE" 2>/dev/null || true)
 if [[ "$section_count" -ge 17 ]]; then
   assert_true "has ≥17 report sections (found $section_count)" 0
 else
@@ -115,7 +115,7 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════════
 print_test_header "template: contains all 19 sections"
 if [[ -f "$TEMPLATE_FILE" ]]; then
-  tpl_sections=$(grep -cE '^## [0-9]+\.' "$TEMPLATE_FILE" 2>/dev/null || echo 0)
+  tpl_sections=$(grep -cE '^## [0-9]+\.' "$TEMPLATE_FILE" 2>/dev/null || true)
   if [[ "$tpl_sections" -eq 19 ]]; then
     assert_true "template has 19 sections" 0
   else
@@ -131,7 +131,7 @@ fi
 print_test_header "acp.design-spec.md: no hardcoded consumer-project paths"
 # The command should not contain literal consumer-project project paths as the ONLY option
 # (it may mention them in stack detection examples)
-consumer_project_paths=$(grep -c "frontend/store/\|backend/server.py" "$CMD_FILE" 2>/dev/null || echo 0)
+consumer_project_paths=$(grep -c "frontend/store/\|backend/server.py" "$CMD_FILE" 2>/dev/null || true)
 if [[ "$consumer_project_paths" -le 2 ]]; then
   assert_true "consumer-project paths are examples only (found $consumer_project_paths refs)" 0
 else

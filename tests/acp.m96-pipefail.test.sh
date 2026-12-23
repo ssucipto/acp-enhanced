@@ -12,6 +12,17 @@ trap 'rm -rf "$WORK"' EXIT
 print_test_header "no post-increment statements (exit 1 under set -e when the counter is 0)"
 assert_equals "" "$(grep -rnE '\(\([A-Za-z0-9_]+(\+\+|--)\)\)' "$SCRIPTS" || true)" "no offenders"
 
+print_test_header "no grep patterns that differ between macOS and Linux"
+cd "$PROJECT_ROOT" || exit 1
+assert_equals "" "$(git grep -nE 'grep -[a-zA-Z]*E[a-zA-Z]* [^|]*[\\]d' -- '*.sh' ':!tests/acp.m96-pipefail.test.sh' || true)" "no \\d in grep -E (GNU grep does not support it)"
+assert_equals "" "$(git grep -nE '[$][(][^#]*grep -[a-zA-Z]*c[a-zA-Z]* [^|]*[|][|] *echo' -- '*.sh' ':!tests/acp.m96-pipefail.test.sh' || true)" "no grep -c with an echo fallback (prints 0 twice)"
+
+print_test_header "acp_in_list matches exactly and accepts an empty list"
+in_list() { /bin/bash -uc '. "$1/acp.common.sh"; shift; list=("${@:2}"); acp_in_list "$1" ${list[@]+"${list[@]}"}' _ "$SCRIPTS" "$@"; }
+in_list "files/a.md" "files/b.md" "files/a.md"; assert_equals "0" "$?" "listed item found"
+in_list "files/a.md" "files/a.md.bak"; assert_equals "1" "$?" "longer name is not a match"
+in_list "files/a.md"; assert_equals "1" "$?" "empty list is not an error"
+
 print_test_header "legacy global manifest is migrated once"
 mkdir -p "$WORK/home/.acp"
 echo "packages: {}" > "$WORK/home/.acp/manifest.yaml"

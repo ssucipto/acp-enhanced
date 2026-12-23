@@ -167,8 +167,7 @@ if [ -d "$TARGET_DIR/.agent" ]; then
         echo "  ✓ Migrated routing/ledger.md"
     fi
 
-    rm -rf "$TARGET_DIR/.agent"
-    echo "${GREEN}✓${NC} Legacy .agent/ merged and removed"
+    acp_retire_legacy_agent_dir "$TARGET_DIR"
     echo ""
 fi
 
@@ -278,7 +277,7 @@ mkdir -p "$TARGET_DIR/agent/wiki"
 # Create user-state files only if absent (never overwrite existing state)
 _create_if_absent() {
     local file="$1"; local content="$2"
-    [ -f "$file" ] || printf '%s\n' "$content" > "$file"
+    [ -f "$file" ] || printf '%b\n' "$content" > "$file"
 }
 _create_if_absent "$TARGET_DIR/agent/memory/sessions.md" \
     "# Session Memory\n# Created by acp.install.sh — do not delete"
@@ -403,6 +402,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
         ' "$TEMP_DIR/package.yaml")
 
         FALLBACK_COPY_ALL=false
+        MISSING_SCRIPTS=""
         if [ ${#REQUIRED_SCRIPTS[@]} -eq 0 ]; then
             echo "WARN: no script bindings read from package.yaml — copying all scripts" >&2
             FALLBACK_COPY_ALL=true
@@ -410,7 +410,10 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
 
         for script in ${REQUIRED_SCRIPTS[@]+"${REQUIRED_SCRIPTS[@]}"}; do
             case "$script" in acp.common.sh|acp.yaml-parser.sh) continue ;; esac  # already copied
-            [ -f "$TEMP_DIR/agent/scripts/$script" ] || continue
+            if [ ! -f "$TEMP_DIR/agent/scripts/$script" ]; then
+                MISSING_SCRIPTS="$MISSING_SCRIPTS $script"
+                continue
+            fi
             cp "$TEMP_DIR/agent/scripts/$script" "$TARGET_DIR/agent/scripts/"
             case "$script" in *.sh|*.py) chmod +x "$TARGET_DIR/agent/scripts/$script" ;; esac
         done
@@ -491,7 +494,23 @@ _SCRIPT_COUNT=$(find "$TARGET_DIR/agent/scripts" -maxdepth 1 -name "*.sh" 2>/dev
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo "${BLUE}  Post-Install Verification${NC}"
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-[ "$_CMD_COUNT" -ge 40 ] && echo "${GREEN}✅ agent/commands/: $_CMD_COUNT files${NC}" || echo "${RED}❌ agent/commands/: $_CMD_COUNT files (expected 40+)${NC}"
-[ "$_SCRIPT_COUNT" -ge 20 ] && echo "${GREEN}✅ agent/scripts/: $_SCRIPT_COUNT files${NC}" || echo "${RED}❌ agent/scripts/: $_SCRIPT_COUNT files (expected 20+)${NC}"
+_INCOMPLETE=false
+if [ "$_CMD_COUNT" -ge 40 ]; then
+    echo "${GREEN}✅ agent/commands/: $_CMD_COUNT files${NC}"
+else
+    echo "${RED}❌ agent/commands/: $_CMD_COUNT files (expected 40+)${NC}"; _INCOMPLETE=true
+fi
+if [ "$_SCRIPT_COUNT" -ge 20 ]; then
+    echo "${GREEN}✅ agent/scripts/: $_SCRIPT_COUNT files${NC}"
+else
+    echo "${RED}❌ agent/scripts/: $_SCRIPT_COUNT files (expected 20+)${NC}"; _INCOMPLETE=true
+fi
+if [ -n "${MISSING_SCRIPTS:-}" ]; then
+    echo "${RED}❌ missing from the release:${MISSING_SCRIPTS}${NC}"; _INCOMPLETE=true
+fi
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+if [ "$_INCOMPLETE" = true ]; then
+    echo "${RED}Error: the installation is incomplete.${NC}" >&2
+    exit 1
+fi
 ACP_DONE=true

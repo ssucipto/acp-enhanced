@@ -560,7 +560,7 @@ if [ "$_FVARS_ANY" = "true" ]; then
 
     # Build list of unique variables across all templates
     _all_vars=""
-    for _key in "${_FVARS_KEYS[@]}"; do
+    for _key in ${_FVARS_KEYS[@]+"${_FVARS_KEYS[@]}"}; do
         IFS=',' read -ra _var_arr <<< "$(_aget FILE_VARS "$_key")"
         for _var in "${_var_arr[@]}"; do
             if [[ ! ",$_all_vars," =~ ",$_var," ]]; then
@@ -620,7 +620,7 @@ add_package_to_manifest "$PACKAGE_NAME" "$REPO_URL" "$PACKAGE_VERSION" "$COMMIT_
 
 # Batch copy all files (skip scripts — handled via script-command binding below)
 INSTALLED_COMMANDS=()
-for dir in "${_AFTI_DIRS[@]}"; do
+for dir in ${_AFTI_DIRS[@]+"${_AFTI_DIRS[@]}"}; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
 
     # Skip scripts in first pass — install selectively after commands via script-command binding
@@ -728,6 +728,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
 
     # Collect required scripts from installed commands using YAML parser
     REQUIRED_SCRIPTS=()
+    MISSING_SCRIPTS=""
     for cmd in "${INSTALLED_COMMANDS[@]}"; do
         # Find the command index in the array
         cmd_index=0
@@ -780,6 +781,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
             # Check if script exists
             if [ ! -f "$script_path" ]; then
                 echo "  ${RED}✗${NC} Script not found: $script (declared in package.yaml)"
+                MISSING_SCRIPTS="$MISSING_SCRIPTS $script"
                 continue
             fi
 
@@ -839,7 +841,7 @@ echo "  ${BLUE}Calculating checksums...${NC}"
 
 # Collect all installed files for batch checksum
 ALL_INSTALLED_FILES=()
-for dir in "${_AFTI_DIRS[@]}"; do
+for dir in ${_AFTI_DIRS[@]+"${_AFTI_DIRS[@]}"}; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
     for file in $(_aget ALL_FILES_TO_INSTALL "$dir"); do
         if [ "$dir" = "files" ]; then
@@ -881,7 +883,7 @@ yaml_parse "$MANIFEST_FILE"
 
 # Add all files to manifest in memory
 timestamp=$(get_timestamp)
-for dir in "${_AFTI_DIRS[@]}"; do
+for dir in ${_AFTI_DIRS[@]+"${_AFTI_DIRS[@]}"}; do
     SOURCE_DIR="$TEMP_DIR/agent/$dir"
     manifest_key="$(get_manifest_key "$dir")"
 
@@ -974,4 +976,8 @@ echo ""
 echo "${YELLOW}⚠️  Security Reminder:${NC}"
 echo "Review installed files before using them."
 echo ""
+if [ -n "${MISSING_SCRIPTS:-}" ]; then
+    echo "${RED}Error: package is incomplete — scripts declared but not in the package:${MISSING_SCRIPTS}${NC}" >&2
+    exit 1
+fi
 ACP_DONE=true

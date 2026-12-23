@@ -259,13 +259,13 @@ assert_contains "$(cat "${CMD_FILE}")" "findings_total:" "Output format has find
 assert_contains "$(cat "${CMD_FILE}")" "findings_critical:" "Output format has findings_critical"
 
 print_test_header "B15 — Total rule IDs in command doc (64 = 54 core + 10 appendix)"
-RULE_COUNT=$(grep -cE '^\| (EH|TS|NC|AP|CH|SC|SH|YM|ACP)-\d+' "${CMD_FILE}" || echo "0")
+RULE_COUNT=$(grep -cE '^\| (EH|TS|NC|AP|CH|SC|SH|YM|ACP)-[0-9]+' "${CMD_FILE}" || true)
 echo "  Rule count: ${RULE_COUNT}"
 [ "${RULE_COUNT}" -ge 64 ]
 assert_true "At least 64 rule IDs found (actual: ${RULE_COUNT})" $?
 
 print_test_header "B16 — All rule IDs have severity annotations"
-RULES_WITH_SEVERITY=$(grep -cE '^\| (EH|TS|NC|AP|CH|SC|SH|YM|ACP)-\d+.*\| (CRITICAL|HIGH|MEDIUM|LOW) \|' "${CMD_FILE}" || echo "0")
+RULES_WITH_SEVERITY=$(grep -cE '^\| (EH|TS|NC|AP|CH|SC|SH|YM|ACP)-[0-9]+.*\| (CRITICAL|HIGH|MEDIUM|LOW) \|' "${CMD_FILE}" || true)
 echo "  Rules with severity: ${RULES_WITH_SEVERITY}"
 [ "${RULES_WITH_SEVERITY}" -ge 64 ]
 assert_true "All rules have severity (expected >=64, actual: ${RULES_WITH_SEVERITY})" $?

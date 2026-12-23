@@ -165,18 +165,23 @@ fi
 print_test_header "B22 — SH-03 stays silent when shellcheck is hidden"
 SHELLCHECK_PATH="$(command -v shellcheck || true)"
 if [[ -n "$SHELLCHECK_PATH" ]]; then
-  SHELLCHECK_DIR="$(cd "$(dirname "$SHELLCHECK_PATH")" && pwd)"
+  # The linter may share a directory with bash and grep (/usr/bin on Linux, which
+  # /bin links to), so replace each such directory with a mirror that lacks it.
+  MIRROR="$(mktemp -d)"
   PATH_NO_SHELLCHECK=""
   OLD_IFS="$IFS"
   IFS=':'
   for entry in $PATH; do
-    if [[ "$entry" != "$SHELLCHECK_DIR" ]]; then
-      PATH_NO_SHELLCHECK="${PATH_NO_SHELLCHECK:+${PATH_NO_SHELLCHECK}:}${entry}"
+    if [[ -x "$entry/shellcheck" ]]; then
+      find "$entry/" -maxdepth 1 ! -type d ! -name shellcheck -exec sh -c 'd=$1; shift; ln -sf "$@" "$d/"' _ "$MIRROR" {} + 2>/dev/null
+      entry="$MIRROR"
     fi
+    PATH_NO_SHELLCHECK="${PATH_NO_SHELLCHECK:+${PATH_NO_SHELLCHECK}:}${entry}"
   done
   IFS="$OLD_IFS"
   B22_OUT="$(PATH="$PATH_NO_SHELLCHECK" /bin/bash "$SCAN" --include-tests "$FIX/patterns/sh03-unquoted.sh" 2>&1)"
   assert_contains "$B22_OUT" "No findings" "hidden shellcheck path produces no SH-03 finding"
+  rm -rf "$MIRROR"
 else
   assert_true "shellcheck already absent" 0
 fi

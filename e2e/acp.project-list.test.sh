@@ -130,7 +130,7 @@ test_current_project_marker() {
     
     # Count how many times ⭐ appears (should be exactly once)
     local star_count
-    star_count=$(echo "$output" | grep -c "⭐" || echo "0")
+    star_count=$(echo "$output" | grep -c "⭐" || true)
     assert_equals "1" "$star_count" "Should have exactly one current project marker"
     
     teardown

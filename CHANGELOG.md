@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **YAML parser** — an indented comment containing a second `#` is no longer read as a key.
 - **`acp.package-search.sh`** — uses each repository's default branch and shows its description.
 - **`acp.package-install.sh`** — packages with `agent/files/` but no `contents.files` list install again. The script stopped partway and still exited `0`; an unfinished install now exits non-zero.
+- **`acp.package-remove.sh --keep-modified`** deleted design documents you had edited. They are now kept, and a package's scripts are removed with it.
+- **`acp.package-update.sh`** never refreshed a package's designs or scripts. It now updates both and adds scripts that updated commands need.
+- **Incomplete installs fail.** `acp.install.sh` and `acp.package-install.sh` exit non-zero when a declared script is missing.
+- **Legacy `.agent/`** — files that were not migrated were deleted. The folder is now kept as `.agent.pre-acp.bak`.
+- **Dependency and provenance scans** could miss matches in large commits.
 - **Eight test suites** always exited `0`; they now fail when a check fails.
 - **Command docs** — removed contradictions, legacy paths and `@` invocations.
 - **`acp.version-update.sh`**: deliver `*.py` and `*.ps1` from `agent/scripts/`, not only `*.sh`. Projects on 6.40.0 reported that version while `acp.pattern-scan.py`, `acp.taint-scan.py` and `acp.review-rule-overrides.py` were missing.

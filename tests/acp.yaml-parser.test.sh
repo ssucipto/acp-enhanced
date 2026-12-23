@@ -878,7 +878,7 @@ assert_equals "nopipe" "$(yaml_get "${PIPE_DIR}/p.yaml" plain)" "unaffected valu
 rm -rf "${PIPE_DIR}"
 
 print_test_header "F2-06 — create_node is defined exactly once"
-CN_DEFS="$(grep -c '^create_node()' "${SCRIPT_DIR}/agent/scripts/acp.yaml-parser.sh" 2>/dev/null || echo 0)"
+CN_DEFS="$(grep -c '^create_node()' "${SCRIPT_DIR}/agent/scripts/acp.yaml-parser.sh" 2>/dev/null || true)"
 assert_equals "1" "$CN_DEFS" "exactly one create_node definition (no shadowing duplicate)"
 
 
