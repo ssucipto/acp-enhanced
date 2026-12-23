@@ -336,8 +336,9 @@ yaml_parse() {
         # Skip empty lines
         [ -z "$line" ] && continue
         
-        # Skip comment lines
-        case "$line" in \#*) continue ;; esac
+        # Skip comment lines, indented or not (strip_comments only removes inline
+        # comments, so an indented "#  key: v  # hint" would otherwise parse as a key)
+        case "${line#"${line%%[![:space:]]*}"}" in \#*) continue ;; esac
         
         # Strip inline comments (quote-aware — F2-09)
         line=$(strip_comments "$line")

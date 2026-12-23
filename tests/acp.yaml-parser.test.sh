@@ -886,6 +886,13 @@ echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━�
 echo -e "${BOLD}  Test Results${NC}"
 echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
+# Indented comment lines never become keys (M96)
+comment_fixture="$(mktemp)"
+printf 'a:\n  b: 1\n  # c: 2  # hint\n  #   d: note  # hint\n  e: 3\n' >"$comment_fixture"
+yaml_parse "$comment_fixture" >/dev/null
+assert_equals "b: e:" "$(yaml_query ".a" | tr '\n' ' ' | sed 's/ $//')" "indented comments are ignored"
+rm -f "$comment_fixture"
+
 echo "Tests Run:    $TESTS_RUN"
 echo -e "Tests Passed: ${GREEN}$TESTS_PASSED${NC}"
 echo -e "Tests Failed: ${RED}$TESTS_FAILED${NC}"
