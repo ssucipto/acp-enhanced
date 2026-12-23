@@ -33,24 +33,29 @@ _driver_exists() {
     [ -f "$(_driver_file)" ]
 }
 
-# _driver_tool_block <tool>
-# Extracts the indented YAML block for a specific tool from driver.yaml.
-# Returns the lines under "  <tool>:" (2-space indent), stops at the next tool.
-_driver_tool_block() {
-    local tool="$1"
-    local file
-    file="$(_driver_file)"
-    _driver_exists || return 1
+# _driver_section <key>
+# Prints the lines inside one top-level map (drivers: or overrides:).
+_driver_section() {
+    _driver_exists || return 0
+    awk -v key="$1" '
+        /^[^[:space:]#]/ { inside = ($0 ~ "^" key ":"); next }
+        inside { print }
+    ' "$(_driver_file)"
+}
 
-    # Match "  <tool>:" then collect indented sub-lines (4+ spaces or deeper)
-    awk -v tool="$tool" '
-        /^  [a-zA-Z0-9_-]+:/ {
-            if (in_block) { exit }
-            if ($0 ~ "^  " tool ":") { in_block=1; next }
-        }
-        in_block && /^    / { print; next }
-        in_block && /^  [a-zA-Z0-9_-]+:/ { exit }
-    ' "$file"
+# _driver_block <section> <name>
+# Prints the lines (4+ spaces) under "  <name>:" within a section.
+_driver_block() {
+    _driver_section "$1" | awk -v name="$2" '
+        /^  [^[:space:]#]/ { inside = (index($0, "  " name ":") == 1); next }
+        inside && /^    / { print }
+    '
+}
+
+# _driver_tool_block <tool>
+_driver_tool_block() {
+    _driver_exists || return 1
+    _driver_block drivers "$1"
 }
 
 # ---------------------------------------------------------------------------
@@ -75,8 +80,23 @@ driver_get() {
 # driver_list
 # Lists all configured tool names, one per line.
 driver_list() {
-    _driver_exists || return 0
-    grep -E '^  [a-zA-Z0-9_-]+:' "$(_driver_file)" | sed 's/^  //' | sed 's/:.*//'
+    _driver_section drivers | grep -E '^  [a-zA-Z0-9_-]+:' | sed 's/^  //' | sed 's/:.*//'
+}
+
+# driver_override_commands
+# Lists the commands that have step overrides, one per line.
+driver_override_commands() {
+    _driver_section overrides | grep -E '^  [a-zA-Z0-9_.-]+:' | sed 's/^  //' | sed 's/:.*//'
+}
+
+# driver_step_override <command> <step>
+# Prints "skip" when overrides.<command>.<step> is skip, nothing otherwise.
+driver_step_override() {
+    local value
+    value="$(_driver_block overrides "$1" | grep "^    $2:" | head -1 \
+        | sed "s/^    $2:[[:space:]]*//" | sed 's/[[:space:]]*#.*//' | sed "s/^['\"]//;s/['\"]$//")"
+    [ "$value" = "skip" ] && echo "skip"
+    return 0
 }
 
 # driver_query <tool> <field>
@@ -131,37 +151,35 @@ driver_override() {
         return 0
     fi
 
-    # Check if the tool block exists
-    if ! grep -q "^  ${tool}:" "$file"; then
-        # Append tool block under drivers:
-        printf '  %s:\n    %s: %s\n' "$tool" "$field" "$value" >> "$file"
-        return 0
-    fi
-
-    # Check if field already exists under the tool
-    local block_line
-    block_line=$(grep -n "^    ${field}:" "$file" | head -1 | cut -d: -f1)
-    if [ -n "$block_line" ]; then
-        # Replace the field in-place using temp file (BSD-safe)
-        local tmpfile
-        tmpfile=$(mktemp)
-        awk -v line="$block_line" -v field="$field" -v val="$value" '
-            NR == line { printf "    %s: %s\n", field, val; next }
-            { print }
-        ' "$file" > "$tmpfile" && mv "$tmpfile" "$file"
-    else
-        # Insert field after the tool: line using temp file
-        local tmpfile2
-        tmpfile2=$(mktemp)
-        awk -v tool="$tool" -v field="$field" -v val="$value" '
-            /^  / && $0 ~ "^  " tool ":" {
-                print
-                printf "    %s: %s\n", field, val
-                next
+    # Rewrite through a temp file (BSD-safe), touching only the drivers: map.
+    local tmpfile
+    tmpfile="$(mktemp)"
+    awk -v tool="$tool" -v field="$field" -v val="$value" '
+        function add_field() { printf "    %s: %s\n", field, val; done = 1 }
+        function add_tool() { printf "  %s:\n", tool; add_field() }
+        function leave_tool() { if (in_tool && !done) add_field(); in_tool = 0 }
+        /^[^[:space:]#]/ {
+            leave_tool()
+            if (in_drivers && !done) add_tool()
+            in_drivers = ($0 ~ /^drivers:/)
+            if (in_drivers) seen = 1
+            print; next
+        }
+        in_drivers && /^  [^[:space:]#]/ {
+            leave_tool()
+            in_tool = (index($0, "  " tool ":") == 1)
+            print; next
+        }
+        in_tool && index($0, "    " field ":") == 1 { add_field(); next }
+        { print }
+        END {
+            leave_tool()
+            if (!done) {
+                if (!seen) print "drivers:"
+                add_tool()
             }
-            { print }
-        ' "$file" > "$tmpfile2" && mv "$tmpfile2" "$file"
-    fi
+        }
+    ' "$file" > "$tmpfile" && mv "$tmpfile" "$file"
 }
 
 # driver_validate
@@ -222,6 +240,29 @@ driver_validate() {
         fi
     done <<EOF
 $(driver_list)
+EOF
+
+    # overrides: every key is a command doc and every step value is "skip"
+    local commands_dir command line
+    commands_dir="$(dirname "$file")/commands"
+    while IFS= read -r command; do
+        [ -n "$command" ] || continue
+        if [ -d "$commands_dir" ] && [ ! -f "${commands_dir}/${command}.md" ]; then
+            echo "driver_validate: override '${command}' has no command doc in ${commands_dir}" >&2
+            errors=$((errors + 1))
+        fi
+        while IFS= read -r line; do
+            line="${line%%#*}"
+            [ -n "${line// /}" ] || continue
+            if ! printf '%s\n' "$line" | grep -qE "^    [a-zA-Z0-9_]+:[[:space:]]*['\"]?skip['\"]?[[:space:]]*$"; then
+                echo "driver_validate: override '${command}' step must be 'skip': ${line# }" >&2
+                errors=$((errors + 1))
+            fi
+        done <<EOF
+$(_driver_block overrides "$command")
+EOF
+    done <<EOF
+$(driver_override_commands)
 EOF
 
     [ "$errors" -eq 0 ] && return 0 || return 1

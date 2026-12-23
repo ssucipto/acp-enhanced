@@ -239,6 +239,35 @@ function runFrontmatterScan(): void {
   }
 }
 
+// ── Corrupted metadata markers (M96 task-403) ────────────────
+/** `@acp.meta.*` sentinels must never be rewritten to slash form. */
+export function validateMetaMarkerSyntax(root?: string): ValidationError[] {
+  const base = root ?? getRepoRoot();
+  const commandsDir = path.join(base, "agent", "commands");
+  const files = [
+    ...(existsSync(commandsDir) ? readdirSync(commandsDir) : [])
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => path.join("agent", "commands", f)),
+    "AGENT.md",
+  ];
+  const errors: ValidationError[] = [];
+  for (const rel of files) {
+    const abs = path.join(base, rel);
+    if (!existsSync(abs)) continue;
+    readFileSync(abs, "utf8").split("\n").forEach((text, idx) => {
+      if (text.includes("/acp-meta.")) {
+        errors.push({
+          file: rel,
+          line: idx + 1,
+          message: "Corrupted marker '/acp-meta.' — use '@acp.meta.'",
+          severity: "error",
+        });
+      }
+    });
+  }
+  return errors;
+}
+
 // ── Five-surface parity check (D5) ────────────────────────────
 const PROMPTS_DIR =
   process.env["ACP_PROMPTS_DIR"] ?? repoPath(".github", "prompts");
@@ -343,6 +372,15 @@ export function validateParityCheck(options?: {
       .map((f) => f.replace(/^(acp|git)-/, "").replace(/\.md$/, ""))
   );
 
+  const gitStems = (dir: string, suffix: RegExp) =>
+    new Set(
+      listDirSafe(dir)
+        .filter((f) => f.startsWith("git-") && suffix.test(f))
+        .map((f) => f.replace(/^git-/, "").replace(suffix, ""))
+    );
+  const gitPromptSet = gitStems(promptsDir, /\.prompt\.md$/);
+  const gitOpencodeSet = gitStems(opencodeDir, /\.md$/);
+
   const requireSurface = (
     stem: string,
     prefix: "acp" | "git",
@@ -368,6 +406,8 @@ export function validateParityCheck(options?: {
   }
 
   for (const stem of gitCommands) {
+    requireSurface(stem, "git", gitPromptSet, "prompt", path.join(promptsDir, `git-${stem}.prompt.md`));
+    requireSurface(stem, "git", gitOpencodeSet, "opencode", path.join(opencodeDir, `git-${stem}.md`));
     requireSurface(stem, "git", cursorSet, "cursor", path.join(cursorDir, `git-${stem}.md`));
     requireSurface(stem, "git", claudeSet, "claude", path.join(claudeDir, `git-${stem}.md`));
   }
@@ -392,6 +432,45 @@ export function validateParityCheck(options?: {
         message: `Orphan opencode wrapper — no agent/commands/acp.${name}.md`,
         severity: "error",
       });
+    }
+  }
+
+  // Git orphans on the two surfaces tracked separately from acp-*
+  for (const [set, dir, ext, label] of [
+    [gitPromptSet, promptsDir, ".prompt.md", "prompt"],
+    [gitOpencodeSet, opencodeDir, ".md", "opencode"],
+  ] as const) {
+    for (const name of set) {
+      if (!gitCommands.includes(name)) {
+        errors.push({
+          file: path.join(dir, `git-${name}${ext}`),
+          line: 0,
+          message: `Orphan ${label} wrapper — no agent/commands/git.${name}.md`,
+          severity: "error",
+        });
+      }
+    }
+  }
+
+  // Every wrapper must delegate to its own canonical command doc
+  for (const [dir, ext] of [
+    [promptsDir, ".prompt.md"],
+    [opencodeDir, ".md"],
+    [cursorDir, ".md"],
+    [claudeDir, ".md"],
+  ] as const) {
+    for (const f of commandFiles) {
+      const parsed = commandStem(f);
+      if (!parsed) continue;
+      const wrapper = path.join(dir, `${hyphenWrapperName(parsed.prefix, parsed.stem)}${ext}`);
+      if (existsSync(wrapper) && !readFileSync(wrapper, "utf8").includes(`agent/commands/${f}`)) {
+        errors.push({
+          file: wrapper,
+          line: 0,
+          message: `Wrapper does not delegate to agent/commands/${f}`,
+          severity: "error",
+        });
+      }
     }
   }
 
@@ -508,6 +587,36 @@ export function validatePackageYamlVersion(root?: string): ValidationError[] {
   return errors;
 }
 
+/** Every manifest entry must exist and match its recorded SHA-256 (IG-42). */
+export function validateIntegrityManifest(root?: string): ValidationError[] {
+  const base = root ?? getRepoRoot();
+  const manifestPath = path.join(base, "agent", "integrity-manifest.yaml");
+  if (!existsSync(manifestPath)) return [];
+
+  const manifest = yaml.load(readFileSync(manifestPath, "utf-8")) as {
+    files?: { path: string; sha256: string }[];
+  } | null;
+  const files = manifest?.files ?? [];
+  const problems: string[] = files.length === 0 ? ["lists no files"] : [];
+  for (const { path: file, sha256 } of files) {
+    const fullPath = path.join(base, file);
+    const actual = existsSync(fullPath)
+      ? createHash("sha256").update(readFileSync(fullPath)).digest("hex")
+      : "MISSING";
+    if (actual === sha256) continue;
+    problems.push(actual === "MISSING" ? `${file} is listed but missing` : `${file} does not match its recorded SHA-256`);
+  }
+  if (problems.length === 0) {
+    console.log(`✅ Integrity manifest: ${files.length} file hashes match`);
+  }
+  return problems.map((problem) => ({
+    file: manifestPath,
+    line: 0,
+    message: `${problem} — run: bash agent/scripts/acp.manifest-hash.sh --generate`,
+    severity: "error" as const,
+  }));
+}
+
 export function validateScriptRegistration(root?: string): ValidationError[] {
   const errors: ValidationError[] = [];
   const base = root ?? getRepoRoot();
@@ -518,7 +627,10 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
   if (!existsSync(scriptsDir) || !existsSync(packagePath)) return errors;
 
   const pkg = yaml.load(readFileSync(packagePath, "utf-8")) as {
-    contents?: { scripts?: { name: string }[] };
+    contents?: {
+      scripts?: { name: string }[];
+      commands?: { name: string; scripts?: string[] }[];
+    };
   };
   const registered = new Set((pkg.contents?.scripts ?? []).map((s) => s.name));
 
@@ -532,7 +644,7 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
     }
   }
 
-  const onDisk = readdirSync(scriptsDir).filter((f) => f.endsWith(".sh"));
+  const onDisk = readdirSync(scriptsDir).filter((f) => /\.(sh|py|ps1)$/.test(f));
   for (const script of onDisk) {
     if (!registered.has(script)) {
       errors.push({
@@ -548,8 +660,26 @@ export function validateScriptRegistration(root?: string): ValidationError[] {
         file: manifestPath,
         line: 0,
         message: `${manifestKey} not listed in integrity-manifest.yaml`,
-        severity: "warning",
+        severity: "error",
       });
+    }
+  }
+
+  for (const command of pkg.contents?.commands ?? []) {
+    for (const bound of command.scripts ?? []) {
+      const problem = !registered.has(bound)
+        ? "is not in contents.scripts"
+        : !existsSync(path.join(scriptsDir, bound))
+          ? "does not exist in agent/scripts/"
+          : null;
+      if (problem) {
+        errors.push({
+          file: packagePath,
+          line: 0,
+          message: `${command.name} binds script ${bound}, which ${problem}`,
+          severity: "error",
+        });
+      }
     }
   }
 
@@ -604,6 +734,10 @@ function runInstructionAndPackageChecks(): boolean {
     console.log(`${prefix} ${err.file}: ${err.message}`);
     if (err.severity === "error") ok = false;
   }
+  for (const err of validateIntegrityManifest()) {
+    console.error(`❌ ${err.file}: ${err.message}`);
+    if (err.severity === "error") ok = false;
+  }
   for (const err of validateProtocolDirAddability()) {
     console.error(`❌ ${err.file}: ${err.message}`);
     if (err.severity === "error") ok = false;
@@ -617,9 +751,8 @@ function runInstructionAndPackageChecks(): boolean {
 // Exits 0 if valid, exits 1 with errors if not.
 // ============================================================
 
-const AGENT_DIR = ".agent";
-const TAXONOMY_PATH = path.join(AGENT_DIR, "routing", "taxonomy.yml");
-const CONFIG_PATH = path.join(AGENT_DIR, "routing", "config.yml");
+const TAXONOMY_PATH = repoPath("agent", "routing", "taxonomy.yml");
+const CONFIG_PATH = repoPath("agent", "routing", "config.yml");
 
 const REQUIRED_FIELDS = [
   "id",
@@ -638,7 +771,7 @@ function loadYaml<T>(filePath: string): T | null {
   return yaml.load(readFileSync(filePath, "utf-8")) as T;
 }
 
-function validateTaskFile(taskFilePath: string): string[] {
+export function validateTaskFile(taskFilePath: string): string[] {
   const errors: string[] = [];
 
   if (!existsSync(taskFilePath)) {
@@ -656,12 +789,15 @@ function validateTaskFile(taskFilePath: string): string[] {
   }
 
   // ── id format ────────────────────────────────────────────
-  if (meta.id && !/^task-\d{3,}$/.test(String(meta.id))) {
-    errors.push(`Invalid id format: "${meta.id}" — expected "task-NNN" (e.g. task-001)`);
+  if (meta.id && !/^(task|route)-\d{3,}$/.test(String(meta.id))) {
+    errors.push(`Invalid id format: "${meta.id}" — expected "task-NNN" or "route-NNN"`);
   }
 
   // ── created date ─────────────────────────────────────────
-  if (meta.created && !/^\d{4}-\d{2}-\d{2}$/.test(String(meta.created))) {
+  // YAML parses an unquoted YYYY-MM-DD into a Date.
+  const created =
+    meta.created instanceof Date ? meta.created.toISOString().slice(0, 10) : String(meta.created);
+  if (meta.created && !/^\d{4}-\d{2}-\d{2}$/.test(created)) {
     errors.push(`Invalid created date: "${meta.created}" — expected YYYY-MM-DD`);
   }
 
@@ -2051,7 +2187,7 @@ export function validateGitTagsExist(): ValidationError[] {
   const version = idMatch[1];
   try {
     const output = execSync(`git tag --list "v${version}"`, {
-      cwd: process.cwd(),
+      cwd: getRepoRoot(),
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     }).trim();
@@ -2289,30 +2425,61 @@ const DESTRUCTIVE_INSTALL_UPDATE_PATTERNS: Array<{ pattern: RegExp; message: str
     pattern: /find\s+["']?\$TEMP_DIR\/agent\/commands["']?[^;]*-exec\s+cp/,
     message: "blind find commands -exec cp — copy acp.* and git.* only",
   },
+  {
+    pattern: /^[^#\n]*\bcp\s+(-\S+\s+)*["']?\$\{?(TEMP_DIR|ACP_UPSTREAM_ROOT)\}?["']?\/["']?AGENTS\.md|acp_copy_framework_file\s+["']?AGENTS\.md/m,
+    message: "blind overwrite of AGENTS.md — use acp_sync_consumer_agents_md()",
+  },
 ];
 
-export function validateInstallUpdateSafety(): ValidationError[] {
+const INSTALL_UPDATE_SCRIPTS = [
+  "agent/scripts/acp.version-update.sh",
+  "agent/scripts/acp.install.sh",
+  "scripts/acp-bootstrap.sh",
+];
+
+export function validateInstallUpdateSafety(options: { repoRoot?: string } = {}): ValidationError[] {
   const errors: ValidationError[] = [];
-  const targets = [
-    "agent/scripts/acp.version-update.sh",
-    "agent/scripts/acp.install.sh",
-  ];
-  for (const rel of targets) {
-    const full = path.join(process.cwd(), rel);
+  const repoRoot = options.repoRoot ?? getRepoRoot();
+  for (const rel of INSTALL_UPDATE_SCRIPTS) {
+    const full = path.join(repoRoot, rel);
     if (!existsSync(full)) continue;
     const content = readFileSync(full, "utf8");
-    if (content.includes("acp_copy_framework_file") || content.includes("acp_merge_manifest_acp_core")) {
-      // expected — still scan for forbidden patterns
-    }
     for (const { pattern, message } of DESTRUCTIVE_INSTALL_UPDATE_PATTERNS) {
       if (pattern.test(content)) {
-        errors.push({
-          file: rel,
-          line: 0,
-          message,
-          severity: "error",
-        });
+        errors.push({ file: rel, line: 0, message, severity: "error" });
       }
+    }
+  }
+  return errors;
+}
+
+/** Install, update and version checks must only ever fetch from ssucipto/acp-enhanced. */
+export function validateUpdateSourceIsolation(repoRoot: string = getRepoRoot()): ValidationError[] {
+  const errors: ValidationError[] = [];
+  const scripts = [
+    ...INSTALL_UPDATE_SCRIPTS,
+    "agent/scripts/acp.version-check-for-updates.sh",
+    "agent/scripts/acp.common.sh",
+  ];
+  for (const rel of scripts) {
+    const full = path.join(repoRoot, rel);
+    if (!existsSync(full)) {
+      errors.push({ file: rel, line: 0, message: "missing — cannot check its update source", severity: "error" });
+      continue;
+    }
+    const content = readFileSync(full, "utf8");
+    const repos = content.matchAll(/(?:raw\.githubusercontent\.com\/|github\.com[/:])([\w.-]+\/[\w-]*(?:agent-context-protocol|acp-enhanced)[\w-]*)/g);
+    for (const match of repos) {
+      if (match[1] === "ssucipto/acp-enhanced") continue;
+      errors.push({
+        file: rel,
+        line: content.slice(0, match.index).split("\n").length,
+        message: `references ${match[1]} — updates must come from ssucipto/acp-enhanced`,
+        severity: "error",
+      });
+    }
+    if (!content.includes("ssucipto/acp-enhanced")) {
+      errors.push({ file: rel, line: 0, message: "does not name ssucipto/acp-enhanced as its source", severity: "error" });
     }
   }
   return errors;
@@ -2458,13 +2625,25 @@ function runCommandE2eCoverageValidation(): boolean {
 }
 
 function runInstallUpdateSafetyValidation(): boolean {
-  const errors = validateInstallUpdateSafety();
+  const errors = [...validateInstallUpdateSafety(), ...validateUpdateSourceIsolation()];
   if (errors.length === 0) {
-    console.log("✅ Install/update safety: no destructive blind-copy patterns");
+    console.log("✅ Install/update safety: no destructive blind copies; updates come only from ssucipto/acp-enhanced");
     return true;
   }
   for (const err of errors) {
     console.log(`❌ ${err.file}: ${err.message}`);
+  }
+  return false;
+}
+
+function runMetaMarkerValidation(): boolean {
+  const errors = validateMetaMarkerSyntax();
+  if (errors.length === 0) {
+    console.log("✅ Meta markers: no corrupted '/acp-meta.' references");
+    return true;
+  }
+  for (const err of errors) {
+    console.log(`❌ ${err.file}:${err.line}: ${err.message}`);
   }
   return false;
 }
@@ -2520,6 +2699,7 @@ if (taskFileArgs.length === 0) {
   runPlaceholderScan();
   runFrontmatterScan();
   const parityOk = runParityCheck();
+  const metaOk = runMetaMarkerValidation();
   const instructionOk = runInstructionAndPackageChecks();
   const sizeOk = validateAgentsMdSize();
   const sessionsValid = validateSessionsMemory();
@@ -2538,7 +2718,7 @@ if (taskFileArgs.length === 0) {
   const consistencyOk = runConsistencyScan();
   checkStaleness(); // informational — non-blocking, does not affect exit code
   process.exit(
-    parityOk &&
+    parityOk && metaOk &&
       instructionOk &&
       sizeOk &&
       sessionsValid &&

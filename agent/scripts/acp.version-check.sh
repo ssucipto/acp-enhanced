@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # ACP Version Check Script
-# Extracts and displays the current ACP version from AGENT.md
+# Displays the installed ACP version (agent/manifest.yaml, AGENTS.md or AGENT.md)
 #
-# Exit codes: 0 success | 1 missing AGENT.md or parse error | 2 reserved
+# Exit codes: 0 success | 1 no version found | 2 reserved
 
 set -euo pipefail
 trap 'echo "[acp.version-check] Error on line $LINENO" >&2; exit 1' ERR
@@ -25,24 +25,27 @@ else
     NC=''
 fi
 
-# Check if AGENT.md exists
-if [ ! -f "AGENT.md" ]; then
-    echo "Error: AGENT.md not found in current directory"
-    echo "This script should be run from your project root where AGENT.md is located."
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/acp.common.sh"
+
+VERSION="$(acp_local_version)"
+if [ -z "$VERSION" ]; then
+    echo "Error: no ACP version found in agent/manifest.yaml, AGENTS.md or AGENT.md"
+    echo "This script should be run from your project root."
     exit 1
 fi
-
-# Extract version from AGENT.md
-VERSION=$(grep -m 1 "^\*\*Version\*\*:" AGENT.md | sed 's/.*: //')
-CREATED=$(grep -m 1 "^\*\*Created\*\*:" AGENT.md | sed 's/.*: //')
-STATUS=$(grep -m 1 "^\*\*Status\*\*:" AGENT.md | sed 's/.*: //')
+CREATED=""
+STATUS=""
+if [ -f AGENT.md ]; then
+    CREATED=$(grep -m 1 "^\*\*Created\*\*:" AGENT.md | sed 's/.*: //' || true)
+    STATUS=$(grep -m 1 "^\*\*Status\*\*:" AGENT.md | sed 's/.*: //' || true)
+fi
 
 # Display version information
 echo "${BLUE}📦 ACP Version Information${NC}"
 echo ""
 echo "Version: $VERSION"
-echo "Created: $CREATED"
-echo "Status: $STATUS"
+[ -z "$CREATED" ] || echo "Created: $CREATED"
+[ -z "$STATUS" ] || echo "Status: $STATUS"
 echo ""
 echo "${GREEN}✓${NC} ACP is installed"
 echo ""

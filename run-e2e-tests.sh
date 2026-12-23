@@ -126,6 +126,9 @@ _acp_windows_skip_suite() {
     esac
 }
 
+# Starting a process takes far longer on Windows; suites that pass still need minutes.
+if _acp_is_windows; then TIMEOUT_SECS=600; fi
+
 # Collect test files into ordered array (before forking)
 test_files=()
 test_names=()

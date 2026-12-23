@@ -14,7 +14,11 @@ TESTS_FAILED=0
 
 SYNC_SCRIPT="$PROJECT_ROOT/agent/scripts/acp.claude-commands-sync.sh"
 CMD_DIR="$PROJECT_ROOT/agent/commands"
-CLAUDE_DIR="$PROJECT_ROOT/.claude/commands"
+# Generate into a temp dir: suites run in parallel, and rewriting the tracked
+# wrappers made the integrity suite read a half-written file.
+CLAUDE_DIR="$(mktemp -d)"
+trap 'rm -rf "$CLAUDE_DIR"' EXIT
+export ACP_SYNC_OUT_DIR="$CLAUDE_DIR"
 
 # ═══════════════════════════════════════════════════════════
 # 1. Sync script exists and is executable
@@ -30,10 +34,11 @@ print_test_header "claude-sync: runs without error"
 if bash "$SYNC_SCRIPT" > /dev/null 2>&1; then assert_true "sync exits 0" 0; else assert_true "sync exits 0" 1; fi
 
 # ═══════════════════════════════════════════════════════════
-# 3. .claude/commands/ directory exists
+# 3. Committed .claude/commands/ match the generator output
 # ═══════════════════════════════════════════════════════════
-print_test_header "claude-sync: .claude/commands/ directory exists"
-if [[ -d "$CLAUDE_DIR" ]]; then assert_true ".claude/commands/ exists" 0; else assert_true ".claude/commands/ exists" 1; fi
+print_test_header "claude-sync: committed wrappers are up to date"
+_drift="$(for _f in "$CLAUDE_DIR"/acp-*.md "$CLAUDE_DIR"/git-*.md; do cmp -s "$_f" "$PROJECT_ROOT/.claude/commands/$(basename "$_f")" || basename "$_f"; done)"
+assert_equals "" "$_drift" "committed .claude/commands/ match the generator"
 
 # ═══════════════════════════════════════════════════════════
 # 4. File count parity: claude commands ≥ source commands

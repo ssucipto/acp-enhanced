@@ -62,7 +62,7 @@ Create-if-absent only. Update scripts must **never** `cp`, `cat >`, or `sed` the
 
 | Path | Notes |
 |------|-------|
-| `agent/core/identity.yml` | **Never overwrite without `--force`** even if hash matches (project name check: not `YOUR_PROJECT_NAME`) |
+| `agent/core/identity.yml`, `network_whitelist.yml` | Created from `*.template.yml` when absent; **never overwritten**, even with `--force`. An untouched copy of ACP Enhanced's own identity is replaced with the template (M96) |
 | `agent/core/constraints.yml` | Preserve if customized |
 | `agent/core/routing.yml` | Preserve session customizations (`context_modes`, `command_suggestions`) |
 | `agent/wiki/domain.yml` | Heavily customized per project |
@@ -109,7 +109,7 @@ During update, `$TEMP_DIR` holds upstream clone. For each Tier B file `rel_path`
    a. If --force → copy
    b. If TTY && !--yes → prompt Overwrite? (y/N)
    c. Else → skip, log preserved path
-5. identity.yml extra guard: if project != YOUR_PROJECT_NAME → always skip unless --force
+5. identity.yml / network_whitelist.yml in a consumer: acp_sync_consumer_core (template, create-if-absent)
 ```
 
 **`--diff` mode**: Run steps 1–4 logic but only print actions; exit 0 without writes.

@@ -100,7 +100,7 @@ if [[ -f "$OPENCODE_FILE" ]]; then assert_true ".opencode wrapper exists" 0; els
 # ═══════════════════════════════════════════════════════════════
 print_test_header "template: stakeholder-report.template.md exists with sections"
 if [[ -f "$TEMPLATE_FILE" ]]; then
-  tpl_sections=$(grep -cE '^## ' "$TEMPLATE_FILE" 2>/dev/null || echo 0)
+  tpl_sections=$(grep -cE '^## ' "$TEMPLATE_FILE" 2>/dev/null || true)
   if [[ "$tpl_sections" -ge 8 ]]; then
     assert_true "template has $tpl_sections sections (≥8)" 0
   else

@@ -1,5 +1,6 @@
 ---
-description: "ACP Enhanced /acp-ci command"
+mode: agent
+description: "Run the gates GitHub Actions runs, locally, before pushing"
 ---
 
 # ACP Command: /acp-ci

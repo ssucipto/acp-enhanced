@@ -142,7 +142,7 @@ init_global_acp() {
     # This installs all templates, scripts, and schemas
     (
         cd "$global_dir" || exit 1
-        curl -fsSL https://raw.githubusercontent.com/prmichaelsen/agent-context-protocol/mainline/agent/scripts/acp.install.sh | bash
+        curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
     ) || {
         echo "Error: Failed to initialize global ACP infrastructure" >&2
         return 1

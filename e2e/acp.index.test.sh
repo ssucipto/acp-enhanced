@@ -528,7 +528,7 @@ EOF
 
     # Count entries (lines starting with "    - path:")
     local entry_count
-    entry_count=$(grep -c -- "- path:" "$test_dir/agent/index/local.main.yaml" || echo 0)
+    entry_count=$(grep -c -- "- path:" "$test_dir/agent/index/local.main.yaml" || true)
     assert_equals "1" "$entry_count" "Should have exactly 1 entry"
 
     rm -rf "$test_dir"
@@ -665,6 +665,14 @@ test_single_entry_index
 test_multiple_index_files
 test_package_validate_with_indices
 test_local_precedence_over_package
+
+print_test_header "Template uses only current index kinds (M96 task-413)"
+template="$PROJECT_ROOT/agent/index/local.main.template.yaml"
+if grep -qE '^[[:space:]]*kind: requirements' "$template"; then
+    assert_equals "design" "requirements" "template must not use the deprecated kind"
+else
+    assert_contains "$(cat "$template")" "kind: directive" "template shows inline entry kinds"
+fi
 
 # Print summary
 print_test_summary

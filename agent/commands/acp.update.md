@@ -340,9 +340,9 @@ Summary:
 
 **Namespace**: acp  
 **Command**: update  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-02-16  
+**Last Updated**: 2026-06-03  
 **Status**: Active  
 **Compatibility**: ACP 1.1.0+  
 **Author**: ACP Project  

@@ -18,11 +18,14 @@ const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 const AGENT_DIR = "agent";
 
 // ── Model Configuration ─────────────────────────────────────
-const MODEL_MAP: Record<string, { model: string; inputCost: number; outputCost: number }> = {
-  "claude-sonnet":    { model: "anthropic/claude-sonnet-4-5",    inputCost: 3.00,  outputCost: 15.00 },
-  "deepseek-v4-flash":{ model: "deepseek/deepseek-v4-flash",     inputCost: 0.14,  outputCost: 0.28  },
-  "deepseek-v4-pro":  { model: "deepseek/deepseek-v4-pro",       inputCost: 0.435, outputCost: 0.87  },
-  "gemini-flash":     { model: "google/gemini-2.0-flash-exp",    inputCost: 0.075, outputCost: 0.30  },
+// Must match agent/routing/config.yml (checked by acp-dispatch.test.ts).
+export const MODEL_MAP: Record<string, { model: string; inputCost: number; outputCost: number }> = {
+  "claude-sonnet":    { model: "anthropic/claude-sonnet-4.5",    inputCost: 3.00,  outputCost: 15.00 },
+  "deepseek-v4-flash":{ model: "deepseek/deepseek-v4-flash",     inputCost: 0.09,  outputCost: 0.18  },
+  "deepseek-v4-pro":  { model: "deepseek/deepseek-v4-pro",       inputCost: 0.8882, outputCost: 1.5082 },
+  "gemini-flash":     { model: "google/gemini-3.1-flash-lite",   inputCost: 0.25,  outputCost: 1.50  },
+  "kimi-k2.6":        { model: "moonshotai/kimi-k2.6",           inputCost: 0.65,  outputCost: 3.41  },
+  "qwen3-235b":       { model: "qwen/qwen3-235b-a22b-2507",      inputCost: 0.14,  outputCost: 0.80  },
   "local-script":     { model: "",                               inputCost: 0,     outputCost: 0     },
 };
 
@@ -277,7 +280,14 @@ async function dispatch(taskPath: string) {
     process.exit(1);
   }
 
-  const modelConfig = MODEL_MAP[executor] ?? MODEL_MAP["claude-sonnet"];
+  const modelConfig = MODEL_MAP[executor];
+  if (!modelConfig?.model) {
+    console.error(
+      `[ACP] Executor "${executor}" cannot be dispatched. Use one of: ` +
+        Object.keys(MODEL_MAP).filter((k) => MODEL_MAP[k].model).join(", ")
+    );
+    process.exit(1);
+  }
   console.log(`[ACP] Dispatching ${meta.id} → ${executor} (${modelConfig.model})`);
 
   // Read project identity for OpenRouter attribution headers

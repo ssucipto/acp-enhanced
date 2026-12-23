@@ -36,7 +36,7 @@ Usage: acp.m94-purge-paths.sh [--output PATH] [--require-nonempty]
 Build a PURGE path list for git filter-repo --invert-paths.
 Default output: /tmp/m94-purge-paths.txt (override with --output or ACP_M94_PURGE_PATHS).
 
-After a successful rewrite, the list is empty (history already clean) and exit 0.
+After a successful rewrite, the list is empty (history already clean) and { ACP_DONE=true; exit 0; }.
 Pass --require-nonempty (or ACP_M94_REQUIRE_NONEMPTY=1) before filter-repo so an
 empty list cannot silently invert nothing.
 EOF
@@ -55,7 +55,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       usage
-      exit 0
+      { ACP_DONE=true; exit 0; }
       ;;
     *)
       echo "[acp.m94-purge-paths] ERROR: unknown arg: $1" >&2
@@ -120,7 +120,9 @@ TMP_ALL="$(mktemp /tmp/m94-all-paths.XXXXXX)"
 TMP_OUT="$(mktemp /tmp/m94-purge-out.XXXXXX)"
 TMP_SORTED="$(mktemp /tmp/m94-purge-sorted.XXXXXX)"
 cleanup_tmp() { rm -f "${TMP_ALL}" "${TMP_OUT}" "${TMP_SORTED}"; }
-trap cleanup_tmp EXIT
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; cleanup_tmp; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.m94-purge-paths.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
 
 {
   git ls-files
@@ -200,7 +202,8 @@ if [[ ! -s "${TMP_OUT}" ]]; then
   fi
   echo "wrote: ${OUTPUT}"
   echo "paths: 0 (history already clean)"
-  exit 0
+  { ACP_DONE=true; exit 0; }
 fi
 echo "wrote: ${OUTPUT}"
 echo "paths: ${count}"
+ACP_DONE=true

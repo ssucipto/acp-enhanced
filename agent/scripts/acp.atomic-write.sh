@@ -18,7 +18,9 @@ TARGET_DIR="$(dirname "$TARGET")"
 mkdir -p "$TARGET_DIR"
 
 TMP="$(mktemp "${TARGET_DIR}/.acp-atomic.XXXXXX")"
-trap 'rm -f "$TMP"' EXIT
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; rm -f "$TMP"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.atomic-write.sh stopped before finishing" >&2; _rc=3; }; exit "$_rc"' EXIT
 
 if [[ $# -ge 2 ]]; then
   cp "$2" "$TMP"

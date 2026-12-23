@@ -9,7 +9,7 @@
 **Created**: 2026-02-22  
 **Last Updated**: 2026-02-22  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.install.sh, acp.common.sh, acp.yaml-parser.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh  
 
 ---
 
@@ -182,7 +182,7 @@ Generate project-focused README with metadata:
 
 {Description}
 
-> Built with [Agent Context Protocol](https://github.com/prmichaelsen/agent-context-protocol)
+> Built with [ACP Enhanced](https://github.com/ssucipto/acp-enhanced)
 
 ## Quick Start
 
@@ -285,8 +285,9 @@ out/
 Thumbs.db
 desktop.ini
 
-# ACP local files (not committed — ADR-27: report/feedback bodies local)
-agent/clarifications/
+# ACP local files (not committed)
+agent/clarifications/*.md
+!agent/clarifications/*.template.md
 agent/drafts/**
 !agent/drafts/.gitkeep
 !agent/drafts/draft.template.md
@@ -296,50 +297,15 @@ agent/reports/**
 agent/feedback/**
 !agent/feedback/.gitkeep
 !agent/feedback/README.md
-
-# ADR-28 — instance milestone/task/session bodies local; templates + keepers tracked
-agent/milestones/**
-!agent/milestones/.gitkeep
-!agent/milestones/README.md
-!agent/milestones/*.template.md
-agent/tasks/**
-!agent/tasks/.gitkeep
-!agent/tasks/README.md
-!agent/tasks/*.template.md
 agent/sessions/**
 !agent/sessions/.gitkeep
 !agent/sessions/README.md
-
-# ADR-29 — instance designs, local patterns, instance routes; keepers tracked
-agent/design/local.*
-agent/design/m[0-9]*.md
-agent/design/visualizer.requirements.md
-!agent/design/design.template.md
-!agent/design/requirements.template.md
-!agent/design/acp-*.md
-!agent/design/global-*.md
-!agent/design/.gitkeep
-agent/patterns/local.*
-agent/patterns/**/local.*
-!agent/patterns/pattern.template.md
-!agent/patterns/bootstrap.template.md
-!agent/patterns/.gitkeep
-agent/routing/tasks/route-*.md
-!agent/routing/tasks/route-template.md
-
-# ADR-29 leftovers (audit-138)
+agent/preferences/*
+!agent/preferences/acp.batch-planning.yaml
+!agent/preferences/acp.interactive-planning.yaml
+!agent/preferences/acp.rapid-prototyping.yaml
+agent/progress.local.yaml
 .claude/settings.local.json
-agent/specs/local.*
-!agent/specs/spec.template.md
-agent/index/local.main.yaml
-!agent/index/local.main.template.yaml
-!agent/index/acp.core.yaml
-!agent/index/.gitkeep
-agent/proposals/**
-!agent/proposals/.gitkeep
-
-# Legal register (ADR-29) — gitignore does not untrack an already-indexed file
-IP_REGISTER.md
 
 # Logs
 *.log
@@ -662,7 +628,7 @@ Location: ~/dev/experiments/experiment/
 - [`/acp-package-create`](acp.package-create.md) - Create distributable ACP packages
 - [`/acp-init`](acp.init.md) - Initialize context in created project
 - [`/acp-plan`](acp.plan.md) - Plan milestones and tasks
-- [`@git.init`](git.init.md) - Initialize git repository
+- [`/git-init`](git.init.md) - Initialize git repository
 - [`/acp-projects-restore`](acp.projects-restore.md) - Restore projects from git origins on new machines
 
 ---

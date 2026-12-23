@@ -57,13 +57,19 @@ if [ -z "$PACKAGE_NAME" ]; then
     exit 1
 fi
 
+if [ "$PACKAGE_NAME" = "acp-core" ]; then
+    echo "${RED}Error: acp-core cannot be removed as a package${NC}" >&2
+    echo "To uninstall ACP, run: ./agent/scripts/acp.uninstall.sh" >&2
+    exit 1
+fi
+
 echo "${BLUE}📦 ACP Package Remover${NC}"
 echo "========================================"
 echo ""
 
 # Determine manifest file based on mode
 if [ "$GLOBAL_MODE" = true ]; then
-    MANIFEST_FILE="$HOME/.acp/manifest.yaml"
+    MANIFEST_FILE="$(acp_resolve_global_manifest)"
     echo "${BLUE}Removing global package: $PACKAGE_NAME${NC}"
     echo ""
 else
@@ -85,7 +91,7 @@ fi
 source_yaml_parser
 
 # Check if package is installed
-if ! package_exists "$PACKAGE_NAME"; then
+if ! package_exists "$PACKAGE_NAME" "$MANIFEST_FILE"; then
     die "Package not installed: $PACKAGE_NAME"
 fi
 
@@ -136,6 +142,15 @@ indices_files=$(awk -v pkg="$PACKAGE_NAME" '
     in_indices && /^        - name:/ { print $3 }
 ' "$MANIFEST_FILE")
 
+scripts_files=$(awk -v pkg="$PACKAGE_NAME" '
+    BEGIN { in_pkg=0; in_scripts=0 }
+    $0 ~ "^  " pkg ":" { in_pkg=1; next }
+    in_pkg && /^  [a-z]/ { in_pkg=0 }
+    in_pkg && /^      scripts:/ { in_scripts=1; next }
+    in_scripts && /^      [a-z]/ { in_scripts=0 }
+    in_scripts && /^        - name:/ { print $3 }
+' "$MANIFEST_FILE")
+
 # Get template files with their target paths (name|target)
 template_file_entries=$(awk -v pkg="$PACKAGE_NAME" '
     BEGIN { in_pkg=0; in_files=0; name="" }
@@ -172,19 +187,26 @@ else
     indices_count=0
 fi
 
+if [ -n "$scripts_files" ]; then
+    scripts_count=$(echo "$scripts_files" | wc -l)
+else
+    scripts_count=0
+fi
+
 if [ -n "$template_file_entries" ]; then
     template_files_count=$(echo "$template_file_entries" | wc -l)
 else
     template_files_count=0
 fi
 
-total_files=$((patterns_count + commands_count + designs_count + indices_count + template_files_count))
+total_files=$((patterns_count + commands_count + designs_count + indices_count + scripts_count + template_files_count))
 
 echo "${YELLOW}⚠️  This will remove:${NC}"
 [ "$patterns_count" -gt 0 ] && echo "  - $patterns_count pattern(s)"
 [ "$commands_count" -gt 0 ] && echo "  - $commands_count command(s)"
 [ "$designs_count" -gt 0 ] && echo "  - $designs_count design(s)"
 [ "$indices_count" -gt 0 ] && echo "  - $indices_count index file(s)"
+[ "$scripts_count" -gt 0 ] && echo "  - $scripts_count script(s)"
 [ "$template_files_count" -gt 0 ] && echo "  - $template_files_count file(s) (installed to project)"
 echo ""
 echo "Total: $total_files file(s)"
@@ -205,7 +227,7 @@ for file in $commands_files; do
 done
 
 for file in $designs_files; do
-    if is_file_modified "$PACKAGE_NAME" "design" "$file"; then
+    if is_file_modified "$PACKAGE_NAME" "designs" "$file"; then
         modified_files+=("design/$file")
     fi
 done
@@ -213,6 +235,12 @@ done
 for file in $indices_files; do
     if is_file_modified "$PACKAGE_NAME" "indices" "$file"; then
         modified_files+=("index/$file")
+    fi
+done
+
+for file in $scripts_files; do
+    if is_file_modified "$PACKAGE_NAME" "scripts" "$file"; then
+        modified_files+=("scripts/$file")
     fi
 done
 
@@ -255,7 +283,7 @@ removed_count=0
 kept_count=0
 
 for file in $patterns_files; do
-    if printf '%s\n' "${modified_files[@]}" | grep -q "^patterns/$file$" && [ "$KEEP_MODIFIED" = true ]; then
+    if acp_in_list "patterns/$file" ${modified_files[@]+"${modified_files[@]}"} && [ "$KEEP_MODIFIED" = true ]; then
         echo "  ${YELLOW}⊙${NC} Kept patterns/$file (modified)"
         kept_count=$((kept_count + 1))
     else
@@ -268,7 +296,7 @@ for file in $patterns_files; do
 done
 
 for file in $commands_files; do
-    if printf '%s\n' "${modified_files[@]}" | grep -q "^commands/$file$" && [ "$KEEP_MODIFIED" = true ]; then
+    if acp_in_list "commands/$file" ${modified_files[@]+"${modified_files[@]}"} && [ "$KEEP_MODIFIED" = true ]; then
         echo "  ${YELLOW}⊙${NC} Kept commands/$file (modified)"
         kept_count=$((kept_count + 1))
     else
@@ -281,7 +309,7 @@ for file in $commands_files; do
 done
 
 for file in $designs_files; do
-    if printf '%s\n' "${modified_files[@]}" | grep -q "^design/$file$" && [ "$KEEP_MODIFIED" = true ]; then
+    if acp_in_list "design/$file" ${modified_files[@]+"${modified_files[@]}"} && [ "$KEEP_MODIFIED" = true ]; then
         echo "  ${YELLOW}⊙${NC} Kept design/$file (modified)"
         kept_count=$((kept_count + 1))
     else
@@ -294,7 +322,7 @@ for file in $designs_files; do
 done
 
 for file in $indices_files; do
-    if printf '%s\n' "${modified_files[@]}" | grep -q "^index/$file$" && [ "$KEEP_MODIFIED" = true ]; then
+    if acp_in_list "index/$file" ${modified_files[@]+"${modified_files[@]}"} && [ "$KEEP_MODIFIED" = true ]; then
         echo "  ${YELLOW}⊙${NC} Kept index/$file (modified)"
         kept_count=$((kept_count + 1))
     else
@@ -306,10 +334,23 @@ for file in $indices_files; do
     fi
 done
 
+for file in $scripts_files; do
+    if acp_in_list "scripts/$file" ${modified_files[@]+"${modified_files[@]}"} && [ "$KEEP_MODIFIED" = true ]; then
+        echo "  ${YELLOW}⊙${NC} Kept scripts/$file (modified)"
+        kept_count=$((kept_count + 1))
+    else
+        if [ -f "agent/scripts/$file" ]; then
+            rm "agent/scripts/$file"
+            echo "  ${GREEN}✓${NC} Removed scripts/$file"
+            removed_count=$((removed_count + 1))
+        fi
+    fi
+done
+
 # Remove template files (installed at target paths)
 while IFS='|' read -r _fname _ftarget; do
     [ -z "$_fname" ] && continue
-    if printf '%s\n' "${modified_files[@]}" | grep -q "^files/$_fname" && [ "$KEEP_MODIFIED" = true ]; then
+    if acp_in_list "files/$_fname → $_ftarget" ${modified_files[@]+"${modified_files[@]}"} && [ "$KEEP_MODIFIED" = true ]; then
         echo "  ${YELLOW}⊙${NC} Kept $_ftarget (modified)"
         kept_count=$((kept_count + 1))
     else

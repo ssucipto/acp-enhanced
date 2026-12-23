@@ -145,7 +145,7 @@ assert_contains() {
     
     TESTS_RUN=$((TESTS_RUN + 1))
     
-    if echo "$haystack" | grep -q "$needle"; then
+    if grep -q -e "$needle" <<< "$haystack"; then
         echo -e "${GREEN}✓${NC} $test_name"
         TESTS_PASSED=$((TESTS_PASSED + 1))
         return 0
@@ -279,6 +279,8 @@ print_suite_summary() {
         echo -e "${RED}${BOLD}✗ Some tests failed${NC}"
     fi
     echo ""
+    # A suite that ends with this call must exit non-zero when an assertion failed.
+    [ "$TESTS_FAILED" -eq 0 ]
 }
 
 # Original assert_false implementation continues here
@@ -309,7 +311,7 @@ assert_contains() {
     
     TESTS_RUN=$((TESTS_RUN + 1))
     
-    if echo "$haystack" | grep -q "$needle"; then
+    if grep -q -e "$needle" <<< "$haystack"; then
         echo -e "${GREEN}✓${NC} $test_name"
         TESTS_PASSED=$((TESTS_PASSED + 1))
         return 0
@@ -330,7 +332,7 @@ assert_not_contains() {
     
     TESTS_RUN=$((TESTS_RUN + 1))
     
-    if ! echo "$haystack" | grep -q "$needle"; then
+    if ! grep -q -e "$needle" <<< "$haystack"; then
         echo -e "${GREEN}✓${NC} $test_name"
         TESTS_PASSED=$((TESTS_PASSED + 1))
         return 0
