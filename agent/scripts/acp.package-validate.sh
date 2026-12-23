@@ -835,9 +835,9 @@ validate_experimental_consistency() {
         # Get all .md or .sh files in directory
         local files
         if [ "$type" = "scripts" ]; then
-            files=$(find "$dir_path" -maxdepth 1 -name "*.sh" -type f 2>/dev/null | xargs -r basename -a)
+            files=$(find "$dir_path" -maxdepth 1 -name "*.sh" -type f 2>/dev/null | while IFS= read -r f; do basename "$f"; done)
         else
-            files=$(find "$dir_path" -maxdepth 1 -name "*.md" -type f 2>/dev/null | xargs -r basename -a)
+            files=$(find "$dir_path" -maxdepth 1 -name "*.md" -type f 2>/dev/null | while IFS= read -r f; do basename "$f"; done)
         fi
         
         # Check each file

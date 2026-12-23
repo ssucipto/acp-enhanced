@@ -62,6 +62,7 @@ fi
 files=$(grep -rl \
     --exclude-dir=node_modules \
     --exclude-dir=.git \
+    --exclude-dir=drivers \
     --exclude-dir=dist \
     --exclude-dir=build \
     --exclude-dir=.next \

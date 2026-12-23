@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# M96 task-406: scripts must run on macOS /bin/bash 3.2 with BSD userland.
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+. "${PROJECT_ROOT}/tests/common.sh"
+
+SCRIPTS="${PROJECT_ROOT}/agent/scripts"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+print_test_header "no GNU-only flags or Bash 4 constructs outside comments"
+offenders="$(grep -rnE 'grep -[a-zA-Z]*P|xargs -[a-zA-Z]*r|declare -[An]' "$SCRIPTS" | grep -vE ':[0-9]+:[[:space:]]*#' || true)"
+assert_equals "" "$offenders" "no offenders"
+
+print_test_header "dependency version checks"
+(
+    cd "$WORK" || exit 1
+    printf 'requests==2.31.0\n' > pyproject.toml
+    printf 'serde = "1.0.190"\n' > Cargo.toml
+    printf 'require example.com/lib v1.4.2\n' > go.mod
+    /bin/bash -c '. "$1/acp.common.sh"
+        check_pip_dependency requests 2.0.0 2>/dev/null | tail -1
+        check_cargo_dependency serde 1.0.0
+        check_go_dependency example.com/lib 1.0.0' _ "$SCRIPTS" > out.txt
+)
+assert_contains "$(cat "$WORK/out.txt")" "1.0.190" "cargo version read"
+assert_contains "$(cat "$WORK/out.txt")" "1.4.2" "go version read"
+assert_contains "$(cat "$WORK/out.txt")" "2.31.0" "pip version read"
+
+print_test_header "projects-restore clones with no branch argument"
+git init -q "$WORK/origin"
+git -C "$WORK/origin" -c user.email=t@example.com -c user.name=t commit -q --allow-empty -m init
+mkdir -p "$WORK/home/.acp"
+printf 'projects:\n  demo:\n    path: %s\n    git_origin: %s\n    status: active\n' \
+    "$WORK/clone" "$WORK/origin" > "$WORK/home/.acp/projects.yaml"
+restore_out="$(HOME="$WORK/home" /bin/bash "$SCRIPTS/acp.projects-restore.sh" 2>&1)"
+assert_contains "$restore_out" "Cloned" "restore reports a clone"
+assert_dir_exists "$WORK/clone/.git" "clone exists"
+
+print_test_header "meta-scan ignores agent/drivers"
+mkdir -p "$WORK/scan/agent/drivers" "$WORK/scan/docs"
+for f in agent/drivers/state.md docs/real.md; do
+    printf '<!-- @acp.meta.task\ntopic: x\n@acp.meta.end -->\n' > "$WORK/scan/$f"
+done
+scan_out="$(/bin/bash "$SCRIPTS/acp.meta-scan.sh" "$WORK/scan" 2>&1)"
+assert_contains "$scan_out" "real.md" "normal file scanned"
+assert_not_contains "$scan_out" "state.md" "driver state skipped"
+
+print_test_header "optimized installer runs under Bash 3.2"
+/bin/bash -n "$SCRIPTS/acp.package-install-optimized.sh"
+assert_true "parses" "$?"
+
+echo ""
+echo "Tests run: ${TESTS_RUN}  passed: ${TESTS_PASSED}  failed: ${TESTS_FAILED}"
+[ "$TESTS_FAILED" -eq 0 ]

@@ -1036,7 +1036,7 @@ check_pip_dependency() {
     # Check pyproject.toml
     if [ -f "pyproject.toml" ]; then
         local version
-        version=$(grep "${dep_name}" pyproject.toml 2>/dev/null | grep -oP '\d+\.\d+\.\d+' | head -n1)
+        version=$(grep "${dep_name}" pyproject.toml 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)
         if [ -n "$version" ]; then
             echo "$version"
             return 0
@@ -1060,7 +1060,7 @@ check_cargo_dependency() {
     fi
     
     local version
-    version=$(grep "^${dep_name}" Cargo.toml 2>/dev/null | grep -oP '\d+\.\d+\.\d+' | head -n1)
+    version=$(grep "^${dep_name}" Cargo.toml 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)
     
     if [ -n "$version" ]; then
         echo "$version"
@@ -1084,7 +1084,7 @@ check_go_dependency() {
     fi
     
     local version
-    version=$(grep "${dep_name}" go.mod 2>/dev/null | grep -oP 'v\d+\.\d+\.\d+' | sed 's/^v//' | head -n1)
+    version=$(grep "${dep_name}" go.mod 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^v//' | head -n1 || true)
     
     if [ -n "$version" ]; then
         echo "$version"
