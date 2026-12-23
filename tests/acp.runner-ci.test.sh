@@ -38,7 +38,7 @@ if [ -f "$CM" ]; then
     bash -n "$CM" 2>/dev/null && { echo "  ✓ tests/common.sh syntax OK"; PASS=$((PASS+1)); } \
         || { echo "  ✗ tests/common.sh syntax error"; FAIL=$((FAIL+1)); }
 
-    has_assert=$(grep -cE "^assert_|function.*assert" "$CM" 2>/dev/null || echo 0)
+    has_assert=$(grep -cE "^assert_|function.*assert" "$CM" 2>/dev/null || true)
     [ "$has_assert" -ge 1 ] && { echo "  ✓ tests/common.sh has $has_assert assertion functions"; PASS=$((PASS+1)); } \
         || { echo "  ✗ No assertion functions in common.sh"; FAIL=$((FAIL+1)); }
 else

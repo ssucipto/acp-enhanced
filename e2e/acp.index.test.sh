@@ -528,7 +528,7 @@ EOF
 
     # Count entries (lines starting with "    - path:")
     local entry_count
-    entry_count=$(grep -c -- "- path:" "$test_dir/agent/index/local.main.yaml" || echo 0)
+    entry_count=$(grep -c -- "- path:" "$test_dir/agent/index/local.main.yaml" || true)
     assert_equals "1" "$entry_count" "Should have exactly 1 entry"
 
     rm -rf "$test_dir"

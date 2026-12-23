@@ -244,7 +244,7 @@ check_unlisted_files() {
             [[ "$basename" == ".gitkeep" ]] && continue
             
             # Skip if in manifest (installed from another package)
-            if echo "$manifest_files" | grep -q "^${basename}$"; then
+            if grep -qxF -- "${basename}" <<< "$manifest_files"; then
                 continue
             fi
             
@@ -267,7 +267,7 @@ check_unlisted_files() {
             [[ "$basename" == *.template.md ]] && continue
             
             # Skip if in manifest (installed from another package, including acp-core)
-            if echo "$manifest_files" | grep -q "^${basename}$"; then
+            if grep -qxF -- "${basename}" <<< "$manifest_files"; then
                 continue
             fi
             
@@ -291,7 +291,7 @@ check_unlisted_files() {
             [[ "$basename" == ".gitkeep" ]] && continue
             
             # Skip if in manifest (installed from another package)
-            if echo "$manifest_files" | grep -q "^${basename}$"; then
+            if grep -qxF -- "${basename}" <<< "$manifest_files"; then
                 continue
             fi
             
@@ -316,7 +316,7 @@ check_unlisted_files() {
             [[ "$basename" == "acp.common.sh" ]] && continue
             
             # Skip if in manifest (installed from another package)
-            if echo "$manifest_files" | grep -q "^${basename}$"; then
+            if grep -qxF -- "${basename}" <<< "$manifest_files"; then
                 continue
             fi
             
@@ -393,7 +393,7 @@ validate_namespace_consistency() {
             [[ "$basename" == local.* ]] && continue
             
             # Check if file is in package.yaml contents
-            if ! echo "$package_commands" | grep -q "^${basename}$"; then
+            if ! grep -qxF -- "${basename}" <<< "$package_commands"; then
                 # Check if this is a package file (matches namespace)
                 if [[ "$basename" =~ ^${namespace}\. ]]; then
                     skipped_package_files_list="${skipped_package_files_list}${basename}"$'\n'
@@ -423,7 +423,7 @@ validate_namespace_consistency() {
             [[ "$basename" == *.template.md ]] && continue
             
             # Check if file is in package.yaml contents
-            if ! echo "$package_patterns" | grep -q "^${basename}$"; then
+            if ! grep -qxF -- "${basename}" <<< "$package_patterns"; then
                 # Check if this is a package file (matches namespace)
                 if [[ "$basename" =~ ^${namespace}\. ]]; then
                     skipped_package_files_list="${skipped_package_files_list}${basename}"$'\n'
@@ -456,7 +456,7 @@ validate_namespace_consistency() {
             [[ "$basename" == .gitkeep ]] && continue
             
             # Check if file is in package.yaml contents
-            if ! echo "$package_designs" | grep -q "^${basename}$"; then
+            if ! grep -qxF -- "${basename}" <<< "$package_designs"; then
                 # Check if this is a package file (matches namespace)
                 if [[ "$basename" =~ ^${namespace}\. ]]; then
                     skipped_package_files_list="${skipped_package_files_list}${basename}"$'\n'
@@ -566,7 +566,7 @@ validate_configurables() {
 
         # Check for preference entries via 'id:' keys
         local id_count
-        id_count=$(grep -c "^[[:space:]]*id:" "$cfg_file" 2>/dev/null || echo 0)
+        id_count=$(grep -c "^[[:space:]]*id:" "$cfg_file" 2>/dev/null || true)
         if [ "$id_count" -eq 0 ]; then
             warning "${cfg_name}: no preference entries found (no 'id:' keys)"
         else

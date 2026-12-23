@@ -126,8 +126,7 @@ if [ "$ACP_DIFF_ONLY" = false ] && [ -d ".agent" ]; then
         mv ".agent/routing/ledger.md" "agent/routing/ledger.md"
         echo "  ✓ Migrated routing/ledger.md"
     fi
-    rm -rf ".agent"
-    echo "${GREEN}✓${NC} Legacy .agent/ merged and removed"
+    acp_retire_legacy_agent_dir "."
     echo ""
 fi
 

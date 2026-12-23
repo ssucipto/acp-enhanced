@@ -643,7 +643,7 @@ add_file_to_manifest() {
     # Check if experimental (if package.yaml provided)
     local is_experimental=""
     if [ -n "$package_yaml_path" ] && [ -f "$package_yaml_path" ]; then
-        is_experimental=$(grep -A 1000 "^  ${file_type}:" "$package_yaml_path" 2>/dev/null | grep -A 2 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1)
+        is_experimental=$(grep -A 1000 "^  ${file_type}:" "$package_yaml_path" 2>/dev/null | grep -A 2 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1 || true)
     fi
     
     # Source YAML parser
@@ -780,6 +780,7 @@ is_file_modified() {
     local file_dir="$file_type"
     case "$file_type" in
         indices) file_dir="index" ;;
+        designs) file_dir="design" ;;
     esac
     local current_checksum
     current_checksum=$(calculate_checksum "agent/${file_dir}/${file_name}")
@@ -1159,7 +1160,7 @@ validate_project_dependencies() {
     
     # Check if requires section exists
     local has_requires
-    has_requires=$(grep -c "^requires:" "$package_yaml" 2>/dev/null || echo "0")
+    has_requires=$(grep -c "^requires:" "$package_yaml" 2>/dev/null || true)
     
     if [ "$has_requires" -eq 0 ]; then
         success "No project dependencies required"
@@ -1168,7 +1169,7 @@ validate_project_dependencies() {
     
     # Check if package manager section exists
     local has_pm_section
-    has_pm_section=$(grep -c "^  ${package_manager}:" "$package_yaml" 2>/dev/null || echo "0")
+    has_pm_section=$(grep -c "^  ${package_manager}:" "$package_yaml" 2>/dev/null || true)
     
     if [ "$has_pm_section" -eq 0 ]; then
         success "No ${package_manager} dependencies required"
@@ -2369,4 +2370,31 @@ ${des_block}
 manifest_version: 1.0.0
 last_updated: ${install_date}
 EOF
+}
+
+# acp_in_list <item> [list...]
+# Exact membership test. Safe for empty arrays on Bash 3.2 when called with
+# ${arr[@]+"${arr[@]}"}, and has no pipe for pipefail to misreport.
+acp_in_list() {
+    local item="$1" entry
+    shift
+    for entry in "$@"; do
+        [ "$entry" != "$item" ] || return 0
+    done
+    return 1
+}
+
+# acp_retire_legacy_agent_dir <project_dir>
+# Drop .agent/ after migration, or keep it renamed when files remain that were
+# not migrated (unknown files, or ones agent/ already has).
+acp_retire_legacy_agent_dir() {
+    local old="$1/.agent" kept="$1/.agent.pre-acp.bak" n=1
+    if [ -z "$(find "$old" ! -type d 2>/dev/null)" ]; then
+        rm -rf "$old"
+        echo "✓ Legacy .agent/ merged and removed"
+        return 0
+    fi
+    while [ -e "$kept" ]; do n=$((n + 1)); kept="$1/.agent.pre-acp.bak$n"; done
+    mv "$old" "$kept"
+    echo "⚠ Legacy .agent/ had files that were not migrated; they are kept in $(basename "$kept")/"
 }

@@ -645,3 +645,14 @@
     with an EXIT trap need an explicit finished flag. Diagnose a failing test
     before calling it known.
   priority: high
+
+- date: 2026-12-23
+  task_type: test-writing
+  trigger: e2e-test-create, bash-script-fix, bash-script-create
+  mistake: >
+    Suites passed on macOS and failed on Linux CI: `\d` in `grep -E` works only
+    in BSD grep, and a test hid a tool by dropping its directory from PATH.
+  correction: >
+    Use [0-9]. Never pair `grep -c` with `|| echo 0` (prints two lines) and do not
+    pipe into `grep -q` under pipefail. tests/acp.m96-pipefail.test.sh checks the first two.
+  priority: high

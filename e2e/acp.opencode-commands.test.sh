@@ -90,7 +90,7 @@ if [ -d "$OPENCODE_DIR" ]; then
 
     # Must have frontmatter delimiters
     print_test_header "${oc_name}: has frontmatter (--- delimiters)"
-    fm_count=$(grep -c "^---$" "$oc_file" 2>/dev/null || echo 0)
+    fm_count=$(grep -c "^---$" "$oc_file" 2>/dev/null || true)
     if [ "$fm_count" -ge 2 ]; then
       assert_true "${oc_name}: has at least 2 '---' frontmatter delimiters" 0
     else
