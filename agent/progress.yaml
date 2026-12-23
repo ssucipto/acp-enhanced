@@ -10,11 +10,11 @@ project:
     \  M95 COMPLETE — ADR-30/31 name privacy + progress split (PR #15).\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
-  path: agent/reports/handoff-cursor-m96-fork-preservation-implementation-2026-12-19.md
-  date: "2026-12-19"
-  to_executor: cursor
-  from_executor: cursor
-  git_commit: 8c639ccf78d2546229eec691de75733f8ebe1fe4
+  path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
+  date: "2026-12-23"
+  to_executor: claude
+  from_executor: claude
+  git_commit: 3076cedc768cf15d54de2ff46a5a965bffe2d232
   status: active
 milestones:
   M44:
