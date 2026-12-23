@@ -231,7 +231,7 @@ check_package_for_updates() {
     temp_dir=$(mktemp -d)
     trap "rm -rf $temp_dir" RETURN
     
-    if ! git clone --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
+    if ! git clone -c core.autocrlf=false --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
         warn "Failed to clone repository for $package_name"
         return 1
     fi
@@ -278,7 +278,7 @@ update_package() {
     temp_dir=$(mktemp -d)
     trap "rm -rf $temp_dir" RETURN
     
-    if ! git clone --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
+    if ! git clone -c core.autocrlf=false --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
         die "Failed to clone repository"
     fi
     

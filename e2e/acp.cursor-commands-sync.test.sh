@@ -13,7 +13,11 @@ TESTS_FAILED=0
 
 SYNC_SCRIPT="$PROJECT_ROOT/agent/scripts/acp.cursor-commands-sync.sh"
 CMD_DIR="$PROJECT_ROOT/agent/commands"
-CURSOR_DIR="$PROJECT_ROOT/.cursor/commands"
+# Generate into a temp dir: suites run in parallel, and rewriting the tracked
+# wrappers made the integrity suite read a half-written file.
+CURSOR_DIR="$(mktemp -d)"
+trap 'rm -rf "$CURSOR_DIR"' EXIT
+export ACP_SYNC_OUT_DIR="$CURSOR_DIR"
 
 # ═══════════════════════════════════════════════════════════
 # 1. Sync script exists and is executable
@@ -29,10 +33,11 @@ print_test_header "cursor-sync: runs without error"
 if bash "$SYNC_SCRIPT" > /dev/null 2>&1; then assert_true "sync exits 0" 0; else assert_true "sync exits 0" 1; fi
 
 # ═══════════════════════════════════════════════════════════
-# 3. .cursor/commands/ directory exists
+# 3. Committed .cursor/commands/ match the generator output
 # ═══════════════════════════════════════════════════════════
-print_test_header "cursor-sync: .cursor/commands/ directory exists"
-if [[ -d "$CURSOR_DIR" ]]; then assert_true ".cursor/commands/ exists" 0; else assert_true ".cursor/commands/ exists" 1; fi
+print_test_header "cursor-sync: committed wrappers are up to date"
+_drift="$(for _f in "$CURSOR_DIR"/acp-*.md "$CURSOR_DIR"/git-*.md; do cmp -s "$_f" "$PROJECT_ROOT/.cursor/commands/$(basename "$_f")" || basename "$_f"; done)"
+assert_equals "" "$_drift" "committed .cursor/commands/ match the generator"
 
 # ═══════════════════════════════════════════════════════════
 # 4. File count parity: cursor commands ≥ source commands

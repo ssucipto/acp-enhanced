@@ -16,6 +16,16 @@
 
 set -euo pipefail
 
+# Python on Windows writes CRLF and cannot print every UTF-8 character. Bash would
+# read "HIGH\r" and match nothing.
+case "${OSTYPE:-}" in
+  msys*|cygwin*)
+    if command -v python3 >/dev/null 2>&1; then
+      python3() { ( set -o pipefail; PYTHONUTF8=1 command python3 "$@" | tr -d '\r' ); }
+    fi
+    ;;
+esac
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 TOKENS_FILE="${SCRIPT_DIR}/../configurables/m95-name-deny.b64"

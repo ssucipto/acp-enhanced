@@ -656,3 +656,10 @@
     Use [0-9]. Never pair `grep -c` with `|| echo 0` (prints two lines) and do not
     pipe into `grep -q` under pipefail. tests/acp.m96-pipefail.test.sh checks the first two.
   priority: high
+
+- date: 2026-12-23
+  task_type: code-review-full
+  trigger: code-review-full, code-review-targeted
+  mistake: "Ran the CodeRabbit CLI when the developer asked for a CodeRabbit-style review."
+  correction: "CodeRabbit-style means the agent's own review (/acp-review --pr-diff). Do not run the CodeRabbit service unless the developer asks for the service itself."
+  priority: high
