@@ -10,13 +10,12 @@ project:
     \  M95 COMPLETE — ADR-30/31 name privacy + progress split (PR #15).\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
-  path: agent/reports/handoff-cursor-repo-sync-open-prs-2026-11-28.md
-  date: "2026-11-28"
+  path: agent/reports/handoff-cursor-m96-fork-preservation-implementation-2026-12-19.md
+  date: "2026-12-19"
   to_executor: cursor
-  from_executor: cursor-grok
-  git_commit: 6f7f71f1e5c8bcd24702297ec5697351e1d4ceaf
-  status: completed
-  completed_date: "2026-12-18"
+  from_executor: cursor
+  git_commit: 8c639ccf78d2546229eec691de75733f8ebe1fe4
+  status: active
 milestones:
   M44:
     name: Feedback-Driven Improvements (v6.9.0)
@@ -582,6 +581,19 @@ milestones:
     tasks_total: 15
     file: agent/milestones/milestone-95-public-name-privacy.md
     design: agent/design/acp-public-name-privacy.md
+    notes: ''
+  M96:
+    name: Upstream v7.2.3+ parity, fork specialty preservation, source isolation, & zero-shortcut hardening
+    priority: 5
+    status: not_started
+    progress: 0
+    started: null
+    completed: null
+    estimated_weeks: 2.5
+    tasks_completed: 0
+    tasks_total: 17
+    file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
+    design: agent/design/local.upstream-parity-matrix.md
     notes: ''
   M82:
     name: Local Thorough Review Campaign — CodeRabbit CLI + ACP (ops)
@@ -4762,6 +4774,177 @@ tasks:
     actual_hours: 0.1
     estimated_hours: 1
     notes: ''
+  M96:
+  - id: task-403
+    name: "Restore @acp.meta.* markers, fix e2e meta regex, & align acp.commit.md schema"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-403-restore-meta-markers-and-commit-schema.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2.5
+    notes: ''
+  - id: task-404
+    name: "Build 4-surface IDE wrapper sync scripts, repair 20 divergent wrappers, & harden validateParityCheck"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-404-four-surface-wrapper-sync-and-validation.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3.5
+    notes: ''
+  - id: task-405
+    name: "Remove self-repo gitignore leakage from acp.project-create.md, acp.install.sh, & acp.package-create.sh"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-405-fix-consumer-gitignore-leakage.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-406
+    name: "Fix macOS BSD / Bash 3.2 runtime failures & port acp.meta-scan.sh drivers exclusion"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-406-macos-bash32-script-fixes-and-meta-scan.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-407
+    name: "Fix set -e counter traps, global manifest path split, self-test --repo flags, & AGENTS.md fallbacks"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-407-fix-pipefail-counters-manifest-and-agents-fallback.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3.5
+    notes: ''
+  - id: task-408
+    name: "Register missing .py/.ps1 scripts, reconcile package.yaml script bindings, & fix validators"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-408-package-yaml-script-bindings-and-validator.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-409
+    name: "Repair acp.install.sh & acp.version-update.sh wrapper sync order, ACP_UPSTREAM_ROOT, experimental gating, & schema copy"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-409-repair-install-and-version-update-pipeline.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 4
+    notes: ''
+  - id: task-410
+    name: "Port /acp-help command (76 user commands, 13 categories) & synchronize command counts"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-410-port-acp-help-and-sync-command-counts.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-411
+    name: "Fix 75.8s preferences bottleneck & '''' quoting bug, ship 3 M6 presets, & wire 5 unwired preferences"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-411-preferences-perf-presets-and-command-wiring.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 4.5
+    notes: ''
+  - id: task-412
+    name: "Port upstream FR<N> & DR<N> traceability convention across commands, templates, & AGENT.md"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-412-port-fr-dr-traceability-across-commands-and-templates.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3.5
+    notes: ''
+  - id: task-413
+    name: "Reconcile driver overrides: contract & complete M18 index enhancements"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-413-driver-overrides-reconciliation-and-m18-index.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-414
+    name: "Clean up internal command contradictions, inherited upstream paths/URLs, & legacy @ prose"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-414-command-doc-hygiene-and-upstream-url-cleanup.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-415
+    name: "Refresh local.upstream-parity-matrix.md, expand agent/upstream-delta.yml sentinels, & update wiki"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-415-refresh-parity-matrix-upstream-delta-and-wiki.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2.5
+    notes: ''
+  - id: task-416
+    name: "Fix e2e/acp.integrity.test.sh self-masking Shortcut S-09, expand IG-42 to all 4 wrapper surfaces, & optimize --verify"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-416-integrity-manifest-4surface-and-e2e-fix.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-417
+    name: "Preserve consumer AGENTS.md Who You Are & identity.yml, remove acp-bootstrap.sh rogue heredocs, & sync all 10 AE specialty groups"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-417-fork-specialty-preservation-agents-merge-and-bootstrap.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 4
+    notes: ''
+  - id: task-418
+    name: "Harden version-check-for-updates semver resolution, protect acp-core in package scripts, fix S-13 CI validator, & lock ssucipto/acp-enhanced isolation"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-418-semver-update-check-acp-core-guard-and-source-isolation.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 4
+    notes: ''
+  - id: task-419
+    name: "Bump v6.41.0, re-stamp integrity-manifest.yaml, pass zero-warning /acp-ci --full proof, & close all 46 carryovers"
+    priority: 5
+    status: not_started
+    file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-419-v6410-release-zero-warning-ci-and-closure.md
+    started: null
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2.5
+    notes: ''
 recent_work:
 - date: 2026-08-29
   description: "M94 task-375: ADR-29 gitignore + validator + private-pack"
@@ -7961,6 +8144,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
+- "M96 READY for implementation (route-244, task-403..task-419, 52.5h est. across 17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
 - "ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."
 current_blockers: []

@@ -592,3 +592,46 @@
     over a long multi-line block, since long blocks drift. Never report a file as
     updated without reading back evidence of the new content.
   priority: high
+
+- date: 2026-12-19
+  task_type: upstream-sync
+  scope: testing
+  mistake: >
+    Two past E2E test shortcuts silently damaged or masked production integrity:
+    (1) e2e/acp.command-docs.test.sh:119 used naive grep -c '@acp\.' without
+    excluding '@acp.meta.*', causing a prior author to corrupt 12 valid
+    @acp.meta.* markers into '/acp-meta.*' (breaking acp.meta-scan.sh), and
+    (2) e2e/acp.integrity.test.sh:122 (B5) ran acp.manifest-hash.sh --generate
+    without --output <tmpfile>, overwriting agent/integrity-manifest.yaml right
+    before B23 (:258) ran --verify and masking 14 live IG-42 hash mismatches.
+  correction: >
+    Never mutate tracked repository files inside an E2E test (always pass
+    --output "$TMP_FILE" and assert git diff --quiet afterwards), and never
+    satisfy an overly broad test regex by corrupting valid protocol syntax —
+    fix the test regex first with both positive and negative assertions.
+    Similarly, validate wrapper file delegation content across all 4 IDE
+    surfaces, not filename existence alone.
+  priority: high
+
+- date: 2026-12-19
+  task_type: upstream-sync
+  scope: validation
+  mistake: >
+    validateInstallUpdateSafety() (scripts/acp-validate.ts:2301) used
+    path.join(process.cwd(), rel) with `if (!existsSync(full)) continue;`, while
+    GitHub Actions CI (.github/workflows/ci.yaml:41) and unit tests run from
+    `cd scripts` — making the entire M68 install/update safety validator a 100%
+    silent 0-file no-op in CI and `bun test`. Meanwhile, acp.install.sh and
+    acp.version-update.sh blind-copied self-repo AGENTS.md over consumer
+    projects' customized `## Who You Are` section.
+  correction: >
+    Never use `process.cwd()` for repository-relative paths in
+    `scripts/acp-validate.ts`; always resolve against `options.repoRoot ??
+    getRepoRoot()`, and always include at least one negative fixture unit test
+    proving the validator catches an injected violation when executed from
+    `cd scripts`. For `AGENTS.md` updates in consumer repos, preserve the
+    consumer's `## Who You Are` section while updating the version banner and
+    `## Context Loading Protocol`..EOF.
+  priority: high
+
+
