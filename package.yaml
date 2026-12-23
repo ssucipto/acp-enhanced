@@ -453,6 +453,10 @@ contents:
       description: Create structured clarification documents for ambiguous requirements
       scripts: []
 
+    - name: acp.help.md
+      description: List commands by category, or summarize one command
+      scripts: []
+
     - name: acp.index.md
       description: Manage the key file index
       scripts: []

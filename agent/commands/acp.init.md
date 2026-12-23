@@ -675,7 +675,7 @@ Ready to proceed with task-2 completion.
 ## Commands for Your Current Phase (v6.9.0+)
 
 After completing the init steps, display a contextual command guide based on the
-project's current state. This helps users discover relevant commands — 61 are
+project's current state. This helps users discover relevant commands — 76 are
 available but only ~8 are commonly used.
 
 **Phase detection** (based on `agent/progress.yaml → current_milestone` status):
@@ -697,7 +697,7 @@ available but only ~8 are commonly used.
   /acp-audit     Run pre-impl audit before starting new work
   /acp-validate  Check consistency (add --memory for YAML lint)
 
-📋 61 commands available. Run /acp-help for the full list.
+📋 76 commands available. Run /acp-help for the full list.
 ```
 
 ---

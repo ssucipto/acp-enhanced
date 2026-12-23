@@ -137,6 +137,15 @@ acp:
         semver decision tree and CHANGELOG.md entry format.
       applies: acp.proceed, git.commit
 
+    - path: agent/commands/acp.help.md
+      weight: 0.7
+      kind: command
+      description: |
+        Command catalog by category, with single-command lookup.
+      rationale: |
+        Entry point for discovering the other commands.
+      applies: acp.help, acp.init
+
     - path: agent/commands/acp.handoff.md
       weight: 0.5
       kind: command
