@@ -113,21 +113,11 @@ assert_contains "$(cat "${PROJECT_ROOT}/.github/prompts/acp-rule-file-audit.prom
 print_test_header "B1 — Unicode scanner detects U+200D (zero-width joiner)"
 TEMP_FIXTURE_DIR="$(mktemp -d)"
 trap 'rm -rf "${TEMP_FIXTURE_DIR}"' EXIT
-# Create file with actual U+200D byte sequence using Python
-python3 -c "
-with open('${TEMP_FIXTURE_DIR}/hidden-unicode.ts', 'w', encoding='utf-8') as f:
-    f.write('const x = \"hello\u200dworld\";\n')
-" 2>/dev/null
-if [[ -f "${TEMP_FIXTURE_DIR}/hidden-unicode.ts" ]]; then
-  # Verify the file contains the Unicode character (grep for it)
-  if grep -qP '\x{200D}' "${TEMP_FIXTURE_DIR}/hidden-unicode.ts" 2>/dev/null || python3 -c "exit(0 if '\u200d' in open('${TEMP_FIXTURE_DIR}/hidden-unicode.ts', encoding='utf-8').read() else 1)" 2>/dev/null; then
-    assert_true "Detected U+200D zero-width joiner in fixture" 0
-  else
-    assert_true "Detected U+200D zero-width joiner in fixture" 1
-  fi
-else
-  assert_true "Detected U+200D zero-width joiner in fixture" 1
-fi
+# U+200D as UTF-8 bytes: a path inside Python code would not work on Windows.
+printf 'const x = "hello\342\200\215world";\n' > "${TEMP_FIXTURE_DIR}/hidden-unicode.ts"
+output=$(bash "${PROJECT_ROOT}/agent/scripts/acp.unicode-scan.sh" --ci "${TEMP_FIXTURE_DIR}/hidden-unicode.ts" 2>&1; echo "EXIT:$?")
+assert_contains "${output}" "U+200D" "Detected U+200D zero-width joiner in fixture"
+assert_contains "${output}" "EXIT:1" "--ci fails on it"
 
 print_test_header "B2 — Unicode scanner passes on clean file (bash -n check)"
 # Verify the scanner script is syntactically valid and handles clean input

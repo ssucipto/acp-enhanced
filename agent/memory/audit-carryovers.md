@@ -6032,8 +6032,8 @@ carryovers:
     finding: "Windows CI skips the update, bootstrap and integrity suites; network suites never run in CI"
     description: "Give Windows a time-limited update and install smoke test; run network suites on a schedule."
     fix_target: "next milestone"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
 

@@ -597,11 +597,11 @@ milestones:
     name: Enforcement hardening for review, integrity, CI and audit
     priority: 5
     status: in_progress
-    progress: 83
+    progress: 92
     started: '2026-12-23'
     completed: null
     estimated_weeks: 1
-    tasks_completed: 10
+    tasks_completed: 11
     tasks_total: 12
     file: agent/milestones/milestone-97-enforcement-hardening.md
     notes: ''
@@ -5069,10 +5069,10 @@ tasks:
   - id: task-431
     name: "Run more suites on Windows and network suites weekly"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-97-enforcement-hardening/task-431-run-more-suites-on-windows-and-network-suites-weekly.md
     started: '2026-12-23'
-    completed_date: null
+    completed_date: '2026-12-23'
     actual_hours: null
     estimated_hours: 2
     notes: ''

@@ -674,3 +674,8 @@
   mistake: "Audit rules were documented and assumed to work; running them against known attack samples showed several detected nothing"
   correction: "Every scripted rule needs a sample it must catch and ordinary text it must ignore"
   priority: high
+- date: 2026-12-23
+  task_type: script-write
+  mistake: "Moved file lists from environment variables to stdin; Git Bash converts the former for Windows Python but not the latter, so two scanners read nothing and reported clean"
+  correction: "Pipe path lists through acp_native_paths, print paths with as_posix(), and never put a shell path inside Python source text"
+  priority: high
