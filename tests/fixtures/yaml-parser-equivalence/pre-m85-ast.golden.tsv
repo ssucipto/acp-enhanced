@@ -1525,7 +1525,7 @@
      104	scalar	no_network_in_unit_tests	unit tests must be offline	     103	
 @@COUNT 105
 @@FILE agent/core/identity.yml
-0	map		root	-1	       1,       2,       3,       4,      13,      20,      21,      23,      32,      33,      34,      35
+0	map		root	-1	       1,       2,       3,       4,      13,      20,      21,      24,      33,      34,      35,      36
        1	scalar	project	agent-context-protocol	0	
        2	scalar	type	ai-agent-tooling-protocol	0	
        3	scalar	description	>	0	
@@ -1546,25 +1546,26 @@
       18	map			      13	      19
       19	scalar	yaml_parser	tests/acp.yaml-parser.sh — pure-bash parser	      18	
       20	scalar	team	solo-developer	0	
-      21	array	team_members		0	      22
+      21	array	team_members		0	      22,      23
       22	scalar		suryo.sucipto@gmail.com	      21	
-      23	array	priorities		0	      24,      26,      28,      30
-      24	map			      23	      25
-      25	scalar	correctness	command docs must be unambiguous for any LLM	      24	
-      26	map			      23	      27
-      27	scalar	shell_compat	every .sh must pass on macOS AND Linux	      26	
-      28	map			      23	      29
-      29	scalar	token_efficiency	ACP itself must model what it preaches	      28	
-      30	map			      23	      31
-      31	scalar	test_coverage	every command must have an E2E test file	      30	
-      32	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
-      33	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-      34	scalar	version	6.40.0	0	
-      35	map	git_workflow		0	      36,      37,      38
-      36	scalar	default_working_branch	develop	      35	
-      37	scalar	production_branch	mainline	      35	
-      38	scalar	branch_model	gitflow-lite	      35	
-@@COUNT 39
+      23	scalar		auxnsubs@gmail.com	      21	
+      24	array	priorities		0	      25,      27,      29,      31
+      25	map			      24	      26
+      26	scalar	correctness	command docs must be unambiguous for any LLM	      25	
+      27	map			      24	      28
+      28	scalar	shell_compat	every .sh must pass on macOS AND Linux	      27	
+      29	map			      24	      30
+      30	scalar	token_efficiency	ACP itself must model what it preaches	      29	
+      31	map			      24	      32
+      32	scalar	test_coverage	every command must have an E2E test file	      31	
+      33	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
+      34	scalar	repo	github.com/ssucipto/acp-enhanced	0	
+      35	scalar	version	6.40.0	0	
+      36	map	git_workflow		0	      37,      38,      39
+      37	scalar	default_working_branch	develop	      36	
+      38	scalar	production_branch	mainline	      36	
+      39	scalar	branch_model	gitflow-lite	      36	
+@@COUNT 40
 @@FILE agent/core/network_whitelist.yml
 0	map		root	-1	       1,       2,       8,       9,      10,      11
        1	scalar	version	"1.0"	0	
@@ -2782,40 +2783,8 @@
 @@COUNT 10
 @@FILE agent/preferences/acp.default.yaml
 0	map		root	-1	       1
-       1	map	acp		0	       2,       7,      11,      16,      19,      22,      32
-       2	map	plan		       1	       3,       5
-       3	map	draft		       2	       4
-       4	scalar	create_mode	structured	       3	
-       5	map	batch		       2	       6
-       6	scalar	auto_confirm	false	       5	
-       7	map	task		       1	       8
-       8	map	create		       7	       9,      10
-       9	scalar	granularity	3	       8	
-      10	scalar	auto_number	true	       8	
-      11	map	validation		       1	      12,      14
-      12	map	auto_fix		      11	      13
-      13	scalar	enabled	true	      12	
-      14	map	strict_mode		      11	      15
-      15	scalar	enabled	false	      14	
-      16	map	output		       1	      17
-      17	map	verbosity		      16	      18
-      18	scalar	level	normal	      17	
-      19	map	git		       1	      20
-      20	map	auto_commit		      19	      21
-      21	scalar	enabled	false	      20	
-      22	map	integrations		       1	      23,      26,      28
-      23	map	coderabbit		      22	      24,      25
-      24	scalar	enabled	false	      23	
-      25	scalar	config_path	.coderabbit.yaml	      23	
-      26	map	gitleaks		      22	      27
-      27	scalar	enabled	auto	      26	
-      28	map	dupehound		      22	      29,      30,      31
-      29	scalar	enabled	auto	      28	
-      30	scalar	min_tokens	40	      28	
-      31	scalar	install_prompt_version	''	      28	
-      32	map	review		       1	      33
-      33	map	rule_overrides		      32	
-@@COUNT 34
+       1	map	acp		0	
+@@COUNT 2
 @@FILE agent/preferences/acp.interactive-planning.yaml
 0	map		root	-1	       1
        1	map	acp		0	       2,       7
