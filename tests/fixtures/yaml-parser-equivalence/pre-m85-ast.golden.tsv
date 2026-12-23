@@ -1581,7 +1581,7 @@
       32	scalar	test_coverage	every command must have an E2E test file	      31	
       33	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
       34	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-      35	scalar	version	6.40.0	0	
+      35	scalar	version	6.41.0	0	
       36	map	git_workflow		0	      37,      38,      39
       37	scalar	default_working_branch	develop	      36	
       38	scalar	production_branch	mainline	      36	
