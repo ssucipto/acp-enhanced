@@ -1,5 +1,12 @@
 - date: 2026-12-24
   executor: claude-code
+  branch: feature/m99-maintenance
+  tasks: [task-439, task-440, task-441, task-442]
+  done: [v6-42-0-v6-43-0-released, history-rewrite, preference-speed-test, audit-160-15-findings-fixed, recurring-reviews-run]
+  deferred: [merge-and-release → task-442, seven-windows-skipped-suites → next milestone]
+  key_fact: "yaml_set could not save a value containing @, and yaml_write re-encoded | and % on every save"
+- date: 2026-12-24
+  executor: claude-code
   branch: feature/m98-usage-insights
   tasks: [task-434, task-435, task-436, task-437]
   done: [audit-158-159, acp-insights-with-permission, one-time-question-in-init, parallel-chat-advice, personal-data-removed-from-files, adr-33-34, private-vulnerability-reporting-on]

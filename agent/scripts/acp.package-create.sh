@@ -226,8 +226,11 @@ if [ -z "$TARGET_DIR" ]; then
 else
     # Expand ~ to home directory
     TARGET_DIR="${TARGET_DIR/#\~/$HOME}"
-    # Expand $HOME
-    TARGET_DIR=$(eval echo "$TARGET_DIR")
+    # Expand a leading $HOME; anything else in the path is taken literally
+    case "$TARGET_DIR" in
+        '$HOME'*) TARGET_DIR="${HOME}${TARGET_DIR#'$HOME'}" ;;
+        '${HOME}'*) TARGET_DIR="${HOME}${TARGET_DIR#'${HOME}'}" ;;
+    esac
 fi
 
 echo ""
@@ -402,7 +405,7 @@ echo ""
 
 # Convert tags array to YAML list
 TAGS_YAML=""
-for tag in "${TAGS_ARRAY[@]}"; do
+for tag in ${TAGS_ARRAY[@]+"${TAGS_ARRAY[@]}"}; do
     # Trim whitespace
     tag=$(echo "$tag" | xargs)
     TAGS_YAML="${TAGS_YAML}  - ${tag}\n"
@@ -573,7 +576,7 @@ If you already have ACP installed in your project:
 Or using the installation script:
 
 \`\`\`bash
-./agent/scripts/acp.package-install.sh ${REPO_URL}
+./agent/scripts/acp.package-install.sh --repo ${REPO_URL}
 \`\`\`
 
 ## What's Included
@@ -838,12 +841,12 @@ cat > "agent/scripts/bootstrap.sh" << 'BOOTSTRAP_EOF'
 
 set -euo pipefail
 trap 'echo "[acp-bootstrap] Error on line $LINENO" >&2; exit 1' ERR
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-BOLD='\033[1m'
-NC='\033[0m'
+RED=$'\033[0;31m'
+GREEN=$'\033[0;32m'
+YELLOW=$'\033[1;33m'
+BLUE=$'\033[0;34m'
+BOLD=$'\033[1m'
+NC=$'\033[0m'
 
 echo ""
 echo "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -883,7 +886,7 @@ echo ""
 
 # Install package using acp.package-install.sh
 if [ -f "./agent/scripts/acp.package-install.sh" ]; then
-    ./agent/scripts/acp.package-install.sh ${REPO_URL}
+    ./agent/scripts/acp.package-install.sh --repo ${REPO_URL} -y
     
     if [ \$? -eq 0 ]; then
         echo ""

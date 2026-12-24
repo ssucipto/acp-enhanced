@@ -157,14 +157,18 @@ assert_equals "OK" "$py_import_check" "acp.pref-resolve.py imports no yaml packa
 # on the platform it was never measured against, and the instinctive fix
 # (raise it just above the flaky figure) gives no margin at all. 250ms keeps
 # real headroom while still proving the fast path, not the 854ms bash walk.
-samples=()
-for i in 1 2 3 4 5; do
-    start="$(python3 -c 'import time; print(int(time.time()*1000))')"
-    python3 "$PY_RESOLVER" acp integrations.gitleaks.enabled "$REAL_PROJECT" "$REAL_WORKSPACE" "$REAL_USER" "$REAL_CONFIG" > /dev/null 2>&1
-    end="$(python3 -c 'import time; print(int(time.time()*1000))')"
-    samples[${#samples[@]}]="$((end - start))"
-done
-median_ms="$(printf '%s\n' "${samples[@]}" | sort -n | awk '{a[NR]=$1} END {if (NR%2) print a[(NR+1)/2]; else print int((a[NR/2]+a[NR/2+1])/2)}')"
+# One Python process takes all samples: timing from bash would add the start of a
+# second Python to each one, which is most of the figure on Windows.
+median_ms="$(python3 - "$PY_RESOLVER" acp integrations.gitleaks.enabled "$REAL_PROJECT" "$REAL_WORKSPACE" "$REAL_USER" "$REAL_CONFIG" <<'EOF'
+import subprocess, sys, time
+samples = []
+for _ in range(7):
+    start = time.perf_counter()
+    subprocess.run([sys.executable, "-S", *sys.argv[1:]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    samples.append(time.perf_counter() - start)
+print(int(sorted(samples)[3] * 1000))
+EOF
+)"
 TESTS_RUN=$((TESTS_RUN + 1))
 if [ "$median_ms" -lt 250 ]; then
     echo -e "${GREEN}✓${NC} median runtime ${median_ms}ms < 250ms target"

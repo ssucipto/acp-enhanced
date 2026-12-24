@@ -43,48 +43,70 @@ if ! command -v python3 &>/dev/null; then
 fi
 
 python3 - "$PROGRESS_FILE" "$TASK_ID" "$RUN_DATE" "${FINDINGS_COUNT:-}" <<'PY'
+import re
 import sys
 from datetime import date, timedelta
 
+path, task_id, run_date_s, findings_s = sys.argv[1:5]
 try:
-    import yaml
-except ImportError:
-    print("Error: PyYAML required (pip install pyyaml)", file=sys.stderr)
+    run_date = date.fromisoformat(run_date_s)
+    findings = int(findings_s) if findings_s else None
+except ValueError as err:
+    print(f"Error: {err}", file=sys.stderr)
     sys.exit(2)
 
-path, task_id, run_date_s, findings_s = sys.argv[1:5]
-run_date = date.fromisoformat(run_date_s)
+# Change only this task's lines: rewriting the whole file would drop its comments.
+with open(path, encoding="utf-8", newline="") as f:
+    lines = f.read().splitlines(keepends=True)
 
-with open(path, encoding="utf-8") as f:
-    data = yaml.safe_load(f)
 
-tasks = data.get("recurring_tasks") or []
-found = False
-for t in tasks:
-    if t.get("id") != task_id:
-        continue
-    found = True
-    freq = (t.get("frequency") or "").lower()
-    if freq == "weekly":
-        next_due = run_date + timedelta(days=7)
-    elif freq == "monthly":
-        next_due = run_date + timedelta(days=30)
-    else:
-        next_due = None
-    t["last_run"] = run_date_s
-    if next_due is not None:
-        t["next_due"] = next_due.isoformat()
-        t["status"] = "current"
-    if findings_s:
-        t["last_findings_count"] = int(findings_s)
-    break
+def value(line, key):
+    m = re.match(rf"\s*(?:- )?{key}:\s*(.*?)\s*(?:#.*)?$", line.rstrip("\r\n"))
+    return m.group(1).strip("'\"") if m else None
 
-if not found:
+
+start = next((i for i, l in enumerate(lines) if l.startswith("recurring_tasks:")), None)
+items = []
+if start is not None:
+    for i in range(start + 1, len(lines)):
+        if re.match(r"[^\s#-]", lines[i]):
+            break
+        m = re.match(r"(\s*)- ", lines[i])
+        if m and (not items or len(m.group(1)) == items[0][1]):
+            items.append([i, len(m.group(1)), i + 1])
+        elif items and lines[i].strip() and not lines[i].lstrip().startswith("#"):
+            items[-1][2] = i + 1
+item = next((x for x in items if any(value(l, "id") == task_id for l in lines[x[0]:x[2]])), None)
+if item is None:
     print(f"Error: recurring task id not found: {task_id}", file=sys.stderr)
     sys.exit(1)
 
-with open(path, "w", encoding="utf-8") as f:
-    yaml.dump(data, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
+first, indent, end = item
+frequency = next((v for v in (value(l, "frequency") for l in lines[first:end]) if v), "").lower()
+days = {"weekly": 7, "monthly": 30}.get(frequency)
+changes = {"last_run": f"'{run_date_s}'"}
+if days:
+    changes["next_due"] = f"'{(run_date + timedelta(days=days)).isoformat()}'"
+    changes["status"] = "current"
+if findings is not None:
+    changes["last_findings_count"] = str(findings)
 
-print(f"✓ recurring_tasks.{task_id}: last_run={run_date_s}, next_due updated")
+eol = "\r\n" if lines[first].endswith("\r\n") else "\n"
+if not lines[end - 1].endswith("\n"):
+    lines[end - 1] += eol
+for key, new in changes.items():
+    for i in range(first, end):
+        m = re.match(rf"((?:\s*- |\s+){key}:)", lines[i])
+        if m:
+            lines[i] = f"{m.group(1)} {new}{eol}"
+            break
+    else:
+        lines.insert(end, f"{' ' * (indent + 2)}{key}: {new}{eol}")
+        end += 1
+
+with open(path, "w", encoding="utf-8", newline="") as f:
+    f.writelines(lines)
+
+due = f"next_due={changes['next_due']}" if days else f"next_due unchanged (frequency: {frequency or 'not set'})"
+print(f"✓ recurring_tasks.{task_id}: last_run={run_date_s}, {due}")
 PY

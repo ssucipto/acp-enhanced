@@ -1814,7 +1814,7 @@ register_project() {
     # Add project entry (yaml_set now creates missing nodes!)
     yaml_set "projects.${project_name}.path" "$project_path"
     yaml_set "projects.${project_name}.type" "$project_type"
-    yaml_set "projects.${project_name}.description" "$project_description"
+    yaml_set "projects.${project_name}.description" "$(yaml_text "$project_description")"
     yaml_set "projects.${project_name}.created" "$timestamp"
     yaml_set "projects.${project_name}.last_modified" "$timestamp"
     yaml_set "projects.${project_name}.last_accessed" "$timestamp"

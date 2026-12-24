@@ -44,7 +44,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         *)
-            QUERY="$1"
+            QUERY="${QUERY:+$QUERY }$1"
             shift
             ;;
     esac
@@ -56,22 +56,30 @@ echo ""
 
 # Build search query
 # Always filter by topic:acp-package to ensure only actual ACP packages are returned
+url_text() {
+    local text="${1//%/%25}"
+    text="${text//+/%2B}"
+    text="${text//&/%26}"
+    text="${text//\#/%23}"
+    printf '%s\n' "${text// /+}"
+}
+
 if [ -n "$QUERY" ]; then
-    SEARCH_QUERY="${QUERY}+topic:acp-package"
+    SEARCH_QUERY="$(url_text "$QUERY")+topic:acp-package"
 else
     SEARCH_QUERY="topic:acp-package"
 fi
 
 if [ -n "$TAG" ]; then
-    SEARCH_QUERY="$SEARCH_QUERY+topic:$TAG"
+    SEARCH_QUERY="$SEARCH_QUERY+topic:$(url_text "$TAG")"
 fi
 
 if [ -n "$USER" ]; then
-    SEARCH_QUERY="$SEARCH_QUERY+user:$USER"
+    SEARCH_QUERY="$SEARCH_QUERY+user:$(url_text "$USER")"
 fi
 
 if [ -n "$ORG" ]; then
-    SEARCH_QUERY="$SEARCH_QUERY+org:$ORG"
+    SEARCH_QUERY="$SEARCH_QUERY+org:$(url_text "$ORG")"
 fi
 
 info "Searching GitHub for: $SEARCH_QUERY"

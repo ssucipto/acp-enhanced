@@ -12,7 +12,6 @@
 #   count       Output count of active sessions
 
 set -euo pipefail
-trap 'echo "[acp.sessions] Error on line $LINENO" >&2; exit 1' ERR
 trap 'echo "ERROR: $(basename "$0") failed at line $LINENO -- check output above for details." >&2; exit 1' ERR
 
 # Get script directory
@@ -37,15 +36,51 @@ REMOVE_THRESHOLD=7200  # 2 hours
 # ============================================================================
 
 # Generate a unique session ID
-# Falls back to $RANDOM if xxd is unavailable
 generate_session_id() {
-    local hex
-    if command -v xxd >/dev/null 2>&1; then
-        hex=$(head -c 3 /dev/urandom | xxd -p)
-    else
-        hex=$(printf '%06x' $RANDOM)
-    fi
-    echo "sess_${hex}"
+    echo "sess_$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')"
+}
+
+# The process to tie a session to when no --pid is given. Agents run each command in
+# a shell that ends right away ("zsh -c ..."), so step over those to what started them.
+owner_pid() {
+    local pid="$PPID" args parent
+    while args=$(ps -o args= -p "$pid" 2>/dev/null); do
+        case "${args%% *}" in
+            sh|bash|zsh|dash|*/sh|*/bash|*/zsh|*/dash) ;;
+            *) break ;;
+        esac
+        case "$args" in *" -c "*|*" -lc "*) ;; *) break ;; esac
+        parent=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ') || break
+        if [ -z "$parent" ] || [ "$parent" -le 1 ]; then break; fi
+        pid="$parent"
+    done
+    echo "$pid"
+}
+
+# Every subcommand rewrites the file, so only one may run at a time.
+LOCK_DIR="${SESSIONS_FILE}.lock"
+LOCK_HELD=false
+# Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
+ACP_DONE=false
+trap '_rc=$?; [ "$LOCK_HELD" = false ] || rmdir "$LOCK_DIR" 2>/dev/null || true; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.sessions.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
+
+take_lock() {
+    local tries=0
+    mkdir -p "$(dirname "$SESSIONS_FILE")"
+    until mkdir "$LOCK_DIR" 2>/dev/null; do
+        # A lock this old was left by a command that was killed
+        if [ -n "$(find "$LOCK_DIR" -prune -mmin +2 2>/dev/null)" ]; then
+            rmdir "$LOCK_DIR" 2>/dev/null || true
+            continue
+        fi
+        tries=$((tries + 1))
+        if [ "$tries" -gt 150 ]; then
+            echo "Error: Another session command is still running. Try again, or remove ${LOCK_DIR}" >&2
+            return 1
+        fi
+        sleep 0.2
+    done
+    LOCK_HELD=true
 }
 
 # Ensure sessions.yaml exists, creating from template if needed
@@ -325,7 +360,7 @@ do_register() {
     local session_id
     session_id=$(generate_session_id)
 
-    local pid="${explicit_pid:-$PPID}"
+    local pid="${explicit_pid:-$(owner_pid)}"
     local terminal
     terminal=$(tty 2>/dev/null || echo "unknown")
     local now
@@ -341,7 +376,7 @@ do_register() {
     node_id=$(yaml_array_append_object ".sessions")
     yaml_object_set "$node_id" "id" "$session_id" >/dev/null
     yaml_object_set "$node_id" "project" "$project" >/dev/null
-    yaml_object_set "$node_id" "description" "$description" >/dev/null
+    yaml_object_set "$node_id" "description" "$(yaml_text "$description")" >/dev/null
     yaml_object_set "$node_id" "started" "$now" >/dev/null
     yaml_object_set "$node_id" "last_activity" "$now" >/dev/null
     yaml_object_set "$node_id" "status" "active" >/dev/null
@@ -349,7 +384,7 @@ do_register() {
     yaml_object_set "$node_id" "current_task" "" >/dev/null
     yaml_object_set "$node_id" "pid" "$pid" >/dev/null
     yaml_object_set "$node_id" "terminal" "$terminal" >/dev/null
-    yaml_object_set "$node_id" "remote_url" "${remote_url:-}" >/dev/null
+    yaml_object_set "$node_id" "remote_url" "$(yaml_text "${remote_url:-}")" >/dev/null
 
     yaml_set ".last_updated" "$now"
     yaml_write "$SESSIONS_FILE"
@@ -385,7 +420,8 @@ do_deregister() {
 
     # Auto-detect by PID if no --id
     if [ -z "$target_id" ]; then
-        local current_pid=$PPID
+        local current_pid
+        current_pid=$(owner_pid)
         local i=0
         while [ "$i" -lt "$count" ]; do
             local pid
@@ -399,7 +435,7 @@ do_deregister() {
     fi
 
     if [ -z "$target_id" ]; then
-        echo "No session found for current process (PPID: $PPID)."
+        echo "No session found for current process (PID: $(owner_pid))."
         return 1
     fi
 
@@ -459,7 +495,8 @@ do_list() {
 
     local now_epoch
     now_epoch=$(get_epoch)
-    local current_pid=$PPID
+    local current_pid
+    current_pid=$(owner_pid)
 
     # Count matching sessions
     local total_matching=0
@@ -525,7 +562,7 @@ do_list() {
 
         echo "  ${sid}  ${proj}${indicator}${status_marker}"
         if [ -n "$desc" ] && [ "$desc" != "null" ]; then
-            echo "               ${desc}"
+            echo "               $(yaml_plain "$desc")"
         fi
         if [ -n "$started_ago" ] || [ -n "$active_ago" ]; then
             local time_line=""
@@ -571,7 +608,8 @@ do_heartbeat() {
 
     # Auto-detect by PID if no --id
     if [ -z "$target_id" ]; then
-        local current_pid=$PPID
+        local current_pid
+        current_pid=$(owner_pid)
         local i=0
         while [ "$i" -lt "$count" ]; do
             local pid
@@ -585,7 +623,7 @@ do_heartbeat() {
     fi
 
     if [ -z "$target_id" ]; then
-        echo "No session found for current process (PPID: $PPID)."
+        echo "No session found for current process (PID: $(owner_pid))."
         return 1
     fi
 
@@ -627,8 +665,8 @@ do_heartbeat() {
                 found=true
                 last_activity="$now"
                 status="active"
-                [ -n "$new_task" ] && task="$new_task"
-                [ -n "$new_description" ] && desc="$new_description"
+                [ -n "$new_task" ] && task="$(yaml_text "$new_task")"
+                [ -n "$new_description" ] && desc="$(yaml_text "$new_description")"
             fi
 
             echo "  - id: ${id}"
@@ -708,6 +746,7 @@ main() {
     fi
 
     shift
+    take_lock
 
     case "$subcommand" in
         register) do_register "$@" ;;
@@ -725,3 +764,4 @@ main() {
 }
 
 main "$@"
+ACP_DONE=true

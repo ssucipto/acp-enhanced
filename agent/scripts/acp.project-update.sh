@@ -84,6 +84,40 @@ parse_args() {
   done
 }
 
+# Add a value to one of the project's lists, creating the list if needed
+list_add() {
+  local path=".projects.${PROJECT_NAME}.$1" value="$2" current
+  current=$(yaml_query "$path" 2>/dev/null || echo "")
+  if printf '%s\n' "$current" | grep -Fx -- "$value" >/dev/null; then
+    echo "⊘ $3 already exists: ${value}"
+    return 0
+  fi
+  if [ -z "$current" ] || [ "$current" = "null" ]; then
+    yaml_set "$path" "[]"
+  fi
+  yaml_array_append "$path" "$value" >/dev/null
+  echo "✓ Added $4: ${value}"
+  updates_made=$((updates_made + 1))
+}
+
+# Remove a value from one of the project's lists
+list_remove() {
+  local path=".projects.${PROJECT_NAME}.$1" value="$2" current entry
+  current=$(yaml_query "$path" 2>/dev/null || echo "")
+  if ! printf '%s\n' "$current" | grep -Fx -- "$value" >/dev/null; then
+    echo "⊘ $3 not found: ${value}"
+    return 0
+  fi
+  yaml_set "$path" "[]"
+  while IFS= read -r entry; do
+    if [ -n "$entry" ] && [ "$entry" != "$value" ]; then
+      yaml_array_append "$path" "$entry" >/dev/null
+    fi
+  done <<< "$current"
+  echo "✓ Removed $4: ${value}"
+  updates_made=$((updates_made + 1))
+}
+
 # Main function
 main() {
   # Parse arguments
@@ -175,7 +209,7 @@ main() {
   
   # Update description
   if [ -n "$UPDATE_DESCRIPTION" ]; then
-    yaml_set ".projects.${PROJECT_NAME}.description" "$UPDATE_DESCRIPTION"
+    yaml_set ".projects.${PROJECT_NAME}.description" "$(yaml_text "$UPDATE_DESCRIPTION")"
     echo "✓ Updated description"
     updates_made=$((updates_made + 1))
   fi
@@ -201,129 +235,13 @@ main() {
     updates_made=$((updates_made + 1))
   fi
 
-  # Add tags
-  if [ ${#ADD_TAGS[@]} -gt 0 ]; then
-    for tag in "${ADD_TAGS[@]}"; do
-      # F-M82-03: re-query tags each iteration after prior mutations
-      local current_tags
-      current_tags=$(yaml_query ".projects.${PROJECT_NAME}.tags" 2>/dev/null || echo "")
-      # Check if tag already exists by searching the raw YAML file
-      # (yaml_query can't reliably return array element values)
-      local registry_path
-      registry_path=$(get_projects_registry_path)
-      if grep -A 50 "^  ${PROJECT_NAME}:" "$registry_path" | grep -q "^      - .*${tag}"; then
-        echo "⊘ Tag already exists: ${tag}"
-      else
-        # Ensure tags field exists (create empty array if missing)
-        if [ -z "$current_tags" ] || [ "$current_tags" = "null" ]; then
-          local registry_path
-          registry_path=$(get_projects_registry_path)
-          # Cross-platform sed append (BSD/GNU): insert tags line after project header
-          local tmpf
-          tmpf=$(mktemp)
-          awk -v proj="${PROJECT_NAME}" '/^  '"${PROJECT_NAME}"':/ { print; print "    tags: []"; next } { print }' "$registry_path" > "$tmpf" && mv "$tmpf" "$registry_path"
-          yaml_parse "$registry_path"
-        fi
+  # Tags and related projects are both plain lists
+  local item
+  for item in ${ADD_TAGS[@]+"${ADD_TAGS[@]}"}; do list_add tags "$item" "Tag" "tag"; done
+  for item in ${REMOVE_TAGS[@]+"${REMOVE_TAGS[@]}"}; do list_remove tags "$item" "Tag" "tag"; done
+  for item in ${ADD_RELATED[@]+"${ADD_RELATED[@]}"}; do list_add related_projects "$item" "Related project" "related project"; done
+  for item in ${REMOVE_RELATED[@]+"${REMOVE_RELATED[@]}"}; do list_remove related_projects "$item" "Related project" "related project"; done
 
-        # Use yaml_array_append to add tag
-        if yaml_array_append ".projects.${PROJECT_NAME}.tags" "$tag" 2>/dev/null; then
-          echo "✓ Added tag: ${tag}"
-          updates_made=$((updates_made + 1))
-        else
-          echo "⚠️  Warning: Failed to add tag: ${tag}"
-        fi
-      fi
-    done
-  fi
-  
-  # Remove tags
-  if [ ${#REMOVE_TAGS[@]} -gt 0 ]; then
-    for tag in "${REMOVE_TAGS[@]}"; do
-      # Get current tags
-      local current_tags
-      current_tags=$(yaml_query ".projects.${PROJECT_NAME}.tags" 2>/dev/null || echo "")
-      
-      # Check if tag exists
-      if ! echo "$current_tags" | grep -q "^${tag}$"; then
-        echo "⊘ Tag not found: ${tag}"
-      else
-        # Remove tag by rebuilding array
-        local new_tags
-        new_tags=$(echo "$current_tags" | grep -v "^${tag}$")
-        
-        # Clear existing tags
-        yaml_set ".projects.${PROJECT_NAME}.tags" "[]"
-        
-        # Re-add remaining tags
-        local idx=0
-        while IFS= read -r remaining_tag; do
-          if [ -n "$remaining_tag" ]; then
-            yaml_set ".projects.${PROJECT_NAME}.tags[${idx}]" "$remaining_tag"
-            idx=$((idx + 1))
-          fi
-        done <<< "$new_tags"
-        
-        echo "✓ Removed tag: ${tag}"
-        updates_made=$((updates_made + 1))
-      fi
-    done
-  fi
-  
-  # Add related projects
-  if [ ${#ADD_RELATED[@]} -gt 0 ]; then
-    for related in "${ADD_RELATED[@]}"; do
-      # Get current related projects
-      local current_related
-      current_related=$(yaml_query ".projects.${PROJECT_NAME}.related_projects" 2>/dev/null || echo "")
-      
-      # Check if already exists
-      if [ -n "$current_related" ] && [ "$current_related" != "null" ] && echo "$current_related" | grep -q "^${related}$"; then
-        echo "⊘ Related project already exists: ${related}"
-      else
-        # Use yaml_array_append to add related project
-        if yaml_array_append ".projects.${PROJECT_NAME}.related_projects" "$related" 2>/dev/null; then
-          echo "✓ Added related project: ${related}"
-          updates_made=$((updates_made + 1))
-        else
-          echo "⚠️  Warning: Failed to add related project: ${related}"
-        fi
-      fi
-    done
-  fi
-  
-  # Remove related projects
-  if [ ${#REMOVE_RELATED[@]} -gt 0 ]; then
-    for related in "${REMOVE_RELATED[@]}"; do
-      # Get current related projects
-      local current_related
-      current_related=$(yaml_query ".projects.${PROJECT_NAME}.related_projects" 2>/dev/null || echo "")
-      
-      # Check if exists
-      if ! echo "$current_related" | grep -q "^${related}$"; then
-        echo "⊘ Related project not found: ${related}"
-      else
-        # Remove by rebuilding array
-        local new_related
-        new_related=$(echo "$current_related" | grep -v "^${related}$")
-        
-        # Clear existing
-        yaml_set ".projects.${PROJECT_NAME}.related_projects" "[]"
-        
-        # Re-add remaining
-        local idx=0
-        while IFS= read -r remaining_related; do
-          if [ -n "$remaining_related" ]; then
-            yaml_set ".projects.${PROJECT_NAME}.related_projects[${idx}]" "$remaining_related"
-            idx=$((idx + 1))
-          fi
-        done <<< "$new_related"
-        
-        echo "✓ Removed related project: ${related}"
-        updates_made=$((updates_made + 1))
-      fi
-    done
-  fi
-  
   # Update last_modified timestamp
   local timestamp
   timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)

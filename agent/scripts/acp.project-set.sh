@@ -89,7 +89,7 @@ main() {
   
   # Get project metadata
   local project_type=$(yaml_query ".projects.${project_name}.type")
-  local project_description=$(yaml_query ".projects.${project_name}.description")
+  local project_description=$(yaml_plain "$(yaml_query ".projects.${project_name}.description")")
   
   # Re-parse for yaml_set operations (yaml_query cleans up AST)
   yaml_parse "$registry_path"

@@ -36,20 +36,28 @@ function readAgent(relPath: string): string {
   return readFileSync(full, "utf-8");
 }
 
+/** Split a "- date:" list into entries, without the comment header above it. */
+function splitDatedEntries(raw: string): string[] {
+  return raw
+    .split(/^(?=- date:)/m)
+    .filter((entry) => entry.startsWith("- date:"))
+    .map((entry) => entry.trimEnd());
+}
+
+/** The n most recent sessions. sessions.md lists the newest first; older files may not. */
 export function getLastNSessions(n: number, content?: string): string {
   const raw = content ?? readAgent("memory/sessions.md");
-  if (!raw) return "";
-  const entries = raw.split("\n- date:").filter(Boolean);
-  return entries
-    .slice(-n)
-    .map((e) => (e.startsWith("- date:") ? e : "- date:" + e))
-    .join("\n");
+  const entries = splitDatedEntries(raw ?? "");
+  const day = (entry: string) => entry.match(/^- date:\s*["']?([\d-]+)/)?.[1] ?? "";
+  const newestLast =
+    entries.length > 1 && day(entries[0]) < day(entries[entries.length - 1]);
+  return (newestLast ? entries.slice(-n) : entries.slice(0, n)).join("\n");
 }
 
 export function getFilteredLessons(taskType: string, content?: string): string {
   const raw = content ?? readAgent("memory/lessons.md");
   if (!raw) return "";
-  const entries = raw.split("\n- date:").filter(Boolean);
+  const entries = splitDatedEntries(raw);
   const relevant = entries.filter(
     (e) =>
       // Skip archived lessons (see lessons.md schema comment)
@@ -290,13 +298,6 @@ async function dispatch(taskPath: string) {
   }
   console.log(`[ACP] Dispatching ${meta.id} → ${executor} (${modelConfig.model})`);
 
-  // Read project identity for OpenRouter attribution headers
-  const identity = (yaml.load(readAgent("core/identity.yml")) ?? {}) as Record<string, unknown>;
-  const repoField = (identity.repo as string) ?? "ssucipto/acp-enhanced";
-  const repoUrl = (identity.homepage as string) ??
-    (repoField.startsWith("http") ? repoField : `https://${repoField}`);
-  const projectName = (identity.project as string) ?? "ACP Enhanced";
-
   const prompt = buildContext(meta, taskContent);
   const systemTokens = estimateTokens(prompt.system);
   const userTokens = estimateTokens(prompt.user);
@@ -307,10 +308,6 @@ async function dispatch(taskPath: string) {
   const client = new OpenAI({
     baseURL: OPENROUTER_BASE,
     apiKey,
-    defaultHeaders: {
-      "HTTP-Referer": repoUrl,
-      "X-Title": projectName,
-    },
   });
 
   const start = Date.now();
