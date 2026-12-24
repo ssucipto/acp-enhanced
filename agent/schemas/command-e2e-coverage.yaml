@@ -115,6 +115,12 @@ commands:
       - e2e/acp.handoff.test.sh
       - e2e/acp.tier3-memory-knowledge.test.sh
       - e2e/acp.command-docs.test.sh
+  acp.insights:
+    tier: 3
+    suites:
+      - e2e/acp.tier3-memory-knowledge.test.sh
+      - e2e/acp.insights.test.sh
+      - e2e/acp.command-docs.test.sh
   acp.help:
     tier: 3
     suites:

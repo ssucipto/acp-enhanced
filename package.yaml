@@ -2,7 +2,7 @@
 # This file defines the Agent Context Protocol core package
 
 name: acp-enhanced
-version: 6.42.0
+version: 6.43.0
 description: ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)
 author: Suryo Sucipto
 license: MIT
@@ -492,6 +492,13 @@ contents:
       description: Create structured clarification documents for ambiguous requirements
       scripts: []
 
+    - name: acp.insights.md
+      description: Show how commands are used and suggest better workflows, with permission
+      scripts:
+        - acp.insights.sh
+        - acp.insights.py
+        - acp.python-compat.sh
+
     - name: acp.help.md
       description: List commands by category, or summarize one command
       scripts: []
@@ -722,6 +729,10 @@ contents:
 
     - name: acp.python-compat.sh
       description: "Makes python3 output usable by Bash on Windows; sourced by other scripts"
+    - name: acp.insights.sh
+      description: "Counts command use from local Claude Code history, after consent; no network, saves no report"
+    - name: acp.insights.py
+      description: "Counter behind acp.insights.sh; prints only command names, flags, counts and dates"
     - name: acp.integrity-scan.sh
       description: "Runs every scripted /acp-integrity check and merges the results"
     - name: acp.workflow-scan.sh

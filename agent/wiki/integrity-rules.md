@@ -90,7 +90,7 @@
 | IG-34 | Security-critical file commits without linked task ID | MEDIUM |
 | IG-35 | Files modified outside declared `files_affected` in route | MEDIUM |
 | IG-36 | Binary files committed without documented justification | HIGH |
-| IG-37 | Commit author email not matching identity.yml `team_members` | HIGH |
+| IG-37 | Commit author email not in `team_members` (`agent/team.local.yml` or identity.yml) | HIGH |
 
 ---
 

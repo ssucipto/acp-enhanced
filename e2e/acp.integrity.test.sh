@@ -289,7 +289,7 @@ done
 
 print_test_header "B24 — git-provenance team_members parse (INT-002 remediation)"
 provenance_out=$(bash "${PROJECT_ROOT}/agent/scripts/acp.git-provenance.sh" 2>&1; echo "EXIT:$?")
-assert_not_contains "${provenance_out}" "IG-37" "No false IG-37 author alerts when team_members configured"
+assert_not_contains "${provenance_out}" "not in team_members" "No false IG-37 author alerts"
 assert_contains "${provenance_out}" "EXIT:0" "git-provenance exits 0"
 
 print_test_header "B25 — recurring-complete advances next_due (F-068-03 / audit-086)"

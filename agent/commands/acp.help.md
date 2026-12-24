@@ -60,7 +60,7 @@ Details on one command: /acp-help <command-name>
 
 ## Catalog
 
-76 commands (74 `acp.*` + 2 `git.*`).
+77 commands (75 `acp.*` + 2 `git.*`).
 
 ### Workflow (`workflow`)
 
@@ -79,6 +79,7 @@ Details on one command: /acp-help <command-name>
 | `/acp-sessions` | Manage and view active agent sessions |
 | `/acp-sync` | Sync documentation with code |
 | `/acp-validate` | Validate ACP structure |
+| `/acp-insights` | Show how commands are used here and suggest better workflows (asks permission first) |
 | `/acp-help` | List commands by category, or summarize one command |
 
 ### Creation (`creation`)

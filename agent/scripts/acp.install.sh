@@ -233,6 +233,9 @@ sessions/**
 !sessions/.gitkeep
 !sessions/README.md
 progress.local.yaml
+
+# Personal e-mail addresses for the author check (IG-37)
+team.local.yml
 EOF
 elif grep -qxE '(milestones|tasks)/\*\*' "$TARGET_DIR/agent/.gitignore"; then
     echo "${YELLOW}Note:${NC} agent/.gitignore ignores milestones/ or tasks/. Older installs added this; remove those lines to commit your plans."

@@ -40,19 +40,21 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# identity.yml is usually committed, so e-mail addresses can be kept in agent/team.local.yml instead.
 TEAM_MEMBERS=()
-if [[ -f "$IDENTITY_FILE" ]]; then
-  member_count=$(yaml_get_array "$IDENTITY_FILE" "team_members" 2>/dev/null || echo "0")
+for team_file in "$IDENTITY_FILE" "${PROJECT_ROOT}/agent/team.local.yml"; do
+  [[ -f "$team_file" ]] || continue
+  member_count=$(yaml_get_array "$team_file" "team_members" 2>/dev/null || echo "0")
   if [[ "$member_count" =~ ^[0-9]+$ ]] && [[ "$member_count" -gt 0 ]]; then
     for ((i = 0; i < member_count; i++)); do
-      email=$(yaml_get_nested "$IDENTITY_FILE" "team_members[${i}]" 2>/dev/null || true)
+      email=$(yaml_get_nested "$team_file" "team_members[${i}]" 2>/dev/null || true)
       email="${email//$'\r'/}"
       # The parser keeps the quotes of a quoted list item.
       email="${email//[\"\']/}"
       [[ -n "$email" ]] && TEAM_MEMBERS+=("$email")
     done
   fi
-fi
+done
 
 cd "$PROJECT_ROOT"
 if ! git rev-parse --git-dir >/dev/null 2>&1; then
@@ -62,7 +64,7 @@ fi
 
 # IG-37: explicit skip when team_members empty (route-183)
 if [[ ${#TEAM_MEMBERS[@]} -eq 0 ]]; then
-  echo "IG-37: skipped — team_members empty in identity.yml (configure team_members to enable)" >&2
+  echo "IG-37: skipped — no team_members in agent/team.local.yml or agent/core/identity.yml" >&2
 else
   while IFS= read -r line; do
     email=$(echo "$line" | awk '{print $2}')

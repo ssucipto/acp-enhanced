@@ -284,3 +284,19 @@
 **Decision:** Option 3. Both tools meet the ADR-23 tests: read-only, and offline because ACP always runs zizmor with `--offline`. `integrations.workflow_linters.enabled: false` turns them off. ACP never downloads them; our own GitHub workflow installs pinned, checksum-verified releases. CI and `/acp-ci` fail on CRITICAL or HIGH findings that are not in `agent/integrity-baseline.json`, which holds only deliberate test samples. Commit provenance rules stay out of that gate because they judge history that cannot be changed.
 **Consequences:** A new finding must be fixed, or suppressed inline with a reason, before merge. Adding a baseline entry for non-test code needs a recorded reason.
 **DO NOT re-open** unless one of the tools needs network access in normal use.
+
+## ADR-33 | 2026-12-24 | Usage insights need the user's own permission and print no message text
+**Status:** Accepted
+**Context:** `/acp-insights` counts command use from the AI tool's local history. That history holds private conversations, and most ACP projects are shared through git.
+**Options considered:** (1) Track use in the background. (2) Store consent in project preferences. (3) Ask each person once, store the answer in their home folder, and read only on request.
+**Decision:** Option 3. No answer means no, and a "no" is never asked again. Agents record only an answer the user gave; unattended runs neither ask nor agree. The script reads one project, prints only names found in `agent/commands`, known flags, counts and dates, uses no network and saves no report. The question says that the counts are visible to the AI provider.
+**Consequences:** Reading another tool's history, or printing anything new, needs a new question: raise `CONSENT_VERSION` in `acp.insights.sh`. Tests use made-up histories only. Personal data stays out of tracked files (`tests/acp.repo-privacy.test.sh`).
+**DO NOT re-open** unless a user asks for shared team reports.
+
+## ADR-34 | 2026-12-24 | The maintainer's e-mail addresses are removed from the whole git history
+**Status:** Accepted; the rewrite itself waits for the phrase below
+**Context:** This public repository held personal e-mail addresses in tracked files and in commit details. ADR-33 cleaned the current files only.
+**Options considered:** (1) Clean the current files only. (2) Rewrite history for the maintainer's addresses, and for addresses inside files. (3) Also rewrite the upstream author's commit details.
+**Decision:** Option 2, chosen by the maintainer. `git filter-repo` runs on a throwaway clone with a mailmap to the GitHub no-reply address. The upstream author's commit details stay, because they are attribution. The address lists stay outside the repository. The rewrite runs once, after M97 and M98 are merged, and needs this exact phrase: `force-push email clean-up develop mainline tags: yes`. `/acp-proceed --yes` is not consent.
+**Consequences:** All branches and tags change; existing clones must be replaced. Protection of `mainline` is lifted for the push and restored after it. Old pull requests may keep copies that only GitHub Support can remove.
+**DO NOT re-open** unless a personal address reaches a tracked file or commit again.
