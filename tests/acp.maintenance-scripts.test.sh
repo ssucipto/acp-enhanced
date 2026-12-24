@@ -14,6 +14,16 @@ BIN="$WORK/bin"; mkdir -p "$BIN"
 
 print_suite_header "Maintenance scripts"
 
+print_test_header "wrapper sync: unusual command descriptions"
+mkdir "$WORK/cmds"
+printf '# C\r\n**Purpose**: say "hi" & \\1 $HOME `x`  \t\r\nb\n' > "$WORK/cmds/acp.odd-one.md"
+printf 'no purpose' > "$WORK/cmds/git.none.md"
+for x in claude-commands cursor-commands github-prompts opencode-commands; do
+  O="$WORK/out-$x"; ACP_SYNC_CMD_DIR="$WORK/cmds" ACP_SYNC_OUT_DIR="$O" bash "$S/acp.$x-sync.sh" >/dev/null
+  assert_equals 'description: "say \"hi\" & \1 $HOME `x`"' "$(grep -h '^description' "$O"/acp-odd-one.*)" "$x: quotes escaped, the rest unchanged"
+  assert_equals 'description: "ACP Enhanced command"' "$(grep -h '^description' "$O"/git-none.*)" "$x: default description"
+done
+
 print_test_header "atomic-write"
 printf 'one\n' | bash "$S/acp.atomic-write.sh" "$WORK/deep/dir/f.txt"
 assert_equals "one" "$(cat "$WORK/deep/dir/f.txt")" "writes stdin and creates the folder"

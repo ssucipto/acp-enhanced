@@ -157,7 +157,7 @@ acp_copy_framework_file "agent/commands/command.template.md" C
 # Tier C: framework commands only (P-081-01) — third-party namespaces preserved
 for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
     [ -e "$_cmd" ] || continue
-    _rel="agent/commands/$(basename "$_cmd")"
+    _rel="agent/commands/${_cmd##*/}"
     acp_copy_framework_file "$_rel" C
 done
 
@@ -196,7 +196,7 @@ done
 if [ -d "$TEMP_DIR/agent/skills" ]; then
     for _skill in "$TEMP_DIR/agent/skills/"*.md; do
         [ -e "$_skill" ] || continue
-        _base=$(basename "$_skill")
+        _base="${_skill##*/}"
         case "$_base" in
             local.*) echo "  ⊘ preserved: agent/skills/${_base}"; continue ;;
         esac
