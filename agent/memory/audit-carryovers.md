@@ -6021,8 +6021,8 @@ carryovers:
     finding: "npm audit: tinypool (critical) and js-yaml via gray-matter need major upgrades (vitest 5, gray-matter)"
     description: "Development tooling only, not shipped to consumers. Non-breaking fixes applied to the lockfile."
     fix_target: "next milestone"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
     escalated_to: null
   - audit_id: 152
@@ -6032,7 +6032,151 @@ carryovers:
     finding: "Windows CI skips the update, bootstrap and integrity suites; network suites never run in CI"
     description: "Give Windows a time-limited update and install smoke test; run network suites on a schedule."
     fix_target: "next milestone"
-    status: pending
-    fix_applied_date: null
+    status: fixed
+    fix_applied_date: 2026-12-23
     verified_in_audit: null
+    escalated_to: null
+
+  - audit_id: 153
+    finding_id: F-153-01
+    severity: low
+    file: agent/commands/acp.project-info.md
+    finding: "project-info and project-update list a script in their header but the steps are manual"
+    description: "Make both command docs run acp.project-info.sh / acp.project-update.sh."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-01
+    severity: high
+    file: agent/scripts/acp.dupehound.sh
+    finding: "CH-05 duplicate detection compares a pushed branch with its own upstream and finds nothing"
+    description: "Compare with the merge-base of the default working branch; treat no-changes output as skipped."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-02
+    severity: high
+    file: agent/commands/acp.integrity.md
+    finding: "GitHub Actions rules IG-64 to IG-70 and IG-44 have no scanner behind them"
+    description: "Cover workflows with actionlint and zizmor, or mark the rules agent-only."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-03
+    severity: high
+    file: .github/workflows/ci.yaml
+    finding: "CI and /acp-ci test the review and integrity scanners but never scan the change itself"
+    description: "Gate new findings against a baseline once noise is reduced."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-04
+    severity: medium
+    file: agent/scripts/acp.unicode-scan.sh
+    finding: "Five integrity scanners reject flags placed after the path"
+    description: "Parse flags in any order: unicode, entropy, pattern, taint, network-whitelist."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-05
+    severity: medium
+    file: agent/scripts/acp.entropy-scan.sh
+    finding: "Integrity scans are too noisy to gate on (494 HIGH, 5 CRITICAL on scripts/)"
+    description: "Tune entropy, exclude tests, exempt sourced libraries from SH-01."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-06
+    severity: medium
+    file: .github/workflows/ci.yaml
+    finding: "npm audit has critical findings but CI stays green"
+    description: "Fix with F-152-07, then remove continue-on-error."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-07
+    severity: medium
+    file: agent/configurables/ci.yml
+    finding: "/acp-ci omits the name-scan step that CI runs"
+    description: "Add the step and a test that compares both lists."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-08
+    severity: medium
+    file: agent/scripts/acp.dupehound.sh
+    finding: "Duplicate detection does not support Bash, most of our tooling code"
+    description: "Evaluate a Bash-capable detector; move the nine python3 shim copies to one file."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-09
+    severity: low
+    file: agent/commands/acp.review.md
+    finding: "Rule counts and severities in review and integrity docs disagree with their tables and scanners"
+    description: "Generate the counts from the scanners."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-10
+    severity: low
+    file: agent/commands/acp.audit.md
+    finding: "Audit template lacks commit, severity, evidence and confidence; its carryover schema reference points at nothing"
+    description: "Extend the template and include the schema."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 154
+    finding_id: F-154-11
+    severity: low
+    file: agent/commands/acp.integrity.md
+    finding: "Standards references are out of date (SLSA, ATT&CK) and OWASP Agentic Top 10 is not mapped"
+    description: "Refresh the references and add the mapping."
+    fix_target: "next milestone"
+    status: fixed
+    fix_applied_date: 2026-12-23
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 155
+    finding_id: F-155-11
+    severity: low
+    file: agent/configurables/ci.yml
+    finding: "In consumer projects the default /acp-ci plan includes steps that only exist in the ACP Enhanced repository"
+    description: "validate-ts, ci-validate, review-measure, the integrity suites and name-scan need files an install does not ship, so they fail until the project edits ci.yml."
+    fix_target: "skip steps whose files are not in the project (acp.ci-steps.sh)"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: audit-157
     escalated_to: null

@@ -34,6 +34,39 @@ assert_equals "0" "${DOC_RC}" "--doctor exit 0"
 assert_contains "${DOC_OUT}" "runs no gates" "doctor states no gates"
 assert_contains "${DOC_OUT}" "validate-ts" "doctor lists steps"
 
+print_test_header "S2 — every script GitHub CI runs has a local step"
+STEP_BODIES="$(cat "${PROJECT_ROOT}/agent/scripts/acp.ci-steps.sh")"
+while IFS= read -r ci_script; do
+  [ -n "${ci_script}" ] || continue
+  assert_contains "${STEP_BODIES}" "${ci_script}" "local step runs ${ci_script}"
+done <<EOF
+$(grep -oE '(bash|tsx) [A-Za-z0-9_./-]+\.(sh|ts)' "${PROJECT_ROOT}/.github/workflows/ci.yaml" | awk '{print $2}' | sort -u)
+EOF
+
+print_test_header "S3 — steps for ACP Enhanced only are skipped in other projects"
+assert_not_contains "${DOC_OUT}" "not in this project" "every step applies in this repository"
+OTHER="$(mktemp -d "${TMPDIR:-/tmp}/acp-ci-other.XXXXXX")"
+mkdir -p "${OTHER}/agent"
+cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/configurables" "${PROJECT_ROOT}/agent/core" "${OTHER}/agent/"
+rm -f "${OTHER}/agent/scripts/acp.m95-name-scan.sh" # not installed into other projects
+git -C "${OTHER}" init -q
+if bash "${OTHER}/agent/scripts/acp.ci.sh" --fast >"${OTHER}/out.txt" 2>&1; then OTHER_RC=0; else OTHER_RC=$?; fi
+OTHER_OUT="$(cat "${OTHER}/out.txt")"
+assert_equals "0" "${OTHER_RC}" "/acp-ci --fast passes in a clean project"
+assert_contains "${OTHER_OUT}" "ci-validate — SKIP .not-in-this-project" "a missing step is shown as SKIP"
+assert_contains "${OTHER_OUT}" "PASS (with SKIPs)" "the result says that steps were skipped"
+for id in workflow-scan integrity-scan review-scan; do
+  assert_contains "${OTHER_OUT}" "${id}  *PASS" "${id} runs"
+done
+if bash "${OTHER}/agent/scripts/acp.ci.sh" --only ci-validate >/dev/null 2>&1; then ONLY_RC=0; else ONLY_RC=$?; fi
+assert_equals "2" "${ONLY_RC}" "a plan with only skipped steps does not pass"
+# A scan that finds something must still fail there.
+mkdir -p "${OTHER}/.github/workflows"
+printf 'on: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo "${{ github.event.issue.title }}"\n' > "${OTHER}/.github/workflows/a.yml"
+if bash "${OTHER}/agent/scripts/acp.ci.sh" --only workflow-scan >/dev/null 2>&1; then BAD_RC=0; else BAD_RC=$?; fi
+assert_equals "1" "${BAD_RC}" "a real finding fails in another project"
+rm -rf "${OTHER}"
+
 print_test_header "B2 — --only unknown → non-zero (FG-4)"
 UNK_OUT="$(bash "${CI_SH}" --only bogus-step-id 2>&1 || true)"
 UNK_RC=$?

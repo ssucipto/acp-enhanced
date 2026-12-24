@@ -1,9 +1,9 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-23 (M96 — v6.41.0; 76 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-23 (M98 — v6.43.0; 77 user commands, 4 wrapper surfaces)
 
 commands:
-  count: 76  # 74 acp.* + 2 git.*; command.template.md not counted
+  count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
   wrapper_surfaces:  # generated from agent/commands/ — never edit by hand
     .cursor/commands: acp.cursor-commands-sync.sh
     .claude/commands: acp.claude-commands-sync.sh
@@ -12,7 +12,7 @@ commands:
   location: agent/commands/
   naming: "acp.{command-name}.md — dot notation, acp namespace for core; git.{command}.md for git namespace"
   categories:
-    core: [acp.audit, acp.carryover-query, acp.ci, acp.commit, acp.decide, acp.dispatch, acp.feedback, acp.handoff, acp.help, acp.index, acp.init, acp.install, acp.integrity, acp.memory-sync, acp.plan, acp.pr, acp.proceed, acp.receive, acp.report, acp.resume, acp.review, acp.route, acp.sessions, acp.smoke, acp.spec, acp.status, acp.sync, acp.task, acp.task-create, acp.update, acp.validate, acp.wiki-update, acp.pattern-sync, acp.rule-file-audit, acp.session-sync, acp.visualize]
+    core: [acp.audit, acp.carryover-query, acp.ci, acp.commit, acp.decide, acp.dispatch, acp.feedback, acp.handoff, acp.help, acp.index, acp.init, acp.insights, acp.install, acp.integrity, acp.memory-sync, acp.plan, acp.pr, acp.proceed, acp.receive, acp.report, acp.resume, acp.review, acp.route, acp.sessions, acp.smoke, acp.spec, acp.status, acp.sync, acp.task, acp.task-create, acp.update, acp.validate, acp.wiki-update, acp.pattern-sync, acp.rule-file-audit, acp.session-sync, acp.visualize]
     artifact: [acp.artifact-glossary, acp.artifact-reference, acp.artifact-research]
     clarification: [acp.clarification-address, acp.clarification-capture, acp.clarification-create]
     design: [acp.command-create, acp.design-create, acp.design-reference, acp.design-spec, acp.pattern-create]
@@ -223,10 +223,10 @@ commands:
       purpose: Read the routing ledger, group spend by executor, calculate actual vs. baseline cost (vs. all-Claude-Sonnet baseline), and produce taxonomy improvement suggestions.
     - command: acp.integrity
       category: core
-      purpose: Verify AI-generated code trustworthiness and provenance — detect malicious patterns, hidden Unicode, exfiltration, supply chain risks, and CI injection surfaces across 55 rules and 6 bash scripts.
+      purpose: Verify AI-generated code trustworthiness and provenance — detect malicious patterns, hidden Unicode, exfiltration, supply chain risks, and CI injection surfaces across 71 rules; acp.integrity-scan.sh runs every scripted check.
     - command: acp.review
       category: core
-      purpose: Enforce code quality, security, and consistency standards — 64 rules (54 core + 10 Appendix A) across OWASP Top 10:2025, TypeScript strictness, API conventions, and mobile MASVS v2.0; Phase 1 combines acp.review-scan.sh, optional local analyzers, and validate-owned structural checks.
+      purpose: Enforce code quality, security, and consistency standards — 87 rules (77 core + 10 Appendix A) across OWASP Top 10:2025, TypeScript strictness, API conventions, and mobile MASVS v2.0; Phase 1 combines acp.review-scan.sh, optional local analyzers, and validate-owned structural checks.
     - command: git.commit
       category: git
       purpose: Automate version detection, changelog updates, and git commits with proper semantic versioning.
@@ -236,6 +236,9 @@ commands:
     - command: acp.design-spec
       category: design
       purpose: "Generate a structured Application Interface & Data-Flow Design Specification from the live codebase"
+    - command: acp.insights
+      category: core
+      purpose: "Show how ACP commands are used in this project and suggest better workflows, with the user's permission"
     - command: acp.help
       category: core
       purpose: "List available ACP commands by category, or summarize a single command"
@@ -348,6 +351,26 @@ scripts:
       implements: Generates and verifies SHA-256 hashes in agent/integrity-manifest.yaml for integrity gateway tamper detection.
     - script: acp.entropy-scan.sh
       implements: Shared entropy scanner for /acp-integrity plus SC-01 reuse in /acp-review (`--review-sc01` machine mode).
+    - script: acp.python-compat.sh
+      implements: "Makes python3 output usable by Bash on Windows; sourced by other scripts"
+    - script: acp.insights.sh
+      purpose: Counts command use from local Claude Code history after consent; prints only command names, flags, counts and dates
+    - script: acp.integrity-scan.sh
+      implements: "Runs every scripted /acp-integrity check and merges the results"
+    - script: acp.workflow-scan.sh
+      implements: "GitHub Actions scanner (IG-44, 64, 66, 68, 71); adds zizmor and actionlint when installed"
+    - script: acp.workflow-scan.py
+      implements: "Python back-end for acp.workflow-scan.sh"
+    - script: acp.findings-format.py
+      implements: "Merges scanner reports and prints text, JSON, SARIF or a baseline"
+    - script: acp.unicode-scan.py
+      implements: "Python back-end for acp.unicode-scan.sh"
+    - script: acp.entropy-scan.py
+      implements: "Python back-end for acp.entropy-scan.sh"
+    - script: acp.network-scan.py
+      implements: "Python back-end for acp.network-whitelist-validate.sh"
+    - script: acp.review-shell-dup.py
+      implements: "Finds shell blocks copied between scripts (CH-05)"
     - script: acp.integrity-output.sh
       implements: Shared finding emitter for integrity/review scanners with baseline files, inline suppressions, and JSON/text summaries.
     - script: acp.review-measure.sh
@@ -526,7 +549,7 @@ test_suites:
       coverage: M57 recurring tasks scheduler — schema validation, protocol Step 4.5, hooks block, template
       test_count: 16
     - suite: acp.review.test.sh
-      coverage: /acp-review — 64 rules (54 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)
+      coverage: /acp-review — 87 rules (77 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)
       test_count: 71
     - suite: acp.review-scan.test.sh
       coverage: acp.review-scan.sh behavioral fixtures — multi-path, --self, .mjs/.cjs, --ci/--json exit codes, SH-01 allowlist, lexing/EH-01 token match, shellcheck SH-03, baseline/inline suppression, rule_overrides (B30–B33), dupehound wiring, and entropy reuse (M83/M84)

@@ -19,6 +19,10 @@ ci_run_step() {
   local id="$1"
   case "${id}" in
     validate-ts)        _ci_step_validate_ts ;;
+    name-scan)          _ci_step_name_scan ;;
+    workflow-scan)      bash "${REPO_ROOT}/agent/scripts/acp.workflow-scan.sh" --ci ;;
+    integrity-scan)     _ci_step_integrity_scan ;;
+    review-scan)        bash "${REPO_ROOT}/agent/scripts/acp.review-scan.sh" --self --ci ;;
     review-measure)     _ci_step_review_measure ;;
     npm-test)           _ci_step_npm_test ;;
     ci-validate)        _ci_step_ci_validate ;;
@@ -35,16 +39,45 @@ ci_run_step() {
   esac
 }
 
+# Prints the first file a step needs that this project does not have. These files belong to the
+# ACP Enhanced repository and are not installed into other projects. Kept here, not in ci.yml,
+# because updates preserve an edited ci.yml.
+ci_step_missing_file() {
+  local need=""
+  case "$1" in
+    validate-ts)      need="scripts/acp-validate.ts" ;;
+    npm-test|npm-audit) need="scripts/package.json" ;;
+    ci-validate)      need="scripts/ci-validate.sh" ;;
+    name-scan)        need="agent/scripts/acp.m95-name-scan.sh" ;;
+    review-measure)   need="tests/fixtures/review-corpus/expected.yaml" ;;
+    integrity-e2e)    need="e2e/acp.integrity.test.sh" ;;
+    integrity-v2-e2e) need="e2e/acp.integrity-v2.test.sh" ;;
+    e2e-smoke|e2e-matrix) need="run-e2e-tests.sh" ;;
+  esac
+  [[ -z "$need" || -f "${REPO_ROOT}/${need}" ]] || printf '%s\n' "$need"
+}
+
 _ci_ensure_scripts_node_modules() {
   if [[ ! -d "${REPO_ROOT}/scripts/node_modules" ]]; then
-    echo "[acp.ci-steps] installing scripts/ deps (npm install --ignore-scripts)"
-    ( cd "${REPO_ROOT}/scripts" && npm install --silent --ignore-scripts )
+    echo "[acp.ci-steps] installing scripts/ deps (npm ci --ignore-scripts)"
+    ( cd "${REPO_ROOT}/scripts" && npm ci --silent --ignore-scripts )
   fi
 }
 
 _ci_step_validate_ts() {
   _ci_ensure_scripts_node_modules
   ( cd "${REPO_ROOT}/scripts" && npx tsx acp-validate.ts )
+}
+
+_ci_step_name_scan() {
+  bash "${REPO_ROOT}/agent/scripts/acp.m95-name-scan.sh"
+}
+
+_ci_step_integrity_scan() {
+  # Commit provenance needs full history and judges past commits, so it stays in /acp-integrity.
+  local args=(--ci --skip git-provenance)
+  [[ ! -f "${REPO_ROOT}/agent/integrity-baseline.json" ]] || args+=(--baseline "${REPO_ROOT}/agent/integrity-baseline.json")
+  bash "${REPO_ROOT}/agent/scripts/acp.integrity-scan.sh" "${args[@]}"
 }
 
 _ci_step_review_measure() {
@@ -85,8 +118,7 @@ _ci_step_e2e_smoke() {
 }
 
 _ci_step_npm_audit() {
-  # Mirrors supply-chain job's npm audit (CI uses continue-on-error).
-  # allow_skip in ci.yml handles missing npm; here we run the audit itself.
+  # Mirrors the supply-chain job.
   _ci_ensure_scripts_node_modules
   ( cd "${REPO_ROOT}/scripts" && npm audit --audit-level=high )
 }

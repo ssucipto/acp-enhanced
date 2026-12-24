@@ -39,7 +39,7 @@ EOF
 # Run guard with REGISTER override by cwd trick — script hardcodes path.
 # Use a subshell with a patched copy in a temp repo layout:
 mkdir -p "${TMPD}/agent/scripts" "${TMPD}/agent"
-cp "${UG}" "${TMPD}/agent/scripts/"
+cp "${UG}" "${PROJECT_ROOT}/agent/scripts/acp.python-compat.sh" "${TMPD}/agent/scripts/"
 cp "${TMPD}/upstream-delta.yml" "${TMPD}/agent/"
 echo 'nope' > "${TMPD}/fake.yml"
 # Fix path in delta to be relative to TMPD
@@ -65,7 +65,7 @@ while IFS= read -r p; do
   mkdir -p "${TMPD}/$(dirname "${p}")"
   echo "upstream version" > "${TMPD}/${p}"
 done <<< "${paths}"
-cp "${UG}" "${TMPD}/agent/scripts/"
+cp "${UG}" "${PROJECT_ROOT}/agent/scripts/acp.python-compat.sh" "${TMPD}/agent/scripts/"
 out="$(cd "${TMPD}" && bash agent/scripts/acp.upgrade-guard.sh 2>&1)"; rc=$?
 assert_equals "1" "${rc}" "guard fails when upstream replaced every file"
 assert_equals "${total}" "$(printf '%s\n' "${out}" | grep -c '^  REVERTED ')" "all ${total} entries reported"

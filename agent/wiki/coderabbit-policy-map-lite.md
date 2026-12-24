@@ -2,7 +2,7 @@
 
 **Status**: active  
 **Updated**: 2026-07-27  
-**Source**: `/acp-review` 64-rule ruleset + M83 deterministic expansion  
+**Source**: `/acp-review` 87-rule ruleset + M83 deterministic expansion  
 **Purpose**: Assign owners for CodeRabbit-aware `/acp-review` annotations. Does **not** replace ACP review.
 
 ## Binding rules
@@ -49,6 +49,7 @@
 | NC-09 | acp | 1 | Phase 1 never deferred |
 | CH-01 | acp | 1 | Phase 1 never deferred |
 | CH-03 | acp | 1 | Phase 1 never deferred |
+| CH-05 | acp | 1 | Copied shell built in; other languages via `dupehound` when installed |
 | CH-06 | acp | 1 | Phase 1 never deferred |
 | CH-07 | acp | 1 | Phase 1 never deferred |
 | SH-01 | acp | 1 | Phase 1 never deferred |
@@ -76,7 +77,7 @@
 
 **A08 note**: Software/data integrity failures map to `/acp-integrity` (`IG-*`), not this CodeRabbit-aware `/acp-review` ownership map.
 
-**Count**: 42 built-in Phase 1 + 1 optional analyzer + 4 Phase 2 rows = **47** mapped.
+**Count**: 43 built-in Phase 1 + 1 optional analyzer + 4 Phase 2 rows = **48** mapped.
 
 ## How `/acp-review` uses this map
 
@@ -94,5 +95,5 @@ bash agent/scripts/acp.findings-import.sh --input <export.json>
 - [ADR-22](../memory/decisions.md) — CodeRabbit-only carve-out  
 - [ADR-21](../memory/decisions.md) — optionality foundation  
 - [ADR-23](../memory/decisions.md) — local deterministic analyzers  
-- `agent/commands/acp.review.md` — full 64-rule table  
+- `agent/commands/acp.review.md` — full 87-rule table  
 - `agent/wiki/coderabbit-integration.md` — enablement guide  

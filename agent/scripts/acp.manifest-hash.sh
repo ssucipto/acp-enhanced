@@ -37,24 +37,25 @@ MODE=""
 SINGLE_FILE=""
 OUTPUT_FILE=""
 
+IG_PREFS_ROOT="${IG_PREFS_ROOT:-$PROJECT_ROOT}"
+IG_REMAINING_ARGS=()
+ig_parse_common_args "$@"
+set -- ${IG_REMAINING_ARGS[@]+"${IG_REMAINING_ARGS[@]}"}
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --generate) MODE="generate"; shift ;;
     --verify|--diff) MODE="verify"; shift ;;
-    --ci) IG_CI_MODE=true; shift ;;
-    --json) IG_JSON_MODE=true; shift ;;
     --file) SINGLE_FILE="$2"; shift 2 ;;
     --output) OUTPUT_FILE="$2"; shift 2 ;;
     -h|--help)
-      echo "Usage: acp.manifest-hash.sh --generate|--verify [--output path] [--ci] [--json] [--file path]"
+      echo "Usage: acp.manifest-hash.sh --generate|--verify [--output path] [--ci] [--json] [--sarif file] [--baseline file] [--file path]"
       exit 0
       ;;
-    *) shift ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
+    *) echo "Error: unexpected argument: $1" >&2; exit 2 ;;
   esac
 done
 
-IG_PREFS_ROOT="${IG_PREFS_ROOT:-$PROJECT_ROOT}"
-ig_load_rule_overrides
 
 collect_tracked_paths() {
   local d dirs=()

@@ -1,3 +1,24 @@
+- date: 2026-12-24
+  executor: claude-code
+  branch: feature/m98-usage-insights
+  tasks: [task-434, task-435, task-436, task-437]
+  done: [audit-158-159, acp-insights-with-permission, one-time-question-in-init, parallel-chat-advice, personal-data-removed-from-files, adr-33-34, private-vulnerability-reporting-on]
+  deferred: [history-rewrite → adr-34-phrase, release → task-438]
+  key_fact: "A fresh install copies only scripts listed under a command in package.yaml; tests/acp.test-quality.test.sh now checks this"
+- date: 2026-12-24
+  executor: claude-code
+  branch: feature/m97-enforcement-hardening
+  tasks: [task-432, task-433]
+  done: [full-diff-review-fixes, tests-for-every-script, wider-ig-20-wording, audit-157-second-round, ci-works-in-other-projects]
+  deferred: [release-and-tag → task-432, seven-windows-skipped-suites → next milestone, usage-insights-proposal → awaiting approval]
+  key_fact: "Running the released upgrade path in a separate project finds failures that this repository's own suites cannot"
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m97-enforcement-hardening
+  tasks: [task-421, task-422, task-423, task-424, task-425, task-426, task-427, task-428, task-429, task-430, task-431]
+  done: [audit-155-156, combined-integrity-scan, workflow-scan, ci-scans-repository, documented-rule-ids, sarif-output, zero-npm-audit-findings, adr-32]
+  deferred: [release-and-tag → task-432]
+  key_fact: "CI now blocks new CRITICAL and HIGH findings; agent/integrity-baseline.json holds only deliberate test samples"
 - date: 2026-12-23
   executor: claude-code
   branch: feature/m96-parity-hardening
@@ -195,8 +216,7 @@
     PR 19 conflicted with PR 18 in pattern-scan/taint-scan; resolution keeps
     both the cygpath argv conversion and the CR-strip line. GitHub macOS
     runners were out of capacity (job never acquired), so the macOS e2e leg
-    was cancelled, not failed. gh default account is rygandev01; use
-    GH_TOKEN=$(gh auth token --user ssucipto) for this repo.
+    was cancelled, not failed.
 
 - date: 2026-11-28
   executor: cursor-grok

@@ -2,7 +2,7 @@
 # This file defines the Agent Context Protocol core package
 
 name: acp-enhanced
-version: 6.41.0
+version: 6.43.0
 description: ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)
 author: Suryo Sucipto
 license: MIT
@@ -158,6 +158,7 @@ contents:
         - acp.preferences.sh
         - acp.pref-resolve.py
         - acp.yaml-parser.sh
+        - acp.python-compat.sh
     
     - name: acp.version-update.md
       description: Update ACP to latest version
@@ -171,6 +172,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.python-compat.sh
     
     # Entity Creation Commands (LLM-based, no scripts)
     - name: acp.command-create.md
@@ -202,6 +204,9 @@ contents:
         - acp.coderabbit.sh
         - acp.findings-import.sh
         - acp.common.sh
+        - acp.review-shell-dup.py
+        - acp.python-compat.sh
+        - acp.entropy-scan.py
     
     - name: acp.integrity.md
       description: AI code integrity & trustworthiness — hidden Unicode, exfiltration, supply chain, CI injection detection
@@ -219,6 +224,17 @@ contents:
         - acp.taint-scan.sh
         - acp.taint-scan.py
         - acp.memory-scan.sh
+        - acp.unicode-scan.py
+        - acp.entropy-scan.py
+        - acp.network-scan.py
+        - acp.python-compat.sh
+        - acp.findings-format.py
+        - acp.integrity-scan.sh
+        - acp.workflow-scan.sh
+        - acp.workflow-scan.py
+        - acp.preferences.sh
+        - acp.pref-resolve.py
+        - acp.yaml-parser.sh
     
     - name: acp.design-reference.md
       description: Generate design reference documents from existing designs
@@ -235,6 +251,7 @@ contents:
         - acp.pref-resolve.py
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.python-compat.sh
     
     - name: acp.project-create.md
       description: Create new ACP projects
@@ -264,6 +281,7 @@ contents:
         - acp.pref-resolve.py
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.python-compat.sh
     
     - name: acp.resume.md
       description: Resume work on project
@@ -284,6 +302,7 @@ contents:
         - acp.pref-resolve.py
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.python-compat.sh
     
     - name: acp.report.md
       description: Generate session reports
@@ -309,6 +328,7 @@ contents:
         - acp.pref-resolve.py
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.python-compat.sh
 
     - name: acp.ci.md
       description: Local CI parity predictor (tiers static/fast/full)
@@ -316,6 +336,7 @@ contents:
         - acp.ci.sh
         - acp.ci-steps.sh
         - acp.common.sh
+        - acp.python-compat.sh
 
     - name: acp.pr.md
       description: Feature PR prep with gates delegated to /acp-ci
@@ -324,6 +345,7 @@ contents:
         - acp.ci.sh
         - acp.common.sh
         - acp.yaml-parser.sh
+        - acp.python-compat.sh
 
     - name: acp.smoke.md
       description: Optional device preflight; unconfigured exits 2
@@ -390,6 +412,7 @@ contents:
       description: Fast pre-commit integrity scan alias for ACP rule files
       scripts:
         - acp.unicode-scan.sh
+        - acp.unicode-scan.py
 
     - name: acp.install.md
       description: Install ACP commands and scripts into a project
@@ -411,6 +434,7 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.pref-resolve.py
+        - acp.python-compat.sh
 
     - name: acp.preferences-get.md
       description: Resolve and generate the effective preference set for a namespace
@@ -419,6 +443,7 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.pref-resolve.py
+        - acp.python-compat.sh
 
     - name: acp.preferences-set.md
       description: Set a preference value at a specified level with validation
@@ -427,6 +452,7 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.pref-resolve.py
+        - acp.python-compat.sh
 
     - name: acp.preferences-show.md
       description: Display effective preferences with source attribution
@@ -435,6 +461,7 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.pref-resolve.py
+        - acp.python-compat.sh
 
     - name: acp.preferences-validate.md
       description: Validate all preference files against configurables schemas
@@ -443,6 +470,7 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.pref-resolve.py
+        - acp.python-compat.sh
 
     - name: acp.handoff.md
       description: Generate cross-context task handoff reports (v2 dual mode — executor + cross-repo)
@@ -463,6 +491,13 @@ contents:
     - name: acp.clarification-create.md
       description: Create structured clarification documents for ambiguous requirements
       scripts: []
+
+    - name: acp.insights.md
+      description: Show how commands are used and suggest better workflows, with permission
+      scripts:
+        - acp.insights.sh
+        - acp.insights.py
+        - acp.python-compat.sh
 
     - name: acp.help.md
       description: List commands by category, or summarize one command
@@ -692,6 +727,28 @@ contents:
       description: Git provenance metadata for integrity scans
       type: internal
 
+    - name: acp.python-compat.sh
+      description: "Makes python3 output usable by Bash on Windows; sourced by other scripts"
+    - name: acp.insights.sh
+      description: "Counts command use from local Claude Code history, after consent; no network, saves no report"
+    - name: acp.insights.py
+      description: "Counter behind acp.insights.sh; prints only command names, flags, counts and dates"
+    - name: acp.integrity-scan.sh
+      description: "Runs every scripted /acp-integrity check and merges the results"
+    - name: acp.workflow-scan.sh
+      description: "GitHub Actions scanner (IG-44, 64, 66, 68, 71); adds zizmor and actionlint when installed"
+    - name: acp.workflow-scan.py
+      description: "Python back-end for acp.workflow-scan.sh"
+    - name: acp.findings-format.py
+      description: "Merges scanner reports and prints text, JSON, SARIF or a baseline"
+    - name: acp.unicode-scan.py
+      description: "Python back-end for acp.unicode-scan.sh"
+    - name: acp.entropy-scan.py
+      description: "Python back-end for acp.entropy-scan.sh"
+    - name: acp.network-scan.py
+      description: "Python back-end for acp.network-whitelist-validate.sh"
+    - name: acp.review-shell-dup.py
+      description: "Finds shell blocks copied between scripts (CH-05)"
     - name: acp.integrity-output.sh
       description: Shared integrity scan output formatting
       type: utility

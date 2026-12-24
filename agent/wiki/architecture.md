@@ -5,7 +5,7 @@
 
 ## Command → Script Binding
 
-Commands in `agent/commands/` (76 user commands) are LLM directives — they tell the agent WHAT to do.
+Commands in `agent/commands/` (77 user commands) are LLM directives — they tell the agent WHAT to do.
 Scripts in `agent/scripts/` (71 files) are implementations, mostly bash — they DO the work.
 Binding: command frontmatter lists scripts in **Scripts**: field; package.yaml
 contents.commands[].scripts array is the authoritative source.

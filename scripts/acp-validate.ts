@@ -698,7 +698,7 @@ export function validateProtocolDirAddability(root?: string): ValidationError[] 
   for (const dir of probeDirs) {
     const probe = path.join(base, dir, "__acp_addability_probe__.md");
     try {
-      execSync(`git check-ignore -q "${probe}"`, {
+      execFileSync("git", ["check-ignore", "-q", probe], {
         cwd: base,
         stdio: ["pipe", "pipe", "pipe"],
       });
@@ -887,8 +887,9 @@ export function validateDependsOnEdges(root?: string): ValidationError[] {
           const id = (idMatch?.[1] ?? path.basename(ent.name, ".md")).trim();
           ids.add(id);
           ids.add(path.basename(ent.name, ".md"));
-          const depMatch = fm.match(/^depends_on:\s*(.*)$/m);
-          const deps = depMatch ? parseDeps(depMatch[1]) : [];
+          const depMatch = fm.match(/^depends_on:[ \t]*(.*)((?:\r?\n[ \t]*-[ \t]+.*)*)/m);
+          const block = (depMatch?.[2] ?? "").split("\n").flatMap((l) => parseDeps(l.replace(/^\s*-\s+/, "")));
+          const deps = depMatch ? [...parseDeps(depMatch[1]), ...block] : [];
           entries.push({ file: path.relative(base, full), id, deps });
         }
       }
@@ -1473,8 +1474,8 @@ export function isBranchProtectionDeferred(
   const raw = readFileSync(carryoversPath, "utf8");
   const idx = raw.indexOf("finding_id: CRIT-065-002");
   if (idx === -1) return false;
-  const slice = raw.slice(idx, idx + 800);
-  return /status:\s*deferred/.test(slice);
+  const entry = raw.slice(idx + 1).split(/finding_id:/)[0];
+  return /status:\s*deferred/.test(entry);
 }
 
 /**
@@ -1584,7 +1585,7 @@ export function validateBranchProtectionDocs(): ValidationError[] {
 
 function commandExists(cmd: string): boolean {
   try {
-    execSync(`command -v ${cmd}`, { stdio: "ignore" });
+    execFileSync("sh", ["-c", 'command -v "$1"', "sh", cmd], { stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -2186,18 +2187,24 @@ export function validateGitTagsExist(): ValidationError[] {
 
   const version = idMatch[1];
   try {
-    const output = execSync(`git tag --list "v${version}"`, {
+    const output = execFileSync("git", ["tag", "--list", `v${version}`], {
       cwd: getRepoRoot(),
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     }).trim();
 
     if (!output) {
+      // A release is tagged after it reaches the production branch, so before that this is a reminder.
+      const production = identityRaw.match(/^\s+production_branch:\s*["']?([^\s"'#]+)/m)?.[1];
+      const branch = process.env["GITHUB_REF_NAME"] || execFileSync("git", ["branch", "--show-current"], {
+        cwd: getRepoRoot(),
+        encoding: "utf8",
+      }).trim();
       errors.push({
         file: IDENTITY_PATH,
         line: 0,
-        message: `Missing git tag for v${version}. Run: git tag -a v${version} -m "..." HEAD`,
-        severity: "error",
+        message: `Missing git tag for v${version}. After the merge to ${production ?? "the production branch"}, run: git tag -a v${version} -m "..."`,
+        severity: branch === production ? "error" : "warning",
       });
     }
   } catch {
@@ -2228,7 +2235,7 @@ export function validateGitignoreConflicts(): ValidationError[] {
 
   for (const tp of trackedPaths) {
     try {
-      execSync(`git check-ignore "${tp}"`, {
+      execFileSync("git", ["check-ignore", tp], {
         cwd: getRepoRoot(),
         encoding: "utf8",
         stdio: ["pipe", "pipe", "pipe"],
@@ -2393,7 +2400,7 @@ export function validateActiveHandoff(strict = false): ValidationError[] {
   const gitCommit = activeHandoff.git_commit ? String(activeHandoff.git_commit) : "";
   if (strict && gitCommit) {
     try {
-      execSync(`git merge-base --is-ancestor ${gitCommit} HEAD`, {
+      execFileSync("git", ["merge-base", "--is-ancestor", "--end-of-options", gitCommit, "HEAD"], {
         cwd: getRepoRoot(),
         encoding: "utf8",
         stdio: ["pipe", "pipe", "pipe"],

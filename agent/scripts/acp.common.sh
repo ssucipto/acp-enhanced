@@ -1515,6 +1515,7 @@ display_available_commands() {
     echo ""
     echo "  ${GREEN}/acp-init${NC}                          - Initialize agent context (start here!)"
     echo "  ${GREEN}/acp-help${NC}                          - Full command catalog (${GREEN}/acp-help <name>${NC} for one)"
+    echo "  ${GREEN}/acp-insights${NC}                      - See how you use ACP commands (asks permission first)"
     echo "  ${GREEN}/acp-plan${NC}                          - Plan next task or feature"
     echo "  ${GREEN}/acp-proceed${NC}                       - Continue with next task"
     echo "  ${GREEN}/acp-resume${NC}                        - Resume from last session"
@@ -2002,7 +2003,7 @@ acp_copy_framework_file() {
     local upstream_root dest_dir
     upstream_root=$(acp_upstream_root)
     local src="${upstream_root}/${rel}"
-    dest_dir=$(dirname "$rel")
+    case "$rel" in */*) dest_dir="${rel%/*}" ;; *) dest_dir="." ;; esac
 
     case "$tier" in
         A)
@@ -2015,7 +2016,7 @@ acp_copy_framework_file() {
             if [ ! -f "$src" ]; then
                 return 0
             fi
-            mkdir -p "$dest_dir"
+            [ -d "$dest_dir" ] || mkdir -p "$dest_dir"
             if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
                 echo "  + create (tier A): ${rel}"
             else
@@ -2035,7 +2036,7 @@ acp_copy_framework_file() {
             if [ ! -f "$src" ]; then
                 return 0
             fi
-            mkdir -p "$dest_dir"
+            [ -d "$dest_dir" ] || mkdir -p "$dest_dir"
             if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
                 echo "  ↻ would update (tier B): ${rel}"
             else
@@ -2047,7 +2048,7 @@ acp_copy_framework_file() {
             if [ ! -f "$src" ]; then
                 return 0
             fi
-            mkdir -p "$dest_dir"
+            [ -d "$dest_dir" ] || mkdir -p "$dest_dir"
             if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
                 echo "  ↻ would update (tier C): ${rel}"
             else
@@ -2077,7 +2078,7 @@ acp_is_self_repo() {
 
 # Files that only make sense inside the ACP Enhanced repo; never ship them.
 acp_is_self_repo_artifact() {
-    case "$(basename "$1")" in
+    case "${1##*/}" in
         acp.m94-purge-paths.sh|acp.m95-name-scan.sh|acp.private-pack.sh) return 0 ;;
         m95-name-deny.b64|command-e2e-coverage.yaml) return 0 ;;
     esac
@@ -2212,13 +2213,14 @@ acp_sync_consumer_core() {
 
 # Copy every upstream script, except self-repo tools for a consumer.
 acp_copy_all_scripts() {
-    local target="$1" f self=false
+    local target="$1" f self=false files=()
     if acp_is_self_repo "$target"; then self=true; fi
     for f in "$(acp_upstream_root)"/agent/scripts/*.{sh,py,ps1}; do
         [ -f "$f" ] || continue
         if [ "$self" = false ] && acp_is_self_repo_artifact "$f"; then continue; fi
-        cp "$f" "$target/agent/scripts/"
+        files+=("$f")
     done
+    [ ${#files[@]} -eq 0 ] || cp "${files[@]}" "$target/agent/scripts/"
 }
 
 # Every framework file shared by install and update, apart from commands, scripts,

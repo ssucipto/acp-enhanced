@@ -31,6 +31,7 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: acp.network-whitelist-validate.sh [--ci] [--json] [file|dir]"
       exit 0
       ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
 done
@@ -51,79 +52,16 @@ else
   echo "Warning: $WHITELIST_FILE not found — all outbound calls flagged" >&2
 fi
 
-is_whitelisted() {
-  local domain="$1"
-  local wd pattern suffix
-  for wd in ${WHITELISTED_DOMAINS[@]+"${WHITELISTED_DOMAINS[@]}"}; do
-    if [[ "$wd" == *"*"* ]]; then
-      suffix="${wd#\*}"
-      suffix="${suffix//./\\.}"
-      pattern=".*${suffix}"
-      if echo "$domain" | grep -qE "^${pattern}$" 2>/dev/null; then
-        return 0
-      fi
-    elif [[ "$domain" == "$wd" ]]; then
-      return 0
-    fi
-  done
-  return 1
-}
+[[ -e "$TARGET" ]] || { echo "Error: $TARGET not found" >&2; exit 2; }
+command -v python3 >/dev/null 2>&1 || { echo "Error: python3 required" >&2; exit 2; }
 
-scan_file() {
-  local file="$1"
-  local line_num=0
-  local prev_line=""
+combined=$(printf '%s\n' ${WHITELISTED_DOMAINS[@]+"${WHITELISTED_DOMAINS[@]}"} \
+  | ACP_TARGET="$TARGET" python3 "${SCRIPT_DIR}/acp.network-scan.py")
 
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    line_num=$((line_num + 1))
-    local urls
-    urls=$(echo "$line" | grep -oE "(https?://[a-zA-Z0-9.-]+)" 2>/dev/null || true)
-
-    if [[ -n "$urls" ]]; then
-      while IFS= read -r url; do
-        [[ -z "$url" ]] && continue
-        local domain
-        domain=$(echo "$url" | sed -E 's|^https?://||' | awk -F/ '{print $1}')
-        if echo "$domain" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' 2>/dev/null; then
-          ig_emit_finding "$file" "$line_num" "IG-02" "raw IP address: $url"
-          continue
-        fi
-        if ! is_whitelisted "$domain"; then
-          ig_emit_finding "$file" "$line_num" "IG-01" "non-whitelisted domain: $domain"
-        fi
-      done <<< "$urls"
-    fi
-
-    if echo "$line" | grep -qiE '(atob|btoa|Buffer.*base64).*fetch|fetch.*(atob|btoa|Buffer.*base64)' 2>/dev/null; then
-      ig_emit_finding "$file" "$line_num" "IG-03" "base64-decoded string in network call"
-    fi
-
-    if echo "$line" | grep -qE '(fetch|axios|http\.request|WebSocket|XMLHttpRequest)' 2>/dev/null; then
-      if echo "$prev_line" | grep -qE 'catch\s*\(' 2>/dev/null; then
-        ig_emit_finding "$file" "$line_num" "IG-06" "outbound call after catch block (exfil-on-error)"
-      fi
-    fi
-
-    if echo "$line" | grep -qiE 'dns\.(resolve|lookup).*process\.env' 2>/dev/null; then
-      ig_emit_finding "$file" "$line_num" "IG-05" "DNS lookup from environment variable"
-    fi
-
-    prev_line="$line"
-  done < "$file"
-}
-
-if [[ -f "$TARGET" ]]; then
-  scan_file "$TARGET"
-elif [[ -d "$TARGET" ]]; then
-  while IFS= read -r file; do
-    case "$file" in
-      */node_modules/*|*/.git/*|*.min.js) continue ;;
-      *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs) scan_file "$file" ;;
-    esac
-  done < <(find "$TARGET" -type f 2>/dev/null || true)
-else
-  echo "Error: $TARGET not found" >&2
-  exit 2
-fi
+while IFS= read -r line; do
+  if [[ "$line" =~ ^(.+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
+    ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"
+  fi
+done <<< "$combined"
 
 ig_finalize_scan "network-whitelist-validate"

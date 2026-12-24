@@ -6,7 +6,7 @@
 # CH-05 via dupehound (ADR-23 / Variant B helpers).
 # Usage: acp.review-scan.sh [--ci] [--json] [--baseline file] [--write-baseline file] [--self] [--include-tests] [file|dir ...]
 # M83 task-280: accumulate all paths (F-102-01); implement --self (F-102-02);
-# include .mjs/.cjs in directory find (F-102-03); re-handle flags after positionals (F-104-06).
+# include .mjs/.cjs in directory find (F-102-03).
 
 set -euo pipefail
 trap 'echo "Error: review-scan.sh failed at line $LINENO" >&2; exit 3' ERR
@@ -137,26 +137,6 @@ while [[ $# -gt 0 ]]; do
       INCLUDE_TESTS=true
       shift
       ;;
-    # F-104-06: ig_parse_common_args stops at first positional; flags after paths
-    # must be re-handled here so they are never appended as scan targets.
-    --ci)
-      IG_CI_MODE=true
-      shift
-      ;;
-    --json)
-      IG_JSON_MODE=true
-      shift
-      ;;
-    --baseline)
-      [[ $# -ge 2 ]] || { echo "Error: --baseline requires a file path" >&2; exit 2; }
-      IG_BASELINE_FILE="$2"
-      shift 2
-      ;;
-    --write-baseline)
-      [[ $# -ge 2 ]] || { echo "Error: --write-baseline requires a file path" >&2; exit 2; }
-      IG_WRITE_BASELINE_FILE="$2"
-      shift 2
-      ;;
     -*)
       echo "Error: unexpected flag: $1" >&2
       exit 2
@@ -224,10 +204,14 @@ scan_ts_js() {
   done < "$_rs_out"
   rm -f "$_rs_out"
 
+  # A failed secret scan must not look like a clean one.
+  local entropy_findings
+  entropy_findings="$(bash "${SCRIPT_DIR}/acp.entropy-scan.sh" --review-sc01 --threshold 4.2 "$file")" \
+    || { echo "Error: acp.entropy-scan.sh failed on $file" >&2; exit 2; }
   while IFS=$'\t' read -r out_file line_num rule message severity || [[ -n "${out_file:-}" ]]; do
     [[ -z "${out_file:-}" ]] && continue
     emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
-  done < <(bash "${SCRIPT_DIR}/acp.entropy-scan.sh" --review-sc01 --threshold 4.2 "$file" 2>/dev/null || true)
+  done <<< "$entropy_findings"
 }
 
 # Cached because this spawns node; called once per scanned markdown/YAML file.
@@ -276,7 +260,9 @@ scan_yaml_with_node() {
 
   if ! node_scan_modules_available; then
     announce_yaml_rules_skipped
-    if [[ "$IG_CI_MODE" == "true" ]]; then
+    # Projects that do not declare these packages cannot install them with npm ci,
+    # so there the two rules are reported as skipped.
+    if [[ "$IG_CI_MODE" == "true" ]] && grep -qs '"gray-matter"' "${PROJECT_ROOT}/scripts/package.json"; then
       echo "Error: YM-01/YM-02 require scripts/node_modules (gray-matter, js-yaml) in CI mode." >&2
       exit 1
     fi
@@ -403,7 +389,7 @@ scan_command_directive() {
   local file="$1"
   case "$file" in
     */agent/commands/*.md|*/commands/*.md)
-      if [[ "$(basename "$file")" != "command.template.md" ]] && ! review_rg_file 'Agent Directive' "$file"; then
+      if [[ "$(basename "$file")" != "command.template.md" ]] && ! review_rg_file '(Agent Directive|AGENT DIRECTIVE)' "$file"; then
         emit_review_finding "$file" "1" "ACP-01" "command doc missing Agent Directive header" "MEDIUM"
       fi
       ;;
@@ -541,7 +527,7 @@ scan_unhandled_rejection_rule() {
   local dir="$1"
   local package_file="${dir%/}/package.json"
   [[ -f "$package_file" ]] || return 0
-  if ! review_rg_dir 'express|app\.listen|res\.json|router\.|useState\(|useEffect\(' "$dir"; then
+  if ! review_rg_dir '["'\'']express["'\'']|app\.listen|res\.json|(^|[^A-Za-z])router\.(get|post|put|patch|delete|use)\(|useState\(|useEffect\(' "$dir"; then
     return 0
   fi
   if review_rg_dir "process\\.on\\(['\"]unhandledRejection['\"]" "$dir"; then
@@ -557,7 +543,7 @@ is_sh_allowlisted() {
       return 0
       ;;
   esac
-  if head -40 "$file" | grep -qiE 'sourced function library|deliberately does NOT set `set -euo|when sourced'; then
+  if head -40 "$file" | grep -qiE 'sourced function library|sourced helper library|deliberately does NOT set `set -euo|when sourced'; then
     return 0
   fi
   return 1
@@ -735,6 +721,12 @@ scan_dupehound() {
   announce_dupehound_activation
   report_path="$(mktemp)"
   if ! dupehound_write_json "$report_path"; then
+    echo "Warning: dupehound failed; CH-05 skipped for TypeScript, JavaScript and other languages it reads" >&2
+    rm -f "$report_path"
+    return 0
+  fi
+  if ! grep -q '^[[:space:]]*[{[]' "$report_path"; then
+    echo "[ACP] CH-05: dupehound found no changed code to compare" >&2
     rm -f "$report_path"
     return 0
   fi
@@ -781,6 +773,19 @@ PY
   rm -f "$report_path"
 }
 
+# dupehound cannot read Bash, so copied shell blocks are found here.
+scan_shell_duplicates() {
+  [[ ${#SCANNED_FILES[@]} -gt 1 && "$INCLUDE_TESTS" != "true" ]] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  local out_file line_num rule message severity copies
+  copies="$(printf '%s\n' "${SCANNED_FILES[@]}" | { grep '\.sh$' || true; } | acp_native_paths | python3 "${SCRIPT_DIR}/acp.review-shell-dup.py")" \
+    || { echo "Error: acp.review-shell-dup.py failed" >&2; exit 2; }
+  while IFS=$'\t' read -r out_file line_num rule message severity; do
+    [[ -n "$out_file" ]] || continue
+    emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
+  done <<< "$copies"
+}
+
 scan_path() {
   local path="$1"
   if should_skip_path "$path"; then
@@ -817,4 +822,6 @@ for _t in "${TARGETS[@]}"; do
 done
 
 scan_dupehound
+
+scan_shell_duplicates
 ig_finalize_scan "review-scan"
