@@ -1158,7 +1158,7 @@ files:
     sha256: "c7c9c3ed1ec290af0897eaee37faeceb55e096ab2e18451404081547f0c5d250"
     last_verified: "2026-12-24"
   - path: "agent/scripts/acp.sessions.sh"
-    sha256: "6003facd313681b06d900fb80fef71200832cf2d1aca3099a4b0bf5eec2985ef"
+    sha256: "28a325129c0431a15c67adb4373792cabeba0c0f706bfc44a10111284bc1092e"
     last_verified: "2026-12-24"
   - path: "agent/scripts/acp.smoke.sh"
     sha256: "e00ac0cdd21504373c7a1bb72b353defb01db1f006602430ccb1dfb00bb57091"

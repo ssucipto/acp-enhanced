@@ -66,7 +66,7 @@ assert_contains "$out" "no-such-origin" "git's own error is shown"
 
 print_test_header "Sessions: parallel registration and free text"
 for i in 1 2 3 4 5; do
-    bash "$S/acp.sessions.sh" register --project "p$i" --pid $$ > /dev/null 2>&1 &
+    bash "$S/acp.sessions.sh" register --project "p$i" --pid $$ > "$WORK/reg$i" 2>&1 || echo "p$i failed after ${SECONDS}s: $(cat "$WORK/reg$i")" &
 done
 wait
 assert_equals "5" "$(grep -c '^ *- id: sess_' "$HOME/.acp/sessions.yaml")" "five registrations at once are all kept"

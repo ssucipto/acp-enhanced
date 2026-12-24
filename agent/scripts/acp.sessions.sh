@@ -65,7 +65,7 @@ ACP_DONE=false
 trap '_rc=$?; [ "$LOCK_HELD" = false ] || rmdir "$LOCK_DIR" 2>/dev/null || true; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.sessions.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
 
 take_lock() {
-    local tries=0
+    local give_up=$((SECONDS + 100))   # one command can take several seconds on Windows
     mkdir -p "$(dirname "$SESSIONS_FILE")"
     until mkdir "$LOCK_DIR" 2>/dev/null; do
         # A lock this old was left by a command that was killed
@@ -73,8 +73,7 @@ take_lock() {
             rmdir "$LOCK_DIR" 2>/dev/null || true
             continue
         fi
-        tries=$((tries + 1))
-        if [ "$tries" -gt 150 ]; then
+        if [ "$SECONDS" -ge "$give_up" ]; then
             echo "Error: Another session command is still running. Try again, or remove ${LOCK_DIR}" >&2
             return 1
         fi
