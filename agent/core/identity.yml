@@ -21,10 +21,7 @@ platform_constraints:
 
 team: solo-developer
 
-# Team member emails for /acp-integrity IG-37 git author verification.
-team_members:
-  - suryo.sucipto@gmail.com
-  - auxnsubs@gmail.com
+# Team member emails for /acp-integrity IG-37 belong in agent/team.local.yml, which git ignores.
 
 priorities:
   - correctness: command docs must be unambiguous for any LLM
@@ -34,7 +31,7 @@ priorities:
 
 fork_of: github.com/prmichaelsen/agent-context-protocol
 repo: github.com/ssucipto/acp-enhanced
-version: 6.42.0
+version: 6.43.0
 # Git workflow — develop→mainline (gitflow-lite). PRs develop→mainline.
 git_workflow:
   default_working_branch: develop

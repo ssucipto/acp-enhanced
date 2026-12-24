@@ -13,11 +13,8 @@ please **do not** open a public issue.
 
 ### Fallback Contact
 
-If private advisories are unavailable, email the maintainer directly.
-The email address is listed in `agent/core/identity.yml → team_members`.
-
-**Note**: If the vulnerability is sensitive, please use encrypted email. The maintainer's
-key is available via the standard keyserver at the team email address.
+If private advisories are unavailable, open a public issue that asks for a private contact.
+Do not include any details of the vulnerability in it.
 
 ## Supported Versions
 

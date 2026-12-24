@@ -1515,6 +1515,7 @@ display_available_commands() {
     echo ""
     echo "  ${GREEN}/acp-init${NC}                          - Initialize agent context (start here!)"
     echo "  ${GREEN}/acp-help${NC}                          - Full command catalog (${GREEN}/acp-help <name>${NC} for one)"
+    echo "  ${GREEN}/acp-insights${NC}                      - See how you use ACP commands (asks permission first)"
     echo "  ${GREEN}/acp-plan${NC}                          - Plan next task or feature"
     echo "  ${GREEN}/acp-proceed${NC}                       - Continue with next task"
     echo "  ${GREEN}/acp-resume${NC}                        - Resume from last session"

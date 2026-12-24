@@ -139,6 +139,7 @@ reports/
 clarifications/
 feedback/
 drafts/
+team.local.yml
 preferences/*
 !preferences/acp.batch-planning.yaml
 !preferences/acp.interactive-planning.yaml

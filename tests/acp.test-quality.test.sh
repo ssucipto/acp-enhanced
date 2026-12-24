@@ -34,6 +34,30 @@ while grew:
 for s in sorted(set(scripts) - covered):
     print("untested script:", s)
 
+# A fresh install copies only the scripts that package.yaml lists under its commands.
+listed, experimental, section = {}, set(), ""
+for line in read("package.yaml").splitlines():
+    top = re.match(r"  (\w+):\s*$", line)
+    if top:
+        section, item = top.group(1), None
+    name = re.match(r"    - name: (\S+)", line)
+    if section == "commands" and name:
+        item = name.group(1); listed[item] = set()
+    if section == "commands" and item:
+        if re.match(r"\s+experimental: true", line):
+            experimental.add(item)
+        script = re.match(r"        - (acp[\w.-]+)", line)
+        if script:
+            listed[item].add(script.group(1))
+shipped = set().union(*(v for k, v in listed.items() if k not in experimental))
+if len(shipped) < 20:
+    print("package.yaml could not be read")
+for s in sorted(shipped & set(scripts)):
+    text = re.sub(r"(?m)^\s*#.*$", "", scripts[s])
+    for used in sorted(set(re.findall(r"(?:SCRIPT_DIR|BASH_SOURCE\[0\]\}\")\)?\}?/(acp\.[\w.-]+\.(?:sh|py))", text)) - shipped):
+        if used in scripts:
+            print("a fresh install misses", used, "used by", s)
+
 for p, text in code.items():
     tail = "\n".join([l for l in text.splitlines() if l.strip()][-6:])
     if not re.search(r"print_(suite|test)_summary|exit 1|exit \"?\$|run_tests|\bmain\b|TESTS_FAILED\W+-eq 0", tail):

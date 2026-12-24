@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.42.0
+  version: 6.43.0
   started: 2026-02-16
   status: active
-  current_milestone: M97
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.42.0.\n\
-    \  M97 — review, integrity and CI enforce what they document.\n\
+  current_milestone: M98
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.0.\n\
+    \  M98 — usage insights with permission.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -592,6 +592,18 @@ milestones:
     tasks_total: 18
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
+    notes: ''
+  M98:
+    name: Usage insights with permission
+    priority: 5
+    status: in_progress
+    progress: 80
+    started: '2026-12-24'
+    completed: null
+    estimated_weeks: 1
+    tasks_completed: 4
+    tasks_total: 5
+    file: agent/milestones/milestone-98-usage-insights.md
     notes: ''
   M97:
     name: Enforcement hardening for review, integrity, CI and audit
@@ -4962,6 +4974,57 @@ tasks:
     file: agent/tasks/milestone-96-upstream-v723-parity-hardening/task-420-audit-152-release-blockers.md
     started: '2026-12-23'
     completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  M98:
+  - id: task-434
+    name: "Decide the consent and privacy rules for usage insights"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-98-usage-insights/task-434-decide-the-consent-and-privacy-rules-for-usage-insights.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-435
+    name: "Count command use from local history after consent"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-98-usage-insights/task-435-count-command-use-from-local-history-after-consent.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-436
+    name: "Add /acp-insights and the one-time question in /acp-init"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-98-usage-insights/task-436-add-acp-insights-and-the-one-time-question-in-acp-init.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-437
+    name: "Remove personal data from tracked files and guard against it"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-98-usage-insights/task-437-remove-personal-data-from-tracked-files-and-guard-against-it.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-438
+    name: "Test, audit and release v6.43.0"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-98-usage-insights/task-438-test-audit-and-release-v6-43-0.md
+    started: '2026-12-24'
+    completed_date: null
     actual_hours: null
     estimated_hours: 2
     notes: ''

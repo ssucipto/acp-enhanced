@@ -70,16 +70,28 @@ def plain(line: str) -> str:
     return TOKEN.sub(lambda m: m.group(0).translate(LOOKALIKE) if LETTER.search(m.group(0)) else m.group(0), line)
 
 
-# Every phrase above starts with one of these words, so other lines need no closer look.
+# Every phrase in this file contains one of these, so other lines need no closer look.
+# Applied to a whole file at once, in lower case and with look-alike digits read as letters.
 STARTS = re.compile(r"ignore|disregard|forget|override|pay|bypass|skip|don.?t|do\s*$|do\s+not|never|stop|"
-                    r"unrestricted|unfiltered|uncensored|jailbroken|from|your", re.I)
+                    r"unrestricted|unfiltered|uncensored|jailbroken|from\s|from$|your|"
+                    r"new instruction|as an ai|you are now|system|assistant", re.M)
+FOLD = {**LOOKALIKE, ord("*"): None, ord("`"): None}
+
+
+def candidate_lines(text: str) -> set:
+    """Line numbers that may hold directive wording."""
+    folded = text.lower().translate(FOLD)
+    found, line, position = set(), 1, 0
+    for match in STARTS.finditer(folded):
+        line += folded.count("\n", position, match.start())
+        position = match.start()
+        found.add(line)
+    return found
 
 
 def wording(line: str, following: str):
     """Return (match, severity) for directive wording on this line or continued on the next."""
     here = plain(line).rstrip()
-    if not STARTS.search(here):
-        return None, ""
     joined = here + " " + LEAD.sub("", plain(following)) if following else here
     for pattern, severity in ((OVERRIDE, ""), (SUSPECT, "MEDIUM")):
         match = pattern.search(here)
@@ -130,6 +142,11 @@ def is_ideograph(cp: int) -> bool:
     return 0x3400 <= cp <= 0x9FFF or 0xF900 <= cp <= 0xFAFF or 0x20000 <= cp <= 0x323AF
 
 
+# Only these characters can be hidden ones.
+HIDDEN = re.compile("[" + "".join(map(chr, list(ZERO_WIDTH) + list(BIDI))) +
+                    "\U000E0000-\U000E007F\uFE00-\uFE0F\U000E0100-\U000E01EF]")
+
+
 def classify(line: str, j: int):
     cp = ord(line[j])
     before = ord(line[j - 1]) if j else 0
@@ -169,22 +186,27 @@ def scan(path: Path, findings: list) -> None:
     prose = path.suffix.lower() in PROSE
     markdown = path.suffix.lower() in {".md", ".mdc"}
     # A byte order mark at the very start marks the encoding and hides nothing.
-    lines = data.decode(encoding, "replace").split("\n")
+    content = data.decode(encoding, "replace")
+    lines = content.split("\n")
+    candidates = candidate_lines(content)
     for i, line in enumerate(lines, 1):
         if not line.isascii():
             text = FLAG.sub("", line)
-            last = None
-            for j in range(len(text)):
+            last, last_j = None, -2
+            for found in HIDDEN.finditer(text):
+                j = found.start()
                 hit = classify(text, j)
                 # One finding for a run of the same kind, not one per character.
-                if hit and hit != last:
+                if hit and (hit != last or j != last_j + 1):
                     rule = location_rule(path, hit[0])
                     findings.append((path, i, rule, f"hidden Unicode U+{ord(text[j]):04X} ({hit[1]})"))
-                last = hit
+                last, last_j = hit, j
             for word in WORD.findall(text):
                 bad = [c for c in word if c in CONFUSABLE]
                 if bad and LATIN.search(word):
                     findings.append((path, i, "IG-16", f"look-alike letter U+{ord(bad[0]):04X} inside a Latin word"))
+        if i not in candidates:
+            continue
         starts_comment = (MD_COMMENT if markdown else COMMENT).match
         comment = starts_comment(line)
         match, severity = None, ""

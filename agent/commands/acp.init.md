@@ -3,11 +3,11 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-init` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.1.0  
+**Version**: 1.2.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-03-09  
+**Last Updated**: 2026-12-24  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.insights.sh  
 
 ---
 
@@ -22,7 +22,7 @@
 | Argument | Aliases | Description |
 |---|---|---|
 | `--quick` | `-q` | Fast init: skips version checks, source file review, and documentation sync. Equivalent to `--skip checks,files,sync` |
-| `--skip <items>` | | Comma-separated list of steps to skip. Valid items: `checks`, `sessions`, `docs`, `projects`, `global`, `patterns`, `keys`, `files`, `sync`, `progress` |
+| `--skip <items>` | | Comma-separated list of steps to skip. Valid items: `checks`, `sessions`, `docs`, `projects`, `global`, `patterns`, `keys`, `files`, `sync`, `progress`, `insights` |
 
 ### Skip Items Reference
 
@@ -38,6 +38,7 @@
 | `files` | Steps 3-4 | Source file identification and review |
 | `sync` | Steps 5-6 | Documentation drift detection and stale doc updates |
 | `progress` | Step 7 | Progress tracking updates |
+| `insights` | Step 10 | One-time question about usage insights |
 
 ### Argument Parsing
 
@@ -429,6 +430,22 @@ Show a helpful tip about init flags when no flags were used.
 
 **Expected Outcome**: Users discover the faster init modes naturally  
 
+### 10. Ask About Usage Insights (Once)
+
+**Skip item**: `insights`
+
+Ask one time whether `/acp-insights` may count command use. Skip this step in an unattended run, or if `agent/scripts/acp.insights.sh` does not exist.
+
+**Actions**:
+- Run `bash agent/scripts/acp.insights.sh --consent status`
+- If it prints anything other than `none`, stop here and say nothing
+- If it prints `none`:
+  1. Run `bash agent/scripts/acp.insights.sh --consent question` and show the text in full, as the last thing in your reply
+  2. Run `bash agent/scripts/acp.insights.sh --consent asked`, so that the question is not repeated in every session
+  3. When the user answers, run `--consent yes` or `--consent no`. Record only an answer the user gave. No answer means no permission
+
+**Expected Outcome**: The user is asked once, and nothing is read without a "yes"
+
 ### Handling Skipped Steps
 
 When a step is skipped (via `--quick` or `--skip`), the agent should:
@@ -676,7 +693,7 @@ Ready to proceed with task-2 completion.
 ## Commands for Your Current Phase (v6.9.0+)
 
 After completing the init steps, display a contextual command guide based on the
-project's current state. This helps users discover relevant commands — 76 are
+project's current state. This helps users discover relevant commands — 77 are
 available but only ~8 are commonly used.
 
 **Phase detection** (based on `agent/progress.yaml → current_milestone` status):
@@ -698,16 +715,16 @@ available but only ~8 are commonly used.
   /acp-audit     Run pre-impl audit before starting new work
   /acp-validate  Check consistency (add --memory for YAML lint)
 
-📋 76 commands available. Run /acp-help for the full list.
+📋 77 commands available. Run /acp-help for the full list.
 ```
 
 ---
 
 **Namespace**: acp  
 **Command**: init  
-**Version**: 1.1.0  
+**Version**: 1.2.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-03-09  
+**Last Updated**: 2026-12-24  
 **Status**: Active  
 **Compatibility**: ACP 1.0.3+  
 **Author**: ACP Project  
