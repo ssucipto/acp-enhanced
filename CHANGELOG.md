@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`/acp-package-create`:** the generated `bootstrap.sh` can install the package, and `--tags` is optional. **Packages created earlier:** in `agent/scripts/bootstrap.sh`, change the install line to `acp.package-install.sh --repo <url> -y`.
 - **`/acp-package-search`** accepts several words.
 - **`/acp-dispatch`** sends the newest session notes, not the oldest.
+- **`/acp-insights`** notices three or more chats that take turns; it only noticed two.
 - **`/acp-smoke --dry-run`** reports a failed exec-host plan as a failure.
 - **`acp.recurring-complete.sh`** changes only the task it completes. It used to rewrite all of `progress.yaml` and drop its comments.
 - The preference speed test measures the resolver alone; it also counted starting a second Python.

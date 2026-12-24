@@ -1026,7 +1026,7 @@ files:
     sha256: "3ec23abad2b32286c21baf6d282cd6587f94c08128bd984ebc6c5d78f262ed33"
     last_verified: "2026-12-24"
   - path: "agent/scripts/acp.insights.py"
-    sha256: "867e32f60b013e8b9f076b26a143f191eed7b2d54ad41357a3a8954838714253"
+    sha256: "7a1dbd88bc018c50064de20f210cbaf65876d2585f48f19a6048fab2b5748497"
     last_verified: "2026-12-24"
   - path: "agent/scripts/acp.insights.sh"
     sha256: "9fcf2985629e2472dca6470ed46e202ea0548cf737f7d0235d93e0267e597926"
