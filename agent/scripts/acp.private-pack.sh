@@ -16,10 +16,11 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 PACK_ROOT="${ACP_PRIVATE_PACK_ROOT:-${REPO_ROOT}}"
 cd "${REPO_ROOT}"
 
+umask 077   # the unencrypted copy and the pack are for this user only
 STAMP="$(date +%Y%m%dT%H%M%S)"
 DEFAULT_OUT="${HOME}/acp-enhanced-private/acp-private-pack-${STAMP}.tar.gz.gpg"
 _ACP_PACK_TMP=""
-cleanup_tmp() { rm -f "${_ACP_PACK_TMP:-}"; }
+cleanup_tmp() { [ -z "$_ACP_PACK_TMP" ] || { rm -f "$_ACP_PACK_TMP"; rmdir "$(dirname "$_ACP_PACK_TMP")" 2>/dev/null; } || true; }
 # Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
 ACP_DONE=false
 trap '_rc=$?; cleanup_tmp; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.private-pack.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
@@ -174,7 +175,7 @@ cmd_pack() {
     exit 1
   fi
 
-  _ACP_PACK_TMP="/tmp/acp-private-pack-${STAMP}.tar.gz"
+  _ACP_PACK_TMP="$(mktemp -d)/pack.tar.gz"
   tar -C "${PACK_ROOT}" -czf "${_ACP_PACK_TMP}" "${existing[@]}"
   encrypt_tar "${_ACP_PACK_TMP}" "${output}"
   echo "packed: ${output}"
@@ -206,7 +207,7 @@ cmd_unpack() {
   fi
   [[ -f "${input}" ]] || { echo "[acp.private-pack] ERROR: missing input ${input}" >&2; exit 1; }
 
-  _ACP_PACK_TMP="/tmp/acp-private-unpack-${STAMP}.tar.gz"
+  _ACP_PACK_TMP="$(mktemp -d)/pack.tar.gz"
   decrypt_to_tar "${input}" "${_ACP_PACK_TMP}"
   if [[ "${dry_run}" == "true" ]]; then
     tar -tzf "${_ACP_PACK_TMP}"

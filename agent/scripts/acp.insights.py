@@ -128,14 +128,13 @@ class Usage:
 
     def parallel_days(self) -> int:
         """Days on which one session went on while another was active."""
-        runs = []
-        for moment, session in sorted(self.moments):
-            if runs and runs[-1][0] == session:
-                runs[-1][2] = moment
-            else:
-                runs.append([session, moment, moment])
-        return len({c[1].date() for a, _, c in zip(runs, runs[1:], runs[2:])
-                    if a[0] == c[0] and c[1] - a[2] < PARALLEL_GAP})
+        days, last = set(), {}  # last: session -> (position, time) of its latest message
+        for position, (moment, session) in enumerate(sorted(self.moments)):
+            before = last.get(session)
+            if before and position - before[0] > 1 and moment - before[1] < PARALLEL_GAP:
+                days.add(moment.date())
+            last[session] = (position, moment)
+        return len(days)
 
 
 def read_history(files: list, commands: dict, since: date) -> Usage:

@@ -144,7 +144,6 @@ if ! secret_paths_ok; then
 fi
 
 BUNDLE_NAME="acp-exec-host.bundle"
-BUNDLE_PATH="${TMPDIR:-/tmp}/${BUNDLE_NAME}"
 
 plan_windows() {
   echo "[acp.exec-host] plan host=windows"
@@ -184,11 +183,15 @@ if [[ "$PREPARE" == true ]]; then
     echo "[acp.exec-host] ERROR: git not found" >&2
     exit 1
   fi
+  BUNDLE_DIR="$(mktemp -d)"   # private: the bundle holds the whole history
+  BUNDLE_PATH="${BUNDLE_DIR}/${BUNDLE_NAME}"
   echo "[acp.exec-host] git bundle create ${BUNDLE_PATH} HEAD"
   git bundle create "${BUNDLE_PATH}" HEAD
   if [[ "${HOST:-}" == "windows" && -n "${ACP_WINDOWS_SSH:-}" && -n "${ACP_WINDOWS_REPO:-}" ]]; then
     echo "[acp.exec-host] scp bundle to ${ssh_set} target (host redacted)"
     scp "${BUNDLE_PATH}" "${ACP_WINDOWS_SSH}:${ACP_WINDOWS_REPO%/}/${BUNDLE_NAME}"
+    rm -f "${BUNDLE_PATH}"
+    rmdir "${BUNDLE_DIR}"
   else
     echo "[acp.exec-host] bundle written: ${BUNDLE_PATH} (scp skipped — ACP_WINDOWS_SSH/REPO unset)"
   fi

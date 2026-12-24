@@ -145,6 +145,8 @@ chats ABAB; OUT="$(run)"
 assert_contains "$OUT" "Use /acp-sessions when several chats are open" "interleaved chats"
 assert_contains "$OUT" "at the same time on 2 days" "with evidence"
 assert_not_contains "$OUT" "experimental" "installed: no install hint"
+chats ABCABC; assert_contains "$(run)" "at the same time on 2 days" "three chats taking turns"
+chats ABAB
 mv "$P/agent/commands/acp.sessions.md" "$WORK/"
 assert_contains "$(run)" "run the installer with --experimental" "not installed: says how to get it"
 mv "$WORK/acp.sessions.md" "$P/agent/commands/"

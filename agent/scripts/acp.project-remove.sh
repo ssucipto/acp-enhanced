@@ -86,6 +86,23 @@ main() {
   # Expand tilde in path
   project_path="${project_path/#\~/$HOME}"
   
+  # Never delete a folder that holds more than one project's files
+  if [ "$DELETE_FILES" = true ] && [ -d "$project_path" ]; then
+    local real_path real_home
+    real_path=$(cd "$project_path" && pwd -P)
+    real_home=$(cd "$HOME" && pwd -P)
+    local refuse=""
+    case "$project_path" in /*|[A-Za-z]:*) ;; *) refuse="it is not an absolute path" ;; esac
+    case "${real_home}/" in "${real_path%/}/"*) refuse="it is or contains your home folder" ;; esac
+    case "$(pwd -P)/" in "${real_path%/}/"*) refuse="${refuse:-it contains the current folder}" ;; esac
+    case "${real_path#/}" in ""|*/*) ;; *) refuse="${refuse:-it is a top-level system folder}" ;; esac
+    if [ -n "$refuse" ]; then
+      echo "Error: Refusing to delete ${project_path}: ${refuse}." >&2
+      echo "Nothing was removed. Check the path in the registry, or run without --delete-files." >&2
+      exit 1
+    fi
+  fi
+
   # Get current project
   local current_project=$(yaml_query ".current_project" 2>/dev/null || echo "")
   local is_current=false
@@ -97,6 +114,7 @@ main() {
   # Get project metadata for display
   local project_type=$(yaml_query ".projects.${project_name}.type" 2>/dev/null || echo "unknown")
   local project_description=$(yaml_query ".projects.${project_name}.description" 2>/dev/null || echo "")
+  project_description=$(yaml_plain "$project_description")
   local dir_exists=false
   
   if [ -d "$project_path" ]; then

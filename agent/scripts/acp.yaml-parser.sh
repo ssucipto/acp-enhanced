@@ -4,6 +4,19 @@
 # Version: 1.0.0
 # Created: 2026-02-21
 
+# Bash 5.2 gives "&" a meaning in ${var//pattern/text}; older versions do not.
+shopt -u patsub_replacement 2>/dev/null || true
+
+# Replace one AST record. The text goes into a sed expression, so escape what sed reads.
+# Usage: _yaml_put_node "node_id" "record"
+_yaml_put_node() {
+    local _row="$2"
+    _row="${_row//\\/\\\\}"
+    _row="${_row//&/\\&}"
+    _row="${_row//@/\\@}"
+    _yaml_sed_i "$(($1 + 1))s@.*@${_row}@" "$AST_FILE"
+}
+
 # ============================================================================
 # PORTABILITY HELPERS
 # ============================================================================
@@ -84,6 +97,27 @@ get_node() {
 _yaml_pct_encode() {   # sets _YE
     _YE="${1//%/%25}"
     _YE="${_YE//|/%7C}"
+    # A record is one line; a line break in a value must not start another one.
+    _YE="${_YE//$'\r'/}"
+    _YE="${_YE//$'\n'/ }"
+}
+
+# Quote free text that would not survive as a plain scalar: " #" starts a comment.
+# Usage: safe=$(yaml_text "Fix #12: login")     yaml_plain "$safe" reverses it
+yaml_text() {
+    local text="${1//$'\n'/ }"
+    case "$text" in
+        *[[:space:]]\#*|\#*|\"*|\'*|\[*|\{*|-\ *) printf '"%s"\n' "${text//\"/\'}" ;;
+        *) printf '%s\n' "$text" ;;
+    esac
+}
+
+yaml_plain() {
+    local text="$1"
+    case "$text" in
+        \"*\") text="${text#?}"; text="${text%?}" ;;
+    esac
+    printf '%s\n' "$text"
 }
 
 _yaml_pct_decode() {   # sets _YD
@@ -174,7 +208,7 @@ add_child() {
     fi
     
     local updated="$id|$type|$key|$value|$parent|$children"
-    _yaml_sed_i "$((parent_id + 1))s@.*@$updated@" "$AST_FILE"
+    _yaml_put_node "$parent_id" "$updated"
 }
 
 update_node_type() {
@@ -190,7 +224,7 @@ update_node_type() {
     parent="$_YN_PARENT"; children="$_YN_CHILDREN"
     
     local updated="$id|$new_type|$key|$value|$parent|$children"
-    _yaml_sed_i "$((node_id + 1))s@.*@$updated@" "$AST_FILE"
+    _yaml_put_node "$node_id" "$updated"
 }
 
 # Count leading spaces in a string.
@@ -623,7 +657,7 @@ create_node_and_link() {
         # field is the same thing for a 6-field record, and `children` is a
         # comma-joined id list that never contains a pipe.
         parent_prefix="${parent_line%|*}"
-        _yaml_sed_i "$((parent_id + 1))s@.*@${parent_prefix}|${parent_children}@" "$AST_FILE"
+        _yaml_put_node "$parent_id" "${parent_prefix}|${parent_children}"
     fi
     
     echo "$next_id"
@@ -733,11 +767,11 @@ yaml_set() {
     if [ "$new_value" = "[]" ]; then
         # Convert node to array type and clear children
         local updated="$id|array|$key||$parent|"
-        _yaml_sed_i "$((current_node + 1))s@.*@$updated@" "$AST_FILE"
+        _yaml_put_node "$current_node" "$updated"
     else
-        new_value=$(echo "$new_value" | sed 's/|/\\|/g')
+        _yaml_pct_encode "$new_value"; new_value="$_YE"
         local updated="$id|$type|$key|$new_value|$parent|$children"
-        _yaml_sed_i "$((current_node + 1))s@.*@$updated@" "$AST_FILE"
+        _yaml_put_node "$current_node" "$updated"
     fi
 }
 
@@ -762,7 +796,9 @@ serialize_node() {
     
     local type key value children parent_id
     _yaml_split_node "$node"
-    type="$_YN_TYPE"; key="$_YN_KEY"; value="$_YN_VALUE"
+    type="$_YN_TYPE"
+    _yaml_pct_decode "$_YN_KEY"; key="$_YD"
+    _yaml_pct_decode "$_YN_VALUE"; value="$_YD"
     parent_id="$_YN_PARENT"; children="$_YN_CHILDREN"
     
     # Determine parent type if not provided
@@ -812,7 +848,9 @@ serialize_node() {
                         child_node=$(get_node "$child_id")
                         local child_type child_key child_value
                         _yaml_split_node "$child_node"
-                        child_type="$_YN_TYPE"; child_key="$_YN_KEY"; child_value="$_YN_VALUE"
+                        child_type="$_YN_TYPE"
+                        _yaml_pct_decode "$_YN_KEY"; child_key="$_YD"
+                        _yaml_pct_decode "$_YN_VALUE"; child_value="$_YD"
                         
                         if [ "$child_type" = "scalar" ] && [ -n "$child_key" ]; then
                             echo "$indent- $child_key: $child_value"
@@ -1079,7 +1117,7 @@ yaml_delete() {
     
     # Update parent node
     local updated="$id|$type|$key|$value|$parent|$new_children"
-    _yaml_sed_i "$((current_node + 1))s@.*@$updated@" "$AST_FILE"
+    _yaml_put_node "$current_node" "$updated"
     
     return 0
 }

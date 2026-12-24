@@ -208,18 +208,14 @@ fi
 if [[ -z "$RUNNER" ]]; then
   if [[ "$DRY_RUN" == true ]]; then
     echo "[acp.smoke] dry-run: would fail closed (unconfigured)"
-    if ! dispatch_exec_host_dry_run; then
-      exit $?
-    fi
+    dispatch_exec_host_dry_run || exit $?
   fi
   emit_unconfigured
   exit 2
 fi
 
 if [[ "$DRY_RUN" == true ]]; then
-  if ! dispatch_exec_host_dry_run; then
-    exit $?
-  fi
+  dispatch_exec_host_dry_run || exit $?
   echo "[acp.smoke] dry-run: would exec: ${RUNNER} ${PASSTHROUGH[*]:-}"
   echo "[acp.smoke] dry-run is not verification (FG-6)"
   exit 0

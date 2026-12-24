@@ -2,10 +2,9 @@
 
 # Agent Context Protocol (ACP) Uninstall Script
 # This script removes all ACP files from a project
-# Usage: ./agent/scripts/unacp.install.sh [-y]
+# Usage: ./agent/scripts/acp.uninstall.sh [-y]
 
 set -euo pipefail
-trap 'echo "[acp.uninstall] Error on line $LINENO" >&2; exit 1' ERR
 trap 'echo "ERROR: $(basename "$0") failed at line $LINENO -- check output above for details." >&2; exit 1' ERR
 
 # Colors for output using tput (more reliable than ANSI codes)
@@ -46,7 +45,7 @@ if [ "$AUTO_CONFIRM" = false ]; then
     echo "${BLUE}Note for AI Agents:${NC}"
     echo "This script requires user confirmation to prevent accidental deletion."
     echo "Please ask the user: 'Do you want to uninstall ACP from this project?'"
-    echo "If yes, rerun this script with: ./agent/scripts/unacp.install.sh -y"
+    echo "If yes, rerun this script with: ./agent/scripts/acp.uninstall.sh -y"
     echo ""
     echo "${RED}WARNING: This will permanently delete:${NC}"
     echo "  - agent/ directory (all contents)"

@@ -118,6 +118,17 @@ describe("getLastNSessions", () => {
     expect(result).toContain("Second session");
     expect(result).not.toContain("First session");
   });
+
+  it("returns the newest entries when the file lists the newest first", () => {
+    const newestFirst =
+      "# Session log\n# - date: format\n\n- date: 2026-06-13\n  key_fact: newest\n\n" +
+      "- date: 2026-06-12\n  key_fact: middle\n\n- date: 2026-06-11\n  key_fact: oldest\n";
+    const result = getLastNSessions(2, newestFirst);
+    expect(result).toContain("newest");
+    expect(result).toContain("middle");
+    expect(result).not.toContain("oldest");
+    expect(result).not.toContain("Session log");
+  });
 });
 
 // ── getFilteredLessons ────────────────────────────────────────

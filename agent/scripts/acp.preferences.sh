@@ -122,7 +122,7 @@ get_preference() {
     fast_workspace="$(_pref_workspace_file "$namespace")"
     fast_user="$(_pref_user_file "$namespace")"
     fast_configurables="$(_pref_configurables_file "$namespace")"
-    fast_value="$(python3 "${SCRIPT_DIR}/acp.pref-resolve.py" "$namespace" "$pref_path" \
+    fast_value="$(python3 -S "${SCRIPT_DIR}/acp.pref-resolve.py" "$namespace" "$pref_path" \
       "$fast_project" "$fast_workspace" "$fast_user" "$fast_configurables" 2>/dev/null)"
     fast_exit=$?
     if [[ $fast_exit -eq 0 ]]; then
@@ -223,7 +223,7 @@ get_preference_source() {
 
   if _pref_fast_path_available; then
     local fast_source
-    if fast_source="$(python3 "${SCRIPT_DIR}/acp.pref-resolve.py" --source "$namespace" "$pref_path" \
+    if fast_source="$(python3 -S "${SCRIPT_DIR}/acp.pref-resolve.py" --source "$namespace" "$pref_path" \
       "$project_file" "$(_pref_workspace_file "$namespace")" \
       "$(_pref_user_file "$namespace")" "$(_pref_configurables_file "$namespace")" 2>/dev/null)"; then
       echo "$fast_source"
@@ -290,7 +290,7 @@ generate_preferences() {
 
   # Fast path: one process parses each file once and emits everything.
   if _pref_fast_path_available; then
-    python3 "${SCRIPT_DIR}/acp.pref-resolve.py" --generate "$format" "$namespace" \
+    python3 -S "${SCRIPT_DIR}/acp.pref-resolve.py" --generate "$format" "$namespace" \
       "$(_pref_project_file "$namespace")" "$(_pref_workspace_file "$namespace")" \
       "$(_pref_user_file "$namespace")" "$configurables_file" ${preset_file:+"$preset_file"}
     return

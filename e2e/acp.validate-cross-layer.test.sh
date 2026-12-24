@@ -158,12 +158,12 @@ _copy_fixture_workspace "${TMPDIR3}"
 _init_fixture_git_repo "${TMPDIR3}"
 
 # Insert under milestones: (appending at EOF breaks YAML and is ignored by parsers).
-# Use M99 — unused id; must stay a real milestones: child so validateFilePointers sees it.
+# Use M9999 — unused id; must stay a real milestones: child so validateFilePointers sees it.
 PROGRESS3="${TMPDIR3}/agent/progress.yaml"
 awk '
   /^milestones:[[:space:]]*$/ {
     print
-    print "  M99:"
+    print "  M9999:"
     print "    name: Nonexistent Test Milestone"
     print "    status: active"
     print "    file: agent/design/e2e-m99-does-not-exist.md"
@@ -176,11 +176,11 @@ pushd "${TMPDIR3}" > /dev/null
 VALIDATE_OUT3=$(_run_validator "${TMPDIR3}" 2>&1) || VALIDATE_RC3=$?
 popd > /dev/null
 
-DANGLING_FOUND=$(echo "${VALIDATE_OUT3}" | grep -ci "Dangling pointer.*M99\|M99.*does not exist" || true)
+DANGLING_FOUND=$(echo "${VALIDATE_OUT3}" | grep -ci "Dangling pointer.*M9999\|M9999.*does not exist" || true)
 if [[ "${DANGLING_FOUND}" -ge 1 ]]; then
-  assert_true "Validator flagged dangling file pointer for M99" 0
+  assert_true "Validator flagged dangling file pointer for M9999" 0
 else
-  assert_true "Validator flagged dangling file pointer for M99" 1
+  assert_true "Validator flagged dangling file pointer for M9999" 1
 fi
 
 print_test_summary
