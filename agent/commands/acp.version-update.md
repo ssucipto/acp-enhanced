@@ -23,6 +23,7 @@
 |------|-------------|
 | `--diff` | Show what files would change without applying any updates |
 | `--preserve-project-core` | Skip overwriting project-specific core files (identity.yml, domain.yml, taxonomy.yml) |
+| `--experimental` | Also add experimental commands the project does not have yet (those it has are always refreshed) |
 | `--force` | Overwrite customized Tier B files too (never `identity.yml` or `network_whitelist.yml`) |
 | `--yes` / `-y` | Auto-confirm prompts (CI / agent runs) |
 
@@ -91,6 +92,7 @@ Display the following informational header, then continue immediately:
     /acp-version-update                             Standard update (keeps customized files)
     /acp-version-update --diff                      Preview changes without applying
     /acp-version-update --preserve-project-core     Skip identity.yml, domain.yml, taxonomy.yml
+    /acp-version-update --experimental              Also add new experimental commands
     /acp-version-update --force                     Overwrite customized Tier B files too
 
   Related:

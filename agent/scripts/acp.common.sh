@@ -2400,3 +2400,13 @@ acp_retire_legacy_agent_dir() {
     mv "$old" "$kept"
     echo "⚠ Legacy .agent/ had files that were not migrated; they are kept in $(basename "$kept")/"
 }
+
+# True when package.yaml marks the command experimental.
+acp_is_experimental_command() {
+    [ -f "$1" ] || return 1
+    awk -v name="$2" '
+        $1 == "-" && $2 == "name:" { current = ($3 == name); next }
+        current && $1 == "experimental:" && $2 == "true" { found = 1 }
+        END { exit !found }
+    ' "$1"
+}

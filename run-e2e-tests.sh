@@ -94,31 +94,12 @@ TIMEOUT_SECS=180
 total=0
 passed=0
 failed=0
-skipped=0
 timed_out=0
 failed_tests=()
 
-# Windows Git Bash: the project registry and session suites hang (route-099 class).
-# Skip them rather than spend the timeout on each. The parser, preference, integrity,
-# bootstrap and update suites run there since M97.
 _acp_is_windows() {
     case "$(uname -s 2>/dev/null)" in
         MINGW*|MSYS*|CYGWIN*) return 0 ;;
-        *) return 1 ;;
-    esac
-}
-
-_acp_windows_skip_suite() {
-    local name="$1"
-    case "$name" in
-        acp.project-info.test.sh|\
-        acp.project-list.test.sh|\
-        acp.project-remove.test.sh|\
-        acp.project-set.test.sh|\
-        acp.project-update.test.sh|\
-        acp.project-workflow.test.sh|\
-        acp.sessions.test.sh)
-            return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -135,12 +116,6 @@ for test_file in "$SCRIPT_DIR"/e2e/*.test.sh "$SCRIPT_DIR"/tests/*.test.sh; do
     [[ -n "$FILTER" ]] && [[ "$test_name" != *"$FILTER"* ]] && continue
     [[ "$SKIP_NETWORK" == "true" ]] && grep -q "^# ACP_NETWORK_TEST=true" "$test_file" 2>/dev/null && continue
     [[ "$ONLY_NETWORK" == "true" ]] && ! grep -q "^# ACP_NETWORK_TEST=true" "$test_file" 2>/dev/null && continue
-    if _acp_is_windows && _acp_windows_skip_suite "$test_name"; then
-        printf "  %-50s ⏭  SKIP (Windows non-portable — yaml/project hang)\n" "$test_name"
-        skipped=$((skipped + 1))
-        continue
-    fi
-
     test_files+=("$test_file")
     test_names+=("$test_name")
 done
@@ -270,15 +245,6 @@ echo "  Passed:  $passed"
 echo "  Failed:  $failed"
 if [[ $timed_out -gt 0 ]]; then
     echo "  Timed out: $timed_out (limit: ${TIMEOUT_SECS}s per test)"
-fi
-if [[ $skipped -gt 0 ]]; then
-    if [[ -n "$FILTER" && "$SKIP_NETWORK" == "true" ]]; then
-        echo "  Skipped: $skipped (filter: '$FILTER' + network)"
-    elif [[ -n "$FILTER" ]]; then
-        echo "  Skipped: $skipped (filter: '$FILTER')"
-    else
-        echo "  Skipped: $skipped (network)"
-    fi
 fi
 echo ""
 

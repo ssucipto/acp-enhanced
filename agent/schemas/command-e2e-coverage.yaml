@@ -264,6 +264,7 @@ commands:
     tier: 2
     suites:
       - e2e/acp.project-workflow.test.sh
+      - e2e/acp.project-workflow-queries.test.sh
       - e2e/acp.tier2-workflow.test.sh
       - e2e/acp.command-docs.test.sh
   acp.project-info:
@@ -300,6 +301,7 @@ commands:
     tier: 2
     suites:
       - e2e/acp.project-workflow.test.sh
+      - e2e/acp.project-workflow-queries.test.sh
       - e2e/acp.tier2-workflow.test.sh
       - e2e/acp.command-docs.test.sh
   acp.projects-sync:
