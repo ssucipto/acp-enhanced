@@ -20,12 +20,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Source common utilities
 source "${SCRIPT_DIR}/acp.common.sh"
 
-# Source YAML parser
+# For yaml_text and yaml_plain
 source_yaml_parser
 
 # Sessions file location
 SESSIONS_FILE="${HOME}/.acp/sessions.yaml"
-SESSIONS_TEMPLATE="${SCRIPT_DIR}/../sessions.template.yaml"
 
 # Stale thresholds (in seconds)
 IDLE_THRESHOLD=1800    # 30 minutes
@@ -83,22 +82,95 @@ take_lock() {
     LOCK_HELD=true
 }
 
-# Ensure sessions.yaml exists, creating from template if needed
-ensure_sessions_file() {
-    if [ ! -f "$SESSIONS_FILE" ]; then
-        mkdir -p "$(dirname "$SESSIONS_FILE")"
-        if [ -f "$SESSIONS_TEMPLATE" ]; then
-            cp "$SESSIONS_TEMPLATE" "$SESSIONS_FILE"
-        else
-            cat > "$SESSIONS_FILE" << 'TMPL'
-# ~/.acp/sessions.yaml
-# Managed by acp.sessions.sh — do not edit manually
+# ============================================================================
+# SESSIONS FILE
+# ============================================================================
 
-sessions: []
+# The file is a flat list, so bash reads and writes it directly. The general YAML
+# parser starts several programs per value: over 20 seconds a command on Windows.
+FIELDS=(id project description started last_activity status current_milestone current_task pid terminal remote_url)
+WIDTH=${#FIELDS[@]}
+F_ID=0 F_PROJECT=1 F_DESCRIPTION=2 F_STARTED=3 F_ACTIVITY=4 F_STATUS=5 F_TASK=7 F_PID=8 F_TERMINAL=9 F_URL=10
+VALUES=()   # session i, field f: VALUES[i * WIDTH + f], as written in the file
+COUNT=0
 
-last_updated: null
-TMPL
-        fi
+# Usage: field 2 "$F_PID"     sets VALUE
+field() { VALUE="${VALUES[$(($1 * WIDTH + $2))]:-}"; }
+set_field() { VALUES[$(($1 * WIDTH + $2))]="$3"; }
+
+load_sessions() {
+    local line key value f
+    VALUES=(); COUNT=0
+    [ -f "$SESSIONS_FILE" ] || return 0
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        case "$line" in " "*:*) ;; *) continue ;; esac   # top-level keys are not session data
+        line="${line#"${line%%[! ]*}"}"
+        case "$line" in
+            \#*) continue ;;
+            "- "*)
+                COUNT=$((COUNT + 1))
+                line="${line#-}"; line="${line#"${line%%[! ]*}"}"
+                ;;
+        esac
+        [ "$COUNT" -gt 0 ] || continue
+        key="${line%%:*}"
+        value="${line#*:}"; value="${value#"${value%%[! ]*}"}"
+        [ "$value" != "null" ] || value=""
+        for ((f = 0; f < WIDTH; f++)); do
+            if [ "${FIELDS[$f]}" = "$key" ]; then set_field $((COUNT - 1)) "$f" "$value"; fi
+        done
+    done < "$SESSIONS_FILE"
+}
+
+# Write all sessions except those whose numbers are given, e.g. " 0 3 "
+save_sessions() {
+    local without="${1:-}" i f prefix kept=0 tmp_file="${SESSIONS_FILE}.tmp"
+    {
+        echo "# ~/.acp/sessions.yaml"
+        echo "# Managed by acp.sessions.sh — do not edit manually"
+        echo ""
+        for ((i = 0; i < COUNT; i++)); do
+            case "$without" in *" $i "*) continue ;; esac
+            if [ "$kept" -eq 0 ]; then echo "sessions:"; fi
+            kept=$((kept + 1))
+            prefix="  - "
+            for ((f = 0; f < WIDTH; f++)); do
+                field "$i" "$f"
+                printf '%s%s: %s\n' "$prefix" "${FIELDS[$f]}" "$VALUE"
+                prefix="    "
+            done
+        done
+        if [ "$kept" -eq 0 ]; then echo "sessions: []"; fi
+        echo ""
+        echo "last_updated: $(get_timestamp)"
+    } > "$tmp_file"
+    mv "$tmp_file" "$SESSIONS_FILE"
+}
+
+# Usage: find_session "$F_ID" "sess_1a2b3c"     sets FOUND, empty if there is none
+find_session() {
+    local i
+    FOUND=""
+    for ((i = 0; i < COUNT; i++)); do
+        field "$i" "$1"
+        if [ "$VALUE" = "$2" ]; then FOUND="$i"; return 0; fi
+    done
+}
+
+# Find the session given with --id, or the one of the calling process. Sets FOUND and TARGET_ID.
+find_target() {
+    TARGET_ID="$1"
+    if [ -n "$TARGET_ID" ]; then
+        find_session "$F_ID" "$TARGET_ID"
+        if [ -z "$FOUND" ]; then echo "Session ${TARGET_ID} not found."; return 1; fi
+    else
+        local current_pid
+        current_pid=$(owner_pid)
+        find_session "$F_PID" "$PPID"
+        [ -n "$FOUND" ] || find_session "$F_PID" "$current_pid"
+        if [ -z "$FOUND" ]; then echo "No session found for current process (PID: ${current_pid})."; return 1; fi
+        field "$FOUND" "$F_ID"; TARGET_ID="$VALUE"
     fi
 }
 
@@ -109,12 +181,7 @@ get_epoch() {
 
 # Convert ISO timestamp to epoch seconds
 iso_to_epoch() {
-    local ts="$1"
-    if [ -z "$ts" ] || [ "$ts" = "null" ]; then
-        echo "0"
-        return
-    fi
-    date -d "$ts" +%s 2>/dev/null || date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$ts" +%s 2>/dev/null || echo "0"
+    date -d "$1" +%s 2>/dev/null || date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$1" +%s 2>/dev/null || echo "0"
 }
 
 # Format seconds as relative time (e.g., "2m ago", "1h ago")
@@ -131,204 +198,60 @@ format_relative_time() {
     fi
 }
 
-# Get session count from parsed YAML
-get_session_count() {
-    local count
-    count=$(yaml_get_array "$SESSIONS_FILE" "sessions" 2>/dev/null || echo "0")
-    echo "$count"
-}
-
-# Write sessions.yaml directly from session data arrays
-# This bypasses yaml_delete limitations with array indices
-# Args: space-separated list of indices to EXCLUDE
-write_sessions_excluding() {
-    local exclude_indices="$1"
-    local now
-    now=$(get_timestamp)
-
-    # Read current session count (AST must already be loaded)
-    local count
-    count=$(yaml_get_array "$SESSIONS_FILE" "sessions" 2>/dev/null || echo "0")
-
-    # Build output file
-    local tmp_file="${SESSIONS_FILE}.tmp"
-    {
-        echo "# ~/.acp/sessions.yaml"
-        echo "# Managed by acp.sessions.sh — do not edit manually"
-        echo ""
-
-        local has_sessions=false
-        local i=0
-        while [ "$i" -lt "$count" ]; do
-            # Check if this index should be excluded
-            local skip=false
-            for ex in $exclude_indices; do
-                if [ "$ex" = "$i" ]; then
-                    skip=true
-                    break
-                fi
-            done
-
-            if [ "$skip" = "false" ]; then
-                if [ "$has_sessions" = "false" ]; then
-                    echo "sessions:"
-                    has_sessions=true
-                fi
-
-                local id proj desc started last_activity status milestone task pid terminal remote_url
-                id=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "")
-                proj=$(yaml_query ".sessions[${i}].project" 2>/dev/null || echo "")
-                desc=$(yaml_query ".sessions[${i}].description" 2>/dev/null || echo "")
-                started=$(yaml_query ".sessions[${i}].started" 2>/dev/null || echo "")
-                last_activity=$(yaml_query ".sessions[${i}].last_activity" 2>/dev/null || echo "")
-                status=$(yaml_query ".sessions[${i}].status" 2>/dev/null || echo "active")
-                milestone=$(yaml_query ".sessions[${i}].current_milestone" 2>/dev/null || echo "")
-                task=$(yaml_query ".sessions[${i}].current_task" 2>/dev/null || echo "")
-                pid=$(yaml_query ".sessions[${i}].pid" 2>/dev/null || echo "")
-                terminal=$(yaml_query ".sessions[${i}].terminal" 2>/dev/null || echo "")
-                remote_url=$(yaml_query ".sessions[${i}].remote_url" 2>/dev/null || echo "")
-
-                # Normalize null values
-                [ "$milestone" = "null" ] && milestone=""
-                [ "$task" = "null" ] && task=""
-                [ "$remote_url" = "null" ] && remote_url=""
-                [ "$desc" = "null" ] && desc=""
-
-                echo "  - id: ${id}"
-                echo "    project: ${proj}"
-                echo "    description: ${desc}"
-                echo "    started: ${started}"
-                echo "    last_activity: ${last_activity}"
-                echo "    status: ${status}"
-                echo "    current_milestone: ${milestone}"
-                echo "    current_task: ${task}"
-                echo "    pid: ${pid}"
-                echo "    terminal: ${terminal}"
-                echo "    remote_url: ${remote_url}"
-            fi
-
-            i=$((i + 1))
-        done
-
-        if [ "$has_sessions" = "false" ]; then
-            echo "sessions: []"
-        fi
-
-        echo ""
-        echo "last_updated: ${now}"
-    } > "$tmp_file"
-
-    mv "$tmp_file" "$SESSIONS_FILE"
-}
-
 # ============================================================================
-# CLEAN SUBCOMMAND
+# SUBCOMMANDS
 # ============================================================================
 
-# Remove stale sessions (dead PID or timed out)
+# Remove stale sessions (dead PID or timed out), mark quiet ones idle.
+# Loads the file and leaves the remaining sessions loaded.
 do_clean() {
-    local verbose="${1:-false}"
-    ensure_sessions_file
-
-    yaml_parse "$SESSIONS_FILE" || return 1
-
-    local count
-    count=$(get_session_count)
-
-    if [ "$count" = "0" ] || [ -z "$count" ]; then
-        if [ "$verbose" = "true" ]; then
-            echo "No sessions to clean."
-        fi
+    local verbose="${1:-false}" now_epoch i pid activity elapsed reason remove=" " idle=false cleaned=0
+    load_sessions
+    if [ "$COUNT" -eq 0 ]; then
+        if [ "$verbose" = "true" ]; then echo "No sessions to clean."; fi
         return 0
     fi
 
-    local cleaned=0
-    local now_epoch
     now_epoch=$(get_epoch)
-    local indices_to_remove=""
-    local idle_indices=""
-
-    # Check each session
-    local i=0
-    while [ "$i" -lt "$count" ]; do
-        local pid last_activity status
-
-        pid=$(yaml_query ".sessions[${i}].pid" 2>/dev/null || echo "")
-        last_activity=$(yaml_query ".sessions[${i}].last_activity" 2>/dev/null || echo "")
-        status=$(yaml_query ".sessions[${i}].status" 2>/dev/null || echo "active")
-
-        local should_remove=false
-
-        # Check 1: PID is dead
-        if [ -n "$pid" ] && [ "$pid" != "null" ] && [ "$pid" != "0" ]; then
-            if ! kill -0 "$pid" 2>/dev/null; then
-                should_remove=true
-                if [ "$verbose" = "true" ]; then
-                    local proj sid
-                    proj=$(yaml_query ".sessions[${i}].project" 2>/dev/null || echo "unknown")
-                    sid=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "unknown")
-                    echo "  ${sid}  ${proj} (PID ${pid} not running)"
-                fi
-            fi
-        fi
-
-        # Check 2: Timeout
-        if [ "$should_remove" = "false" ] && [ -n "$last_activity" ] && [ "$last_activity" != "null" ]; then
-            local activity_epoch elapsed
-            activity_epoch=$(iso_to_epoch "$last_activity")
-            elapsed=$((now_epoch - activity_epoch))
-
+    for ((i = 0; i < COUNT; i++)); do
+        reason=""
+        field "$i" "$F_PID"; pid="$VALUE"
+        field "$i" "$F_ACTIVITY"; activity="$VALUE"
+        if [ -n "$pid" ] && [ "$pid" != "0" ] && ! kill -0 "$pid" 2>/dev/null; then
+            reason="PID ${pid} not running"
+        elif [ -n "$activity" ]; then
+            elapsed=$((now_epoch - $(iso_to_epoch "$activity")))
             if [ "$elapsed" -gt "$REMOVE_THRESHOLD" ]; then
-                should_remove=true
-                if [ "$verbose" = "true" ]; then
-                    local proj sid
-                    proj=$(yaml_query ".sessions[${i}].project" 2>/dev/null || echo "unknown")
-                    sid=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "unknown")
-                    echo "  ${sid}  ${proj} (inactive for $(format_relative_time "$elapsed"))"
-                fi
+                reason="inactive for $(format_relative_time "$elapsed")"
             elif [ "$elapsed" -gt "$IDLE_THRESHOLD" ]; then
-                idle_indices="${idle_indices} ${i}"
+                set_field "$i" "$F_STATUS" "idle"
+                idle=true
             fi
         fi
-
-        if [ "$should_remove" = "true" ]; then
-            indices_to_remove="${indices_to_remove} ${i}"
+        if [ -n "$reason" ]; then
+            remove="${remove}${i} "
             cleaned=$((cleaned + 1))
+            if [ "$verbose" = "true" ]; then
+                field "$i" "$F_ID"; printf '  %s' "$VALUE"
+                field "$i" "$F_PROJECT"; echo "  ${VALUE} (${reason})"
+            fi
         fi
-
-        i=$((i + 1))
     done
 
-    # Mark idle sessions (update in-place via yaml_set before rebuild)
-    for idx in $idle_indices; do
-        yaml_set ".sessions[${idx}].status" "idle"
-    done
-
-    # Remove flagged sessions by rebuilding file
-    if [ -n "$indices_to_remove" ]; then
-        write_sessions_excluding "$indices_to_remove"
-    elif [ -n "$idle_indices" ]; then
-        # If we only marked idle (no removals), persist the status changes
-        yaml_set ".last_updated" "$(get_timestamp)"
-        yaml_write "$SESSIONS_FILE"
+    if [ "$cleaned" -gt 0 ] || [ "$idle" = true ]; then
+        save_sessions "$remove"
+        load_sessions
     fi
 
     if [ "$verbose" = "true" ]; then
         if [ "$cleaned" -gt 0 ]; then
             echo ""
-            local remaining=$((count - cleaned))
-            echo "Active sessions remaining: ${remaining}"
+            echo "Active sessions remaining: ${COUNT}"
         else
             echo "No stale sessions found."
         fi
-    else
-        echo "$cleaned"
     fi
 }
-
-# ============================================================================
-# REGISTER SUBCOMMAND
-# ============================================================================
 
 do_register() {
     local project="" description="" remote_url="" explicit_pid=""
@@ -349,53 +272,27 @@ do_register() {
         return 1
     fi
 
-    ensure_sessions_file
+    do_clean
 
-    # Clean stale sessions first
-    do_clean "false" >/dev/null 2>&1 || true
-
-    # Re-parse after clean
-    yaml_parse "$SESSIONS_FILE" || return 1
-
-    local session_id
+    local session_id now terminal i="$COUNT"
     session_id=$(generate_session_id)
-
-    local pid="${explicit_pid:-$(owner_pid)}"
-    local terminal
-    terminal=$(tty 2>/dev/null || echo "unknown")
-    local now
     now=$(get_timestamp)
-
-    # Auto-infer description if not provided
-    if [ -z "$description" ]; then
-        description="Working on ${project}"
-    fi
-
-    # Append new session object to sessions array
-    local node_id
-    node_id=$(yaml_array_append_object ".sessions")
-    yaml_object_set "$node_id" "id" "$session_id" >/dev/null
-    yaml_object_set "$node_id" "project" "$project" >/dev/null
-    yaml_object_set "$node_id" "description" "$(yaml_text "$description")" >/dev/null
-    yaml_object_set "$node_id" "started" "$now" >/dev/null
-    yaml_object_set "$node_id" "last_activity" "$now" >/dev/null
-    yaml_object_set "$node_id" "status" "active" >/dev/null
-    yaml_object_set "$node_id" "current_milestone" "" >/dev/null
-    yaml_object_set "$node_id" "current_task" "" >/dev/null
-    yaml_object_set "$node_id" "pid" "$pid" >/dev/null
-    yaml_object_set "$node_id" "terminal" "$terminal" >/dev/null
-    yaml_object_set "$node_id" "remote_url" "$(yaml_text "${remote_url:-}")" >/dev/null
-
-    yaml_set ".last_updated" "$now"
-    yaml_write "$SESSIONS_FILE"
+    terminal=$(tty 2>/dev/null) || terminal="unknown"
+    COUNT=$((COUNT + 1))
+    set_field "$i" "$F_ID" "$session_id"
+    set_field "$i" "$F_PROJECT" "${project//$'\n'/ }"
+    set_field "$i" "$F_DESCRIPTION" "$(yaml_text "${description:-Working on ${project}}")"
+    set_field "$i" "$F_STARTED" "$now"
+    set_field "$i" "$F_ACTIVITY" "$now"
+    set_field "$i" "$F_STATUS" "active"
+    set_field "$i" "$F_PID" "${explicit_pid:-$(owner_pid)}"
+    set_field "$i" "$F_TERMINAL" "$terminal"
+    set_field "$i" "$F_URL" "$(yaml_text "$remote_url")"
+    save_sessions
 
     echo "Session ${session_id} registered for ${project}."
     echo "$session_id"
 }
-
-# ============================================================================
-# DEREGISTER SUBCOMMAND
-# ============================================================================
 
 do_deregister() {
     local target_id=""
@@ -407,65 +304,17 @@ do_deregister() {
         esac
     done
 
-    ensure_sessions_file
-    yaml_parse "$SESSIONS_FILE" || return 1
-
-    local count
-    count=$(get_session_count)
-
-    if [ "$count" = "0" ] || [ -z "$count" ]; then
+    load_sessions
+    if [ "$COUNT" -eq 0 ]; then
         echo "No active sessions."
         return 0
     fi
 
-    # Auto-detect by PID if no --id
-    if [ -z "$target_id" ]; then
-        local current_pid
-        current_pid=$(owner_pid)
-        local i=0
-        while [ "$i" -lt "$count" ]; do
-            local pid
-            pid=$(yaml_query ".sessions[${i}].pid" 2>/dev/null || echo "")
-            if [ "$pid" = "$current_pid" ]; then
-                target_id=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "")
-                break
-            fi
-            i=$((i + 1))
-        done
-    fi
-
-    if [ -z "$target_id" ]; then
-        echo "No session found for current process (PID: $(owner_pid))."
-        return 1
-    fi
-
-    # Find the session index by ID
-    local found_idx=""
-    local i=0
-    while [ "$i" -lt "$count" ]; do
-        local sid
-        sid=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "")
-        if [ "$sid" = "$target_id" ]; then
-            found_idx="$i"
-            break
-        fi
-        i=$((i + 1))
-    done
-
-    if [ -n "$found_idx" ]; then
-        write_sessions_excluding "$found_idx"
-        local remaining=$((count - 1))
-        echo "Session ${target_id} deregistered."
-        echo "Active sessions remaining: ${remaining}"
-    else
-        echo "Session ${target_id} not found."
-        return 1
-    fi
+    find_target "$target_id" || return 1
+    save_sessions " ${FOUND} "
+    echo "Session ${TARGET_ID} deregistered."
+    echo "Active sessions remaining: $((COUNT - 1))"
 }
-
-# ============================================================================
-# LIST SUBCOMMAND
-# ============================================================================
 
 do_list() {
     local filter_project=""
@@ -477,41 +326,16 @@ do_list() {
         esac
     done
 
-    ensure_sessions_file
+    do_clean
 
-    # Clean stale sessions first
-    do_clean "false" >/dev/null 2>&1 || true
-
-    # Re-parse after clean
-    yaml_parse "$SESSIONS_FILE" || return 1
-
-    local count
-    count=$(get_session_count)
-
-    if [ "$count" = "0" ] || [ -z "$count" ]; then
-        echo "No active sessions."
-        return 0
-    fi
-
-    local now_epoch
-    now_epoch=$(get_epoch)
-    local current_pid
-    current_pid=$(owner_pid)
-
-    # Count matching sessions
-    local total_matching=0
-    local i=0
-    while [ "$i" -lt "$count" ]; do
-        local proj
-        proj=$(yaml_query ".sessions[${i}].project" 2>/dev/null || echo "")
-        if [ -z "$filter_project" ] || [ "$proj" = "$filter_project" ]; then
-            total_matching=$((total_matching + 1))
-        fi
-        i=$((i + 1))
+    local i matching=0
+    for ((i = 0; i < COUNT; i++)); do
+        field "$i" "$F_PROJECT"
+        if [ -z "$filter_project" ] || [ "$VALUE" = "$filter_project" ]; then matching=$((matching + 1)); fi
     done
 
-    if [ "$total_matching" = "0" ]; then
-        if [ -n "$filter_project" ]; then
+    if [ "$matching" -eq 0 ]; then
+        if [ "$COUNT" -gt 0 ]; then
             echo "No active sessions for project: ${filter_project}"
         else
             echo "No active sessions."
@@ -519,69 +343,39 @@ do_list() {
         return 0
     fi
 
-    echo "Active Sessions (${total_matching}):"
+    echo "Active Sessions (${matching}):"
     echo ""
 
-    i=0
-    while [ "$i" -lt "$count" ]; do
-        local proj sid desc started last_activity pid status
+    local now_epoch current_pid project line times
+    now_epoch=$(get_epoch)
+    current_pid=$(owner_pid)
+    for ((i = 0; i < COUNT; i++)); do
+        field "$i" "$F_PROJECT"; project="$VALUE"
+        if [ -n "$filter_project" ] && [ "$project" != "$filter_project" ]; then continue; fi
 
-        proj=$(yaml_query ".sessions[${i}].project" 2>/dev/null || echo "")
+        field "$i" "$F_ID"; line="  ${VALUE}  ${project}"
+        field "$i" "$F_PID"
+        if [ "$VALUE" = "$current_pid" ] || [ "$VALUE" = "$PPID" ]; then line="${line}  (this session)"; fi
+        field "$i" "$F_STATUS"
+        if [ "$VALUE" = "idle" ]; then line="${line} [idle]"; fi
+        echo "$line"
 
-        if [ -n "$filter_project" ] && [ "$proj" != "$filter_project" ]; then
-            i=$((i + 1))
-            continue
-        fi
+        field "$i" "$F_DESCRIPTION"
+        if [ -n "$VALUE" ]; then echo "               $(yaml_plain "$VALUE")"; fi
 
-        sid=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "")
-        desc=$(yaml_query ".sessions[${i}].description" 2>/dev/null || echo "")
-        started=$(yaml_query ".sessions[${i}].started" 2>/dev/null || echo "")
-        last_activity=$(yaml_query ".sessions[${i}].last_activity" 2>/dev/null || echo "")
-        pid=$(yaml_query ".sessions[${i}].pid" 2>/dev/null || echo "")
-        status=$(yaml_query ".sessions[${i}].status" 2>/dev/null || echo "active")
-
-        local started_ago="" active_ago=""
-        if [ -n "$started" ] && [ "$started" != "null" ]; then
-            local started_secs=$((now_epoch - $(iso_to_epoch "$started")))
-            started_ago="Started $(format_relative_time "$started_secs")"
+        times=""
+        field "$i" "$F_STARTED"
+        if [ -n "$VALUE" ]; then
+            times="Started $(format_relative_time $((now_epoch - $(iso_to_epoch "$VALUE"))))"
         fi
-        if [ -n "$last_activity" ] && [ "$last_activity" != "null" ]; then
-            local active_secs=$((now_epoch - $(iso_to_epoch "$last_activity")))
-            active_ago="last active $(format_relative_time "$active_secs")"
+        field "$i" "$F_ACTIVITY"
+        if [ -n "$VALUE" ]; then
+            times="${times:+${times}, }last active $(format_relative_time $((now_epoch - $(iso_to_epoch "$VALUE"))))"
         fi
-
-        local indicator=""
-        if [ "$pid" = "$current_pid" ]; then
-            indicator="  (this session)"
-        fi
-
-        local status_marker=""
-        if [ "$status" = "idle" ]; then
-            status_marker=" [idle]"
-        fi
-
-        echo "  ${sid}  ${proj}${indicator}${status_marker}"
-        if [ -n "$desc" ] && [ "$desc" != "null" ]; then
-            echo "               $(yaml_plain "$desc")"
-        fi
-        if [ -n "$started_ago" ] || [ -n "$active_ago" ]; then
-            local time_line=""
-            [ -n "$started_ago" ] && time_line="$started_ago"
-            if [ -n "$active_ago" ]; then
-                [ -n "$time_line" ] && time_line="${time_line}, "
-                time_line="${time_line}${active_ago}"
-            fi
-            echo "               ${time_line}"
-        fi
+        if [ -n "$times" ]; then echo "               ${times}"; fi
         echo ""
-
-        i=$((i + 1))
     done
 }
-
-# ============================================================================
-# HEARTBEAT SUBCOMMAND
-# ============================================================================
 
 do_heartbeat() {
     local target_id="" new_task="" new_description=""
@@ -595,126 +389,24 @@ do_heartbeat() {
         esac
     done
 
-    ensure_sessions_file
-    yaml_parse "$SESSIONS_FILE" || return 1
-
-    local count
-    count=$(get_session_count)
-
-    if [ "$count" = "0" ] || [ -z "$count" ]; then
+    load_sessions
+    if [ "$COUNT" -eq 0 ]; then
         echo "No active sessions."
         return 1
     fi
 
-    # Auto-detect by PID if no --id
-    if [ -z "$target_id" ]; then
-        local current_pid
-        current_pid=$(owner_pid)
-        local i=0
-        while [ "$i" -lt "$count" ]; do
-            local pid
-            pid=$(yaml_query ".sessions[${i}].pid" 2>/dev/null || echo "")
-            if [ "$pid" = "$current_pid" ]; then
-                target_id=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "")
-                break
-            fi
-            i=$((i + 1))
-        done
-    fi
-
-    if [ -z "$target_id" ]; then
-        echo "No session found for current process (PID: $(owner_pid))."
-        return 1
-    fi
-
-    # Find the session and rebuild with updated fields
-    local now
-    now=$(get_timestamp)
-    local found=false
-
-    local tmp_file="${SESSIONS_FILE}.tmp"
-    {
-        echo "# ~/.acp/sessions.yaml"
-        echo "# Managed by acp.sessions.sh — do not edit manually"
-        echo ""
-        echo "sessions:"
-
-        local i=0
-        while [ "$i" -lt "$count" ]; do
-            local id proj desc started last_activity status milestone task pid terminal remote_url
-            id=$(yaml_query ".sessions[${i}].id" 2>/dev/null || echo "")
-            proj=$(yaml_query ".sessions[${i}].project" 2>/dev/null || echo "")
-            desc=$(yaml_query ".sessions[${i}].description" 2>/dev/null || echo "")
-            started=$(yaml_query ".sessions[${i}].started" 2>/dev/null || echo "")
-            last_activity=$(yaml_query ".sessions[${i}].last_activity" 2>/dev/null || echo "")
-            status=$(yaml_query ".sessions[${i}].status" 2>/dev/null || echo "active")
-            milestone=$(yaml_query ".sessions[${i}].current_milestone" 2>/dev/null || echo "")
-            task=$(yaml_query ".sessions[${i}].current_task" 2>/dev/null || echo "")
-            pid=$(yaml_query ".sessions[${i}].pid" 2>/dev/null || echo "")
-            terminal=$(yaml_query ".sessions[${i}].terminal" 2>/dev/null || echo "")
-            remote_url=$(yaml_query ".sessions[${i}].remote_url" 2>/dev/null || echo "")
-
-            # Normalize nulls
-            [ "$milestone" = "null" ] && milestone=""
-            [ "$task" = "null" ] && task=""
-            [ "$remote_url" = "null" ] && remote_url=""
-            [ "$desc" = "null" ] && desc=""
-
-            # Apply updates to the target session
-            if [ "$id" = "$target_id" ]; then
-                found=true
-                last_activity="$now"
-                status="active"
-                [ -n "$new_task" ] && task="$(yaml_text "$new_task")"
-                [ -n "$new_description" ] && desc="$(yaml_text "$new_description")"
-            fi
-
-            echo "  - id: ${id}"
-            echo "    project: ${proj}"
-            echo "    description: ${desc}"
-            echo "    started: ${started}"
-            echo "    last_activity: ${last_activity}"
-            echo "    status: ${status}"
-            echo "    current_milestone: ${milestone}"
-            echo "    current_task: ${task}"
-            echo "    pid: ${pid}"
-            echo "    terminal: ${terminal}"
-            echo "    remote_url: ${remote_url}"
-
-            i=$((i + 1))
-        done
-
-        echo ""
-        echo "last_updated: ${now}"
-    } > "$tmp_file"
-
-    if [ "$found" = "true" ]; then
-        mv "$tmp_file" "$SESSIONS_FILE"
-        echo "Session ${target_id} updated."
-        return 0
-    else
-        rm -f "$tmp_file"
-        echo "Session ${target_id} not found."
-        return 1
-    fi
+    find_target "$target_id" || return 1
+    set_field "$FOUND" "$F_ACTIVITY" "$(get_timestamp)"
+    set_field "$FOUND" "$F_STATUS" "active"
+    if [ -n "$new_task" ]; then set_field "$FOUND" "$F_TASK" "$(yaml_text "$new_task")"; fi
+    if [ -n "$new_description" ]; then set_field "$FOUND" "$F_DESCRIPTION" "$(yaml_text "$new_description")"; fi
+    save_sessions
+    echo "Session ${TARGET_ID} updated."
 }
 
-# ============================================================================
-# COUNT SUBCOMMAND
-# ============================================================================
-
 do_count() {
-    ensure_sessions_file
-
-    # Clean stale sessions first
-    do_clean "false" >/dev/null 2>&1 || true
-
-    # Re-parse after clean
-    yaml_parse "$SESSIONS_FILE" || return 1
-
-    local count
-    count=$(get_session_count)
-    echo "${count:-0}"
+    do_clean
+    echo "$COUNT"
 }
 
 # ============================================================================
@@ -747,6 +439,7 @@ main() {
 
     shift
     take_lock
+    [ -f "$SESSIONS_FILE" ] || save_sessions
 
     case "$subcommand" in
         register) do_register "$@" ;;
