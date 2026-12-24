@@ -3521,7 +3521,7 @@
     1291	scalar	last_verified	"2026-12-24"	    1288	
     1292	map			       3	    1293,    1294,    1295
     1293	scalar	path	"agent/scripts/acp.claude-commands-sync.sh"	    1292	
-    1294	scalar	sha256	"f1b94ff8dbf316e7cdf7ac89fa1db89b0d79eb1f981e79776a0e9f7c5d294480"	    1292	
+    1294	scalar	sha256	"6057762fc52acb0593bb9dca2cf2f0f99b41d989f3257fd0a401238c657bb0c9"	    1292	
     1295	scalar	last_verified	"2026-12-24"	    1292	
     1296	map			       3	    1297,    1298,    1299
     1297	scalar	path	"agent/scripts/acp.coderabbit.sh"	    1296	
@@ -3529,11 +3529,11 @@
     1299	scalar	last_verified	"2026-12-24"	    1296	
     1300	map			       3	    1301,    1302,    1303
     1301	scalar	path	"agent/scripts/acp.common.sh"	    1300	
-    1302	scalar	sha256	"0783bb4bbbe195803971baa284b71864d8daec2eaacf9b97e2d68c1b08651813"	    1300	
+    1302	scalar	sha256	"e66df8a210adb6a73840d829cc201d0b2b36f485eea90048cf758eae6e2d19c1"	    1300	
     1303	scalar	last_verified	"2026-12-24"	    1300	
     1304	map			       3	    1305,    1306,    1307
     1305	scalar	path	"agent/scripts/acp.cursor-commands-sync.sh"	    1304	
-    1306	scalar	sha256	"bdf1cfabb9dfb16e92f920b0e5bf5c52f6f348e1c1912f418e86c81a64d265f5"	    1304	
+    1306	scalar	sha256	"6c41a6e2736f693d0e59a7645928b0960c27a922b514df06610d40cc992c0243"	    1304	
     1307	scalar	last_verified	"2026-12-24"	    1304	
     1308	map			       3	    1309,    1310,    1311
     1309	scalar	path	"agent/scripts/acp.dependency-diff.sh"	    1308	
@@ -3585,7 +3585,7 @@
     1355	scalar	last_verified	"2026-12-24"	    1352	
     1356	map			       3	    1357,    1358,    1359
     1357	scalar	path	"agent/scripts/acp.github-prompts-sync.sh"	    1356	
-    1358	scalar	sha256	"d44e12732d56a75a59c78ce87d264b7ad2683b61744cf175425c02f16b1b95f2"	    1356	
+    1358	scalar	sha256	"b10c4186e35f1a3f949d1b8aa786c9d308057abb897a5b3d0dfe623bef69c859"	    1356	
     1359	scalar	last_verified	"2026-12-24"	    1356	
     1360	map			       3	    1361,    1362,    1363
     1361	scalar	path	"agent/scripts/acp.gitleaks.sh"	    1360	
@@ -3601,7 +3601,7 @@
     1371	scalar	last_verified	"2026-12-24"	    1368	
     1372	map			       3	    1373,    1374,    1375
     1373	scalar	path	"agent/scripts/acp.install.sh"	    1372	
-    1374	scalar	sha256	"0946fe8f7a01530c560f95cede9ab451d273a1c12a7ed898b4e8c78460d854b0"	    1372	
+    1374	scalar	sha256	"cc19ecdef53ab4117e173f951c9916f4e71bf093085392e618186ee59e3a7e88"	    1372	
     1375	scalar	last_verified	"2026-12-24"	    1372	
     1376	map			       3	    1377,    1378,    1379
     1377	scalar	path	"agent/scripts/acp.integrity-output.sh"	    1376	
@@ -3641,7 +3641,7 @@
     1411	scalar	last_verified	"2026-12-24"	    1408	
     1412	map			       3	    1413,    1414,    1415
     1413	scalar	path	"agent/scripts/acp.opencode-commands-sync.sh"	    1412	
-    1414	scalar	sha256	"8a8d9825cdded8902bee34361d8b1fbc0e79d2adef885582a1dfbe69f4444851"	    1412	
+    1414	scalar	sha256	"4b0c11bd862d269718a83fa5e8fe69cc682fd5199e68fdc87c598f25c44ecbd4"	    1412	
     1415	scalar	last_verified	"2026-12-24"	    1412	
     1416	map			       3	    1417,    1418,    1419
     1417	scalar	path	"agent/scripts/acp.package-create.sh"	    1416	
@@ -3809,7 +3809,7 @@
     1579	scalar	last_verified	"2026-12-24"	    1576	
     1580	map			       3	    1581,    1582,    1583
     1581	scalar	path	"agent/scripts/acp.version-update.sh"	    1580	
-    1582	scalar	sha256	"661d1c8e2c7891cf7c03b7f3776c7588d635134afc0a2f357f68c2dcc22ce935"	    1580	
+    1582	scalar	sha256	"e805fbc0426e9d6f87a863df3b709d47bd9b1d998343519b6b27c5b70dd68570"	    1580	
     1583	scalar	last_verified	"2026-12-24"	    1580	
     1584	map			       3	    1585,    1586,    1587
     1585	scalar	path	"agent/scripts/acp.workflow-scan.py"	    1584	

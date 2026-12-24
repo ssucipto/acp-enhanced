@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`tests/acp.repo-privacy.test.sh`** — fails when a tracked file holds a personal e-mail address or home folder path.
 
 ### Changed
+- Installing and updating are about five times faster, because the scripts start far fewer programs. This matters most on Windows.
 - The hidden-character scan takes less than half the processor time, with the same findings.
 - `SECURITY.md` no longer points to a personal e-mail address.
 
