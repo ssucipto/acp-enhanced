@@ -326,33 +326,43 @@ echo ""
 echo -e "${BLUE}${BOLD}Test Group 10: Performance Tests${NC}"
 echo ""
 
-# Parse time test
-start_time=$(date +%s%N)
-yaml_parse "$FIXTURE_DIR/complex.yaml"
-end_time=$(date +%s%N)
-parse_time=$(( (end_time - start_time) / 1000000 ))  # Convert to milliseconds
+# Best of three: another program can only make a run slower, so the fastest one is
+# closest to the parser's own speed. A parser that got slower is slow all three times.
+# Starting a process takes several times longer on Windows, hence its own limits.
+case "${OSTYPE:-}" in msys*|cygwin*) parse_limit=6000; query_limit=1000 ;; *) parse_limit=1000; query_limit=100 ;; esac
+
+parse_time=""
+for run in 1 2 3; do
+    start_time=$(date +%s%N)
+    yaml_parse "$FIXTURE_DIR/complex.yaml"
+    end_time=$(date +%s%N)
+    elapsed=$(( (end_time - start_time) / 1000000 ))  # Convert to milliseconds
+    if [ -z "$parse_time" ] || [ "$elapsed" -lt "$parse_time" ]; then parse_time=$elapsed; fi
+done
 
 echo -e "  Parse time: ${YELLOW}${parse_time}ms${NC}"
-if [ "$parse_time" -lt 3000 ]; then
-    echo -e "${GREEN}✓${NC} Parse performance acceptable (< 3s)"
+if [ "$parse_time" -lt "$parse_limit" ]; then
+    echo -e "${GREEN}✓${NC} Parse performance acceptable (< ${parse_limit}ms)"
     TESTS_PASSED=$((TESTS_PASSED + 1))
 else
-    echo -e "${RED}✗${NC} Parse performance too slow (>= 3s)"
+    echo -e "${RED}✗${NC} Parse performance too slow (>= ${parse_limit}ms)"
     TESTS_FAILED=$((TESTS_FAILED + 1))
 fi
 TESTS_RUN=$((TESTS_RUN + 1))
 
 # Query time test (multiple queries on same AST)
-start_time=$(date +%s%N)
-for i in 1 2 3 4 5 6 7 8 9 10; do
-    yaml_query ".project.name" > /dev/null
+query_time=""
+for run in 1 2 3; do
+    start_time=$(date +%s%N)
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        yaml_query ".project.name" > /dev/null
+    done
+    end_time=$(date +%s%N)
+    elapsed=$(( (end_time - start_time) / 10000000 ))  # Average per query in ms
+    if [ -z "$query_time" ] || [ "$elapsed" -lt "$query_time" ]; then query_time=$elapsed; fi
 done
-end_time=$(date +%s%N)
-query_time=$(( (end_time - start_time) / 10000000 ))  # Average per query in ms
 
 echo -e "  Query time (avg): ${YELLOW}${query_time}ms${NC}"
-# Starting a process takes several times longer on Windows.
-case "${OSTYPE:-}" in msys*|cygwin*) query_limit=1000 ;; *) query_limit=100 ;; esac
 if [ "$query_time" -lt "$query_limit" ]; then
     echo -e "${GREEN}✓${NC} Query performance acceptable (< ${query_limit}ms)"
     TESTS_PASSED=$((TESTS_PASSED + 1))

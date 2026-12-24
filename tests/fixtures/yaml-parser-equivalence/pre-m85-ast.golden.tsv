@@ -1677,7 +1677,7 @@
       29	scalar	test_coverage	every command must have an E2E test file	      28	
       30	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
       31	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-      32	scalar	version	6.43.1	0	
+      32	scalar	version	6.43.2	0	
       33	map	git_workflow		0	      34,      35,      36
       34	scalar	default_working_branch	develop	      33	
       35	scalar	production_branch	mainline	      33	
@@ -4174,11 +4174,11 @@
 0	map		root	-1	       1,       9,      16,    1141,    5637,    5638,    5644,    5651,    5657,    5664,    5671,    5679,    5687,    5694,    5702,    5708,    5715,    5721,    5726,    5732,    5739,    5746,    5752,    5758,    5764,    5771,    5776,    5783,    5791,    5799,    5806,    5813,    5821,    5829,    5837,    5846,    5853,    5860,    5867,    5875,    5883,    5890,    5897,    5904,    5911,    5920,    5928,    5936,    5945,    5957,    5969,    5981,    5993,    6004,    6014,    6023,    6036,    6045,    6052,    6061,    6068,    6074,    6082,    6088,    6095,    6101,    6107,    6118,    6129,    6140,    6149,    6158,    6161,    6170,    6179,    6187,    6196,    6204,    6212,    6220,    6229,    6242,    6256,    6266,    6285,    6294,    6312,    6321,    6331,    6340,    6351,    6365,    6387,    6406,    6427,    6441,    6452,    6483,    6525,    6549,    6565,    6577,    6595,    6615,    6643,    6658,    6673,    6691,    6705,    6728,    6743,    6755,    6788,    6821,    6849,    6865,    6881,    6896,    6909,    6927,    6942,    6953,    6981,    6997,    7023,    7041,    7058,    7076,    7106,    7131,    7171,    7203,    7229,    7250,    7271,    7283,    7309,    7329,    7353,    7374,    7402,    7444,    7481,    7510,    7530,    7555,    7583,    7610,    7634,    7663,    7702,    7726,    7750,    7771,    7785,    7810,    7830,    7850,    7883,    7899,    7922,    7951,    7969,    7985,    8011,    8043,    8059,    8077,    8091,    8106,    8132,    8153,    8172,    8199,    8231,    8261,    8282,    8320,    8346,    8363,    8383,    8404,    8428,    8454,    8474,    8498,    8515,    8535,    8561,    8575,    8601,    8616,    8643,    8668,    8702,    8737,    8754,    8772,    8788,    8802,    8816,    8833,    8845,    8860,    8871,    8887,    8888,    8890,    8892,    8893,    8895,    8896,    8897,    8978,    8988,    8989
        1	map	project		0	       2,       3,       4,       5,       6,       7,       8
        2	scalar	name	agent-context-protocol	       1	
-       3	scalar	version	6.43.1	       1	
+       3	scalar	version	6.43.2	       1	
        4	scalar	started	2026-02-16	       1	
        5	scalar	status	active	       1	
        6	scalar	current_milestone	M99	       1	
-       7	scalar	description	"Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.1.\n\	       1	
+       7	scalar	description	"Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.2.\n\	       1	
        8	scalar	\  M99 — maintenance	recurring reviews and fixes.\n\	       1	
        9	map	active_handoff		0	      10,      11,      12,      13,      14,      15
       10	scalar	path	agent/reports/handoff-claude-m96-wave4-2026-12-23.md	       9	
@@ -4769,12 +4769,12 @@
      595	map	M99		      16	     596,     597,     598,     599,     600,     601,     602,     603,     604,     605,     606
      596	scalar	name	Maintenance — recurring reviews and fixes	     595	
      597	scalar	priority	5	     595	
-     598	scalar	status	in_progress	     595	
-     599	scalar	progress	75	     595	
+     598	scalar	status	completed	     595	
+     599	scalar	progress	100	     595	
      600	scalar	started	'2026-12-24'	     595	
-     601	scalar	completed	null	     595	
+     601	scalar	completed	'2026-12-24'	     595	
      602	scalar	estimated_weeks	1	     595	
-     603	scalar	tasks_completed	3	     595	
+     603	scalar	tasks_completed	4	     595	
      604	scalar	tasks_total	4	     595	
      605	scalar	file	agent/milestones/milestone-99-maintenance.md	     595	
      606	scalar	notes	''	     595	
@@ -9601,10 +9601,10 @@
     5427	scalar	id	task-442	    5426	
     5428	scalar	name	"Test and release v6.43.1"	    5426	
     5429	scalar	priority	5	    5426	
-    5430	scalar	status	in_progress	    5426	
+    5430	scalar	status	completed	    5426	
     5431	scalar	file	agent/tasks/milestone-99-maintenance/task-442-test-and-release-v6-43-1.md	    5426	
     5432	scalar	started	'2026-12-24'	    5426	
-    5433	scalar	completed_date	null	    5426	
+    5433	scalar	completed_date	'2026-12-24'	    5426	
     5434	scalar	actual_hours	null	    5426	
     5435	scalar	estimated_hours	2	    5426	
     5436	scalar	notes	''	    5426	
@@ -13060,7 +13060,7 @@
     8886	scalar		🎊 ACP Commands v1.1.0 fully complete!	    8871	
     8887	map	next_steps		0	
     8888	map			0	    8889
-    8889	scalar	"M99 on feature/m99-maintenance	merge and release v6.43.1 (task-442), then the seven suites skipped on Windows."	    8888	
+    8889	scalar	"M99 COMPLETE v6.43.1. Next	release v6.43.2 (updates keep experimental commands optional; every suite runs on Windows)."	    8888	
     8890	map			0	    8891
     8891	scalar	"M96 COMPLETE v6.41.0. Was (route-244)	task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."	    8890	
     8892	scalar		"M95 COMPLETE v6.40.0 (PR 	0	
@@ -13743,7 +13743,7 @@
        2	scalar	updated	'2026-08-29'	0	
        3	scalar	milestone	M63	0	
        4	scalar	description	Maps each acp.* command to one or more E2E suites — enforced by validateCommandE2eCoverage()	0	
-       5	map	commands		0	       6,      11,      16,      21,      27,      32,      39,      47,      52,      57,      62,      67,      75,      80,      85,      90,      95,     101,     107,     112,     118,     124,     129,     135,     141,     147,     153,     158,     164,     170,     176,     182,     187,     193,     199,     205,     211,     216,     221,     227,     233,     239,     245,     251,     257,     263,     269,     275,     281,     287,     293,     299,     305,     311,     317,     322,     327,     334,     340,     345,     350,     356,     369,     375,     381,     386,     392,     397,     402,     407,     413,     419,     425,     433,     438
+       5	map	commands		0	       6,      11,      16,      21,      27,      32,      39,      47,      52,      57,      62,      67,      75,      80,      85,      90,      95,     101,     107,     112,     118,     124,     129,     135,     141,     147,     153,     158,     164,     170,     176,     182,     187,     193,     199,     205,     211,     216,     221,     227,     233,     239,     245,     251,     257,     263,     270,     276,     282,     288,     294,     300,     307,     313,     319,     324,     329,     336,     342,     347,     352,     358,     371,     377,     383,     388,     394,     399,     404,     409,     415,     421,     427,     435,     440
        6	map	acp.artifact-glossary		       5	       7,       8
        7	scalar	tier	3	       6	
        8	array	suites		       6	       9,      10
@@ -14003,1082 +14003,187 @@
      262	scalar		e2e/acp.command-docs.test.sh	     259	
      263	map	acp.project-create		       5	     264,     265
      264	scalar	tier	2	     263	
-     265	array	suites		     263	     266,     267,     268
+     265	array	suites		     263	     266,     267,     268,     269
      266	scalar		e2e/acp.project-workflow.test.sh	     265	
-     267	scalar		e2e/acp.tier2-workflow.test.sh	     265	
-     268	scalar		e2e/acp.command-docs.test.sh	     265	
-     269	map	acp.project-info		       5	     270,     271
-     270	scalar	tier	3	     269	
-     271	array	suites		     269	     272,     273,     274
-     272	scalar		e2e/acp.project-info.test.sh	     271	
-     273	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     271	
-     274	scalar		e2e/acp.command-docs.test.sh	     271	
-     275	map	acp.project-list		       5	     276,     277
-     276	scalar	tier	3	     275	
-     277	array	suites		     275	     278,     279,     280
-     278	scalar		e2e/acp.project-list.test.sh	     277	
-     279	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     277	
-     280	scalar		e2e/acp.command-docs.test.sh	     277	
-     281	map	acp.project-remove		       5	     282,     283
-     282	scalar	tier	3	     281	
-     283	array	suites		     281	     284,     285,     286
-     284	scalar		e2e/acp.project-remove.test.sh	     283	
-     285	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     283	
-     286	scalar		e2e/acp.command-docs.test.sh	     283	
-     287	map	acp.project-set		       5	     288,     289
-     288	scalar	tier	3	     287	
-     289	array	suites		     287	     290,     291,     292
-     290	scalar		e2e/acp.project-set.test.sh	     289	
-     291	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     289	
-     292	scalar		e2e/acp.command-docs.test.sh	     289	
-     293	map	acp.project-update		       5	     294,     295
-     294	scalar	tier	3	     293	
-     295	array	suites		     293	     296,     297,     298
-     296	scalar		e2e/acp.project-update.test.sh	     295	
-     297	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     295	
-     298	scalar		e2e/acp.command-docs.test.sh	     295	
-     299	map	acp.projects-restore		       5	     300,     301
-     300	scalar	tier	2	     299	
-     301	array	suites		     299	     302,     303,     304
-     302	scalar		e2e/acp.project-workflow.test.sh	     301	
-     303	scalar		e2e/acp.tier2-workflow.test.sh	     301	
-     304	scalar		e2e/acp.command-docs.test.sh	     301	
-     305	map	acp.projects-sync		       5	     306,     307
-     306	scalar	tier	3	     305	
-     307	array	suites		     305	     308,     309,     310
-     308	scalar		e2e/acp.projects-sync.test.sh	     307	
-     309	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     307	
-     310	scalar		e2e/acp.command-docs.test.sh	     307	
-     311	map	acp.receive		       5	     312,     313
-     312	scalar	tier	3	     311	
-     313	array	suites		     311	     314,     315,     316
-     314	scalar		e2e/acp.receive.test.sh	     313	
-     315	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     313	
-     316	scalar		e2e/acp.command-docs.test.sh	     313	
-     317	map	acp.report		       5	     318,     319
-     318	scalar	tier	3	     317	
-     319	array	suites		     317	     320,     321
-     320	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     319	
-     321	scalar		e2e/acp.command-docs.test.sh	     319	
-     322	map	acp.resume		       5	     323,     324
-     323	scalar	tier	3	     322	
-     324	array	suites		     322	     325,     326
-     325	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     324	
-     326	scalar		e2e/acp.command-docs.test.sh	     324	
-     327	map	acp.review		       5	     328,     329
-     328	scalar	tier	3	     327	
-     329	array	suites		     327	     330,     331,     332,     333
-     330	scalar		e2e/acp.review.test.sh	     329	
-     331	scalar		e2e/acp.review-scan.test.sh	     329	
-     332	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     329	
-     333	scalar		e2e/acp.command-docs.test.sh	     329	
-     334	map	acp.route		       5	     335,     336
-     335	scalar	tier	3	     334	
-     336	array	suites		     334	     337,     338,     339
-     337	scalar		e2e/acp.route.test.sh	     336	
-     338	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     336	
-     339	scalar		e2e/acp.command-docs.test.sh	     336	
-     340	map	acp.rule-file-audit		       5	     341,     342
-     341	scalar	tier	3	     340	
-     342	array	suites		     340	     343,     344
-     343	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     342	
-     344	scalar		e2e/acp.command-docs.test.sh	     342	
-     345	map	acp.session-sync		       5	     346,     347
-     346	scalar	tier	3	     345	
-     347	array	suites		     345	     348,     349
-     348	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     347	
-     349	scalar		e2e/acp.command-docs.test.sh	     347	
-     350	map	acp.sessions		       5	     351,     352
-     351	scalar	tier	3	     350	
-     352	array	suites		     350	     353,     354,     355
-     353	scalar		e2e/acp.sessions.test.sh	     352	
-     354	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     352	
-     355	scalar		e2e/acp.command-docs.test.sh	     352	
-     356	map	acp.smoke		       5	     357,     358,     362
-     357	scalar	tier	2	     356	
-     358	array	suites		     356	     359,     360,     361
-     359	scalar		e2e/acp.smoke.test.sh	     358	
-     360	scalar		e2e/acp.exec-host.test.sh	     358	
-     361	scalar		e2e/acp.command-docs.test.sh	     358	
-     362	array	executed_steps		     356	     363,     364,     365,     366,     367,     368
-     363	scalar		help	     362	
-     364	scalar		doctor	     362	
-     365	scalar		unconfigured	     362	
-     366	scalar		host-dry-run	     362	
-     367	scalar		empty-host-fail-closed	     362	
-     368	scalar		acp-exec-host-env	     362	
-     369	map	acp.spec		       5	     370,     371
-     370	scalar	tier	3	     369	
-     371	array	suites		     369	     372,     373,     374
-     372	scalar		e2e/acp.spec.test.sh	     371	
-     373	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     371	
-     374	scalar		e2e/acp.command-docs.test.sh	     371	
-     375	map	acp.stakeholder-report		       5	     376,     377
-     376	scalar	tier	3	     375	
-     377	array	suites		     375	     378,     379,     380
-     378	scalar		e2e/acp.stakeholder-report.test.sh	     377	
-     379	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     377	
-     380	scalar		e2e/acp.command-docs.test.sh	     377	
-     381	map	acp.status		       5	     382,     383
-     382	scalar	tier	3	     381	
-     383	array	suites		     381	     384,     385
-     384	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     383	
-     385	scalar		e2e/acp.command-docs.test.sh	     383	
-     386	map	acp.sync		       5	     387,     388
-     387	scalar	tier	3	     386	
-     388	array	suites		     386	     389,     390,     391
-     389	scalar		e2e/acp.sync.test.sh	     388	
-     390	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     388	
-     391	scalar		e2e/acp.command-docs.test.sh	     388	
-     392	map	acp.task		       5	     393,     394
-     393	scalar	tier	3	     392	
-     394	array	suites		     392	     395,     396
-     395	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     394	
-     396	scalar		e2e/acp.command-docs.test.sh	     394	
-     397	map	acp.task-create		       5	     398,     399
-     398	scalar	tier	3	     397	
-     399	array	suites		     397	     400,     401
-     400	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     399	
-     401	scalar		e2e/acp.command-docs.test.sh	     399	
-     402	map	acp.update		       5	     403,     404
-     403	scalar	tier	3	     402	
-     404	array	suites		     402	     405,     406
-     405	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     404	
-     406	scalar		e2e/acp.command-docs.test.sh	     404	
-     407	map	acp.validate		       5	     408,     409
-     408	scalar	tier	3	     407	
-     409	array	suites		     407	     410,     411,     412
-     410	scalar		e2e/acp.validate.test.sh	     409	
-     411	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     409	
-     412	scalar		e2e/acp.command-docs.test.sh	     409	
-     413	map	acp.version-check		       5	     414,     415
-     414	scalar	tier	2	     413	
-     415	array	suites		     413	     416,     417,     418
-     416	scalar		e2e/acp.version.test.sh	     415	
-     417	scalar		e2e/acp.tier2-workflow.test.sh	     415	
-     418	scalar		e2e/acp.command-docs.test.sh	     415	
-     419	map	acp.version-check-for-updates		       5	     420,     421
-     420	scalar	tier	2	     419	
-     421	array	suites		     419	     422,     423,     424
-     422	scalar		e2e/acp.version.test.sh	     421	
-     423	scalar		e2e/acp.tier2-workflow.test.sh	     421	
-     424	scalar		e2e/acp.command-docs.test.sh	     421	
-     425	map	acp.version-update		       5	     426,     427
-     426	scalar	tier	2	     425	
-     427	array	suites		     425	     428,     429,     430,     431,     432
-     428	scalar		e2e/acp.version.test.sh	     427	
-     429	scalar		e2e/acp.version-update-preserve.test.sh	     427	
-     430	scalar		e2e/acp.version-update-consumer.test.sh	     427	
-     431	scalar		e2e/acp.tier2-workflow.test.sh	     427	
-     432	scalar		e2e/acp.command-docs.test.sh	     427	
-     433	map	acp.visualize		       5	     434,     435
-     434	scalar	tier	3	     433	
-     435	array	suites		     433	     436,     437
-     436	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     435	
-     437	scalar		e2e/acp.command-docs.test.sh	     435	
-     438	map	acp.wiki-update		       5	     439,     440
-     439	scalar	tier	3	     438	
-     440	array	suites		     438	     441,     442
-     441	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     440	
-     442	scalar		e2e/acp.command-docs.test.sh	     440	
-@@COUNT 443
-e0b1c39b0d7e18608d72b31ad2398b8e76b2747e2959c3cad764b481"	     316	
-     319	scalar	last_verified	"2026-12-24"	     316	
-     320	map			       3	     321,     322,     323
-     321	scalar	path	".cursor/commands/acp-artifact-research.md"	     320	
-     322	scalar	sha256	"5c447d4e5e3015bd24c0ddc8c5c15f54471a9318c30efea4e59df60e87b633f2"	     320	
-     323	scalar	last_verified	"2026-12-24"	     320	
-     324	map			       3	     325,     326,     327
-     325	scalar	path	".cursor/commands/acp-audit.md"	     324	
-     326	scalar	sha256	"816faae604ac99b01e41c4970a616497875d24161745b35a713b48a53b48fbf0"	     324	
-     327	scalar	last_verified	"2026-12-24"	     324	
-     328	map			       3	     329,     330,     331
-     329	scalar	path	".cursor/commands/acp-carryover-query.md"	     328	
-     330	scalar	sha256	"b0ba9bdc48217ffecb48e8cff9beaa5344e5a7a5f57876b51eb61855f8077f2d"	     328	
-     331	scalar	last_verified	"2026-12-24"	     328	
-     332	map			       3	     333,     334,     335
-     333	scalar	path	".cursor/commands/acp-ci.md"	     332	
-     334	scalar	sha256	"22440797d4b37582cf08aa70a04fd0205293d0fbc84b36299cd257cad372ca21"	     332	
-     335	scalar	last_verified	"2026-12-24"	     332	
-     336	map			       3	     337,     338,     339
-     337	scalar	path	".cursor/commands/acp-clarification-address.md"	     336	
-     338	scalar	sha256	"208476b38242b5cdc0be3a748c9356f6e65c78e6ce522762e84c446d7e087750"	     336	
-     339	scalar	last_verified	"2026-12-24"	     336	
-     340	map			       3	     341,     342,     343
-     341	scalar	path	".cursor/commands/acp-clarification-capture.md"	     340	
-     342	scalar	sha256	"baf9743f2f8524cbdb9f22caec43f47e5e39280b2b89ee2a5abe50a91327df02"	     340	
-     343	scalar	last_verified	"2026-12-24"	     340	
-     344	map			       3	     345,     346,     347
-     345	scalar	path	".cursor/commands/acp-clarification-create.md"	     344	
-     346	scalar	sha256	"474c613986d53af47360c9e6542787a6f02994a6e74b91edefd9f918731380cf"	     344	
-     347	scalar	last_verified	"2026-12-24"	     344	
-     348	map			       3	     349,     350,     351
-     349	scalar	path	".cursor/commands/acp-command-create.md"	     348	
-     350	scalar	sha256	"475afeeccafa84308c35acb4918a7bd4f1977f04977a0e6944d3a083f4fcbcf1"	     348	
-     351	scalar	last_verified	"2026-12-24"	     348	
-     352	map			       3	     353,     354,     355
-     353	scalar	path	".cursor/commands/acp-commit.md"	     352	
-     354	scalar	sha256	"47caaba8ae8aea902ed99b349eb607d4b9c8d0dae06ce7c2c9d0933f0c2ff764"	     352	
-     355	scalar	last_verified	"2026-12-24"	     352	
-     356	map			       3	     357,     358,     359
-     357	scalar	path	".cursor/commands/acp-cost-report.md"	     356	
-     358	scalar	sha256	"1d4cda02eca2575b4ad50eb5abbb8d5da07fbd083691a9427c617d37b7edf5ac"	     356	
-     359	scalar	last_verified	"2026-12-24"	     356	
-     360	map			       3	     361,     362,     363
-     361	scalar	path	".cursor/commands/acp-decide.md"	     360	
-     362	scalar	sha256	"9bce7994f16740919beadd98611318ec51a411dec7d0013ce5014355729ec0b2"	     360	
-     363	scalar	last_verified	"2026-12-24"	     360	
-     364	map			       3	     365,     366,     367
-     365	scalar	path	".cursor/commands/acp-design-create.md"	     364	
-     366	scalar	sha256	"d304d2c14539c8c9ab07966ffae06a349622914565176369c88a76fa14c10c47"	     364	
-     367	scalar	last_verified	"2026-12-24"	     364	
-     368	map			       3	     369,     370,     371
-     369	scalar	path	".cursor/commands/acp-design-reference.md"	     368	
-     370	scalar	sha256	"af08f447969d1679a753feff8f7f668cd75674a9a521a83997a9a04ea06a5582"	     368	
-     371	scalar	last_verified	"2026-12-24"	     368	
-     372	map			       3	     373,     374,     375
-     373	scalar	path	".cursor/commands/acp-design-spec.md"	     372	
-     374	scalar	sha256	"2a9e204ff84f46d9cb94bcaaa4bfc6e7cc661af66277a7f2ed9e37604e83b897"	     372	
-     375	scalar	last_verified	"2026-12-24"	     372	
-     376	map			       3	     377,     378,     379
-     377	scalar	path	".cursor/commands/acp-dispatch.md"	     376	
-     378	scalar	sha256	"6a6cc10232af8762d11e09be488586bdb1c837262be19ae7830d043a71f4279d"	     376	
-     379	scalar	last_verified	"2026-12-24"	     376	
-     380	map			       3	     381,     382,     383
-     381	scalar	path	".cursor/commands/acp-feedback.md"	     380	
-     382	scalar	sha256	"538a11f05937c8dfc48dfd64b6e3665c8f77a0d1bd6de26d6b406aa29eb10380"	     380	
-     383	scalar	last_verified	"2026-12-24"	     380	
-     384	map			       3	     385,     386,     387
-     385	scalar	path	".cursor/commands/acp-handoff.md"	     384	
-     386	scalar	sha256	"d7a465fa4252c9334bd76b62b35d0070e991dbfc781ef80bfe343a1a4af30c01"	     384	
-     387	scalar	last_verified	"2026-12-24"	     384	
-     388	map			       3	     389,     390,     391
-     389	scalar	path	".cursor/commands/acp-help.md"	     388	
-     390	scalar	sha256	"0c2bc169eceac6625e87ce1bccb5517c5167b10d7ca17f3856b4b5f3fe171c69"	     388	
-     391	scalar	last_verified	"2026-12-24"	     388	
-     392	map			       3	     393,     394,     395
-     393	scalar	path	".cursor/commands/acp-index.md"	     392	
-     394	scalar	sha256	"fe59984688b69b94f8248ce553309f59611a54a5ff6eec6d3eeb3d1a848689d7"	     392	
-     395	scalar	last_verified	"2026-12-24"	     392	
-     396	map			       3	     397,     398,     399
-     397	scalar	path	".cursor/commands/acp-init.md"	     396	
-     398	scalar	sha256	"1ec0b017ea2c675d82dd69de82030003adedf9024c35e04f1883e5d39a4bf44c"	     396	
-     399	scalar	last_verified	"2026-12-24"	     396	
-     400	map			       3	     401,     402,     403
-     401	scalar	path	".cursor/commands/acp-insights.md"	     400	
-     402	scalar	sha256	"d648eaeb86a3ff119d919995f7b484713c9bfc7c857565da774cdf5794479c2f"	     400	
-     403	scalar	last_verified	"2026-12-24"	     400	
-     404	map			       3	     405,     406,     407
-     405	scalar	path	".cursor/commands/acp-install.md"	     404	
-     406	scalar	sha256	"e3554e88d594b9ed70769496527032e743d88491d648093b1ba52f5e36d81164"	     404	
-     407	scalar	last_verified	"2026-12-24"	     404	
-     408	map			       3	     409,     410,     411
-     409	scalar	path	".cursor/commands/acp-integrity.md"	     408	
-     410	scalar	sha256	"81c2d0b07e67330d74e527017709a89faa5ca4d35ed3d8230b7fd3fda1b94167"	     408	
-     411	scalar	last_verified	"2026-12-24"	     408	
-     412	map			       3	     413,     414,     415
-     413	scalar	path	".cursor/commands/acp-memory-sync.md"	     412	
-     414	scalar	sha256	"22ea0a5c3a4b77597892124a1ef22cd6f743c1df31acec7836cd98c26112d40a"	     412	
-     415	scalar	last_verified	"2026-12-24"	     412	
-     416	map			       3	     417,     418,     419
-     417	scalar	path	".cursor/commands/acp-package-create.md"	     416	
-     418	scalar	sha256	"1fd198b23d407661ce47fc825fe905e0cc69c991ac01863daf765095eeb699e0"	     416	
-     419	scalar	last_verified	"2026-12-24"	     416	
-     420	map			       3	     421,     422,     423
-     421	scalar	path	".cursor/commands/acp-package-info.md"	     420	
-     422	scalar	sha256	"6c6f056441b46cf628f777ec2841aba2f47d58016a0509a47c0930fe37eefca8"	     420	
-     423	scalar	last_verified	"2026-12-24"	     420	
-     424	map			       3	     425,     426,     427
-     425	scalar	path	".cursor/commands/acp-package-install.md"	     424	
-     426	scalar	sha256	"8a4496085e81acecc6c526916b43acbb69d97f92a7e50a60fc2b8efc22b223f4"	     424	
-     427	scalar	last_verified	"2026-12-24"	     424	
-     428	map			       3	     429,     430,     431
-     429	scalar	path	".cursor/commands/acp-package-list.md"	     428	
-     430	scalar	sha256	"7b15c6081104b6d50c42e489aa6bccfdf43c8ca30eb6dd6df8d3f3afd4888684"	     428	
-     431	scalar	last_verified	"2026-12-24"	     428	
-     432	map			       3	     433,     434,     435
-     433	scalar	path	".cursor/commands/acp-package-publish.md"	     432	
-     434	scalar	sha256	"7d4da86b1be71281ac49e8bb3477e7cd54d281a23d3bf78840bdb70173a2e6be"	     432	
-     435	scalar	last_verified	"2026-12-24"	     432	
-     436	map			       3	     437,     438,     439
-     437	scalar	path	".cursor/commands/acp-package-remove.md"	     436	
-     438	scalar	sha256	"ee1ba698397014923b1dfc43d053586e8499602a7c89f49934bdc1443407feca"	     436	
-     439	scalar	last_verified	"2026-12-24"	     436	
-     440	map			       3	     441,     442,     443
-     441	scalar	path	".cursor/commands/acp-package-search.md"	     440	
-     442	scalar	sha256	"edf9340ad14d20e9e3abf68fee9bc5f9011e4ca8323d31d8c42e0a6fbf8b309e"	     440	
-     443	scalar	last_verified	"2026-12-24"	     440	
-     444	map			       3	     445,     446,     447
-     445	scalar	path	".cursor/commands/acp-package-update.md"	     444	
-     446	scalar	sha256	"2bee4262974ec67cd35ba5b42bffdc3a308948225408dc1d800d4206080ca714"	     444	
-     447	scalar	last_verified	"2026-12-24"	     444	
-     448	map			       3	     449,     450,     451
-     449	scalar	path	".cursor/commands/acp-package-validate.md"	     448	
-     450	scalar	sha256	"2ec886173fcdc1f3b06eb84b0485aa7e635b946d38d15ade8c1b797baa87177e"	     448	
-     451	scalar	last_verified	"2026-12-24"	     448	
-     452	map			       3	     453,     454,     455
-     453	scalar	path	".cursor/commands/acp-pattern-create.md"	     452	
-     454	scalar	sha256	"47ce5b7e1b1f1a9ba738a486872c857bc2bedb9a33d576ed87ef6c3054719a10"	     452	
-     455	scalar	last_verified	"2026-12-24"	     452	
-     456	map			       3	     457,     458,     459
-     457	scalar	path	".cursor/commands/acp-pattern-sync.md"	     456	
-     458	scalar	sha256	"dd817a03df9e6d0855849aff77b396500813a6120284a8567963fedbab0ae2a4"	     456	
-     459	scalar	last_verified	"2026-12-24"	     456	
-     460	map			       3	     461,     462,     463
-     461	scalar	path	".cursor/commands/acp-plan.md"	     460	
-     462	scalar	sha256	"e543e7b7cf86be4e1054e0434e76654beab32e3fc4280c2ceac542fb446fba43"	     460	
-     463	scalar	last_verified	"2026-12-24"	     460	
-     464	map			       3	     465,     466,     467
-     465	scalar	path	".cursor/commands/acp-pr.md"	     464	
-     466	scalar	sha256	"e98ea8174560fd10a1611d55835a25ac6f60ecd495ecd7081585875ef607dcbe"	     464	
-     467	scalar	last_verified	"2026-12-24"	     464	
-     468	map			       3	     469,     470,     471
-     469	scalar	path	".cursor/commands/acp-preferences-create.md"	     468	
-     470	scalar	sha256	"89e8c2c480fda7a667aa16d9ecc7ed5f62bdda4488a13109b669d45c78d21cfb"	     468	
-     471	scalar	last_verified	"2026-12-24"	     468	
-     472	map			       3	     473,     474,     475
-     473	scalar	path	".cursor/commands/acp-preferences-get.md"	     472	
-     474	scalar	sha256	"95c47cc73fb2c33f8d0056f58488b5b5a3aa114364279fbc1a26ede172c2d370"	     472	
-     475	scalar	last_verified	"2026-12-24"	     472	
-     476	map			       3	     477,     478,     479
-     477	scalar	path	".cursor/commands/acp-preferences-set.md"	     476	
-     478	scalar	sha256	"fd3f45d44c5fbf3fca5fa73d41142f5ab44b057f5a0c08b5a896a2a76d61d5fd"	     476	
-     479	scalar	last_verified	"2026-12-24"	     476	
-     480	map			       3	     481,     482,     483
-     481	scalar	path	".cursor/commands/acp-preferences-show.md"	     480	
-     482	scalar	sha256	"c7f4dbfd13579a9486a31e06003e329b35f68e84437a2e202116de402128031e"	     480	
-     483	scalar	last_verified	"2026-12-24"	     480	
-     484	map			       3	     485,     486,     487
-     485	scalar	path	".cursor/commands/acp-preferences-validate.md"	     484	
-     486	scalar	sha256	"04d75e623ac83bc25b067ef4363537024e9ec7997bed30a7816853761159001f"	     484	
-     487	scalar	last_verified	"2026-12-24"	     484	
-     488	map			       3	     489,     490,     491
-     489	scalar	path	".cursor/commands/acp-proceed.md"	     488	
-     490	scalar	sha256	"11f322d23d6acbf656d6ed20fe02f580599ff1bbb64c049ca940b5f51192aae7"	     488	
-     491	scalar	last_verified	"2026-12-24"	     488	
-     492	map			       3	     493,     494,     495
-     493	scalar	path	".cursor/commands/acp-project-create.md"	     492	
-     494	scalar	sha256	"6a03016901e0908a62554540a9072b54b706101514dfbfd6d0ad113e44ac3533"	     492	
-     495	scalar	last_verified	"2026-12-24"	     492	
-     496	map			       3	     497,     498,     499
-     497	scalar	path	".cursor/commands/acp-project-info.md"	     496	
-     498	scalar	sha256	"28c2aab45fdff274d8929a3cf8c52626b1be1f9675a1cdd87b99fc8bbdf492f0"	     496	
-     499	scalar	last_verified	"2026-12-24"	     496	
-     500	map			       3	     501,     502,     503
-     501	scalar	path	".cursor/commands/acp-project-list.md"	     500	
-     502	scalar	sha256	"7d8d1b3a90d9addc40010370794f8ae96d475bd2a8a3d188fbc9780f4fd091d3"	     500	
-     503	scalar	last_verified	"2026-12-24"	     500	
-     504	map			       3	     505,     506,     507
-     505	scalar	path	".cursor/commands/acp-project-remove.md"	     504	
-     506	scalar	sha256	"3acf5b165693166af61466c07f9b9877e0af53ca19770e32b20b62ef94f7babc"	     504	
-     507	scalar	last_verified	"2026-12-24"	     504	
-     508	map			       3	     509,     510,     511
-     509	scalar	path	".cursor/commands/acp-project-set.md"	     508	
-     510	scalar	sha256	"6ad7d5492a9d68d34956caf0f47efbb8de35aec549c265498eef496588450ced"	     508	
-     511	scalar	last_verified	"2026-12-24"	     508	
-     512	map			       3	     513,     514,     515
-     513	scalar	path	".cursor/commands/acp-project-update.md"	     512	
-     514	scalar	sha256	"264e85095b31b19ed2cac83f764429f5da36c17f86f88db55e837bee049c2bc5"	     512	
-     515	scalar	last_verified	"2026-12-24"	     512	
-     516	map			       3	     517,     518,     519
-     517	scalar	path	".cursor/commands/acp-projects-restore.md"	     516	
-     518	scalar	sha256	"eea0c3afc648f26733fa82792b72101f9a28b2e745633501d3dfa7dc9e11021a"	     516	
-     519	scalar	last_verified	"2026-12-24"	     516	
-     520	map			       3	     521,     522,     523
-     521	scalar	path	".cursor/commands/acp-projects-sync.md"	     520	
-     522	scalar	sha256	"7bc3209cf78da9c0e5c51f44673c50dbff430ebb8c5cc7e86ebf963400af716e"	     520	
-     523	scalar	last_verified	"2026-12-24"	     520	
-     524	map			       3	     525,     526,     527
-     525	scalar	path	".cursor/commands/acp-receive.md"	     524	
-     526	scalar	sha256	"1eb3a76d730db07186bc282cb1072bb7f685a6b2ff14e33d2e348a69f536075e"	     524	
-     527	scalar	last_verified	"2026-12-24"	     524	
-     528	map			       3	     529,     530,     531
-     529	scalar	path	".cursor/commands/acp-report.md"	     528	
-     530	scalar	sha256	"1ead7e90258490901ed8aea3779114be3bde0c746b5e7ccb2a8d3ce595880c09"	     528	
-     531	scalar	last_verified	"2026-12-24"	     528	
-     532	map			       3	     533,     534,     535
-     533	scalar	path	".cursor/commands/acp-resume.md"	     532	
-     534	scalar	sha256	"4c0dbc96c6b133aa95e78b1a05d5f4c0700028b9729de2177151d4060fc09048"	     532	
-     535	scalar	last_verified	"2026-12-24"	     532	
-     536	map			       3	     537,     538,     539
-     537	scalar	path	".cursor/commands/acp-review.md"	     536	
-     538	scalar	sha256	"178b3f2104ca228b10558d37c741302cad5c3f54e639bbe7cb97cbfc43025eb5"	     536	
-     539	scalar	last_verified	"2026-12-24"	     536	
-     540	map			       3	     541,     542,     543
-     541	scalar	path	".cursor/commands/acp-route.md"	     540	
-     542	scalar	sha256	"26121ed35f91191efd57eed07c3869e3faf89b9c5f183869a0fb0a52820df6e1"	     540	
-     543	scalar	last_verified	"2026-12-24"	     540	
-     544	map			       3	     545,     546,     547
-     545	scalar	path	".cursor/commands/acp-rule-file-audit.md"	     544	
-     546	scalar	sha256	"12a27de18386673e1fa098fd0eb93147c891d3ce57b481e6402d4deac7cfd63a"	     544	
-     547	scalar	last_verified	"2026-12-24"	     544	
-     548	map			       3	     549,     550,     551
-     549	scalar	path	".cursor/commands/acp-session-sync.md"	     548	
-     550	scalar	sha256	"e3d61aae6e66f6d047bc4553bd7b28c9f2b7a5ad995aae4d23dea8ea305c9c47"	     548	
-     551	scalar	last_verified	"2026-12-24"	     548	
-     552	map			       3	     553,     554,     555
-     553	scalar	path	".cursor/commands/acp-sessions.md"	     552	
-     554	scalar	sha256	"63ed82205064c6a5fe38f26ef9a2a3a166fb86eceb465d1f6d48a4088d94e005"	     552	
-     555	scalar	last_verified	"2026-12-24"	     552	
-     556	map			       3	     557,     558,     559
-     557	scalar	path	".cursor/commands/acp-smoke.md"	     556	
-     558	scalar	sha256	"fb18ebc164fefa402027b820943070cdd97f0cc2d6a0c3706e608a90bdf9aedb"	     556	
-     559	scalar	last_verified	"2026-12-24"	     556	
-     560	map			       3	     561,     562,     563
-     561	scalar	path	".cursor/commands/acp-spec.md"	     560	
-     562	scalar	sha256	"e9f3d62be359cde744ce4bf5b2dde3a6c15570bcbb58ce09cfad0296b3ba22f3"	     560	
-     563	scalar	last_verified	"2026-12-24"	     560	
-     564	map			       3	     565,     566,     567
-     565	scalar	path	".cursor/commands/acp-stakeholder-report.md"	     564	
-     566	scalar	sha256	"a2c77ff669e413f5a950b57e83341ec899f296321beca5dfe697f636d1fd58b6"	     564	
-     567	scalar	last_verified	"2026-12-24"	     564	
-     568	map			       3	     569,     570,     571
-     569	scalar	path	".cursor/commands/acp-status.md"	     568	
-     570	scalar	sha256	"ca07b3f320049ee5059e90c1d26ab3ac84e6f6260eaf9b62cd1a79b6b86bb82d"	     568	
-     571	scalar	last_verified	"2026-12-24"	     568	
-     572	map			       3	     573,     574,     575
-     573	scalar	path	".cursor/commands/acp-sync.md"	     572	
-     574	scalar	sha256	"6ccac68b81e44308483359b8eae54c51dd4ca0a29b2e6a2679c9219a186112de"	     572	
-     575	scalar	last_verified	"2026-12-24"	     572	
-     576	map			       3	     577,     578,     579
-     577	scalar	path	".cursor/commands/acp-task-create.md"	     576	
-     578	scalar	sha256	"74995db32919888727a4124e0ba6cf3aae39b13d252e849782278a1b393eff0d"	     576	
-     579	scalar	last_verified	"2026-12-24"	     576	
-     580	map			       3	     581,     582,     583
-     581	scalar	path	".cursor/commands/acp-task.md"	     580	
-     582	scalar	sha256	"5895f350572db8699790a8aba38f11822c906c2691bc1969fdf430043b1811f6"	     580	
-     583	scalar	last_verified	"2026-12-24"	     580	
-     584	map			       3	     585,     586,     587
-     585	scalar	path	".cursor/commands/acp-update.md"	     584	
-     586	scalar	sha256	"c24206062aa2b41159192c36f35ac6940ae7ef139e939564c804d859a4d111bd"	     584	
-     587	scalar	last_verified	"2026-12-24"	     584	
-     588	map			       3	     589,     590,     591
-     589	scalar	path	".cursor/commands/acp-validate.md"	     588	
-     590	scalar	sha256	"87757b2b0250ddff975d3fe6e9d68f3a7c367e49106bb2767672be99cf12d1c6"	     588	
-     591	scalar	last_verified	"2026-12-24"	     588	
-     592	map			       3	     593,     594,     595
-     593	scalar	path	".cursor/commands/acp-version-check-for-updates.md"	     592	
-     594	scalar	sha256	"e482ac05eda30f9025c9db8fcdb737b5433d51d180faaa89373a6a413c68222c"	     592	
-     595	scalar	last_verified	"2026-12-24"	     592	
-     596	map			       3	     597,     598,     599
-     597	scalar	path	".cursor/commands/acp-version-check.md"	     596	
-     598	scalar	sha256	"24ef81a71e9c9196886887aefc8388a63bcd1fc09ecb113ebf0aa875b74a182b"	     596	
-     599	scalar	last_verified	"2026-12-24"	     596	
-     600	map			       3	     601,     602,     603
-     601	scalar	path	".cursor/commands/acp-version-update.md"	     600	
-     602	scalar	sha256	"efd9cfde65cd6a1a5e3b9408ca3bf94c9a503211205f596c07cba4da93c1dc95"	     600	
-     603	scalar	last_verified	"2026-12-24"	     600	
-     604	map			       3	     605,     606,     607
-     605	scalar	path	".cursor/commands/acp-visualize.md"	     604	
-     606	scalar	sha256	"ca54eddacfb23301600707a8be1658f1b75550305469827481c2490e621840bd"	     604	
-     607	scalar	last_verified	"2026-12-24"	     604	
-     608	map			       3	     609,     610,     611
-     609	scalar	path	".cursor/commands/acp-wiki-update.md"	     608	
-     610	scalar	sha256	"73e0d3438770dff2f82729855f54d2e241a20d3a38e8c8af292d1f63f86b030b"	     608	
-     611	scalar	last_verified	"2026-12-24"	     608	
-     612	map			       3	     613,     614,     615
-     613	scalar	path	".cursor/commands/git-commit.md"	     612	
-     614	scalar	sha256	"d31aab48dbb3a430679f87a3740f0aee85b135905f661535013db40f6d07613c"	     612	
-     615	scalar	last_verified	"2026-12-24"	     612	
-     616	map			       3	     617,     618,     619
-     617	scalar	path	".cursor/commands/git-init.md"	     616	
-     618	scalar	sha256	"8e831042ea1b85de53dff1695294479b0add6ec3dc3a81ed83c1d612c7ee2e05"	     616	
-     619	scalar	last_verified	"2026-12-24"	     616	
-     620	map			       3	     621,     622,     623
-     621	scalar	path	".github/copilot-instructions.md"	     620	
-     622	scalar	sha256	"6e18e52a61b0014cecab2cdcb4263295bf426691d8ff982645667452b6adc5a9"	     620	
-     623	scalar	last_verified	"2026-12-24"	     620	
-     624	map			       3	     625,     626,     627
-     625	scalar	path	".github/prompts/acp-artifact-glossary.prompt.md"	     624	
-     626	scalar	sha256	"4d3c2b1e9ed49bdc8dee29683a60091c89e8d550f27b993e45af3db1229290fe"	     624	
-     627	scalar	last_verified	"2026-12-24"	     624	
-     628	map			       3	     629,     630,     631
-     629	scalar	path	".github/prompts/acp-artifact-reference.prompt.md"	     628	
-     630	scalar	sha256	"de31e71885d7aa589b823e669b4f84db370273f50ba755618e4a370658975ce0"	     628	
-     631	scalar	last_verified	"2026-12-24"	     628	
-     632	map			       3	     633,     634,     635
-     633	scalar	path	".github/prompts/acp-artifact-research.prompt.md"	     632	
-     634	scalar	sha256	"65021f8f5a8a4e12f31082d3078a50c89e2e3579563ef8a438ca92b0d10d4e17"	     632	
-     635	scalar	last_verified	"2026-12-24"	     632	
-     636	map			       3	     637,     638,     639
-     637	scalar	path	".github/prompts/acp-audit.prompt.md"	     636	
-     638	scalar	sha256	"71079edf89f68229f12b8c3bdbbc719eb96458d94c17974d03c98b57ccdb7442"	     636	
-     639	scalar	last_verified	"2026-12-24"	     636	
-     640	map			       3	     641,     642,     643
-     641	scalar	path	".github/prompts/acp-carryover-query.prompt.md"	     640	
-     642	scalar	sha256	"ac1f607a802f5a267a65adc20db81ae7bb648fe8aba588a169381aa030b8061a"	     640	
-     643	scalar	last_verified	"2026-12-24"	     640	
-     644	map			       3	     645,     646,     647
-     645	scalar	path	".github/prompts/acp-ci.prompt.md"	     644	
-     646	scalar	sha256	"7bae603e2aac16d49d83b72c00dc821822f0109b2cb8b59499eb1565bbe18b40"	     644	
-     647	scalar	last_verified	"2026-12-24"	     644	
-     648	map			       3	     649,     650,     651
-     649	scalar	path	".github/prompts/acp-clarification-address.prompt.md"	     648	
-     650	scalar	sha256	"f2b99c8369d7911065f63f062d480a3ef737bc393647afd9674c1f3dfb981005"	     648	
-     651	scalar	last_verified	"2026-12-24"	     648	
-     652	map			       3	     653,     654,     655
-     653	scalar	path	".github/prompts/acp-clarification-capture.prompt.md"	     652	
-     654	scalar	sha256	"8c0e338e538e143c7ecc24bf75f22d4e49908185f2bdf75241603d20a56c36ad"	     652	
-     655	scalar	last_verified	"2026-12-24"	     652	
-     656	map			       3	     657,     658,     659
-     657	scalar	path	".github/prompts/acp-clarification-create.prompt.md"	     656	
-     658	scalar	sha256	"36e5c86da679a1bf990e9124bf3b8c8ec5ab051faa418d889065bc98e25350bc"	     656	
-     659	scalar	last_verified	"2026-12-24"	     656	
-     660	map			       3	     661,     662,     663
-     661	scalar	path	".github/prompts/acp-command-create.prompt.md"	     660	
-     662	scalar	sha256	"7854270112ee6173f4f09e06aefdd611189524fe6787338888d813e0b7299fcb"	     660	
-     663	scalar	last_verified	"2026-12-24"	     660	
-     664	map			       3	     665,     666,     667
-     665	scalar	path	".github/prompts/acp-commit.prompt.md"	     664	
-     666	scalar	sha256	"7bc67db318fa203cb433320d3e102465df1cb874d1ae3fbe5bdb63c0d75db14a"	     664	
-     667	scalar	last_verified	"2026-12-24"	     664	
-     668	map			       3	     669,     670,     671
-     669	scalar	path	".github/prompts/acp-cost-report.prompt.md"	     668	
-     670	scalar	sha256	"cae5ec17c49dba889534f9307d80c404b02176e8f9d8ea5e293399df26f1c989"	     668	
-     671	scalar	last_verified	"2026-12-24"	     668	
-     672	map			       3	     673,     674,     675
-     673	scalar	path	".github/prompts/acp-decide.prompt.md"	     672	
-     674	scalar	sha256	"03cf41276349e408c19b51d92ec15dfdd73b4780f9cc1e52dc04abae7183d139"	     672	
-     675	scalar	last_verified	"2026-12-24"	     672	
-     676	map			       3	     677,     678,     679
-     677	scalar	path	".github/prompts/acp-design-create.prompt.md"	     676	
-     678	scalar	sha256	"ef02ff49de728025d8548a52467e583fb4a38ef1ad4de414b64928478194ba41"	     676	
-     679	scalar	last_verified	"2026-12-24"	     676	
-     680	map			       3	     681,     682,     683
-     681	scalar	path	".github/prompts/acp-design-reference.prompt.md"	     680	
-     682	scalar	sha256	"bb8726a987859bf9f07c915f5099f641661c6cfa8fa11174e9e59044692612ae"	     680	
-     683	scalar	last_verified	"2026-12-24"	     680	
-     684	map			       3	     685,     686,     687
-     685	scalar	path	".github/prompts/acp-design-spec.prompt.md"	     684	
-     686	scalar	sha256	"ceb8f6f4b30e5743a5ef816d0028aa40573fbbfede6c6bcdc0828dc2e9e42abe"	     684	
-     687	scalar	last_verified	"2026-12-24"	     684	
-     688	map			       3	     689,     690,     691
-     689	scalar	path	".github/prompts/acp-dispatch.prompt.md"	     688	
-     690	scalar	sha256	"98e118ff004c5a74054f17d61a4bf2b9eea42380718ee02ca1351cefc5060fb9"	     688	
-     691	scalar	last_verified	"2026-12-24"	     688	
-     692	map			       3	     693,     694,     695
-     693	scalar	path	".github/prompts/acp-feedback.prompt.md"	     692	
-     694	scalar	sha256	"e1e35b392987e8124a0a7a833fadd15ea66b61edfd7c8f0f37bc0405b0a6c1aa"	     692	
-     695	scalar	last_verified	"2026-12-24"	     692	
-     696	map			       3	     697,     698,     699
-     697	scalar	path	".github/prompts/acp-handoff.prompt.md"	     696	
-     698	scalar	sha256	"b50ff3038c2cab453b1c40fa69b9bb700c6af92dfec6fd7631d8e29436f51d86"	     696	
-     699	scalar	last_verified	"2026-12-24"	     696	
-     700	map			       3	     701,     702,     703
-     701	scalar	path	".github/prompts/acp-help.prompt.md"	     700	
-     702	scalar	sha256	"edb44fbf04066d45664761e3a7c440a84ec1cf5eedc5b718a9507e3c477add6b"	     700	
-     703	scalar	last_verified	"2026-12-24"	     700	
-     704	map			       3	     705,     706,     707
-     705	scalar	path	".github/prompts/acp-index.prompt.md"	     704	
-     706	scalar	sha256	"5d67c0040a78bc2f9f3e2da3a254a1ca12b8e6b8ed813c3d2066c0afb192e085"	     704	
-     707	scalar	last_verified	"2026-12-24"	     704	
-     708	map			       3	     709,     710,     711
-     709	scalar	path	".github/prompts/acp-init.prompt.md"	     708	
-     710	scalar	sha256	"30edc3f59db80a19bab53b432672cd4014c89444d4eac366f0b08ac81067306d"	     708	
-     711	scalar	last_verified	"2026-12-24"	     708	
-     712	map			       3	     713,     714,     715
-     713	scalar	path	".github/prompts/acp-insights.prompt.md"	     712	
-     714	scalar	sha256	"77791db30d8cac6ab1c1c601d2c12c33ebb20a7f2058910098522980cee6b478"	     712	
-     715	scalar	last_verified	"2026-12-24"	     712	
-     716	map			       3	     717,     718,     719
-     717	scalar	path	".github/prompts/acp-install.prompt.md"	     716	
-     718	scalar	sha256	"b7bfa4a685d73405b37a10d59d4965ac31d9e3d5b81dd719327f82dfb82ce7b8"	     716	
-     719	scalar	last_verified	"2026-12-24"	     716	
-     720	map			       3	     721,     722,     723
-     721	scalar	path	".github/prompts/acp-integrity.prompt.md"	     720	
-     722	scalar	sha256	"c60a8364eeaee4914a776bdbb8319e8caa68182aedfccd3679b9e7c186f43bb5"	     720	
-     723	scalar	last_verified	"2026-12-24"	     720	
-     724	map			       3	     725,     726,     727
-     725	scalar	path	".github/prompts/acp-memory-sync.prompt.md"	     724	
-     726	scalar	sha256	"2128b5dd65ff6f1deecd94c89547323693688a83a306376dee8d6f431bca1729"	     724	
-     727	scalar	last_verified	"2026-12-24"	     724	
-     728	map			       3	     729,     730,     731
-     729	scalar	path	".github/prompts/acp-package-create.prompt.md"	     728	
-     730	scalar	sha256	"556be2276859df86cd0877882d9950fe0a11f4dd2587af222183aea1e540cdf2"	     728	
-     731	scalar	last_verified	"2026-12-24"	     728	
-     732	map			       3	     733,     734,     735
-     733	scalar	path	".github/prompts/acp-package-info.prompt.md"	     732	
-     734	scalar	sha256	"a81c094c1aeacc302a0b545a806b7c1f6fb284ddd952d27c6df8042862b6f7cf"	     732	
-     735	scalar	last_verified	"2026-12-24"	     732	
-     736	map			       3	     737,     738,     739
-     737	scalar	path	".github/prompts/acp-package-install.prompt.md"	     736	
-     738	scalar	sha256	"252acabdd5c4493e2e39a6a4df83e49ec328477f1a839adc55a58d8260651320"	     736	
-     739	scalar	last_verified	"2026-12-24"	     736	
-     740	map			       3	     741,     742,     743
-     741	scalar	path	".github/prompts/acp-package-list.prompt.md"	     740	
-     742	scalar	sha256	"e7bf9bf88791481b50ec6aee082bb8813c9219f177bf1b423b4b5d0182c30634"	     740	
-     743	scalar	last_verified	"2026-12-24"	     740	
-     744	map			       3	     745,     746,     747
-     745	scalar	path	".github/prompts/acp-package-publish.prompt.md"	     744	
-     746	scalar	sha256	"b05fbe6231f18be66cadd3a045f9bfbbe22a0a92d8c17c68d789aeace8f0769e"	     744	
-     747	scalar	last_verified	"2026-12-24"	     744	
-     748	map			       3	     749,     750,     751
-     749	scalar	path	".github/prompts/acp-package-remove.prompt.md"	     748	
-     750	scalar	sha256	"16ed06b80b7f9405c85783ef57cfc5f1a0eecb7f64ab0dd2c9ead67561cab38d"	     748	
-     751	scalar	last_verified	"2026-12-24"	     748	
-     752	map			       3	     753,     754,     755
-     753	scalar	path	".github/prompts/acp-package-search.prompt.md"	     752	
-     754	scalar	sha256	"6f2614702444e67692adbd4b97fbf57326375f104e057f5a76df143f29ec44ed"	     752	
-     755	scalar	last_verified	"2026-12-24"	     752	
-     756	map			       3	     757,     758,     759
-     757	scalar	path	".github/prompts/acp-package-update.prompt.md"	     756	
-     758	scalar	sha256	"fc0e3536be7d21f1c1489283e44074b426544fa0866e38bfc89361d9f7de105f"	     756	
-     759	scalar	last_verified	"2026-12-24"	     756	
-     760	map			       3	     761,     762,     763
-     761	scalar	path	".github/prompts/acp-package-validate.prompt.md"	     760	
-     762	scalar	sha256	"b72b4d5810548cc85cecc0e6a5c8ab6c4aa73a9678384122ecca4d449a6d89a2"	     760	
-     763	scalar	last_verified	"2026-12-24"	     760	
-     764	map			       3	     765,     766,     767
-     765	scalar	path	".github/prompts/acp-pattern-create.prompt.md"	     764	
-     766	scalar	sha256	"52a5c439ef4ea7271e044aecb7e713d44826f07b330f6cbff2a19dc8745edba9"	     764	
-     767	scalar	last_verified	"2026-12-24"	     764	
-     768	map			       3	     769,     770,     771
-     769	scalar	path	".github/prompts/acp-pattern-sync.prompt.md"	     768	
-     770	scalar	sha256	"fcb1297f7753d9df112d87af844c3a39bdf838ec3ca43aff142bf42a98fad49c"	     768	
-     771	scalar	last_verified	"2026-12-24"	     768	
-     772	map			       3	     773,     774,     775
-     773	scalar	path	".github/prompts/acp-plan.prompt.md"	     772	
-     774	scalar	sha256	"9cfbdaedcc1cc8a2a5c6ae44c2f667e4e68884b47c49138779f80b8cdc8505b9"	     772	
-     775	scalar	last_verified	"2026-12-24"	     772	
-     776	map			       3	     777,     778,     779
-     777	scalar	path	".github/prompts/acp-pr.prompt.md"	     776	
-     778	scalar	sha256	"8f15bea11065738694dabc3e832667efc93a19d233947b3aca9beb8739646e70"	     776	
-     779	scalar	last_verified	"2026-12-24"	     776	
-     780	map			       3	     781,     782,     783
-     781	scalar	path	".github/prompts/acp-preferences-create.prompt.md"	     780	
-     782	scalar	sha256	"0c7b915f1a89ee762f3bf7f67acb95645d8d20f30c4cc664c399dc78b0a3e197"	     780	
-     783	scalar	last_verified	"2026-12-24"	     780	
-     784	map			       3	     785,     786,     787
-     785	scalar	path	".github/prompts/acp-preferences-get.prompt.md"	     784	
-     786	scalar	sha256	"591e5aa64bb873e8495189df98e9ead6925e6172355e4342d0ae508d980b226f"	     784	
-     787	scalar	last_verified	"2026-12-24"	     784	
-     788	map			       3	     789,     790,     791
-     789	scalar	path	".github/prompts/acp-preferences-set.prompt.md"	     788	
-     790	scalar	sha256	"fb68bfc1739a3db03f10c26ee53057a136b1e1d91f3ba4a00b715e0d13447be3"	     788	
-     791	scalar	last_verified	"2026-12-24"	     788	
-     792	map			       3	     793,     794,     795
-     793	scalar	path	".github/prompts/acp-preferences-show.prompt.md"	     792	
-     794	scalar	sha256	"756fbca247cad00570d92e22ddb7e469dbc8768c7d2460ef71a54b481a2469f8"	     792	
-     795	scalar	last_verified	"2026-12-24"	     792	
-     796	map			       3	     797,     798,     799
-     797	scalar	path	".github/prompts/acp-preferences-validate.prompt.md"	     796	
-     798	scalar	sha256	"ef70a956236c247c18e740ca275502606ea0eeff7c3d3c730de6c88108253f13"	     796	
-     799	scalar	last_verified	"2026-12-24"	     796	
-     800	map			       3	     801,     802,     803
-     801	scalar	path	".github/prompts/acp-proceed.prompt.md"	     800	
-     802	scalar	sha256	"b161286419421ff91a2528e01877b3754705cb470e120efbdb86c7172f8e7621"	     800	
-     803	scalar	last_verified	"2026-12-24"	     800	
-     804	map			       3	     805,     806,     807
-     805	scalar	path	".github/prompts/acp-project-create.prompt.md"	     804	
-     806	scalar	sha256	"de5bd6a2cff0f33bcad784988940ad50130ad116e24cba29b77a54f7d3dafffd"	     804	
-     807	scalar	last_verified	"2026-12-24"	     804	
-     808	map			       3	     809,     810,     811
-     809	scalar	path	".github/prompts/acp-project-info.prompt.md"	     808	
-     810	scalar	sha256	"3cdcd603732cd1282e16687674cf65a021cbb7753d6f1b95ca48b14d97e865ed"	     808	
-     811	scalar	last_verified	"2026-12-24"	     808	
-     812	map			       3	     813,     814,     815
-     813	scalar	path	".github/prompts/acp-project-list.prompt.md"	     812	
-     814	scalar	sha256	"c8f00768e0aafd6719cb67ae34d5d447166fc59436286999ac71d9eae80221d0"	     812	
-     815	scalar	last_verified	"2026-12-24"	     812	
-     816	map			       3	     817,     818,     819
-     817	scalar	path	".github/prompts/acp-project-remove.prompt.md"	     816	
-     818	scalar	sha256	"30203383114d88e58305803dee591aa5b41d03a34c5cce32682fa00aa380ee5b"	     816	
-     819	scalar	last_verified	"2026-12-24"	     816	
-     820	map			       3	     821,     822,     823
-     821	scalar	path	".github/prompts/acp-project-set.prompt.md"	     820	
-     822	scalar	sha256	"11d42103d7bf50c27b5f53a03819b1a8447cf28609b72d93ee0b389830df8ba4"	     820	
-     823	scalar	last_verified	"2026-12-24"	     820	
-     824	map			       3	     825,     826,     827
-     825	scalar	path	".github/prompts/acp-project-update.prompt.md"	     824	
-     826	scalar	sha256	"b1da81e11908ed52fd70f55460e57f7127cc45ea2e4e8795de09b3191088c27f"	     824	
-     827	scalar	last_verified	"2026-12-24"	     824	
-     828	map			       3	     829,     830,     831
-     829	scalar	path	".github/prompts/acp-projects-restore.prompt.md"	     828	
-     830	scalar	sha256	"67aca1a30ebc74b1e89d6c540e3f1ed93e9319208222c6124414f27f4db001c5"	     828	
-     831	scalar	last_verified	"2026-12-24"	     828	
-     832	map			       3	     833,     834,     835
-     833	scalar	path	".github/prompts/acp-projects-sync.prompt.md"	     832	
-     834	scalar	sha256	"e908744c493b323405d628df225837175762fe4f1796f052bb0768cd3f030c1e"	     832	
-     835	scalar	last_verified	"2026-12-24"	     832	
-     836	map			       3	     837,     838,     839
-     837	scalar	path	".github/prompts/acp-receive.prompt.md"	     836	
-     838	scalar	sha256	"275d4085be3451988ee7f8b2e2ff1a3a13f8b48f2205e0c69665aef6bb12b022"	     836	
-     839	scalar	last_verified	"2026-12-24"	     836	
-     840	map			       3	     841,     842,     843
-     841	scalar	path	".github/prompts/acp-report.prompt.md"	     840	
-     842	scalar	sha256	"79c011f13add02d834f1c877598755fea91c8e82eca879152139e2a99595ad15"	     840	
-     843	scalar	last_verified	"2026-12-24"	     840	
-     844	map			       3	     845,     846,     847
-     845	scalar	path	".github/prompts/acp-resume.prompt.md"	     844	
-     846	scalar	sha256	"b913f3de454602bb6a547cdd99b76033a82ea601f4359bb8601eb417558ed51c"	     844	
-     847	scalar	last_verified	"2026-12-24"	     844	
-     848	map			       3	     849,     850,     851
-     849	scalar	path	".github/prompts/acp-review.prompt.md"	     848	
-     850	scalar	sha256	"4f6e57a596461f5824a45b7da903408371c681ca0345753f02f34cafe1cc409b"	     848	
-     851	scalar	last_verified	"2026-12-24"	     848	
-     852	map			       3	     853,     854,     855
-     853	scalar	path	".github/prompts/acp-route.prompt.md"	     852	
-     854	scalar	sha256	"15da017ce48b70ec385b2de432c5b96225db8fcdd5689ad77c7d94ebf7b1c6f6"	     852	
-     855	scalar	last_verified	"2026-12-24"	     852	
-     856	map			       3	     857,     858,     859
-     857	scalar	path	".github/prompts/acp-rule-file-audit.prompt.md"	     856	
-     858	scalar	sha256	"b0e86ec1aede5cddada7d7286ce258fda28bed3c4f184205686893c981a5902b"	     856	
-     859	scalar	last_verified	"2026-12-24"	     856	
-     860	map			       3	     861,     862,     863
-     861	scalar	path	".github/prompts/acp-session-sync.prompt.md"	     860	
-     862	scalar	sha256	"568a09f13f788f19365d8ff4fda2d41d4b00cff3d5b20493e4191c5a789eaede"	     860	
-     863	scalar	last_verified	"2026-12-24"	     860	
-     864	map			       3	     865,     866,     867
-     865	scalar	path	".github/prompts/acp-sessions.prompt.md"	     864	
-     866	scalar	sha256	"edbc1c0cdd56a204ca8131e89b1b4069fe820e434f724c647cf750b6a08efcf0"	     864	
-     867	scalar	last_verified	"2026-12-24"	     864	
-     868	map			       3	     869,     870,     871
-     869	scalar	path	".github/prompts/acp-smoke.prompt.md"	     868	
-     870	scalar	sha256	"ab4a7132561d2c018b94f84bca10642e3a9a50f64a58b399900862cfdcdc52d1"	     868	
-     871	scalar	last_verified	"2026-12-24"	     868	
-     872	map			       3	     873,     874,     875
-     873	scalar	path	".github/prompts/acp-spec.prompt.md"	     872	
-     874	scalar	sha256	"d88f0d77e343a020e7e8fc1e0c78c7eeee9ae045e833ea20488e769d8f6a8249"	     872	
-     875	scalar	last_verified	"2026-12-24"	     872	
-     876	map			       3	     877,     878,     879
-     877	scalar	path	".github/prompts/acp-stakeholder-report.prompt.md"	     876	
-     878	scalar	sha256	"ae1c68585a15596838d9de995cf2509bc3ab0ab950646432821e704c10a8f132"	     876	
-     879	scalar	last_verified	"2026-12-24"	     876	
-     880	map			       3	     881,     882,     883
-     881	scalar	path	".github/prompts/acp-status.prompt.md"	     880	
-     882	scalar	sha256	"ba6f547d4c0bc45bdfcd5b18a2959206ae9e318afd103c6a63cb9c072e49f111"	     880	
-     883	scalar	last_verified	"2026-12-24"	     880	
-     884	map			       3	     885,     886,     887
-     885	scalar	path	".github/prompts/acp-sync.prompt.md"	     884	
-     886	scalar	sha256	"728e1df3af6e404febe2bab4db4c4448f846044c9ab9ee417dedcb25377fe923"	     884	
-     887	scalar	last_verified	"2026-12-24"	     884	
-     888	map			       3	     889,     890,     891
-     889	scalar	path	".github/prompts/acp-task-create.prompt.md"	     888	
-     890	scalar	sha256	"b3341c89ce88ffdd91976525fa8d9c3399afeff70facfcfa5d870553e83705ef"	     888	
-     891	scalar	last_verified	"2026-12-24"	     888	
-     892	map			       3	     893,     894,     895
-     893	scalar	path	".github/prompts/acp-task.prompt.md"	     892	
-     894	scalar	sha256	"c61395fef8cc609f21c5d55b49e6d8f1f4772e51510a5eb4a5b9c10b07a78eb1"	     892	
-     895	scalar	last_verified	"2026-12-24"	     892	
-     896	map			       3	     897,     898,     899
-     897	scalar	path	".github/prompts/acp-update.prompt.md"	     896	
-     898	scalar	sha256	"e3e0cb73f77f522aa5934d6a567c4f8cc331275c374f7fceca46351c032836f7"	     896	
-     899	scalar	last_verified	"2026-12-24"	     896	
-     900	map			       3	     901,     902,     903
-     901	scalar	path	".github/prompts/acp-validate.prompt.md"	     900	
-     902	scalar	sha256	"0aa2e8ffb96be4d076f2cacbdc84a8f72820ebad0b9fac7ef9d493af14ee5ea9"	     900	
-     903	scalar	last_verified	"2026-12-24"	     900	
-     904	map			       3	     905,     906,     907
-     905	scalar	path	".github/prompts/acp-version-check-for-updates.prompt.md"	     904	
-     906	scalar	sha256	"58accd403752d3f70009868b4c32452f7b37352d0270bfbb7109fc83c972becf"	     904	
-     907	scalar	last_verified	"2026-12-24"	     904	
-     908	map			       3	     909,     910,     911
-     909	scalar	path	".github/prompts/acp-version-check.prompt.md"	     908	
-     910	scalar	sha256	"55d32294f8d6ab90555c029c963ea083c395b4045820930a6592acb2bb0aaefb"	     908	
-     911	scalar	last_verified	"2026-12-24"	     908	
-     912	map			       3	     913,     914,     915
-     913	scalar	path	".github/prompts/acp-version-update.prompt.md"	     912	
-     914	scalar	sha256	"0abff2419a027e707a8f0b945b6978f0601b06d8c3ca917e6504c649bcfe4ace"	     912	
-     915	scalar	last_verified	"2026-12-24"	     912	
-     916	map			       3	     917,     918,     919
-     917	scalar	path	".github/prompts/acp-visualize.prompt.md"	     916	
-     918	scalar	sha256	"65730ca507748f648966b862fbc01fc70f768edb7467542b54373a986826c9d6"	     916	
-     919	scalar	last_verified	"2026-12-24"	     916	
-     920	map			       3	     921,     922,     923
-     921	scalar	path	".github/prompts/acp-wiki-update.prompt.md"	     920	
-     922	scalar	sha256	"53c08acff6a4c6364ddd0c50a66e4b143da178571e0d9ee611133655d31d7f80"	     920	
-     923	scalar	last_verified	"2026-12-24"	     920	
-     924	map			       3	     925,     926,     927
-     925	scalar	path	".github/prompts/git-commit.prompt.md"	     924	
-     926	scalar	sha256	"8bb95b9005279f31d7f3ad7281615e09ae0a2ebfc7ee5885fa638332bfd5f5e3"	     924	
-     927	scalar	last_verified	"2026-12-24"	     924	
-     928	map			       3	     929,     930,     931
-     929	scalar	path	".github/prompts/git-init.prompt.md"	     928	
-     930	scalar	sha256	"dbbf04ace6d9c2f00eecc06cbbad7f005267219c9d0aad9e9496630e224f9dee"	     928	
-     931	scalar	last_verified	"2026-12-24"	     928	
-     932	map			       3	     933,     934,     935
-     933	scalar	path	".opencode/commands/acp-artifact-glossary.md"	     932	
-     934	scalar	sha256	"f2e7c3475e41f408579c17ad17a0c0e8a32077e53636f60b8833aa1a0d0a42df"	     932	
-     935	scalar	last_verified	"2026-12-24"	     932	
-     936	map			       3	     937,     938,     939
-     937	scalar	path	".opencode/commands/acp-artifact-reference.md"	     936	
-     938	scalar	sha256	"5a63a7eae0b1c39b0d7e18608d72b31ad2398b8e76b2747e2959c3cad764b481"	     936	
-     939	scalar	last_verified	"2026-12-24"	     936	
-     940	map			       3	     941,     942,     943
-     941	scalar	path	".opencode/commands/acp-artifact-research.md"	     940	
-     942	scalar	sha256	"5c447d4e5e3015bd24c0ddc8c5c15f54471a9318c30efea4e59df60e87b633f2"	     940	
-     943	scalar	last_verified	"2026-12-24"	     940	
-     944	map			       3	     945,     946,     947
-     945	scalar	path	".opencode/commands/acp-audit.md"	     944	
-     946	scalar	sha256	"816faae604ac99b01e41c4970a616497875d24161745b35a713b48a53b48fbf0"	     944	
-     947	scalar	last_verified	"2026-12-24"	     944	
-     948	map			       3	     949,     950,     951
-     949	scalar	path	".opencode/commands/acp-carryover-query.md"	     948	
-     950	scalar	sha256	"b0ba9bdc48217ffecb48e8cff9beaa5344e5a7a5f57876b51eb61855f8077f2d"	     948	
-     951	scalar	last_verified	"2026-12-24"	     948	
-     952	map			       3	     953,     954,     955
-     953	scalar	path	".opencode/commands/acp-ci.md"	     952	
-     954	scalar	sha256	"22440797d4b37582cf08aa70a04fd0205293d0fbc84b36299cd257cad372ca21"	     952	
-     955	scalar	last_verified	"2026-12-24"	     952	
-     956	map			       3	     957,     958,     959
-     957	scalar	path	".opencode/commands/acp-clarification-address.md"	     956	
-     958	scalar	sha256	"208476b38242b5cdc0be3a748c9356f6e65c78e6ce522762e84c446d7e087750"	     956	
-     959	scalar	last_verified	"2026-12-24"	     956	
-     960	map			       3	     961,     962,     963
-     961	scalar	path	".opencode/commands/acp-clarification-capture.md"	     960	
-     962	scalar	sha256	"baf9743f2f8524cbdb9f22caec43f47e5e39280b2b89ee2a5abe50a91327df02"	     960	
-     963	scalar	last_verified	"2026-12-24"	     960	
-     964	map			       3	     965,     966,     967
-     965	scalar	path	".opencode/commands/acp-clarification-create.md"	     964	
-     966	scalar	sha256	"474c613986d53af47360c9e6542787a6f02994a6e74b91edefd9f918731380cf"	     964	
-     967	scalar	last_verified	"2026-12-24"	     964	
-     968	map			       3	     969,     970,     971
-     969	scalar	path	".opencode/commands/acp-command-create.md"	     968	
-     970	scalar	sha256	"475afeeccafa84308c35acb4918a7bd4f1977f04977a0e6944d3a083f4fcbcf1"	     968	
-     971	scalar	last_verified	"2026-12-24"	     968	
-     972	map			       3	     973,     974,     975
-     973	scalar	path	".opencode/commands/acp-commit.md"	     972	
-     974	scalar	sha256	"47caaba8ae8aea902ed99b349eb607d4b9c8d0dae06ce7c2c9d0933f0c2ff764"	     972	
-     975	scalar	last_verified	"2026-12-24"	     972	
-     976	map			       3	     977,     978,     979
-     977	scalar	path	".opencode/commands/acp-cost-report.md"	     976	
-     978	scalar	sha256	"1d4cda02eca2575b4ad50eb5abbb8d5da07fbd083691a9427c617d37b7edf5ac"	     976	
-     979	scalar	last_verified	"2026-12-24"	     976	
-     980	map			       3	     981,     982,     983
-     981	scalar	path	".opencode/commands/acp-decide.md"	     980	
-     982	scalar	sha256	"9bce7994f16740919beadd98611318ec51a411dec7d0013ce5014355729ec0b2"	     980	
-     983	scalar	last_verified	"2026-12-24"	     980	
-     984	map			       3	     985,     986,     987
-     985	scalar	path	".opencode/commands/acp-design-create.md"	     984	
-     986	scalar	sha256	"d304d2c14539c8c9ab07966ffae06a349622914565176369c88a76fa14c10c47"	     984	
-     987	scalar	last_verified	"2026-12-24"	     984	
-     988	map			       3	     989,     990,     991
-     989	scalar	path	".opencode/commands/acp-design-reference.md"	     988	
-     990	scalar	sha256	"af08f447969d1679a753feff8f7f668cd75674a9a521a83997a9a04ea06a5582"	     988	
-     991	scalar	last_verified	"2026-12-24"	     988	
-     992	map			       3	     993,     994,     995
-     993	scalar	path	".opencode/commands/acp-design-spec.md"	     992	
-     994	scalar	sha256	"2a9e204ff84f46d9cb94bcaaa4bfc6e7cc661af66277a7f2ed9e37604e83b897"	     992	
-     995	scalar	last_verified	"2026-12-24"	     992	
-     996	map			       3	     997,     998,     999
-     997	scalar	path	".opencode/commands/acp-dispatch.md"	     996	
-     998	scalar	sha256	"6a6cc10232af8762d11e09be488586bdb1c837262be19ae7830d043a71f4279d"	     996	
-     999	scalar	last_verified	"2026-12-24"	     996	
-    1000	map			       3	    1001,    1002,    1003
-    1001	scalar	path	".opencode/commands/acp-feedback.md"	    1000	
-    1002	scalar	sha256	"538a11f05937c8dfc48dfd64b6e3665c8f77a0d1bd6de26d6b406aa29eb10380"	    1000	
-    1003	scalar	last_verified	"2026-12-24"	    1000	
-    1004	map			       3	    1005,    1006,    1007
-    1005	scalar	path	".opencode/commands/acp-handoff.md"	    1004	
-    1006	scalar	sha256	"d7a465fa4252c9334bd76b62b35d0070e991dbfc781ef80bfe343a1a4af30c01"	    1004	
-    1007	scalar	last_verified	"2026-12-24"	    1004	
-    1008	map			       3	    1009,    1010,    1011
-    1009	scalar	path	".opencode/commands/acp-help.md"	    1008	
-    1010	scalar	sha256	"0c2bc169eceac6625e87ce1bccb5517c5167b10d7ca17f3856b4b5f3fe171c69"	    1008	
-    1011	scalar	last_verified	"2026-12-24"	    1008	
-    1012	map			       3	    1013,    1014,    1015
-    1013	scalar	path	".opencode/commands/acp-index.md"	    1012	
-    1014	scalar	sha256	"fe59984688b69b94f8248ce553309f59611a54a5ff6eec6d3eeb3d1a848689d7"	    1012	
-    1015	scalar	last_verified	"2026-12-24"	    1012	
-    1016	map			       3	    1017,    1018,    1019
-    1017	scalar	path	".opencode/commands/acp-init.md"	    1016	
-    1018	scalar	sha256	"1ec0b017ea2c675d82dd69de82030003adedf9024c35e04f1883e5d39a4bf44c"	    1016	
-    1019	scalar	last_verified	"2026-12-24"	    1016	
-    1020	map			       3	    1021,    1022,    1023
-    1021	scalar	path	".opencode/commands/acp-insights.md"	    1020	
-    1022	scalar	sha256	"d648eaeb86a3ff119d919995f7b484713c9bfc7c857565da774cdf5794479c2f"	    1020	
-    1023	scalar	last_verified	"2026-12-24"	    1020	
-    1024	map			       3	    1025,    1026,    1027
-    1025	scalar	path	".opencode/commands/acp-install.md"	    1024	
-    1026	scalar	sha256	"e3554e88d594b9ed70769496527032e743d88491d648093b1ba52f5e36d81164"	    1024	
-    1027	scalar	last_verified	"2026-12-24"	    1024	
-    1028	map			       3	    1029,    1030,    1031
-    1029	scalar	path	".opencode/commands/acp-integrity.md"	    1028	
-    1030	scalar	sha256	"81c2d0b07e67330d74e527017709a89faa5ca4d35ed3d8230b7fd3fda1b94167"	    1028	
-    1031	scalar	last_verified	"2026-12-24"	    1028	
-    1032	map			       3	    1033,    1034,    1035
-    1033	scalar	path	".opencode/commands/acp-memory-sync.md"	    1032	
-    1034	scalar	sha256	"22ea0a5c3a4b77597892124a1ef22cd6f743c1df31acec7836cd98c26112d40a"	    1032	
-    1035	scalar	last_verified	"2026-12-24"	    1032	
-    1036	map			       3	    1037,    1038,    1039
-    1037	scalar	path	".opencode/commands/acp-package-create.md"	    1036	
-    1038	scalar	sha256	"1fd198b23d407661ce47fc825fe905e0cc69c991ac01863daf765095eeb699e0"	    1036	
-    1039	scalar	last_verified	"2026-12-24"	    1036	
-    1040	map			       3	    1041,    1042,    1043
-    1041	scalar	path	".opencode/commands/acp-package-info.md"	    1040	
-    1042	scalar	sha256	"6c6f056441b46cf628f777ec2841aba2f47d58016a0509a47c0930fe37eefca8"	    1040	
-    1043	scalar	last_verified	"2026-12-24"	    1040	
-    1044	map			       3	    1045,    1046,    1047
-    1045	scalar	path	".opencode/commands/acp-package-install.md"	    1044	
-    1046	scalar	sha256	"8a4496085e81acecc6c526916b43acbb69d97f92a7e50a60fc2b8efc22b223f4"	    1044	
-    1047	scalar	last_verified	"2026-12-24"	    1044	
-    1048	map			       3	    1049,    1050,    1051
-    1049	scalar	path	".opencode/commands/acp-package-list.md"	    1048	
-    1050	scalar	sha256	"7b15c6081104b6d50c42e489aa6bccfdf43c8ca30eb6dd6df8d3f3afd4888684"	    1048	
-    1051	scalar	last_verified	"2026-12-24"	    1048	
-    1052	map			       3	    1053,    1054,    1055
-    1053	scalar	path	".opencode/commands/acp-package-publish.md"	    1052	
-    1054	scalar	sha256	"7d4da86b1be71281ac49e8bb3477e7cd54d281a23d3bf78840bdb70173a2e6be"	    1052	
-    1055	scalar	last_verified	"2026-12-24"	    1052	
-    1056	map			       3	    1057,    1058,    1059
-    1057	scalar	path	".opencode/commands/acp-package-remove.md"	    1056	
-    1058	scalar	sha256	"ee1ba698397014923b1dfc43d053586e8499602a7c89f49934bdc1443407feca"	    1056	
-    1059	scalar	last_verified	"2026-12-24"	    1056	
-    1060	map			       3	    1061,    1062,    1063
-    1061	scalar	path	".opencode/commands/acp-package-search.md"	    1060	
-    1062	scalar	sha256	"edf9340ad14d20e9e3abf68fee9bc5f9011e4ca8323d31d8c42e0a6fbf8b309e"	    1060	
-    1063	scalar	last_verified	"2026-12-24"	    1060	
-    1064	map			       3	    1065,    1066,    1067
-    1065	scalar	path	".opencode/commands/acp-package-update.md"	    1064	
-    1066	scalar	sha256	"2bee4262974ec67cd35ba5b42bffdc3a308948225408dc1d800d4206080ca714"	    1064	
-    1067	scalar	last_verified	"2026-12-24"	    1064	
-    1068	map			       3	    1069,    1070,    1071
-    1069	scalar	path	".opencode/commands/acp-package-validate.md"	    1068	
-    1070	scalar	sha256	"2ec886173fcdc1f3b06eb84b0485aa7e635b946d38d15ade8c1b797baa87177e"	    1068	
-    1071	scalar	last_verified	"2026-12-24"	    1068	
-    1072	map			       3	    1073,    1074,    1075
-    1073	scalar	path	".opencode/commands/acp-pattern-create.md"	    1072	
-    1074	scalar	sha256	"47ce5b7e1b1f1a9ba738a486872c857bc2bedb9a33d576ed87ef6c3054719a10"	    1072	
-    1075	scalar	last_verified	"2026-12-24"	    1072	
-    1076	map			       3	    1077,    1078,    1079
-    1077	scalar	path	".opencode/commands/acp-pattern-sync.md"	    1076	
-    1078	scalar	sha256	"dd817a03df9e6d0855849aff77b396500813a6120284a8567963fedbab0ae2a4"	    1076	
-    1079	scalar	last_verified	"2026-12-24"	    1076	
-    1080	map			       3	    1081,    1082,    1083
-    1081	scalar	path	".opencode/commands/acp-plan.md"	    1080	
-    1082	scalar	sha256	"e543e7b7cf86be4e1054e0434e76654beab32e3fc4280c2ceac542fb446fba43"	    1080	
-    1083	scalar	last_verified	"2026-12-24"	    1080	
-    1084	map			       3	    1085,    1086,    1087
-    1085	scalar	path	".opencode/commands/acp-pr.md"	    1084	
-    1086	scalar	sha256	"e98ea8174560fd10a1611d55835a25ac6f60ecd495ecd7081585875ef607dcbe"	    1084	
-    1087	scalar	last_verified	"2026-12-24"	    1084	
-    1088	map			       3	    1089,    1090,    1091
-    1089	scalar	path	".opencode/commands/acp-preferences-create.md"	    1088	
-    1090	scalar	sha256	"89e8c2c480fda7a667aa16d9ecc7ed5f62bdda4488a13109b669d45c78d21cfb"	    1088	
-    1091	scalar	last_verified	"2026-12-24"	    1088	
-    1092	map			       3	    1093,    1094,    1095
-    1093	scalar	path	".opencode/commands/acp-preferences-get.md"	    1092	
-    1094	scalar	sha256	"95c47cc73fb2c33f8d0056f58488b5b5a3aa114364279fbc1a26ede172c2d370"	    1092	
-    1095	scalar	last_verified	"2026-12-24"	    1092	
-    1096	map			       3	    1097,    1098,    1099
-    1097	scalar	path	".opencode/commands/acp-preferences-set.md"	    1096	
-    1098	scalar	sha256	"fd3f45d44c5fbf3fca5fa73d41142f5ab44b057f5a0c08b5a896a2a76d61d5fd"	    1096	
-    1099	scalar	last_verified	"2026-12-24"	    1096	
-    1100	map			       3	    1101,    1102,    1103
-    1101	scalar	path	".opencode/commands/acp-preferences-show.md"	    1100	
-    1102	scalar	sha256	"c7f4dbfd13579a9486a31e06003e329b35f68e84437a2e202116de402128031e"	    1100	
-    1103	scalar	last_verified	"2026-12-24"	    1100	
-    1104	map			       3	    1105,    1106,    1107
-    1105	scalar	path	".opencode/commands/acp-preferences-validate.md"	    1104	
-    1106	scalar	sha256	"04d75e623ac83bc25b067ef4363537024e9ec7997bed30a7816853761159001f"	    1104	
-    1107	scalar	last_verified	"2026-12-24"	    1104	
-    1108	map			       3	    1109,    1110,    1111
-    1109	scalar	path	".opencode/commands/acp-proceed.md"	    1108	
-    1110	scalar	sha256	"11f322d23d6acbf656d6ed20fe02f580599ff1bbb64c049ca940b5f51192aae7"	    1108	
-    1111	scalar	last_verified	"2026-12-24"	    1108	
-    1112	map			       3	    1113,    1114,    1115
-    1113	scalar	path	".opencode/commands/acp-project-create.md"	    1112	
-    1114	scalar	sha256	"6a03016901e0908a62554540a9072b54b706101514dfbfd6d0ad113e44ac3533"	    1112	
-    1115	scalar	last_verified	"2026-12-24"	    1112	
-    1116	map			       3	    1117,    1118,    1119
-    1117	scalar	path	".opencode/commands/acp-project-info.md"	    1116	
-    1118	scalar	sha256	"28c2aab45fdff274d8929a3cf8c52626b1be1f9675a1cdd87b99fc8bbdf492f0"	    1116	
-    1119	scalar	last_verified	"2026-12-24"	    1116	
-    1120	map			       3	    1121,    1122,    1123
-    1121	scalar	path	".opencode/commands/acp-project-list.md"	    1120	
-    1122	scalar	sha256	"7d8d1b3a90d9addc40010370794f8ae96d475bd2a8a3d188fbc9780f4fd091d3"	    1120	
-    1123	scalar	last_verified	"2026-12-24"	    1120	
-    1124	map			       3	    1125,    1126,    1127
-    1125	scalar	path	".opencode/commands/acp-project-remove.md"	    1124	
-    1126	scalar	sha256	"3acf5b165693166af61466c07f9b9877e0af53ca19770e32b20b62ef94f7babc"	    1124	
-    1127	scalar	last_verified	"2026-12-24"	    1124	
-    1128	map			       3	    1129,    1130,    1131
-    1129	scalar	path	".opencode/commands/acp-project-set.md"	    1128	
-    1130	scalar	sha256	"6ad7d5492a9d68d34956caf0f47efbb8de35aec549c265498eef496588450ced"	    1128	
-    1131	scalar	last_verified	"2026-12-24"	    1128	
-    1132	map			       3	    1133,    1134,    1135
-    1133	scalar	path	".opencode/commands/acp-project-update.md"	    1132	
-    1134	scalar	sha256	"264e85095b31b19ed2cac83f764429f5da36c17f86f88db55e837bee049c2bc5"	    1132	
-    1135	scalar	last_verified	"2026-12-24"	    1132	
-    1136	map			       3	    1137,    1138,    1139
-    1137	scalar	path	".opencode/commands/acp-projects-restore.md"	    1136	
-    1138	scalar	sha256	"eea0c3afc648f26733fa82792b72101f9a28b2e745633501d3dfa7dc9e11021a"	    1136	
-    1139	scalar	last_verified	"2026-12-24"	    1136	
-    1140	map			       3	    1141,    1142,    1143
-    1141	scalar	path	".opencode/commands/acp-projects-sync.md"	    1140	
-    1142	scalar	sha256	"7bc3209cf78da9c0e5c51f44673c50dbff430ebb8c5cc7e86ebf963400af716e"	    1140	
-    1143	scalar	last_verified	"2026-12-24"	    1140	
-    1144	map			       3	    1145,    1146,    1147
-    1145	scalar	path	".opencode/commands/acp-receive.md"	    1144	
-    1146	scalar	sha256	"1eb3a76d730db07186bc282cb1072bb7f685a6b2ff14e33d2e348a69f536075e"	    1144	
-    1147	scalar	last_verified	"2026-12-24"	    1144	
-    1148	map			       3	    1149,    1150,    1151
-    1149	scalar	path	".opencode/commands/acp-report.md"	    1148	
-    1150	scalar	sha256	"1ead7e90258490901ed8aea3779114be3bde0c746b5e7ccb2a8d3ce595880c09"	    1148	
-    1151	scalar	last_verified	"2026-12-24"	    1148	
-    1152	map			       3	    1153,    1154,    1155
-    1153	scalar	path	".opencode/commands/acp-resume.md"	    1152	
-    1154	scalar	sha256	"4c0dbc96c6b133aa95e78b1a05d5f4c0700028b9729de2177151d4060fc09048"	    1152	
-    1155	scalar	last_verified	"2026-12-24"	    1152	
-    1156	map			       3	    1157,    1158,    1159
-    1157	scalar	path	".opencode/commands/acp-review.md"	    1156	
-    1158	scalar	sha256	"178b3f2104ca228b10558d37c741302cad5c3f54e639bbe7cb97cbfc43025eb5"	    1156	
-    1159	scalar	last_verified	"2026-12-24"	    1156	
-    1160	map			       3	    1161,    1162,    1163
-    1161	scalar	path	".opencode/commands/acp-route.md"	    1160	
-    1162	scalar	sha256	"26121ed35f91191efd57eed07c3869e3faf89b9c5f183869a0fb0a52820df6e1"	    1160	
-    1163	scalar	last_verified	"2026-12-24"	    1160	
-    1164	map			       3	    1165,    1166,    1167
-    1165	scalar	path	".opencode/commands/acp-rule-file-audit.md"	    1164	
-    1166	scalar	sha256	"12a27de18386673e1fa098fd0eb93147c891d3ce57b481e6402d4deac7cfd63a"	    1164	
-    1167	scalar	last_verified	"2026-12-24"	    1164	
-    1168	map			       3	    1169,    1170,    1171
-    1169	scalar	path	".opencode/commands/acp-session-sync.md"	    1168	
-    1170	scalar	sha256	"e3d61aae6e66f6d047bc4553bd7b28c9f2b7a5ad995aae4d23dea8ea305c9c47"	    1168	
-    1171	scalar	last_verified	"2026-12-24"	    1168	
-    1172	map			       3	    1173,    1174,    1175
-    1173	scalar	path	".opencode/commands/acp-sessions.md"	    1172	
-    1174	scalar	sha256	"63ed82205064c6a5fe38f26ef9a2a3a166fb86eceb465d1f6d48a4088d94e005"	    1172	
-    1175	scalar	last_verified	"2026-12-24"	    1172	
-    1176	map			       3	    1177,    1178,    1179
-    1177	scalar	path	".opencode/commands/acp-smoke.md"	    1176	
-    1178	scalar	sha256	"fb18ebc164fefa402027b820943070cdd97f0cc2d6a0c3706e608a90bdf9aedb"	    1176	
-    1179	scalar	last_verified	"2026-12-24"	    1176	
-    1180	map			       3	    1181,    1182,    1183
-    1181	scalar	path	".opencode/commands/acp-spec.md"	    1180	
-    1182	scalar	sha256	"e9f3d62be359cde744ce4bf5b2dde3a6c15570bcbb58ce09cfad0296b3ba22f3"	    1180	
-    1183	scalar	last_verified	"2026-12-24"	    1180	
-    1184	map			       3	    1185,    1186,    1187
-    1185	scalar	path	".opencode/commands/acp-stakeholder-report.md"	    1184	
-    1186	scalar	sha256	"a2c77ff669e413f5a950b57e83341ec899f296321beca5dfe697f636d1fd58b6"	    1184	
-    1187	scalar	last_verified	"2026-12-24"	    1184	
-    1188	map			       3	    1189,    1190,    1191
-    1189	scalar	path	".opencode/commands/acp-status.md"	    1188	
-    1190	scalar	sha256	"ca07b3f320049ee5059e90c1d26ab3ac84e6f6260eaf9b62cd1a79b6b86bb82d"	    1188	
-    1191	scalar	last_verified	"2026-12-24"	    1188	
-    1192	map			       3	    1193,    1194,    1195
-    1193	scalar	path	".opencode/commands/acp-sync.md"	    1192	
-    1194	scalar	sha256	"6ccac68b81e44308483359b8eae54c51dd4ca0a29b2e6a2679c9219a186112de"	    1192	
-    1195	scalar	last_verified	"2026-12-24"	    1192	
-    1196	map			       3	    1197,    1198,    1199
-    1197	scalar	path	".opencode/commands/acp-task-create.md"	    1196	
-    1198	scalar	sha256	"74995db32919888727a4124e0ba6cf3aae39b13d252e849782278a1b393eff0d"	    1196	
-    1199	scalar	last_verified	"2026-12-24"	    1196	
-    1200	map			       3	    1201,    1202,    1203
-    1201	scalar	path	".opencode/commands/acp-task.md"	    1200	
-    1202	scalar	sha256	"5895f350572db8699790a8aba38f11822c906c2691bc1969fdf430043b1811f6"	    1200	
-    1203	scalar	last_verified	"2026-12-24"	    1200	
-    1204	map			       3	    1205,    1206,    1207
-    1205	scalar	path	".opencode/commands/acp-update.md"	    1204	
-    1206	scalar	sha256	"c24206062aa2b41159192c36f35ac6940ae7ef139e939564c804d859a4d111bd"	    1204	
-    1207	scalar	last_verified	"2026-12-24"	    1204	
-    1208	map			       3	    1209,    1210,    1211
-    1209	scalar	path	".opencode/commands/acp-validate.md"	    1208	
-    1210	scalar	sha256	"87757b2b0250ddff975d3fe6e9d68f3a7c367e49106bb2767672be99cf12d1c6"	    1208	
-    1211	scalar	last_verified	"2026-12-24"	    1208	
-    1212	map			       3	    1213
-    1213	scalar	path	".opencode/commands/acp-version-check-for-updates.md"	    1212	
-@@COUNT 1214
+     267	scalar		e2e/acp.project-workflow-queries.test.sh	     265	
+     268	scalar		e2e/acp.tier2-workflow.test.sh	     265	
+     269	scalar		e2e/acp.command-docs.test.sh	     265	
+     270	map	acp.project-info		       5	     271,     272
+     271	scalar	tier	3	     270	
+     272	array	suites		     270	     273,     274,     275
+     273	scalar		e2e/acp.project-info.test.sh	     272	
+     274	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     272	
+     275	scalar		e2e/acp.command-docs.test.sh	     272	
+     276	map	acp.project-list		       5	     277,     278
+     277	scalar	tier	3	     276	
+     278	array	suites		     276	     279,     280,     281
+     279	scalar		e2e/acp.project-list.test.sh	     278	
+     280	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     278	
+     281	scalar		e2e/acp.command-docs.test.sh	     278	
+     282	map	acp.project-remove		       5	     283,     284
+     283	scalar	tier	3	     282	
+     284	array	suites		     282	     285,     286,     287
+     285	scalar		e2e/acp.project-remove.test.sh	     284	
+     286	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     284	
+     287	scalar		e2e/acp.command-docs.test.sh	     284	
+     288	map	acp.project-set		       5	     289,     290
+     289	scalar	tier	3	     288	
+     290	array	suites		     288	     291,     292,     293
+     291	scalar		e2e/acp.project-set.test.sh	     290	
+     292	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     290	
+     293	scalar		e2e/acp.command-docs.test.sh	     290	
+     294	map	acp.project-update		       5	     295,     296
+     295	scalar	tier	3	     294	
+     296	array	suites		     294	     297,     298,     299
+     297	scalar		e2e/acp.project-update.test.sh	     296	
+     298	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     296	
+     299	scalar		e2e/acp.command-docs.test.sh	     296	
+     300	map	acp.projects-restore		       5	     301,     302
+     301	scalar	tier	2	     300	
+     302	array	suites		     300	     303,     304,     305,     306
+     303	scalar		e2e/acp.project-workflow.test.sh	     302	
+     304	scalar		e2e/acp.project-workflow-queries.test.sh	     302	
+     305	scalar		e2e/acp.tier2-workflow.test.sh	     302	
+     306	scalar		e2e/acp.command-docs.test.sh	     302	
+     307	map	acp.projects-sync		       5	     308,     309
+     308	scalar	tier	3	     307	
+     309	array	suites		     307	     310,     311,     312
+     310	scalar		e2e/acp.projects-sync.test.sh	     309	
+     311	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     309	
+     312	scalar		e2e/acp.command-docs.test.sh	     309	
+     313	map	acp.receive		       5	     314,     315
+     314	scalar	tier	3	     313	
+     315	array	suites		     313	     316,     317,     318
+     316	scalar		e2e/acp.receive.test.sh	     315	
+     317	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     315	
+     318	scalar		e2e/acp.command-docs.test.sh	     315	
+     319	map	acp.report		       5	     320,     321
+     320	scalar	tier	3	     319	
+     321	array	suites		     319	     322,     323
+     322	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     321	
+     323	scalar		e2e/acp.command-docs.test.sh	     321	
+     324	map	acp.resume		       5	     325,     326
+     325	scalar	tier	3	     324	
+     326	array	suites		     324	     327,     328
+     327	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     326	
+     328	scalar		e2e/acp.command-docs.test.sh	     326	
+     329	map	acp.review		       5	     330,     331
+     330	scalar	tier	3	     329	
+     331	array	suites		     329	     332,     333,     334,     335
+     332	scalar		e2e/acp.review.test.sh	     331	
+     333	scalar		e2e/acp.review-scan.test.sh	     331	
+     334	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     331	
+     335	scalar		e2e/acp.command-docs.test.sh	     331	
+     336	map	acp.route		       5	     337,     338
+     337	scalar	tier	3	     336	
+     338	array	suites		     336	     339,     340,     341
+     339	scalar		e2e/acp.route.test.sh	     338	
+     340	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     338	
+     341	scalar		e2e/acp.command-docs.test.sh	     338	
+     342	map	acp.rule-file-audit		       5	     343,     344
+     343	scalar	tier	3	     342	
+     344	array	suites		     342	     345,     346
+     345	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     344	
+     346	scalar		e2e/acp.command-docs.test.sh	     344	
+     347	map	acp.session-sync		       5	     348,     349
+     348	scalar	tier	3	     347	
+     349	array	suites		     347	     350,     351
+     350	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     349	
+     351	scalar		e2e/acp.command-docs.test.sh	     349	
+     352	map	acp.sessions		       5	     353,     354
+     353	scalar	tier	3	     352	
+     354	array	suites		     352	     355,     356,     357
+     355	scalar		e2e/acp.sessions.test.sh	     354	
+     356	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     354	
+     357	scalar		e2e/acp.command-docs.test.sh	     354	
+     358	map	acp.smoke		       5	     359,     360,     364
+     359	scalar	tier	2	     358	
+     360	array	suites		     358	     361,     362,     363
+     361	scalar		e2e/acp.smoke.test.sh	     360	
+     362	scalar		e2e/acp.exec-host.test.sh	     360	
+     363	scalar		e2e/acp.command-docs.test.sh	     360	
+     364	array	executed_steps		     358	     365,     366,     367,     368,     369,     370
+     365	scalar		help	     364	
+     366	scalar		doctor	     364	
+     367	scalar		unconfigured	     364	
+     368	scalar		host-dry-run	     364	
+     369	scalar		empty-host-fail-closed	     364	
+     370	scalar		acp-exec-host-env	     364	
+     371	map	acp.spec		       5	     372,     373
+     372	scalar	tier	3	     371	
+     373	array	suites		     371	     374,     375,     376
+     374	scalar		e2e/acp.spec.test.sh	     373	
+     375	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     373	
+     376	scalar		e2e/acp.command-docs.test.sh	     373	
+     377	map	acp.stakeholder-report		       5	     378,     379
+     378	scalar	tier	3	     377	
+     379	array	suites		     377	     380,     381,     382
+     380	scalar		e2e/acp.stakeholder-report.test.sh	     379	
+     381	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     379	
+     382	scalar		e2e/acp.command-docs.test.sh	     379	
+     383	map	acp.status		       5	     384,     385
+     384	scalar	tier	3	     383	
+     385	array	suites		     383	     386,     387
+     386	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     385	
+     387	scalar		e2e/acp.command-docs.test.sh	     385	
+     388	map	acp.sync		       5	     389,     390
+     389	scalar	tier	3	     388	
+     390	array	suites		     388	     391,     392,     393
+     391	scalar		e2e/acp.sync.test.sh	     390	
+     392	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     390	
+     393	scalar		e2e/acp.command-docs.test.sh	     390	
+     394	map	acp.task		       5	     395,     396
+     395	scalar	tier	3	     394	
+     396	array	suites		     394	     397,     398
+     397	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     396	
+     398	scalar		e2e/acp.command-docs.test.sh	     396	
+     399	map	acp.task-create		       5	     400,     401
+     400	scalar	tier	3	     399	
+     401	array	suites		     399	     402,     403
+     402	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     401	
+     403	scalar		e2e/acp.command-docs.test.sh	     401	
+     404	map	acp.update		       5	     405,     406
+     405	scalar	tier	3	     404	
+     406	array	suites		     404	     407,     408
+     407	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     406	
+     408	scalar		e2e/acp.command-docs.test.sh	     406	
+     409	map	acp.validate		       5	     410,     411
+     410	scalar	tier	3	     409	
+     411	array	suites		     409	     412,     413,     414
+     412	scalar		e2e/acp.validate.test.sh	     411	
+     413	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     411	
+     414	scalar		e2e/acp.command-docs.test.sh	     411	
+     415	map	acp.version-check		       5	     416,     417
+     416	scalar	tier	2	     415	
+     417	array	suites		     415	     418,     419,     420
+     418	scalar		e2e/acp.version.test.sh	     417	
+     419	scalar		e2e/acp.tier2-workflow.test.sh	     417	
+     420	scalar		e2e/acp.command-docs.test.sh	     417	
+     421	map	acp.version-check-for-updates		       5	     422,     423
+     422	scalar	tier	2	     421	
+     423	array	suites		     421	     424,     425,     426
+     424	scalar		e2e/acp.version.test.sh	     423	
+     425	scalar		e2e/acp.tier2-workflow.test.sh	     423	
+     426	scalar		e2e/acp.command-docs.test.sh	     423	
+     427	map	acp.version-update		       5	     428,     429
+     428	scalar	tier	2	     427	
+     429	array	suites		     427	     430,     431,     432,     433,     434
+     430	scalar		e2e/acp.version.test.sh	     429	
+     431	scalar		e2e/acp.version-update-preserve.test.sh	     429	
+     432	scalar		e2e/acp.version-update-consumer.test.sh	     429	
+     433	scalar		e2e/acp.tier2-workflow.test.sh	     429	
+     434	scalar		e2e/acp.command-docs.test.sh	     429	
+     435	map	acp.visualize		       5	     436,     437
+     436	scalar	tier	3	     435	
+     437	array	suites		     435	     438,     439
+     438	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     437	
+     439	scalar		e2e/acp.command-docs.test.sh	     437	
+     440	map	acp.wiki-update		       5	     441,     442
+     441	scalar	tier	3	     440	
+     442	array	suites		     440	     443,     444
+     443	scalar		e2e/acp.tier3-memory-knowledge.test.sh	     442	
+     444	scalar		e2e/acp.command-docs.test.sh	     442	
+@@COUNT 445
 @@FILE agent/schemas/decisions.schema.yaml
 0	map		root	-1	       1,       2,       3,       7
        1	scalar	schema_version	1.0.0	0	
@@ -16542,7 +15647,7 @@ e0b1c39b0d7e18608d72b31ad2398b8e76b2747e2959c3cad764b481"	     316
      270	scalar		e2e/acp.version-update-preserve.test.sh	     265	
 @@COUNT 271
 @@FILE agent/wiki/domain.yml
-0	map		root	-1	       1,     333,     587,     644,     810,     832,     849,     866,     888,     893,     897
+0	map		root	-1	       1,     333,     587,     644,     814,     836,     853,     870,     892,     897,     901
        1	map	commands		0	       2,       3,       8,       9,      10,      21
        2	scalar	count	77  	       1	
        3	map	wrapper_surfaces		       1	       4,       5,       6,       7
@@ -17186,11 +16291,11 @@ e0b1c39b0d7e18608d72b31ad2398b8e76b2747e2959c3cad764b481"	     316
      641	map			     590	     642,     643
      642	scalar	schema	session.schema.yaml	     641	
      643	scalar	validates	"Session Entry Schema"	     641	
-     644	map	test_suites		0	     645,     646,     647,     648,     785
+     644	map	test_suites		0	     645,     646,     647,     648,     789
      645	scalar	e2e_location	e2e/	     644	
      646	scalar	unit_location	tests/	     644	
      647	scalar	common_helpers	tests/common.sh	     644	
-     648	array	e2e_suites		     644	     649,     653,     657,     661,     665,     669,     673,     677,     681,     685,     689,     693,     697,     701,     705,     709,     713,     717,     721,     725,     729,     733,     737,     741,     745,     749,     753,     757,     761,     765,     769,     772,     775,     778,     781
+     648	array	e2e_suites		     644	     649,     653,     657,     661,     665,     669,     673,     677,     681,     685,     689,     693,     697,     701,     705,     709,     713,     717,     721,     725,     729,     733,     737,     741,     745,     749,     753,     757,     761,     765,     769,     773,     776,     779,     782,     785
      649	map			     648	     650,     651,     652
      650	scalar	suite	acp.command-docs.test.sh	     649	
      651	scalar	coverage	Structure validation of all command docs — required sections, /acp-<cmd> invocation syntax, no unfilled placeholders	     649	
@@ -17265,189 +16370,193 @@ e0b1c39b0d7e18608d72b31ad2398b8e76b2747e2959c3cad764b481"	     316
      720	scalar	test_count	10	     717	
      721	map			     648	     722,     723,     724
      722	scalar	suite	acp.project-workflow.test.sh	     721	
-     723	scalar	coverage	Full registry workflow — create to list to set to info to update to sync to remove	     721	
-     724	scalar	test_count	4	     721	
+     723	scalar	coverage	Project lifecycle — create to list to set to info to update to sync to remove	     721	
+     724	scalar	test_count	1	     721	
      725	map			     648	     726,     727,     728
-     726	scalar	suite	acp.projects-sync.test.sh	     725	
-     727	scalar	coverage	acp.projects-sync command — filesystem scan and registry sync	     725	
-     728	scalar	test_count	8	     725	
+     726	scalar	suite	acp.project-workflow-queries.test.sh	     725	
+     727	scalar	coverage	Registry context switching, error handling and filtering	     725	
+     728	scalar	test_count	3	     725	
      729	map			     648	     730,     731,     732
-     730	scalar	suite	acp.receive.test.sh	     729	
-     731	scalar	coverage	/acp-receive incoming protocol — drift fixture behavioral check, resume bridge, active_handoff schema	     729	
-     732	scalar	test_count	24	     729	
+     730	scalar	suite	acp.projects-sync.test.sh	     729	
+     731	scalar	coverage	acp.projects-sync command — filesystem scan and registry sync	     729	
+     732	scalar	test_count	8	     729	
      733	map			     648	     734,     735,     736
-     734	scalar	suite	acp.integrity.test.sh	     733	
-     735	scalar	coverage	/acp-integrity v1.0 — 6 bash scripts, Unicode/entropy/network/git/dependency/integrity-manifest, false-positive baseline, INT-001/002 remediation	     733	
-     736	scalar	test_count	67	     733	
+     734	scalar	suite	acp.receive.test.sh	     733	
+     735	scalar	coverage	/acp-receive incoming protocol — drift fixture behavioral check, resume bridge, active_handoff schema	     733	
+     736	scalar	test_count	24	     733	
      737	map			     648	     738,     739,     740
-     738	scalar	suite	acp.recurring-tasks.test.sh	     737	
-     739	scalar	coverage	M57 recurring tasks scheduler — schema validation, protocol Step 4.5, hooks block, template	     737	
-     740	scalar	test_count	16	     737	
+     738	scalar	suite	acp.integrity.test.sh	     737	
+     739	scalar	coverage	/acp-integrity v1.0 — 6 bash scripts, Unicode/entropy/network/git/dependency/integrity-manifest, false-positive baseline, INT-001/002 remediation	     737	
+     740	scalar	test_count	67	     737	
      741	map			     648	     742,     743,     744
-     742	scalar	suite	acp.review.test.sh	     741	
-     743	scalar	coverage	/acp-review — 87 rules (77 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)	     741	
-     744	scalar	test_count	71	     741	
+     742	scalar	suite	acp.recurring-tasks.test.sh	     741	
+     743	scalar	coverage	M57 recurring tasks scheduler — schema validation, protocol Step 4.5, hooks block, template	     741	
+     744	scalar	test_count	16	     741	
      745	map			     648	     746,     747,     748
-     746	scalar	suite	acp.review-scan.test.sh	     745	
-     747	scalar	coverage	acp.review-scan.sh behavioral fixtures — multi-path, --self, .mjs/.cjs, --ci/--json exit codes, SH-01 allowlist, lexing/EH-01 token match, shellcheck SH-03, baseline/inline suppression, rule_overrides (B30–B33), dupehound wiring, and entropy reuse (M83/M84)	     745	
-     748	scalar	test_count	59	     745	
+     746	scalar	suite	acp.review.test.sh	     745	
+     747	scalar	coverage	/acp-review — 87 rules (77 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)	     745	
+     748	scalar	test_count	71	     745	
      749	map			     648	     750,     751,     752
-     750	scalar	suite	acp.script-command-binding.test.sh	     749	
-     751	scalar	coverage	Selective script installation based on command dependency declarations	     749	
-     752	scalar	test_count	8	     749	
+     750	scalar	suite	acp.review-scan.test.sh	     749	
+     751	scalar	coverage	acp.review-scan.sh behavioral fixtures — multi-path, --self, .mjs/.cjs, --ci/--json exit codes, SH-01 allowlist, lexing/EH-01 token match, shellcheck SH-03, baseline/inline suppression, rule_overrides (B30–B33), dupehound wiring, and entropy reuse (M83/M84)	     749	
+     752	scalar	test_count	59	     749	
      753	map			     648	     754,     755,     756
-     754	scalar	suite	acp.sessions.test.sh	     753	
-     755	scalar	coverage	acp.sessions.sh — session register, deregister, list, clean, heartbeat, count	     753	
-     756	scalar	test_count	10	     753	
+     754	scalar	suite	acp.script-command-binding.test.sh	     753	
+     755	scalar	coverage	Selective script installation based on command dependency declarations	     753	
+     756	scalar	test_count	8	     753	
      757	map			     648	     758,     759,     760
-     758	scalar	suite	acp.template-files.test.sh	     757	
-     759	scalar	coverage	contents.files template installation with target paths and variable substitution	     757	
-     760	scalar	test_count	15	     757	
+     758	scalar	suite	acp.sessions.test.sh	     757	
+     759	scalar	coverage	acp.sessions.sh — session register, deregister, list, clean, heartbeat, count	     757	
+     760	scalar	test_count	10	     757	
      761	map			     648	     762,     763,     764
-     762	scalar	suite	acp.version.test.sh	     761	
-     763	scalar	coverage	acp.version-check.sh, acp.version-check-for-updates.sh (--silent), acp.version-update.sh (syntax)	     761	
-     764	scalar	test_count	13	     761	
+     762	scalar	suite	acp.template-files.test.sh	     761	
+     763	scalar	coverage	contents.files template installation with target paths and variable substitution	     761	
+     764	scalar	test_count	15	     761	
      765	map			     648	     766,     767,     768
-     766	scalar	suite	acp.version-update-preserve.test.sh	     765	
-     767	scalar	coverage	acp.version-update.sh tier preserve (offline ACP_UPSTREAM_ROOT), --diff, --preserve-project-core	     765	
-     768	scalar	test_count	12	     765	
-     769	map			     648	     770,     771
-     770	scalar	suite	acp.install-preserve.test.sh	     769	
-     771	scalar	coverage	acp.install.sh manifest merge, acp_list_basenames, tier B preserve	     769	
-     772	map			     648	     773,     774
-     773	scalar	suite	acp.bootstrap-preserve.test.sh	     772	
-     774	scalar	coverage	acp-bootstrap.sh re-run create-if-absent — Tier B identity/wiki/taxonomy preserved	     772	
-     775	map			     648	     776,     777
-     776	scalar	suite	acp.tier2-workflow.test.sh	     775	
-     777	scalar	coverage	M63 tier 2 — package/project/version/preferences command docs + scripts	     775	
-     778	map			     648	     779,     780
-     779	scalar	suite	acp.tier3-memory-knowledge.test.sh	     778	
-     780	scalar	coverage	M63 tier 3 — memory/knowledge/workflow command docs + memory paths	     778	
-     781	map			     648	     782,     783,     784
-     782	scalar	suite	acp.command-coverage-parity.test.sh	     781	
-     783	scalar	coverage	M63 — command-e2e-coverage.yaml registry completeness (0 untested)	     781	
-     784	scalar	test_count	5	     781	
-     785	array	unit_suites		     644	     786,     790,     794,     798,     802,     806
-     786	map			     785	     787,     788,     789
-     787	scalar	suite	acp.preferences-preset.test.sh	     786	
-     788	scalar	coverage	load_preset(), get_preference_with_preset(), list_presets() in acp.preferences.sh	     786	
-     789	scalar	test_count	4	     786	
-     790	map			     785	     791,     792,     793
-     791	scalar	suite	acp.preferences-validate.test.sh	     790	
-     792	scalar	coverage	validate_preference() — type validation, string options, number range, boolean	     790	
-     793	scalar	test_count	5	     790	
-     794	map			     785	     795,     796,     797
-     795	scalar	suite	acp.preferences.test.sh	     794	
-     796	scalar	coverage	get_preference(), has_preference(), get_preference_or(), get_preference_source(), generate_preferences()	     794	
+     766	scalar	suite	acp.version.test.sh	     765	
+     767	scalar	coverage	acp.version-check.sh, acp.version-check-for-updates.sh (--silent), acp.version-update.sh (syntax)	     765	
+     768	scalar	test_count	13	     765	
+     769	map			     648	     770,     771,     772
+     770	scalar	suite	acp.version-update-preserve.test.sh	     769	
+     771	scalar	coverage	acp.version-update.sh tier preserve (offline ACP_UPSTREAM_ROOT), --diff, --preserve-project-core	     769	
+     772	scalar	test_count	12	     769	
+     773	map			     648	     774,     775
+     774	scalar	suite	acp.install-preserve.test.sh	     773	
+     775	scalar	coverage	acp.install.sh manifest merge, acp_list_basenames, tier B preserve	     773	
+     776	map			     648	     777,     778
+     777	scalar	suite	acp.bootstrap-preserve.test.sh	     776	
+     778	scalar	coverage	acp-bootstrap.sh re-run create-if-absent — Tier B identity/wiki/taxonomy preserved	     776	
+     779	map			     648	     780,     781
+     780	scalar	suite	acp.tier2-workflow.test.sh	     779	
+     781	scalar	coverage	M63 tier 2 — package/project/version/preferences command docs + scripts	     779	
+     782	map			     648	     783,     784
+     783	scalar	suite	acp.tier3-memory-knowledge.test.sh	     782	
+     784	scalar	coverage	M63 tier 3 — memory/knowledge/workflow command docs + memory paths	     782	
+     785	map			     648	     786,     787,     788
+     786	scalar	suite	acp.command-coverage-parity.test.sh	     785	
+     787	scalar	coverage	M63 — command-e2e-coverage.yaml registry completeness (0 untested)	     785	
+     788	scalar	test_count	5	     785	
+     789	array	unit_suites		     644	     790,     794,     798,     802,     806,     810
+     790	map			     789	     791,     792,     793
+     791	scalar	suite	acp.preferences-preset.test.sh	     790	
+     792	scalar	coverage	load_preset(), get_preference_with_preset(), list_presets() in acp.preferences.sh	     790	
+     793	scalar	test_count	4	     790	
+     794	map			     789	     795,     796,     797
+     795	scalar	suite	acp.preferences-validate.test.sh	     794	
+     796	scalar	coverage	validate_preference() — type validation, string options, number range, boolean	     794	
      797	scalar	test_count	5	     794	
-     798	map			     785	     799,     800,     801
-     799	scalar	suite	acp.project-registry.test.sh	     798	
-     800	scalar	coverage	Project registry CRUD functions in acp.common.sh	     798	
-     801	scalar	test_count	4	     798	
-     802	map			     785	     803,     804,     805
-     803	scalar	suite	acp.yaml-parser.test.sh	     802	
-     804	scalar	coverage	YAML parser AST — lexer, parser, query engine, array operations, edge cases	     802	
-     805	scalar	test_count	20	     802	
-     806	map			     785	     807,     808,     809
-     807	scalar	suite	yaml-array-operations.test.sh	     806	
-     808	scalar	coverage	yaml_array_append operations — empty array, append, multi-append, conversion	     806	
-     809	scalar	test_count	4	     806	
-     810	map	session_memory_protocol		0	     811,     812,     827,     828,     829,     830,     831
-     811	scalar	description	>	     810	
-     812	array	write_triggers		     810	     813,     815,     817,     819,     821,     823,     825
-     813	map			     812	     814
-     814	scalar	milestone_phase_completes	"Write sessions.md entry immediately"	     813	
-     815	map			     812	     816
-     816	scalar	audit_report_created	"Capture key findings in lessons.md"	     815	
-     817	map			     812	     818
-     818	scalar	architectural_decision_made	"Create ADR in decisions.md immediately"	     817	
-     819	map			     812	     820
-     820	scalar	new_reusable_pattern_found	"Append to patterns.md immediately"	     819	
-     821	map			     812	     822
-     822	scalar	correction_given	"Append to lessons.md immediately (Correction Protocol)"	     821	
-     823	map			     812	     824
-     824	scalar	context_approaching_overflow	"Write sessions.md BEFORE summarisation"	     823	
-     825	map			     812	     826
-     826	scalar	git_commit_over_5_files	"Treat as phase boundary — write sessions.md"	     825	
-     827	scalar	command	"/acp-commit"	     810	
-     828	scalar	command_doc	"agent/commands/acp.commit.md"	     810	
-     829	scalar	version_introduced	"6.4.13"	     810	
-     830	scalar	related_feedback	"F-001 / feedback-001 (local agent/feedback/ — gitignored after ADR-27)"	     810	
-     831	scalar	related_audit	"F-008 / audit-008 (local agent/reports/ — gitignored after ADR-27)"	     810	
-     832	map	git_branch_awareness		0	     833,     834,     835,     843,     844,     845,     846,     847,     848
-     833	scalar	description	>	     832	
-     834	scalar	Optional git branch safety system. When identity.yml contains a git_workflow	block,	     832	
-     835	map	identity_yml_field		     832	     836,     837,     838,     839
-     836	scalar	name	git_workflow	     835	
-     837	scalar	optional	true	     835	
-     838	scalar	default	commented_out	     835	
-     839	map	fields		     835	     840,     841,     842
-     840	scalar	default_working_branch	"Branch agent commits to by default (e.g. develop, mainline)"	     839	
-     841	scalar	production_branch	"Never commit directly to this branch (e.g. main)"	     839	
-     842	scalar	branch_model	"gitflow-lite 	 trunk 	 github-flow — intent, not enforced"	     839	
-     843	scalar	protocol_step	"Step 1b — Git Branch Safety Check (conditional)"	     832	
-     844	scalar	commit_guard	"Step 0 in acp.commit.md v1.2.0 — Pre-commit Branch Guard"	     832	
-     845	scalar	session_schema_field	"branch: (optional in sessions.md entry — omit if git_workflow not configured)"	     832	
-     846	scalar	version_introduced	"6.5.0"	     832	
-     847	scalar	related_feedback	"F-002 / feedback-002 (local agent/feedback/ — gitignored after ADR-27)"	     832	
-     848	scalar	related_audit	"F-010 / audit-010 (local agent/reports/ — gitignored after ADR-27)"	     832	
-     849	map	pre_impl_audit_protocol		0	     850,     851,     852,     853,     862,     863,     864,     865
-     850	scalar	description	>	     849	
-     851	scalar	flag	"--pre-impl"	     849	
-     852	scalar	command	"acp.audit.md v1.1.0+"	     849	
-     853	array	phases		     849	     854,     856,     858,     860
-     854	map			     853	     855
-     855	scalar	"1 — Plan Correctness	route/task file, files_affected list, open blockers"	     854	
-     856	map			     853	     857
-     857	scalar	"2 — Code Cross-Reference	field names, enum values, import paths, HTTP methods vs. codebase"	     856	
-     858	map			     853	     859
-     859	scalar	"3 — Carryover Check	reads carryovers: key from audit-carryovers.md"	     858	
-     860	map			     853	     861
-     861	scalar	"4 — Operational Completeness	version bump, wiki update, route file existence"	     860	
-     862	scalar	verdict	"READY or BLOCKED — single-sentence summary"	     849	
-     863	scalar	version_introduced	"6.6.0"	     849	
-     864	scalar	related_feedback	"F-003 / feedback-003 (local agent/feedback/ — gitignored after ADR-27)"	     849	
-     865	scalar	related_audit	"F-010 / audit-010 (local agent/reports/ — gitignored after ADR-27)"	     849	
-     866	map	audit_carryovers		0	     867,     868,     869,     870,     880,     886,     887
-     867	scalar	description	>	     866	
-     868	scalar	file	"agent/memory/audit-carryovers.md"	     866	
-     869	scalar	root_key	"carryovers:"	     866	
-     870	map	schema_fields		     866	     871,     872,     873,     874,     875,     876,     877,     878,     879
-     871	scalar	audit_id	"Source audit number (integer)"	     870	
-     872	scalar	finding_id	"Phase+number code from source audit (e.g. P2-1)"	     870	
-     873	scalar	severity	"critical 	 high 	 medium 	 low"	     870	
-     874	scalar	file	"Path to the file containing the issue"	     870	
-     875	scalar	finding	"One-line description of what needs to be fixed"	     870	
-     876	scalar	status	"pending 	 in-progress 	 fixed"	     870	
-     877	scalar	fix_applied_date	"YYYY-MM-DD when status changed to fixed (null until fixed)"	     870	
-     878	scalar	verified_in_audit	"Audit ID that confirmed the fix worked (null until verified)"	     870	
-     879	scalar	escalated_to	"Audit ID if re-discovered in a later audit (null by default)"	     870	
-     880	map	lifecycle		     866	     881,     882,     883,     884,     885
-     881	scalar	write	"At end of /acp-audit, for each actionable unresolved finding"	     880	
-     882	scalar	check	"Step 4.4 reads carryovers: list at every session start"	     880	
-     883	scalar	update	"Set status: fixed + fix_applied_date when fix applied"	     880	
-     884	scalar	verify	"Set verified_in_audit after next audit confirms fix"	     880	
-     885	scalar	remove	"Safe to delete entry once verified_in_audit is set"	     880	
-     886	scalar	protocol_step	"Step 4.4 — Audit Carryover Check (conditional)"	     866	
-     887	scalar	version_introduced	"6.6.0"	     866	
-     888	map	ux_review		0	     889,     890,     891,     892
-     889	scalar	description	>	     888	
-     890	scalar	file	"agent/design/acp-ux-review.md"	     888	
-     891	scalar	category	design	     888	
-     892	scalar	version_introduced	"6.8.0"	     888	
-     893	map	requirement_ids		0	     894,     895,     896
-     894	scalar	specs	"FR<N> — functional requirement; tasks cite them in covers: (R<N> still accepted)"	     893	
-     895	scalar	designs	"DR<N> — design requirement; tasks cite them in incorporates: (D<N> still accepted)"	     893	
-     896	scalar	marker_field	"design_requirements: (older docs: decisions:)"	     893	
-     897	map	preference_presets		0	     898,     899,     900
-     898	scalar	location	agent/preferences/	     897	
-     899	scalar	presets	[acp.rapid-prototyping, acp.interactive-planning, acp.batch-planning]	     897	
-     900	scalar	precedence	"command-line override > --preset > project > workspace > user > built-in default"	     897	
-@@COUNT 901
+     798	map			     789	     799,     800,     801
+     799	scalar	suite	acp.preferences.test.sh	     798	
+     800	scalar	coverage	get_preference(), has_preference(), get_preference_or(), get_preference_source(), generate_preferences()	     798	
+     801	scalar	test_count	5	     798	
+     802	map			     789	     803,     804,     805
+     803	scalar	suite	acp.project-registry.test.sh	     802	
+     804	scalar	coverage	Project registry CRUD functions in acp.common.sh	     802	
+     805	scalar	test_count	4	     802	
+     806	map			     789	     807,     808,     809
+     807	scalar	suite	acp.yaml-parser.test.sh	     806	
+     808	scalar	coverage	YAML parser AST — lexer, parser, query engine, array operations, edge cases	     806	
+     809	scalar	test_count	20	     806	
+     810	map			     789	     811,     812,     813
+     811	scalar	suite	yaml-array-operations.test.sh	     810	
+     812	scalar	coverage	yaml_array_append operations — empty array, append, multi-append, conversion	     810	
+     813	scalar	test_count	4	     810	
+     814	map	session_memory_protocol		0	     815,     816,     831,     832,     833,     834,     835
+     815	scalar	description	>	     814	
+     816	array	write_triggers		     814	     817,     819,     821,     823,     825,     827,     829
+     817	map			     816	     818
+     818	scalar	milestone_phase_completes	"Write sessions.md entry immediately"	     817	
+     819	map			     816	     820
+     820	scalar	audit_report_created	"Capture key findings in lessons.md"	     819	
+     821	map			     816	     822
+     822	scalar	architectural_decision_made	"Create ADR in decisions.md immediately"	     821	
+     823	map			     816	     824
+     824	scalar	new_reusable_pattern_found	"Append to patterns.md immediately"	     823	
+     825	map			     816	     826
+     826	scalar	correction_given	"Append to lessons.md immediately (Correction Protocol)"	     825	
+     827	map			     816	     828
+     828	scalar	context_approaching_overflow	"Write sessions.md BEFORE summarisation"	     827	
+     829	map			     816	     830
+     830	scalar	git_commit_over_5_files	"Treat as phase boundary — write sessions.md"	     829	
+     831	scalar	command	"/acp-commit"	     814	
+     832	scalar	command_doc	"agent/commands/acp.commit.md"	     814	
+     833	scalar	version_introduced	"6.4.13"	     814	
+     834	scalar	related_feedback	"F-001 / feedback-001 (local agent/feedback/ — gitignored after ADR-27)"	     814	
+     835	scalar	related_audit	"F-008 / audit-008 (local agent/reports/ — gitignored after ADR-27)"	     814	
+     836	map	git_branch_awareness		0	     837,     838,     839,     847,     848,     849,     850,     851,     852
+     837	scalar	description	>	     836	
+     838	scalar	Optional git branch safety system. When identity.yml contains a git_workflow	block,	     836	
+     839	map	identity_yml_field		     836	     840,     841,     842,     843
+     840	scalar	name	git_workflow	     839	
+     841	scalar	optional	true	     839	
+     842	scalar	default	commented_out	     839	
+     843	map	fields		     839	     844,     845,     846
+     844	scalar	default_working_branch	"Branch agent commits to by default (e.g. develop, mainline)"	     843	
+     845	scalar	production_branch	"Never commit directly to this branch (e.g. main)"	     843	
+     846	scalar	branch_model	"gitflow-lite 	 trunk 	 github-flow — intent, not enforced"	     843	
+     847	scalar	protocol_step	"Step 1b — Git Branch Safety Check (conditional)"	     836	
+     848	scalar	commit_guard	"Step 0 in acp.commit.md v1.2.0 — Pre-commit Branch Guard"	     836	
+     849	scalar	session_schema_field	"branch: (optional in sessions.md entry — omit if git_workflow not configured)"	     836	
+     850	scalar	version_introduced	"6.5.0"	     836	
+     851	scalar	related_feedback	"F-002 / feedback-002 (local agent/feedback/ — gitignored after ADR-27)"	     836	
+     852	scalar	related_audit	"F-010 / audit-010 (local agent/reports/ — gitignored after ADR-27)"	     836	
+     853	map	pre_impl_audit_protocol		0	     854,     855,     856,     857,     866,     867,     868,     869
+     854	scalar	description	>	     853	
+     855	scalar	flag	"--pre-impl"	     853	
+     856	scalar	command	"acp.audit.md v1.1.0+"	     853	
+     857	array	phases		     853	     858,     860,     862,     864
+     858	map			     857	     859
+     859	scalar	"1 — Plan Correctness	route/task file, files_affected list, open blockers"	     858	
+     860	map			     857	     861
+     861	scalar	"2 — Code Cross-Reference	field names, enum values, import paths, HTTP methods vs. codebase"	     860	
+     862	map			     857	     863
+     863	scalar	"3 — Carryover Check	reads carryovers: key from audit-carryovers.md"	     862	
+     864	map			     857	     865
+     865	scalar	"4 — Operational Completeness	version bump, wiki update, route file existence"	     864	
+     866	scalar	verdict	"READY or BLOCKED — single-sentence summary"	     853	
+     867	scalar	version_introduced	"6.6.0"	     853	
+     868	scalar	related_feedback	"F-003 / feedback-003 (local agent/feedback/ — gitignored after ADR-27)"	     853	
+     869	scalar	related_audit	"F-010 / audit-010 (local agent/reports/ — gitignored after ADR-27)"	     853	
+     870	map	audit_carryovers		0	     871,     872,     873,     874,     884,     890,     891
+     871	scalar	description	>	     870	
+     872	scalar	file	"agent/memory/audit-carryovers.md"	     870	
+     873	scalar	root_key	"carryovers:"	     870	
+     874	map	schema_fields		     870	     875,     876,     877,     878,     879,     880,     881,     882,     883
+     875	scalar	audit_id	"Source audit number (integer)"	     874	
+     876	scalar	finding_id	"Phase+number code from source audit (e.g. P2-1)"	     874	
+     877	scalar	severity	"critical 	 high 	 medium 	 low"	     874	
+     878	scalar	file	"Path to the file containing the issue"	     874	
+     879	scalar	finding	"One-line description of what needs to be fixed"	     874	
+     880	scalar	status	"pending 	 in-progress 	 fixed"	     874	
+     881	scalar	fix_applied_date	"YYYY-MM-DD when status changed to fixed (null until fixed)"	     874	
+     882	scalar	verified_in_audit	"Audit ID that confirmed the fix worked (null until verified)"	     874	
+     883	scalar	escalated_to	"Audit ID if re-discovered in a later audit (null by default)"	     874	
+     884	map	lifecycle		     870	     885,     886,     887,     888,     889
+     885	scalar	write	"At end of /acp-audit, for each actionable unresolved finding"	     884	
+     886	scalar	check	"Step 4.4 reads carryovers: list at every session start"	     884	
+     887	scalar	update	"Set status: fixed + fix_applied_date when fix applied"	     884	
+     888	scalar	verify	"Set verified_in_audit after next audit confirms fix"	     884	
+     889	scalar	remove	"Safe to delete entry once verified_in_audit is set"	     884	
+     890	scalar	protocol_step	"Step 4.4 — Audit Carryover Check (conditional)"	     870	
+     891	scalar	version_introduced	"6.6.0"	     870	
+     892	map	ux_review		0	     893,     894,     895,     896
+     893	scalar	description	>	     892	
+     894	scalar	file	"agent/design/acp-ux-review.md"	     892	
+     895	scalar	category	design	     892	
+     896	scalar	version_introduced	"6.8.0"	     892	
+     897	map	requirement_ids		0	     898,     899,     900
+     898	scalar	specs	"FR<N> — functional requirement; tasks cite them in covers: (R<N> still accepted)"	     897	
+     899	scalar	designs	"DR<N> — design requirement; tasks cite them in incorporates: (D<N> still accepted)"	     897	
+     900	scalar	marker_field	"design_requirements: (older docs: decisions:)"	     897	
+     901	map	preference_presets		0	     902,     903,     904
+     902	scalar	location	agent/preferences/	     901	
+     903	scalar	presets	[acp.rapid-prototyping, acp.interactive-planning, acp.batch-planning]	     901	
+     904	scalar	precedence	"command-line override > --preset > project > workspace > user > built-in default"	     901	
+@@COUNT 905
 @@FILE package.yaml
 0	map		root	-1	       1,       2,       3,       4,       5,       6,       7,       8,      12,      14,     831,     833
        1	scalar	name	acp-enhanced	0	
-       2	scalar	version	6.43.1	0	
+       2	scalar	version	6.43.2	0	
        3	scalar	description	ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)	0	
        4	scalar	author	Suryo Sucipto	0	
        5	scalar	license	MIT	0	

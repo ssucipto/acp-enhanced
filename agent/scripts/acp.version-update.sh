@@ -22,6 +22,7 @@ ACP_DIFF_ONLY=false
 ACP_FORCE=false
 ACP_PRESERVE_PROJECT_CORE=false
 ACP_YES=false
+UPDATE_EXPERIMENTAL=false
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -29,8 +30,9 @@ while [ $# -gt 0 ]; do
         --preserve-project-core) ACP_PRESERVE_PROJECT_CORE=true ;;
         --force) ACP_FORCE=true ;;
         --yes|-y) ACP_YES=true ;;
+        --experimental) UPDATE_EXPERIMENTAL=true ;;
         -h|--help)
-            echo "Usage: acp.version-update.sh [--diff] [--preserve-project-core] [--force] [--yes]"
+            echo "Usage: acp.version-update.sh [--diff] [--preserve-project-core] [--force] [--yes] [--experimental]"
             { ACP_DONE=true; exit 0; }
             ;;
         *)
@@ -155,11 +157,22 @@ acp_sync_framework_assets
 acp_copy_framework_file "agent/commands/command.template.md" C
 
 # Tier C: framework commands only (P-081-01) — third-party namespaces preserved
+_skipped_experimental=""
 for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
     [ -e "$_cmd" ] || continue
     _rel="agent/commands/${_cmd##*/}"
+    # Same rule as the installer: an experimental command the project already has is
+    # refreshed, a new one is added only on request
+    if [ "$UPDATE_EXPERIMENTAL" != true ] && [ ! -f "$_rel" ] \
+        && acp_is_experimental_command "$TEMP_DIR/package.yaml" "${_cmd##*/}"; then
+        _cmd="${_cmd##*/}"
+        _skipped_experimental="$_skipped_experimental ${_cmd%.md}"
+        continue
+    fi
     acp_copy_framework_file "$_rel" C
 done
+[ -z "$_skipped_experimental" ] \
+    || echo "${YELLOW}Note:${NC} experimental commands not added:${_skipped_experimental} (add --experimental to include them)"
 
 # Tier C: protocol docs; the project's own "Who You Are" section is kept
 acp_sync_consumer_agents_md "$TEMP_DIR" "$(pwd)"

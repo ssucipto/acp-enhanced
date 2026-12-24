@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.43.2] — 2026-12-24
+
+### Fixed
+- **`/acp-version-update`** no longer adds experimental commands (the project registry and `/acp-sessions`) to projects that do not have them. It names what it left out; add them with `--experimental`. Commands a project already has are kept and refreshed.
+
+### Changed
+- The seven project and session test suites now run on Windows too.
+
+---
+
 ## [6.43.1] — 2026-12-24
 
 ### Security
