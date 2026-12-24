@@ -11,6 +11,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.43.0] — 2026-12-24
+
+### Added
+- **`/acp-insights`** — shows which ACP commands are used in a project, what usually follows what, and at most three suggestions, each with its evidence.
+  - It reads your local Claude Code history only after you agree. `/acp-init` asks once, and no answer means no. Change your mind with `/acp-insights --consent no`.
+  - It prints command names, flags, counts and dates, never your messages, code or file names. It uses no network and saves no report. The counts appear in the chat, so your AI provider sees them.
+  - It tells you when a command you have not tried would help. For example, it suggests `/acp-sessions` if several chats are often active at the same time. `--unused` lists the rest with what each is for.
+  - Cursor, Copilot and OpenCode history is not read yet.
+- **`agent/team.local.yml`** — keeps `team_members` e-mail addresses for the author check (`IG-37`) out of git. `agent/core/identity.yml` still works. **In an existing project, add `team.local.yml` to `agent/.gitignore` first.**
+- **`tests/acp.repo-privacy.test.sh`** — fails when a tracked file holds a personal e-mail address or home folder path.
+
+### Changed
+- Installing and updating are about five times faster, because the scripts start far fewer programs. This matters most on Windows.
+- The hidden-character scan takes less than half the processor time, with the same findings.
+- `SECURITY.md` no longer points to a personal e-mail address.
+
+### Removed
+- Personal e-mail addresses from tracked files.
+
+---
+
 ## [6.42.0] — 2026-12-23
 
 ### Added

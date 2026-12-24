@@ -1,5 +1,12 @@
 - date: 2026-12-24
   executor: claude-code
+  branch: feature/m98-usage-insights
+  tasks: [task-434, task-435, task-436, task-437]
+  done: [audit-158-159, acp-insights-with-permission, one-time-question-in-init, parallel-chat-advice, personal-data-removed-from-files, adr-33-34, private-vulnerability-reporting-on]
+  deferred: [history-rewrite → adr-34-phrase, release → task-438]
+  key_fact: "A fresh install copies only scripts listed under a command in package.yaml; tests/acp.test-quality.test.sh now checks this"
+- date: 2026-12-24
+  executor: claude-code
   branch: feature/m97-enforcement-hardening
   tasks: [task-432, task-433]
   done: [full-diff-review-fixes, tests-for-every-script, wider-ig-20-wording, audit-157-second-round, ci-works-in-other-projects]
@@ -209,8 +216,7 @@
     PR 19 conflicted with PR 18 in pattern-scan/taint-scan; resolution keeps
     both the cygpath argv conversion and the CR-strip line. GitHub macOS
     runners were out of capacity (job never acquired), so the macOS e2e leg
-    was cancelled, not failed. gh default account is rygandev01; use
-    GH_TOKEN=$(gh auth token --user ssucipto) for this repo.
+    was cancelled, not failed.
 
 - date: 2026-11-28
   executor: cursor-grok

@@ -65,6 +65,9 @@ index/local.main.yaml
 proposals/**
 !proposals/.gitkeep
 
+# Personal e-mail addresses for the author check (IG-37)
+team.local.yml
+
 # ADR-31 — instance progress notes local; tracked progress.yaml stays
 progress.local.yaml
 progress.local.yml

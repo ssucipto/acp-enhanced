@@ -60,7 +60,9 @@ This command provides a user-friendly interface for managing agent sessions trac
 
 Sessions are registered when `/acp-init` runs and deregistered when `/acp-report` runs. Between those, this command lets you see what's active, clean stale sessions, or manually end a session.
 
-Use this command when you want to see what other agents are working on, check if stale sessions need cleanup, or manage your current session. The default behavior (`list`) always runs stale cleanup first to show accurate state.
+**Use this when you have several chats or agents open at once**, in one project or many: it shows what each one is working on, so that two do not change the same files. With one chat at a time you do not need it. `/acp-insights` tells you if you often work in parallel.
+
+Also use it when you want to see what other agents are working on, check if stale sessions need cleanup, or manage your current session. The default behavior (`list`) always runs stale cleanup first to show accurate state.
 
 ---
 

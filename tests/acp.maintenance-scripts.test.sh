@@ -14,6 +14,16 @@ BIN="$WORK/bin"; mkdir -p "$BIN"
 
 print_suite_header "Maintenance scripts"
 
+print_test_header "wrapper sync: unusual command descriptions"
+mkdir "$WORK/cmds"
+printf '# C\r\n**Purpose**: say "hi" & \\1 $HOME `x`  \t\r\nb\n' > "$WORK/cmds/acp.odd-one.md"
+printf 'no purpose' > "$WORK/cmds/git.none.md"
+for x in claude-commands cursor-commands github-prompts opencode-commands; do
+  O="$WORK/out-$x"; ACP_SYNC_CMD_DIR="$WORK/cmds" ACP_SYNC_OUT_DIR="$O" bash "$S/acp.$x-sync.sh" >/dev/null
+  assert_equals 'description: "say \"hi\" & \1 $HOME `x`"' "$(grep -h '^description' "$O"/acp-odd-one.*)" "$x: quotes escaped, the rest unchanged"
+  assert_equals 'description: "ACP Enhanced command"' "$(grep -h '^description' "$O"/git-none.*)" "$x: default description"
+done
+
 print_test_header "atomic-write"
 printf 'one\n' | bash "$S/acp.atomic-write.sh" "$WORK/deep/dir/f.txt"
 assert_equals "one" "$(cat "$WORK/deep/dir/f.txt")" "writes stdin and creates the folder"
@@ -145,6 +155,14 @@ scan() { bash "$P/agent/scripts/acp.git-provenance.sh" --since 1 2>&1; }
 assert_contains "$(scan)" "No findings" "a commit by a team member with a task ID is clean"
 echo 1 > "$P/n.txt"; c plain@example.com -m "task-1 more"
 assert_contains "$(scan)" "No findings" "an unquoted member matches too"
+cp "$P/agent/core/identity.yml" "$WORK/identity.keep"
+printf 'project: x\n' > "$P/agent/core/identity.yml"
+assert_contains "$(scan)" "IG-37: skipped" "without a list the check says that it is skipped"
+printf 'team_members:\n  - plain@example.com\n' > "$P/agent/team.local.yml"
+assert_not_contains "$(scan)" "IG-37" "the ignored local list works"
+printf 'team_members:\n  - other@example.com\n' > "$P/agent/team.local.yml"
+assert_contains "$(scan)" "plain@example.com not in team_members" "and it is really used"
+rm "$P/agent/team.local.yml"; cp "$WORK/identity.keep" "$P/agent/core/identity.yml"
 printf 'x' > "$P/a.png"; printf 'y' > "$P/b.png"; c stranger@example.com -m "add pictures"
 OUT="$(scan)"
 assert_contains "$OUT" "stranger@example.com not in team_members" "IG-37 unknown author"

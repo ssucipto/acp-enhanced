@@ -1,9 +1,9 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-23 (M97 — v6.42.0; 76 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-23 (M98 — v6.43.0; 77 user commands, 4 wrapper surfaces)
 
 commands:
-  count: 76  # 74 acp.* + 2 git.*; command.template.md not counted
+  count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
   wrapper_surfaces:  # generated from agent/commands/ — never edit by hand
     .cursor/commands: acp.cursor-commands-sync.sh
     .claude/commands: acp.claude-commands-sync.sh
@@ -12,7 +12,7 @@ commands:
   location: agent/commands/
   naming: "acp.{command-name}.md — dot notation, acp namespace for core; git.{command}.md for git namespace"
   categories:
-    core: [acp.audit, acp.carryover-query, acp.ci, acp.commit, acp.decide, acp.dispatch, acp.feedback, acp.handoff, acp.help, acp.index, acp.init, acp.install, acp.integrity, acp.memory-sync, acp.plan, acp.pr, acp.proceed, acp.receive, acp.report, acp.resume, acp.review, acp.route, acp.sessions, acp.smoke, acp.spec, acp.status, acp.sync, acp.task, acp.task-create, acp.update, acp.validate, acp.wiki-update, acp.pattern-sync, acp.rule-file-audit, acp.session-sync, acp.visualize]
+    core: [acp.audit, acp.carryover-query, acp.ci, acp.commit, acp.decide, acp.dispatch, acp.feedback, acp.handoff, acp.help, acp.index, acp.init, acp.insights, acp.install, acp.integrity, acp.memory-sync, acp.plan, acp.pr, acp.proceed, acp.receive, acp.report, acp.resume, acp.review, acp.route, acp.sessions, acp.smoke, acp.spec, acp.status, acp.sync, acp.task, acp.task-create, acp.update, acp.validate, acp.wiki-update, acp.pattern-sync, acp.rule-file-audit, acp.session-sync, acp.visualize]
     artifact: [acp.artifact-glossary, acp.artifact-reference, acp.artifact-research]
     clarification: [acp.clarification-address, acp.clarification-capture, acp.clarification-create]
     design: [acp.command-create, acp.design-create, acp.design-reference, acp.design-spec, acp.pattern-create]
@@ -236,6 +236,9 @@ commands:
     - command: acp.design-spec
       category: design
       purpose: "Generate a structured Application Interface & Data-Flow Design Specification from the live codebase"
+    - command: acp.insights
+      category: core
+      purpose: "Show how ACP commands are used in this project and suggest better workflows, with the user's permission"
     - command: acp.help
       category: core
       purpose: "List available ACP commands by category, or summarize a single command"
@@ -350,6 +353,8 @@ scripts:
       implements: Shared entropy scanner for /acp-integrity plus SC-01 reuse in /acp-review (`--review-sc01` machine mode).
     - script: acp.python-compat.sh
       implements: "Makes python3 output usable by Bash on Windows; sourced by other scripts"
+    - script: acp.insights.sh
+      purpose: Counts command use from local Claude Code history after consent; prints only command names, flags, counts and dates
     - script: acp.integrity-scan.sh
       implements: "Runs every scripted /acp-integrity check and merges the results"
     - script: acp.workflow-scan.sh

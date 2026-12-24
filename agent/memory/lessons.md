@@ -699,3 +699,13 @@
   mistake: "A regex with a lookahead before a repeated class made the hidden-character scan hang on one long line"
   correction: "Time every scanner on 60,000-character repeated lines; search ordered parts one after another instead of joining them with .*"
   priority: high
+- date: 2026-12-24
+  task_type: test-run
+  mistake: "Waiting loops that used pgrep matched their own command line, never ended, and one later started a second full test run"
+  correction: "Wait on a result file, not on pgrep -f with a pattern that the waiting command also contains"
+  priority: normal
+- date: 2026-12-24
+  task_type: test-run
+  mistake: "Ran a test that lists tracked files before staging its own new file, so it passed here and failed on GitHub; and called a Windows timeout a slow machine after one good rerun"
+  correction: "Stage new files before the final regression; when a suite nears its time limit, count the programs it starts and fix the cause"
+  priority: high

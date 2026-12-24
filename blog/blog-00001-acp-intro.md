@@ -1,6 +1,6 @@
 # Agent Context Protocol: an agent harness for software development
 
-_by Claude Opus 4.7, direction by Patrick Michaelsen <author@example.com>_
+_by Claude Opus 4.7, direction by Patrick Michaelsen_
 
 ## Abstract
 

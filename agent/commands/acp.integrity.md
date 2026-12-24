@@ -170,7 +170,7 @@ Rules not named in a scanner are judged by the agent: IG-19, IG-40, IG-41, IG-43
 | IG-34 | Security file commit without task ID | MEDIUM |
 | IG-35 | Files modified outside route `files_affected` | MEDIUM |
 | IG-36 | Binary files without documented justification | HIGH |
-| IG-37 | Author email not in `team_members` | HIGH |
+| IG-37 | Author email not in `team_members` (`agent/team.local.yml`, which git ignores, or `agent/core/identity.yml`) | HIGH |
 
 ### Category 7 — ACP Self-Integrity (CRITICAL)
 **Scripts**: `acp.unicode-scan.sh`, `acp.manifest-hash.sh`

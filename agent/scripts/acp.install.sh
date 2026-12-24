@@ -233,6 +233,9 @@ sessions/**
 !sessions/.gitkeep
 !sessions/README.md
 progress.local.yaml
+
+# Personal e-mail addresses for the author check (IG-37)
+team.local.yml
 EOF
 elif grep -qxE '(milestones|tasks)/\*\*' "$TARGET_DIR/agent/.gitignore"; then
     echo "${YELLOW}Note:${NC} agent/.gitignore ignores milestones/ or tasks/. Older installs added this; remove those lines to commit your plans."
@@ -260,7 +263,7 @@ mkdir -p "$TARGET_DIR/agent/wiki"
     if [ -d "$TEMP_DIR/agent/skills" ]; then
         for _skill_file in "$TEMP_DIR/agent/skills/"*.md; do
             [ -e "$_skill_file" ] || continue
-            _skill_basename=$(basename "$_skill_file")
+            _skill_basename="${_skill_file##*/}"
             case "$_skill_basename" in
                 local.*) continue ;;
             esac
@@ -313,16 +316,19 @@ cp "$TEMP_DIR/agent/commands/command.template.md" "$TARGET_DIR/agent/commands/"
 # Tier C: framework commands only — preserve third-party namespaces (P-081-01)
 if [ -d "$TEMP_DIR/agent/commands" ]; then
     _skipped_experimental=""
+    _cmds=()
     for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
         [ -e "$_cmd" ] || continue
         # An experimental command the project already has is refreshed, not dropped
-        if [ "$INSTALL_EXPERIMENTAL" != true ] && [ ! -f "$TARGET_DIR/agent/commands/$(basename "$_cmd")" ] \
-            && acp_is_experimental_command "$TEMP_DIR/package.yaml" "$(basename "$_cmd")"; then
-            _skipped_experimental="$_skipped_experimental $(basename "$_cmd" .md)"
+        if [ "$INSTALL_EXPERIMENTAL" != true ] && [ ! -f "$TARGET_DIR/agent/commands/${_cmd##*/}" ] \
+            && acp_is_experimental_command "$TEMP_DIR/package.yaml" "${_cmd##*/}"; then
+            _cmd="${_cmd##*/}"
+            _skipped_experimental="$_skipped_experimental ${_cmd%.md}"
             continue
         fi
-        cp "$_cmd" "$TARGET_DIR/agent/commands/"
+        _cmds+=("$_cmd")
     done
+    [ ${#_cmds[@]} -eq 0 ] || cp "${_cmds[@]}" "$TARGET_DIR/agent/commands/"
     [ -z "$_skipped_experimental" ] \
         || echo "${YELLOW}Note:${NC} experimental commands not installed:${_skipped_experimental} (add --experimental to include them)"
 fi
@@ -403,6 +409,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
 
         FALLBACK_COPY_ALL=false
         MISSING_SCRIPTS=""
+        _copy=(); _run=()
         if [ ${#REQUIRED_SCRIPTS[@]} -eq 0 ]; then
             echo "WARN: no script bindings read from package.yaml — copying all scripts" >&2
             FALLBACK_COPY_ALL=true
@@ -414,9 +421,11 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
                 MISSING_SCRIPTS="$MISSING_SCRIPTS $script"
                 continue
             fi
-            cp "$TEMP_DIR/agent/scripts/$script" "$TARGET_DIR/agent/scripts/"
-            case "$script" in *.sh|*.py) chmod +x "$TARGET_DIR/agent/scripts/$script" ;; esac
+            _copy+=("$TEMP_DIR/agent/scripts/$script")
+            case "$script" in *.sh|*.py) _run+=("$TARGET_DIR/agent/scripts/$script") ;; esac
         done
+        [ ${#_copy[@]} -eq 0 ] || cp "${_copy[@]}" "$TARGET_DIR/agent/scripts/"
+        [ ${#_run[@]} -eq 0 ] || chmod +x "${_run[@]}"
 
         if [ "$FALLBACK_COPY_ALL" = true ]; then
             acp_copy_all_scripts "$TARGET_DIR"

@@ -15,30 +15,30 @@ OUT_DIR="${ACP_SYNC_OUT_DIR:-$ROOT/.cursor/commands}"
 
 mkdir -p "$OUT_DIR"
 
-to_slash_name() {
-  local name="${1%.md}"
-  echo "$name" | sed 's/\./-/g'
-}
-
+# Shell built-ins only: this runs for every command, and starting a program is slow on Windows.
 extract_purpose() {
-  local file="$1"
-  local purpose
-  purpose=$(grep -m1 '^\*\*Purpose\*\*:' "$file" | sed 's/^\*\*Purpose\*\*: //' | sed 's/[[:space:]]*$//' || true)
-  if [ -z "$purpose" ]; then
-    purpose="ACP Enhanced command"
-  fi
+  local line quote='"' escaped='\"'
+  purpose=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      '**Purpose**:'*) purpose="${line#'**Purpose**: '}"; break ;;
+    esac
+  done < "$1"
+  purpose="${purpose%"${purpose##*[![:space:]]}"}"
+  [ -n "$purpose" ] || purpose="ACP Enhanced command"
   # YAML frontmatter safety: escape double quotes
-  printf '%s' "$purpose" | sed 's/"/\\"/g'
+  purpose=${purpose//$quote/"$escaped"}
 }
 
 emit_wrapper() {
   local cmd_file="$1"
   local skip_if_exists="${2:-false}"
-  local base slash_name purpose out_file
+  local base slash_name purpose out_file body
   [ -f "$cmd_file" ] || return 0
-  base=$(basename "$cmd_file")
-  slash_name=$(to_slash_name "$base")
-  purpose=$(extract_purpose "$cmd_file")
+  base="${cmd_file##*/}"
+  slash_name="${base%.md}"
+  slash_name="${slash_name//./-}"
+  extract_purpose "$cmd_file"
   out_file="$OUT_DIR/${slash_name}.md"
 
   if [ "$skip_if_exists" = true ] && [ -f "$out_file" ]; then
@@ -46,7 +46,7 @@ emit_wrapper() {
     return 0
   fi
 
-  cat > "$out_file" <<EOF
+  IFS= read -r -d '' body <<EOF || true
 ---
 description: "${purpose}"
 ---
@@ -62,6 +62,7 @@ Execute ACP Enhanced command \`/${slash_name}\`.
 **Canonical source**: \`agent/commands/${base}\`
 **Equivalent invocations**: \`/${slash_name}\`, \`@${slash_name}\`, \`@agent/commands/${base}\`
 EOF
+  printf '%s' "$body" > "$out_file"
   count=$((count + 1))
 }
 
