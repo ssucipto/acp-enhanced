@@ -1,3 +1,10 @@
+- date: 2026-12-25
+  executor: claude-code
+  branch: feature/faster-project-registry
+  tasks: []
+  done: [v6-43-2-released, yaml-parser-in-memory, project-list-name-fix, large-file-snapshots-refreshed]
+  deferred: [merge-and-release-v6-43-3 → awaiting approval, macos-required-check → when runners are reliable]
+  key_fact: "An update is run by the updater already in the project, so a fix to it only works from the update after"
 - date: 2026-12-24
   executor: claude-code
   branch: fix/update-experimental-and-windows-suites

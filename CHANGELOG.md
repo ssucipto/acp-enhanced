@@ -11,10 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.43.3] — 2026-12-25
+
+### Changed
+- **YAML parser:** works in memory instead of starting several programs per field. Results are the same. With eight registered projects on a Mac, `/acp-project-list` went from 4.8 to 0.24 seconds and `/acp-project-remove` from 5.3 to 0.24. Package and preference scripts that use the parser benefit too, most of all on Windows.
+
+### Fixed
+- **`/acp-project-list`** no longer hides projects with capitals or underscores in their name.
+- **`yaml_get_array`** accepts a path with an index, such as `items[0].tags`.
+
+---
+
 ## [6.43.2] — 2026-12-24
 
 ### Fixed
-- **`/acp-version-update`** no longer adds experimental commands (the project registry and `/acp-sessions`) to projects that do not have them. It names what it left out; add them with `--experimental`. Commands a project already has are kept and refreshed.
+- **`/acp-version-update`** no longer adds experimental commands (the project registry and `/acp-sessions`) to projects that do not have them. It names what it left out; add them with `--experimental`. Commands a project already has are kept and refreshed. The update *to* 6.43.2 is still carried out by the older updater, so it adds them once more; run the installer instead to avoid that.
 
 ### Changed
 - The seven project and session test suites now run on Windows too.

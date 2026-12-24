@@ -1,10 +1,10 @@
 project:
   name: agent-context-protocol
-  version: 6.43.2
+  version: 6.43.3
   started: 2026-02-16
   status: active
   current_milestone: M99
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.2.\n\
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.3.\n\
     \  M99 — maintenance: recurring reviews and fixes.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
@@ -8416,7 +8416,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 COMPLETE v6.43.1. Next: release v6.43.2 (updates keep experimental commands optional; every suite runs on Windows)."
+- "M99 COMPLETE v6.43.1. v6.43.2 released. Next: release v6.43.3 (YAML parser works in memory)."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
 - "ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."

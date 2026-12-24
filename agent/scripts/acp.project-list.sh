@@ -58,7 +58,7 @@ source_yaml_parser
 yaml_parse "$REGISTRY_PATH"
 
 # Get all project names using yaml_query
-PROJECT_NAMES=$(yaml_query ".projects" | grep -E "^[a-z0-9-]+:" | sed 's/:$//' || true)
+PROJECT_NAMES=$(yaml_query ".projects" | grep -E "^[A-Za-z0-9_-]+:" | sed 's/:$//' || true)
 
 # Count projects
 TOTAL_COUNT=0
@@ -108,7 +108,7 @@ for project_name in $PROJECT_NAMES; do
         echo "${BOLD}${project_name}${NC} (${project_type}) - ${project_status}"
     fi
     
-    echo "  ${project_desc}"
+    echo "  $(yaml_plain "$project_desc")"
     project_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
     if [ -n "$project_origin" ] && [ "$project_origin" != "null" ]; then
         echo "  Git: ${project_origin}"

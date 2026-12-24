@@ -151,6 +151,21 @@ test_invalid_filter_option() {
     teardown
 }
 
+# Test 9: Names with capitals and underscores
+test_name_characters() {
+    setup
+    init_projects_registry
+    register_project "My_App" "$HOME/.acp/projects/My_App" "web-app" "Capitals and underscore"
+
+    local output
+    output=$("$SCRIPT_PATH" 2>&1)
+
+    assert_contains "$output" "My_App" "Should list a name with capitals and an underscore"
+    assert_contains "$output" "Showing 1 of 1" "Should count it"
+
+    teardown
+}
+
 # Run all tests
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -166,6 +181,7 @@ test_filter_by_type_matching
 test_filter_by_type_no_matches
 test_current_project_marker
 test_invalid_filter_option
+test_name_characters
 
 echo ""
 print_test_summary
