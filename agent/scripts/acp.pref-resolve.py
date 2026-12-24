@@ -31,7 +31,6 @@ exit 1 = not found at any level, exit 2 = usage error.
 """
 
 import functools
-import json
 import os
 import re
 import sys
@@ -289,6 +288,8 @@ def generate(fmt, namespace, files, preset_file=None):
         resolved[pref_path] = _unquote(value or "")
 
     if fmt == "json":
+        import json  # only this output needs it
+
         print(json.dumps({namespace: resolved}, indent=2))
     elif not resolved:
         print(f"{namespace}: {{}}")

@@ -108,7 +108,7 @@ BACKFILL_COUNT=0
 source_yaml_parser
 yaml_parse "$REGISTRY_PATH"
 
-PROJECT_NAMES=$(yaml_query ".projects" 2>/dev/null | grep -E "^[a-z0-9-]+:" | sed 's/:$//' || true)
+PROJECT_NAMES=$(yaml_query ".projects" 2>/dev/null | grep -E "^[A-Za-z0-9_-]+:" | sed 's/:$//' || true)
 
 for project_name in $PROJECT_NAMES; do
     existing_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")

@@ -55,7 +55,7 @@ source_yaml_parser
 yaml_parse "$REGISTRY_PATH"
 
 # Get all project names
-PROJECT_NAMES=$(yaml_query ".projects" 2>/dev/null | grep -E "^[a-z0-9-]+:" | sed 's/:$//' || true)
+PROJECT_NAMES=$(yaml_query ".projects" 2>/dev/null | sed 's/:$//' || true)
 
 if [ -z "$PROJECT_NAMES" ]; then
     echo "${YELLOW}No projects in registry${NC}"
@@ -74,7 +74,13 @@ CLONE_COUNT=0
 SKIP_COUNT=0
 ERROR_COUNT=0
 
-for project_name in $PROJECT_NAMES; do
+while IFS= read -r project_name; do
+    [ -n "$project_name" ] || continue
+    if [[ ! "$project_name" =~ ^[A-Za-z0-9_-]+$ ]]; then
+        echo "${YELLOW}⊘${NC} ${project_name} (unsupported characters in the name, skipping)"
+        SKIP_COUNT=$((SKIP_COUNT + 1))
+        continue
+    fi
     project_status=$(yaml_query ".projects.${project_name}.status" 2>/dev/null || echo "active")
     project_path=$(yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
     git_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
@@ -126,14 +132,14 @@ for project_name in $PROJECT_NAMES; do
     clone_args=()
     if [ -n "$git_branch" ] && [ "$git_branch" != "null" ]; then
         # Check if branch exists on remote before using it
-        if git ls-remote --heads "$git_origin" "$git_branch" 2>/dev/null | grep -q "$git_branch"; then
+        if git ls-remote --exit-code --heads -- "$git_origin" "refs/heads/${git_branch}" </dev/null >/dev/null 2>&1; then
             clone_args+=(--branch "$git_branch")
         else
             echo "  ${YELLOW}Warning: Branch '$git_branch' not found on remote, using default${NC}"
         fi
     fi
 
-    if git clone ${clone_args[@]+"${clone_args[@]}"} "$git_origin" "$expanded_path" 2>/dev/null; then
+    if clone_output=$(git clone ${clone_args[@]+"${clone_args[@]}"} -- "$git_origin" "$expanded_path" </dev/null 2>&1); then
         echo "  ${GREEN}✓ Cloned${NC}"
         CLONE_COUNT=$((CLONE_COUNT + 1))
 
@@ -142,7 +148,7 @@ for project_name in $PROJECT_NAMES; do
             install_script="${SCRIPT_DIR}/acp.install.sh"
             if [ -f "$install_script" ]; then
                 echo "  Installing ACP..."
-                if (cd "$expanded_path" && bash "$install_script") 2>/dev/null; then
+                if (cd "$expanded_path" && bash "$install_script") </dev/null 2>/dev/null; then
                     echo "  ${GREEN}✓ ACP installed${NC}"
                 else
                     echo "  ${YELLOW}Warning: ACP install failed${NC}"
@@ -151,10 +157,11 @@ for project_name in $PROJECT_NAMES; do
         fi
     else
         echo "  ${RED}✗ Clone failed${NC}"
+        printf '%s\n' "$clone_output" | sed 's/^/    /'
         ERROR_COUNT=$((ERROR_COUNT + 1))
     fi
     echo ""
-done
+done <<< "$PROJECT_NAMES"
 
 # Summary
 echo ""
@@ -167,5 +174,6 @@ fi
 echo "  Skipped: $SKIP_COUNT projects"
 if [ $ERROR_COUNT -gt 0 ]; then
     echo "  ${RED}Errors: $ERROR_COUNT${NC}"
+    exit 1
 fi
 echo ""

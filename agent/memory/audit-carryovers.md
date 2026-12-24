@@ -6180,3 +6180,153 @@ carryovers:
     fix_applied_date: 2026-12-24
     verified_in_audit: audit-157
     escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-01
+    severity: high
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "yaml_set fails on values with @, & or a backslash; yaml_write leaves | and % encoded"
+    fix_target: "escape the sed expression, decode on write"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-02
+    severity: high
+    file: agent/scripts/acp.project-remove.sh
+    finding: "--delete-files deletes the home folder when the registry path is ~ or a parent of home"
+    fix_target: "refuse unsafe paths"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-03
+    severity: high
+    file: agent/scripts/acp.package-publish.sh
+    finding: "version bump never sees feat or breaking commits; first release, detached HEAD, typed version and failed test install mishandled"
+    fix_target: "parse %s subjects, exact branch match, real result"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-04
+    severity: high
+    file: agent/scripts/acp.package-create.sh
+    finding: "--target-dir is passed to eval; the generated bootstrap calls package-install with an unknown argument"
+    fix_target: "literal path, --repo and -y"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-05
+    severity: medium
+    file: agent/scripts/acp.project-update.sh
+    finding: "adding a tag drops other changes; removing a tag aborts silently"
+    fix_target: "edit lists in the loaded document"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-06
+    severity: medium
+    file: agent/scripts/acp.sessions.sh
+    finding: "parallel registrations are lost; sessions without --pid vanish; # truncates descriptions"
+    fix_target: "lock, owner process, quoted text"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-07
+    severity: medium
+    file: agent/scripts/acp.private-pack.sh
+    finding: "unencrypted pack written to a predictable world-readable /tmp file"
+    fix_target: "umask 077 and mktemp"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-08
+    severity: medium
+    file: scripts/acp-dispatch.ts
+    finding: "sends the oldest sessions, and the project name and repository URL as headers"
+    fix_target: "newest first, headers removed"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-09
+    severity: medium
+    file: agent/scripts/acp.projects-restore.sh
+    finding: "names with capitals or underscores skipped silently; clone errors hidden with exit 0"
+    fix_target: "accept valid names, show errors, exit 1"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-10
+    severity: medium
+    file: agent/scripts/acp.smoke.sh
+    finding: "a failed exec-host dry-run exits 0"
+    fix_target: "keep the real exit status"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-11
+    severity: medium
+    file: agent/scripts/acp.recurring-complete.sh
+    finding: "rewrites the whole progress.yaml and drops comments"
+    fix_target: "line edits"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-12
+    severity: low
+    file: agent/scripts/acp.package-search.sh
+    finding: "a search with spaces fails"
+    fix_target: "encode the query"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-13
+    severity: low
+    file: agent/scripts/acp.exec-host-ssh.sh
+    finding: "history bundle at a predictable temp path, left behind after scp"
+    fix_target: "mktemp and clean up"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-14
+    severity: low
+    file: agent/scripts/acp.uninstall.sh
+    finding: "tells the reader to run a script that does not exist"
+    fix_target: "correct the name"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 160
+    finding_id: F-160-15
+    severity: low
+    file: tests/acp.pref-resolve.test.sh
+    finding: "speed test also times a second Python start"
+    fix_target: "time inside one process"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: null
+    escalated_to: null

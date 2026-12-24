@@ -65,7 +65,7 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "${YELLOW}⚠️  Uncommitted changes detected${NC}"
     git status --short
     echo ""
-    echo "${YELLOW}These changes will be committed as part of the release.${NC}"
+    echo "${YELLOW}Only package.yaml and CHANGELOG.md are committed with the release; other changes stay as they are.${NC}"
     echo ""
 fi
 
@@ -77,10 +77,15 @@ echo "Current branch: ${BOLD}${CURRENT_BRANCH}${NC}"
 RELEASE_BRANCH=$(yaml_get "package.yaml" "release.branch" 2>/dev/null || echo "main")
 VALID_BRANCHES="main master mainline release ${RELEASE_BRANCH}"
 
-if ! echo "$VALID_BRANCHES" | grep -qw "$CURRENT_BRANCH"; then
+ON_RELEASE_BRANCH=false
+for branch in $VALID_BRANCHES; do
+    if [ "$branch" = "$CURRENT_BRANCH" ]; then ON_RELEASE_BRANCH=true; fi
+done
+
+if [ "$ON_RELEASE_BRANCH" = false ]; then
     echo ""
     echo "${RED}❌ Not on a valid release branch${NC}"
-    echo "Current: $CURRENT_BRANCH"
+    echo "Current: ${CURRENT_BRANCH:-(no branch: detached HEAD)}"
     echo "Valid: $VALID_BRANCHES"
     echo ""
     echo "Switch to a release branch or configure in package.yaml:"
@@ -138,11 +143,12 @@ echo ""
 LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
 if [ -z "$LAST_TAG" ]; then
     echo "No previous tags found. This will be the first release."
-    LAST_TAG="HEAD~999"  # Get all commits
+    COMMIT_RANGE="HEAD"
     COMMIT_COUNT=$(git rev-list HEAD --count)
 else
     echo "Last release: ${LAST_TAG}"
-    COMMIT_COUNT=$(git rev-list ${LAST_TAG}..HEAD --count)
+    COMMIT_RANGE="${LAST_TAG}..HEAD"
+    COMMIT_COUNT=$(git rev-list "$COMMIT_RANGE" --count)
 fi
 
 echo "Commits since last release: ${COMMIT_COUNT}"
@@ -158,26 +164,19 @@ fi
 echo "Commit analysis:"
 HAS_BREAKING=false
 HAS_FEAT=false
-HAS_FIX=false
 
+# Conventional Commits: type, optional (scope), optional "!" for a breaking change
+BREAKING_SUBJECT='^[a-z]+(\([^)]*\))?!:'
+FEAT_SUBJECT='^feat(\([^)]*\))?:'
 while IFS= read -r commit; do
     echo "  - $commit"
-    
-    # Check for breaking changes
-    if echo "$commit" | grep -qiE "(BREAKING CHANGE|feat!:|fix!:)"; then
-        HAS_BREAKING=true
-    fi
-    
-    # Check for features
-    if echo "$commit" | grep -qE "^feat(\(|:)"; then
-        HAS_FEAT=true
-    fi
-    
-    # Check for fixes
-    if echo "$commit" | grep -qE "^fix(\(|:)"; then
-        HAS_FIX=true
-    fi
-done < <(git log ${LAST_TAG}..HEAD --oneline)
+    if [[ "$commit" =~ $BREAKING_SUBJECT ]]; then HAS_BREAKING=true; fi
+    if [[ "$commit" =~ $FEAT_SUBJECT ]]; then HAS_FEAT=true; fi
+done < <(git log "$COMMIT_RANGE" --format=%s)
+
+if [ -n "$(git log "$COMMIT_RANGE" --format=%h -E --grep='^BREAKING[ -]CHANGE: ')" ]; then
+    HAS_BREAKING=true
+fi
 
 echo ""
 
@@ -231,8 +230,15 @@ case "$response" in
             exit 1
         fi
         ;;
-    *)
+    ""|y|Y|yes|Yes|YES)
         # Use recommended version
+        ;;
+    *)
+        if ! echo "$response" | grep -qE "^[0-9]+\.[0-9]+\.[0-9]+$"; then
+            echo "${RED}Error: Answer Y, n, custom or a version such as ${NEW_VERSION}${NC}"
+            exit 1
+        fi
+        NEW_VERSION="$response"
         ;;
 esac
 
@@ -353,7 +359,8 @@ echo ""
 echo "${BOLD}🧪 Step 12: Test Installation${NC}"
 echo ""
 
-TEST_DIR="/tmp/acp-publish-test-$(date +%s)"
+TEST_DIR="$(mktemp -d)"
+TEST_RESULT="PASSED"
 echo "Creating test directory: ${TEST_DIR}"
 mkdir -p "$TEST_DIR/agent/"{patterns,commands,design}
 
@@ -386,6 +393,7 @@ if "${CURRENT_DIR}/agent/scripts/acp.package-install.sh" --repo "$REPO_URL" -y >
         echo "${GREEN}✓${NC} Manifest updated correctly"
     fi
 else
+    TEST_RESULT="FAILED"
     echo "${RED}❌ Package installation failed${NC}"
     echo ""
     echo "${YELLOW}This may indicate issues with the published package.${NC}"
@@ -406,6 +414,13 @@ echo ""
 echo "📦 Package: ${BOLD}${PACKAGE_NAME} v${NEW_VERSION}${NC}"
 echo "🌐 Repository: ${REPO_URL}"
 echo "🏷️  Tag: ${TAG_NAME}"
+if [ "$TEST_RESULT" = "FAILED" ]; then
+    echo "${RED}❌ Test Installation: FAILED${NC}"
+    echo ""
+    echo "The release was pushed, but installing it did not work. Fix it before announcing it:"
+    echo "  ${SCRIPT_DIR}/acp.package-install.sh --repo ${REPO_URL}"
+    exit 1
+fi
 echo "✅ Test Installation: PASSED"
 echo ""
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

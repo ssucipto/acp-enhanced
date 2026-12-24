@@ -80,7 +80,7 @@ main() {
   local path type description status created last_modified last_accessed
   path=$(yaml_query ".projects.${project_name}.path")
   type=$(yaml_query ".projects.${project_name}.type")
-  description=$(yaml_query ".projects.${project_name}.description")
+  description=$(yaml_plain "$(yaml_query ".projects.${project_name}.description")")
   status=$(yaml_query ".projects.${project_name}.status")
   created=$(yaml_query ".projects.${project_name}.created")
   last_modified=$(yaml_query ".projects.${project_name}.last_modified")

@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.43.0
+  version: 6.43.1
   started: 2026-02-16
   status: active
-  current_milestone: M98
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.0.\n\
-    \  M98 — usage insights with permission.\n\
+  current_milestone: M99
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.1.\n\
+    \  M99 — maintenance: recurring reviews and fixes.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -593,27 +593,39 @@ milestones:
     file: agent/milestones/milestone-96-upstream-v723-parity-hardening.md
     design: agent/design/local.upstream-parity-matrix.md
     notes: ''
-  M98:
-    name: Usage insights with permission
+  M99:
+    name: Maintenance — recurring reviews and fixes
     priority: 5
     status: in_progress
-    progress: 80
+    progress: 75
     started: '2026-12-24'
     completed: null
     estimated_weeks: 1
-    tasks_completed: 4
+    tasks_completed: 3
+    tasks_total: 4
+    file: agent/milestones/milestone-99-maintenance.md
+    notes: ''
+  M98:
+    name: Usage insights with permission
+    priority: 5
+    status: completed
+    progress: 100
+    started: '2026-12-24'
+    completed: '2026-12-24'
+    estimated_weeks: 1
+    tasks_completed: 5
     tasks_total: 5
     file: agent/milestones/milestone-98-usage-insights.md
     notes: ''
   M97:
     name: Enforcement hardening for review, integrity, CI and audit
     priority: 5
-    status: in_progress
-    progress: 92
+    status: completed
+    progress: 100
     started: '2026-12-23'
-    completed: null
+    completed: '2026-12-24'
     estimated_weeks: 1
-    tasks_completed: 12
+    tasks_completed: 13
     tasks_total: 13
     file: agent/milestones/milestone-97-enforcement-hardening.md
     notes: ''
@@ -4977,6 +4989,47 @@ tasks:
     actual_hours: null
     estimated_hours: 2
     notes: ''
+  M99:
+  - id: task-439
+    name: "Fix the preference speed test"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-99-maintenance/task-439-fix-the-preference-speed-test.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-440
+    name: "Run the weekly review, integrity scan and dependency audit"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-99-maintenance/task-440-run-the-weekly-review-integrity-scan-and-dependency-audit.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-441
+    name: "Fix the audit 160 findings with tests"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-99-maintenance/task-441-fix-the-audit-160-findings-with-tests.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-442
+    name: "Test and release v6.43.1"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-99-maintenance/task-442-test-and-release-v6-43-1.md
+    started: '2026-12-24'
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
   M98:
   - id: task-434
     name: "Decide the consent and privacy rules for usage insights"
@@ -5021,10 +5074,10 @@ tasks:
   - id: task-438
     name: "Test, audit and release v6.43.0"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-98-usage-insights/task-438-test-audit-and-release-v6-43-0.md
     started: '2026-12-24'
-    completed_date: null
+    completed_date: '2026-12-24'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -5152,14 +5205,19 @@ tasks:
   - id: task-432
     name: "Release v6.42.0"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-97-enforcement-hardening/task-432-release-v6-42-0.md
     started: '2026-12-23'
-    completed_date: null
+    completed_date: '2026-12-24'
     actual_hours: null
     estimated_hours: 2
     notes: ''
 recent_work:
+- date: 2026-12-24
+  description: "M99: recurring reviews run, audit 160 findings fixed"
+  items:
+  - "15 findings fixed, regression suite added"
+  - "Preference speed test measures only the resolver"
 - date: 2026-08-29
   description: "M94 task-375: ADR-29 gitignore + validator + private-pack"
   items:
@@ -8358,7 +8416,8 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M96 in progress (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
+- "M99 on feature/m99-maintenance: merge and release v6.43.1 (task-442), then the seven suites skipped on Windows."
+- "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
 - "ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."
 current_blockers: []
@@ -8368,17 +8427,17 @@ recurring_tasks:
     command: /acp-review --report --carryover
     frequency: weekly
     executor: copilot
-    last_run: '2026-08-27'
-    next_due: '2026-09-03'
-    last_findings_count: 3
+    last_run: '2026-12-24'
+    next_due: '2026-12-31'
+    last_findings_count: 15
     status: current
     description: Weekly code quality review with carryover tracking
   - id: weekly-integrity-scan
     command: /acp-integrity --self --report --carryover
     frequency: weekly
     executor: copilot
-    last_run: '2026-08-27'
-    next_due: '2026-09-03'
+    last_run: '2026-12-24'
+    next_due: '2026-12-31'
     last_findings_count: 0
     status: current
     description: Weekly ACP framework integrity scan
@@ -8429,8 +8488,8 @@ recurring_tasks:
     command: /acp-integrity --rules dependencies
     frequency: monthly
     executor: deepseek-v4-pro
-    last_run: 2026-08-27
-    next_due: 2026-09-26
+    last_run: '2026-12-24'
+    next_due: '2027-01-23'
     last_findings_count: 0
     status: current
     description: Monthly dependency and supply chain audit
