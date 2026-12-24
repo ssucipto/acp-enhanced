@@ -6175,8 +6175,8 @@ carryovers:
     file: agent/configurables/ci.yml
     finding: "In consumer projects the default /acp-ci plan includes steps that only exist in the ACP Enhanced repository"
     description: "validate-ts, ci-validate, review-measure, the integrity suites and name-scan need files an install does not ship, so they fail until the project edits ci.yml."
-    fix_target: "ship a consumer ci.yml template"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    fix_target: "skip steps whose files are not in the project (acp.ci-steps.sh)"
+    status: fixed
+    fix_applied_date: 2026-12-24
+    verified_in_audit: audit-157
     escalated_to: null

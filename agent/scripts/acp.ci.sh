@@ -265,6 +265,10 @@ SKIP_REASON=""
 preflight() {
   local missing="" id meta allow tools t
   for id in ${COST_ORDER}; do
+    if [[ -n "$(_missing_file "${id}")" ]]; then
+      SKIP_REASON="${SKIP_REASON} ${id}:not-in-this-project"
+      continue
+    fi
     meta="$(_step_meta "${id}")"
     allow="$(echo "${meta}" | awk -F'\t' '{print $5}')"
     tools="$(echo "${meta}" | awk -F'\t' '{print $6}')"
@@ -285,6 +289,12 @@ preflight() {
     echo "  Install them, or narrow with --only / --static. Try --doctor." >&2
     exit 1
   fi
+}
+
+# A step whose files belong only to the ACP Enhanced repository does not apply elsewhere.
+_missing_file() {
+  declare -F ci_step_missing_file >/dev/null || return 0
+  ci_step_missing_file "$1"
 }
 
 _soft_skip_reason() {
@@ -320,6 +330,7 @@ doctor() {
         break
       fi
     done
+    [[ -z "$(_missing_file "${id}")" ]] || ok="N/A (not in this project)"
     printf "  %-18s %-12s %-8s %s\n" "${id}" "${job}" "${tools:--}" "${ok}"
   done
   echo ""
@@ -436,6 +447,7 @@ fi
 # FG-2 / FG-3: never PASS with zero units executed
 if [[ "${EXECUTED_STEPS}" -eq 0 ]]; then
   echo "[ACP CI] NO-OP | tier ${TIER} | zero steps executed — nothing was verified" >&2
+  echo "  Steps that work in any project: workflow-scan, integrity-scan, review-scan. List them under tiers in ${CI_CONFIG}." >&2
   exit 2
 fi
 

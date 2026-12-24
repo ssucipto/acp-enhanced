@@ -82,15 +82,17 @@ while IFS= read -r commit_hash; do
   [[ -z "$commit_hash" ]] && continue
   files_changed=$(git diff-tree --no-commit-id --name-only -r "$commit_hash" 2>/dev/null | tr '\n' ' ')
   commit_msg=$(git log --format="%s" -n 1 "$commit_hash" 2>/dev/null || echo "")
+  # The task ID may be in the message body.
+  commit_full=$(git log --format="%B" -n 1 "$commit_hash" 2>/dev/null || echo "")
   if grep -qE "$CRITICAL_PATHS" <<< "$files_changed"; then
     ins=$(git diff --shortstat "${commit_hash}^!" 2>/dev/null | grep -oE '[0-9]+ insertion' | grep -oE '[0-9]+' | head -1 || echo "0")
     if [[ "${ins:-0}" -gt 200 ]] 2>/dev/null; then
-      if ! echo "$commit_msg" | grep -qE 'route-[0-9]+|task-[0-9]+|M[0-9]+' 2>/dev/null; then
+      if ! grep -qE 'route-[0-9]+|task-[0-9]+|M[0-9]+' <<< "$commit_full"; then
         ig_emit_finding "" "0" "IG-33" "commit ${commit_hash:0:7}: >200 lines to critical paths without task ID"
       fi
     fi
     if grep -qE 'agent/core/constraints|network_whitelist|identity\.yml' <<< "$files_changed"; then
-      if ! echo "$commit_msg" | grep -qE 'route-[0-9]+|task-[0-9]+|security|audit' 2>/dev/null; then
+      if ! grep -qE 'route-[0-9]+|task-[0-9]+' <<< "$commit_full" && ! grep -qE 'security|audit' <<< "$commit_msg"; then
         ig_emit_finding "" "0" "IG-34" "security-critical file change without linked task ID"
       fi
     fi
@@ -136,7 +138,7 @@ while IFS= read -r entry; do
   [[ -z "$entry" ]] && continue
   commit_hash="${entry%% *}"
   binary_file="${entry#* }"
-  commit_msg=$(git log --format="%s" -n 1 "$commit_hash" 2>/dev/null || echo "")
+  commit_msg=$(git log --format="%B" -n 1 "$commit_hash" 2>/dev/null || echo "")
   if ! echo "$commit_msg" | grep -qiE 'document|justif|reason|rationale|decision' 2>/dev/null; then
     ig_emit_finding "$binary_file" "0" "IG-36" "binary added in ${commit_hash:0:7} without documented justification"
   fi

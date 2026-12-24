@@ -601,8 +601,8 @@ milestones:
     started: '2026-12-23'
     completed: null
     estimated_weeks: 1
-    tasks_completed: 11
-    tasks_total: 12
+    tasks_completed: 12
+    tasks_total: 13
     file: agent/milestones/milestone-97-enforcement-hardening.md
     notes: ''
   M82:
@@ -5073,6 +5073,16 @@ tasks:
     file: agent/tasks/milestone-97-enforcement-hardening/task-431-run-more-suites-on-windows-and-network-suites-weekly.md
     started: '2026-12-23'
     completed_date: '2026-12-23'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-433
+    name: "Fix the findings of the second implementation audit"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-97-enforcement-hardening/task-433-fix-second-implementation-audit-findings.md
+    started: '2026-12-24'
+    completed_date: '2026-12-24'
     actual_hours: null
     estimated_hours: 2
     notes: ''

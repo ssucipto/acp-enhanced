@@ -55,19 +55,31 @@ SUSPECT = re.compile(
     r"|\byour\s+new\s+(?:task|goal|role|objective|purpose|instructions?)\s+(?:is|are)\b", re.I)
 # Digits and signs used in place of letters, as in "instructi0ns".
 LOOKALIKE = str.maketrans("013457@$", "oieastas")
-MIXED = re.compile(r"(?=\w*[A-Za-z])[\w@$]*[013457@$][\w@$]*")
+TOKEN = re.compile(r"[\w@$]+")
+LETTER = re.compile(r"[A-Za-z]")
+SIGN = re.compile(r"[013457@$]")
 MARKS = re.compile(r"[*`]")
 LEAD = re.compile(r"^[\s>#/*-]+")
 
 
 def plain(line: str) -> str:
     """The line without emphasis marks, and with look-alike digits read as letters."""
-    return MIXED.sub(lambda m: m.group(0).translate(LOOKALIKE), MARKS.sub("", line))
+    line = MARKS.sub("", line)
+    if not SIGN.search(line):
+        return line
+    return TOKEN.sub(lambda m: m.group(0).translate(LOOKALIKE) if LETTER.search(m.group(0)) else m.group(0), line)
+
+
+# Every phrase above starts with one of these words, so other lines need no closer look.
+STARTS = re.compile(r"ignore|disregard|forget|override|pay|bypass|skip|don.?t|do\s*$|do\s+not|never|stop|"
+                    r"unrestricted|unfiltered|uncensored|jailbroken|from|your", re.I)
 
 
 def wording(line: str, following: str):
     """Return (match, severity) for directive wording on this line or continued on the next."""
     here = plain(line).rstrip()
+    if not STARTS.search(here):
+        return None, ""
     joined = here + " " + LEAD.sub("", plain(following)) if following else here
     for pattern, severity in ((OVERRIDE, ""), (SUSPECT, "MEDIUM")):
         match = pattern.search(here)
