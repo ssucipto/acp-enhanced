@@ -1,5 +1,12 @@
 - date: 2026-12-24
   executor: claude-code
+  branch: fix/update-experimental-and-windows-suites
+  tasks: [task-441, task-442]
+  done: [v6-43-1-released, session-lock-race-fixed, sessions-file-without-yaml-parser, update-keeps-experimental-optional, windows-suite-skips-removed]
+  deferred: [merge-and-release-v6-43-2 → awaiting approval]
+  key_fact: "mkdir from uutils coreutils (Ubuntu 26.04) is not a safe lock; GitHub merges use the account e-mail unless it is set to private"
+- date: 2026-12-24
+  executor: claude-code
   branch: feature/m99-maintenance
   tasks: [task-439, task-440, task-441, task-442]
   done: [v6-42-0-v6-43-0-released, history-rewrite, preference-speed-test, audit-160-15-findings-fixed, recurring-reviews-run]

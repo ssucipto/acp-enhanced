@@ -1,10 +1,10 @@
 project:
   name: agent-context-protocol
-  version: 6.43.1
+  version: 6.43.2
   started: 2026-02-16
   status: active
   current_milestone: M99
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.1.\n\
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.2.\n\
     \  M99 — maintenance: recurring reviews and fixes.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
@@ -596,12 +596,12 @@ milestones:
   M99:
     name: Maintenance — recurring reviews and fixes
     priority: 5
-    status: in_progress
-    progress: 75
+    status: completed
+    progress: 100
     started: '2026-12-24'
-    completed: null
+    completed: '2026-12-24'
     estimated_weeks: 1
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 4
     file: agent/milestones/milestone-99-maintenance.md
     notes: ''
@@ -5023,10 +5023,10 @@ tasks:
   - id: task-442
     name: "Test and release v6.43.1"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-99-maintenance/task-442-test-and-release-v6-43-1.md
     started: '2026-12-24'
-    completed_date: null
+    completed_date: '2026-12-24'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -8416,7 +8416,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 on feature/m99-maintenance: merge and release v6.43.1 (task-442), then the seven suites skipped on Windows."
+- "M99 COMPLETE v6.43.1. Next: release v6.43.2 (updates keep experimental commands optional; every suite runs on Windows)."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
 - "ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."

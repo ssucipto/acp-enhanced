@@ -119,16 +119,6 @@ fi
 init_colors
 export ACP_DIFF_ONLY=false ACP_FORCE=false ACP_PRESERVE_PROJECT_CORE=false ACP_YES=true
 
-# True when package.yaml marks the command experimental.
-acp_is_experimental_command() {
-    [ -f "$1" ] || return 1
-    awk -v name="$2" '
-        $1 == "-" && $2 == "name:" { current = ($3 == name); next }
-        current && $1 == "experimental:" && $2 == "true" { found = 1 }
-        END { exit !found }
-    ' "$1"
-}
-
 # ── Legacy .agent/ migration ──────────────────────────────────────────────────
 # Detect ACP < 6.x layout and auto-merge user-state files into agent/ before
 # the install proceeds. Static files (.agent/core, skills, wiki) are dropped —

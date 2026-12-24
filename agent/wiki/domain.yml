@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-24 (M99 — v6.43.1; 77 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-24 (v6.43.2; 77 user commands, 4 wrapper surfaces)
 
 commands:
   count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
@@ -534,8 +534,11 @@ test_suites:
       coverage: acp.project-update command — updating project metadata fields
       test_count: 10
     - suite: acp.project-workflow.test.sh
-      coverage: Full registry workflow — create to list to set to info to update to sync to remove
-      test_count: 4
+      coverage: Project lifecycle — create to list to set to info to update to sync to remove
+      test_count: 1
+    - suite: acp.project-workflow-queries.test.sh
+      coverage: Registry context switching, error handling and filtering
+      test_count: 3
     - suite: acp.projects-sync.test.sh
       coverage: acp.projects-sync command — filesystem scan and registry sync
       test_count: 8

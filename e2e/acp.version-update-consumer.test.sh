@@ -165,5 +165,21 @@ assert_contains "$out" "EXIT:0" "--all exits 0"
 assert_equals "$(printf '%s\n' "$BEFORE" | grep -v manifest.yaml)" \
     "$(cd "$C" && find . -type f -exec cksum {} + | sort | grep -v manifest.yaml)" "no file touched"
 
+print_test_header "C9 — experimental commands: refreshed when present, added only on request"
+C="$(new_consumer)"
+cp "${PROJECT_ROOT}/AGENTS.md" "$C/AGENTS.md"
+mkdir -p "$C/agent/commands"
+echo "stale" > "$C/agent/commands/acp.sessions.md"
+out="$(update_consumer "$C")"
+assert_true "update exits 0" "$?"
+assert_contains "$out" "experimental commands not added:.*acp.project-list" "the update names what it left out"
+[ ! -e "$C/agent/commands/acp.project-list.md" ]
+assert_true "new experimental command not added" "$?"
+cmp -s "$C/agent/commands/acp.sessions.md" "${PROJECT_ROOT}/agent/commands/acp.sessions.md"
+assert_true "experimental command the project already has is refreshed" "$?"
+assert_file_exists "$C/agent/commands/acp.status.md" "ordinary command added"
+update_consumer "$C" --experimental >/dev/null
+assert_file_exists "$C/agent/commands/acp.project-list.md" "--experimental adds it"
+
 print_test_summary "acp.version-update-consumer.test.sh"
 exit $?
