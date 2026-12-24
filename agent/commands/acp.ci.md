@@ -99,6 +99,8 @@ Bodies: `agent/scripts/acp.ci-steps.sh` (P-PATH-1).
 
 Run `/acp-ci --doctor` to see what is present and what will SKIP.
 
+Steps whose files belong only to the ACP Enhanced repository show as `SKIP (not-in-this-project)` elsewhere. `workflow-scan`, `integrity-scan` and `review-scan` run in every project. If every step is skipped, the command exits 2, never PASS.
+
 ---
 
 ## Steps

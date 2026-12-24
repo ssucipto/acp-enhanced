@@ -166,16 +166,16 @@ fi
 
 # IG-32: recent commits adding deps without task ID
 if git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-  while IFS= read -r line; do
-    hash="${line%% *}"
-    msg="${line#* }"
+  while IFS= read -r hash; do
+    # The task ID may be in the message body.
+    msg="$(git -C "$PROJECT_ROOT" log -1 --format='%B' "$hash" 2>/dev/null || true)"
     changed="$(git -C "$PROJECT_ROOT" diff-tree --no-commit-id --name-only -r "$hash" 2>/dev/null || true)"
     if grep -qE '(package(-lock)?\.json|bun\.lockb?|pnpm-lock\.yaml|yarn\.lock)$' <<< "$changed"; then
-      if ! echo "$msg" | grep -qE 'route-[0-9]+|task-[0-9]+|M[0-9]+' 2>/dev/null; then
+      if ! grep -qE 'route-[0-9]+|task-[0-9]+|M[0-9]+' <<< "$msg"; then
         ig_emit_finding "$PACKAGE_JSON" "0" "IG-32" "dependency change in ${hash:0:7} without task ID in message"
       fi
     fi
-  done < <(git -C "$PROJECT_ROOT" log --format='%H %s' -n 5 2>/dev/null || true)
+  done < <(git -C "$PROJECT_ROOT" log --format='%H' -n 5 2>/dev/null || true)
 fi
 
 ig_finalize_scan "dependency-diff"

@@ -1,3 +1,10 @@
+- date: 2026-12-24
+  executor: claude-code
+  branch: feature/m97-enforcement-hardening
+  tasks: [task-432, task-433]
+  done: [full-diff-review-fixes, tests-for-every-script, wider-ig-20-wording, audit-157-second-round, ci-works-in-other-projects]
+  deferred: [release-and-tag → task-432, seven-windows-skipped-suites → next milestone, usage-insights-proposal → awaiting approval]
+  key_fact: "Running the released upgrade path in a separate project finds failures that this repository's own suites cannot"
 - date: 2026-12-23
   executor: claude-code
   branch: feature/m97-enforcement-hardening

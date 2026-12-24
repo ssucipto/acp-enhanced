@@ -125,6 +125,27 @@ expect_clean entropy-scan lock
 expect_clean entropy-scan text.ts
 expect_rule entropy-scan key.ts IG-17
 
+print_test_header "One very long line does not stall a scanner"
+SLOW="$(python3 -I - "$S" "$WORK" <<'PY'
+import os, subprocess, sys
+scripts, work = sys.argv[1:3]
+seeds = ["a", "a0", "https://a", "fetch(", "atob ", "eval(", "dns.resolve ", "email ", "open(", "writeFile("]
+for n, seed in enumerate(seeds):
+    path = os.path.join(work, "long%d.ts" % n)
+    with open(path, "w") as fh:
+        fh.write("// " + seed * (60000 // len(seed)) + "\n")
+    for name in ("unicode", "entropy", "network", "pattern", "taint"):
+        env = dict(os.environ, ACP_TARGET=path)
+        data = path if name == "entropy" else ""
+        try:
+            subprocess.run([sys.executable, "-I", "%s/acp.%s-scan.py" % (scripts, name), path], env=env,
+                           input=data.encode(), capture_output=True, timeout=8)
+        except subprocess.TimeoutExpired:
+            print(name, repr(seed))
+PY
+)"
+assert_equals "" "$SLOW" "every scanner finishes on 60,000-character lines"
+
 print_test_header "Flags work before and after the path"
 bash "$S/acp.unicode-scan.sh" "$WORK/bad/bidi.js" --ci >/dev/null 2>&1
 assert_equals "1" "$?" "path then --ci fails on a CRITICAL finding"

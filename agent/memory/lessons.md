@@ -689,3 +689,13 @@
   mistake: "The sessions suite backed up ~/.acp/sessions.yaml before every test, so later backups overwrote the first and the real file was replaced by test data"
   correction: "Give every suite a private HOME; never back up and restore real user files. tests/acp.test-quality.test.sh enforces it"
   priority: high
+- date: 2026-12-24
+  task_type: audit-run
+  mistake: "Rated F-155-11 low and deferred it, although it made /acp-ci fail in every other project; tests ran only inside this repository"
+  correction: "Before a release, upgrade a real project from the last version and run its commands there; rate findings by their effect on that project"
+  priority: high
+- date: 2026-12-24
+  task_type: bash-script-fix
+  mistake: "A regex with a lookahead before a repeated class made the hidden-character scan hang on one long line"
+  correction: "Time every scanner on 60,000-character repeated lines; search ordered parts one after another instead of joining them with .*"
+  priority: high

@@ -260,7 +260,9 @@ scan_yaml_with_node() {
 
   if ! node_scan_modules_available; then
     announce_yaml_rules_skipped
-    if [[ "$IG_CI_MODE" == "true" ]]; then
+    # Projects that do not declare these packages cannot install them with npm ci,
+    # so there the two rules are reported as skipped.
+    if [[ "$IG_CI_MODE" == "true" ]] && grep -qs '"gray-matter"' "${PROJECT_ROOT}/scripts/package.json"; then
       echo "Error: YM-01/YM-02 require scripts/node_modules (gray-matter, js-yaml) in CI mode." >&2
       exit 1
     fi
@@ -387,7 +389,7 @@ scan_command_directive() {
   local file="$1"
   case "$file" in
     */agent/commands/*.md|*/commands/*.md)
-      if [[ "$(basename "$file")" != "command.template.md" ]] && ! review_rg_file 'Agent Directive' "$file"; then
+      if [[ "$(basename "$file")" != "command.template.md" ]] && ! review_rg_file '(Agent Directive|AGENT DIRECTIVE)' "$file"; then
         emit_review_finding "$file" "1" "ACP-01" "command doc missing Agent Directive header" "MEDIUM"
       fi
       ;;

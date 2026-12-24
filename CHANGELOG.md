@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Commit checks (`IG-36`, `IG-37`) mixed up file names when a commit added several pictures, and did not match quoted emails in `team_members`.
 - `acp-validate` misread `depends_on` written as a list.
 - The sessions tests overwrote the real `~/.acp/sessions.yaml`. They now use a private home folder.
+- `/acp-ci` always failed in other projects because it ran steps that exist only in the ACP Enhanced repository. Those steps are now shown as `SKIP`, and a run where every step is skipped does not pass. **If you edited `agent/configurables/ci.yml`,** add `workflow-scan`, `integrity-scan` and `review-scan` to your tiers.
+- `acp.review-scan.sh --ci` always failed in projects without `gray-matter` in `scripts/package.json`. `YM-01` and `YM-02` are now reported as skipped there.
+- One very long line could stall the pattern, network and hidden-character scans.
+- Commit checks (`IG-32`, `IG-33`, `IG-34`, `IG-36`) read the whole commit message, not only its first line.
 - The `acp.pr` tests failed when run from the production branch.
 
 ### Security
