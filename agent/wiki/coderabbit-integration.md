@@ -17,7 +17,7 @@ How to use ACP's **optional** CodeRabbit integration — and what it does (and d
 
 **No.** ACP is a distributed framework and assumes nothing about your toolchain:
 
-- `/acp-review` (64-rule quality/security review) runs standalone.
+- `/acp-review` (87-rule quality/security review) runs standalone.
 - The audit-carryover accountability loop runs standalone.
 - A fresh ACP install with no CodeRabbit behaves exactly as it always has.
 

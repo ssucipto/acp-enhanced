@@ -1,3 +1,17 @@
+- date: 2026-12-24
+  executor: claude-code
+  branch: feature/m97-enforcement-hardening
+  tasks: [task-432, task-433]
+  done: [full-diff-review-fixes, tests-for-every-script, wider-ig-20-wording, audit-157-second-round, ci-works-in-other-projects]
+  deferred: [release-and-tag → task-432, seven-windows-skipped-suites → next milestone, usage-insights-proposal → awaiting approval]
+  key_fact: "Running the released upgrade path in a separate project finds failures that this repository's own suites cannot"
+- date: 2026-12-23
+  executor: claude-code
+  branch: feature/m97-enforcement-hardening
+  tasks: [task-421, task-422, task-423, task-424, task-425, task-426, task-427, task-428, task-429, task-430, task-431]
+  done: [audit-155-156, combined-integrity-scan, workflow-scan, ci-scans-repository, documented-rule-ids, sarif-output, zero-npm-audit-findings, adr-32]
+  deferred: [release-and-tag → task-432]
+  key_fact: "CI now blocks new CRITICAL and HIGH findings; agent/integrity-baseline.json holds only deliberate test samples"
 - date: 2026-12-23
   executor: claude-code
   branch: feature/m96-parity-hardening

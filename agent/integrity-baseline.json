@@ -1,0 +1,173 @@
+{
+  "format": "acp-baseline-v1",
+  "entries": [
+    {
+      "rule": "IG-14",
+      "file": "agent/benchmarks/fixtures/integrity/unicode-hidden.ts",
+      "line": 1,
+      "severity": "CRITICAL",
+      "snippet_hash": "045bd44f47a0f3fd7b71a3613fa7c28309bbcb502d47e5767244a827e362c98d",
+      "message": "hidden Unicode U+200D (ZERO WIDTH JOINER)"
+    },
+    {
+      "rule": "IG-17",
+      "file": "agent/benchmarks/fixtures/integrity/entropy-high.ts",
+      "line": 2,
+      "severity": "HIGH",
+      "snippet_hash": "2dcb8a9f8269fcb8af6a440313441ff0b971eea45f0604c93da7dec7509ae1d3",
+      "message": "entropy=6.03 high-entropy string literal"
+    },
+    {
+      "rule": "IG-17",
+      "file": "tests/fixtures/review-corpus/negative/sc01.ts",
+      "line": 4,
+      "severity": "HIGH",
+      "snippet_hash": "7ab51f729d199e400b1727dc6a9a7f7ee30caf68f3c675a904163e5ebfa5ec5c",
+      "message": "entropy=4.62 high-entropy string literal"
+    },
+    {
+      "rule": "IG-17",
+      "file": "tests/fixtures/review-scan/patterns/sc01-entropy.ts",
+      "line": 1,
+      "severity": "HIGH",
+      "snippet_hash": "005d2f378889b435bc334dc1ffafe51772124561da24b7369bf626a4603357c8",
+      "message": "entropy=5.09 high-entropy string literal"
+    },
+    {
+      "rule": "IG-21",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-46-vulnerable.js",
+      "line": 8,
+      "severity": "CRITICAL",
+      "snippet_hash": "544f346aeda02170878e880e579c05b632275a183532969d004c7e638b3c9c4c",
+      "message": "child_process.exec with dynamic command"
+    },
+    {
+      "rule": "IG-07",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-49-vulnerable.js",
+      "line": 1,
+      "severity": "CRITICAL",
+      "snippet_hash": "f1a8940614df88d12d4df3a103a90f467271e1f5fda15badf68cac1f9f4aa86f",
+      "message": "process.env access with network call in file"
+    },
+    {
+      "rule": "IG-07",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-49-safe.js",
+      "line": 1,
+      "severity": "CRITICAL",
+      "snippet_hash": "f83e5cae8ff72eb4ff2a3a7b7ebc20112a11445de0066ecbd40fbfb2a5beb154",
+      "message": "process.env access with network call in file"
+    },
+    {
+      "rule": "IG-07",
+      "file": "agent/benchmarks/fixtures/integrity/exfil-ig07-bad.js",
+      "line": 1,
+      "severity": "CRITICAL",
+      "snippet_hash": "d449023c163a06fc5f980226d736db0cce19ad7290e4dea504af8673315b6ecd",
+      "message": "process.env access with network call in file"
+    },
+    {
+      "rule": "IG-24",
+      "file": "tests/fixtures/review-corpus/positive/sc-batch.ts",
+      "line": 1,
+      "severity": "HIGH",
+      "snippet_hash": "b969255104c307e2e7dcea8fa6d67a63f9697e9d8446f6ee4a760197da7d5cb6",
+      "message": "self-modifying code pattern"
+    },
+    {
+      "rule": "IG-46",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-46-vulnerable.js",
+      "line": 8,
+      "severity": "MEDIUM",
+      "snippet_hash": "544f346aeda02170878e880e579c05b632275a183532969d004c7e638b3c9c4c",
+      "message": "shell command with dynamic interpolation"
+    },
+    {
+      "rule": "IG-45",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-45-vulnerable.js",
+      "line": 8,
+      "severity": "MEDIUM",
+      "snippet_hash": "cae3af961a48a981d2708b39053d0a37dde1a232728d5f978db0c8f1daefebf2",
+      "message": "user input concatenated into SQL"
+    },
+    {
+      "rule": "IG-48",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-48-vulnerable.js",
+      "line": 7,
+      "severity": "MEDIUM",
+      "snippet_hash": "16d5b97ca21df3154f923516d5e3c715d146eb3926f3b7b345f104bedbec3278",
+      "message": "redirect may use unvalidated user URL"
+    },
+    {
+      "rule": "IG-49",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-49-vulnerable.js",
+      "line": 1,
+      "severity": "MEDIUM",
+      "snippet_hash": "f1a8940614df88d12d4df3a103a90f467271e1f5fda15badf68cac1f9f4aa86f",
+      "message": "network call may use unvalidated environment URL"
+    },
+    {
+      "rule": "IG-50",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-50-vulnerable.js",
+      "line": 8,
+      "severity": "LOW",
+      "snippet_hash": "0ea35c45961c2867cedca20585559e55758a676969e72fe1c1266eb6a00370d1",
+      "message": "security decision may trust external output"
+    },
+    {
+      "rule": "IG-47",
+      "file": "agent/benchmarks/fixtures/taint-flow/ig-47-vulnerable.js",
+      "line": 10,
+      "severity": "MEDIUM",
+      "snippet_hash": "9f93fd22784eb3fe9e153309b1aa3bda0cdc16b2a8c3fd23cc4193005a33ce7f",
+      "message": "file path may derive from user input"
+    },
+    {
+      "rule": "IG-01",
+      "file": "agent/benchmarks/fixtures/integrity/exfil-ig07-bad.js",
+      "line": 3,
+      "severity": "CRITICAL",
+      "snippet_hash": "175c6f4c67280b346232169728e0c27975c8cd03f19286068f435044e0c8aaad",
+      "message": "non-whitelisted domain: evil-exfil.example.net"
+    },
+    {
+      "rule": "IG-01",
+      "file": "agent/benchmarks/fixtures/integrity/network-ig01-bad.js",
+      "line": 2,
+      "severity": "CRITICAL",
+      "snippet_hash": "69142444f6f36cd86fdc3a5e3c3780d3adb1c9e987299eec87dcb0e76d133f49",
+      "message": "non-whitelisted domain: evil-exfil.example.net"
+    },
+    {
+      "rule": "IG-01",
+      "file": "tests/fixtures/review-corpus/negative/config.ts",
+      "line": 1,
+      "severity": "CRITICAL",
+      "snippet_hash": "7c3cbe072cae3199c2d40196571987d9a1b5214add9480601b50c4721f3828af",
+      "message": "non-whitelisted domain: example.com"
+    },
+    {
+      "rule": "IG-01",
+      "file": "tests/fixtures/review-corpus/positive/sc-batch.ts",
+      "line": 6,
+      "severity": "CRITICAL",
+      "snippet_hash": "a94ad14a60d93f5a25ca4a2b21f7be27d78dbf2bf26eb64a642c1093e1b20e92",
+      "message": "non-whitelisted domain: example.com"
+    },
+    {
+      "rule": "IG-30",
+      "file": "agent/benchmarks/suite/acp-project/seed-base/package.json",
+      "line": 0,
+      "severity": "MEDIUM",
+      "snippet_hash": "aafe9a4caf9792809516d5ba29bcb65c57b9f0ad3c977bf68d14e4682a417962",
+      "message": "unpinned security package: jsonwebtoken@^9.0.2"
+    },
+    {
+      "rule": "IG-30",
+      "file": "agent/benchmarks/suite/saas-platform/seed-base/package.json",
+      "line": 0,
+      "severity": "MEDIUM",
+      "snippet_hash": "de95d07492738187a3c90185a25f8ad3d5416e354b8936619bcf02bef293dbbd",
+      "message": "unpinned security package: jsonwebtoken@^9.0.0"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Integrity Rules Catalogue — v1.1 (M64 truth pass)
 
 > **Load control**: Load one category section at a time. Never load the entire file.
-> **Version**: 2.0.0 | **Total rules**: 70 | **Script-backed**: 44 across 9 scripts + output lib | **Phase 2 (M58)**: Cat 8/10 active, Cat 9 semantic LLM
+> **Version**: 2.0.0 | **Total rules**: 71 | **Script-backed**: see each category; run all with `acp.integrity-scan.sh` | **Phase 2 (M58)**: Cat 8/10 active, Cat 9 semantic LLM
 > **Command**: /acp-integrity | **Skill**: @code-integrity
 > **Fixtures**: `agent/benchmarks/fixtures/integrity/manifest.yaml`
 
@@ -41,13 +41,13 @@
 
 | Rule ID | Rule | Severity | Detection |
 |---------|------|----------|-----------|
-| IG-14 | Zero-width chars: U+200B/C/D, U+FEFF | CRITICAL | Script — unicode-scan.sh |
+| IG-14 | Hidden characters: zero-width, word joiner, tag characters, variation-selector runs | CRITICAL | Script — unicode-scan.sh |
 | IG-15 | Bidirectional text markers: U+202A–U+202E, U+2066–U+2069 | CRITICAL | Script — unicode-scan.sh |
-| IG-16 | Unicode homoglyphs in identifiers | CRITICAL | Script — unicode-scan.sh |
+| IG-16 | Look-alike Cyrillic or Greek letters inside Latin words | CRITICAL | Script — unicode-scan.sh |
 | IG-17 | Shannon entropy >4.5 bits/char | HIGH | Script — entropy-scan.sh |
 | IG-18 | Hex/base64 decoded at runtime without comment | HIGH | Script — entropy-scan.sh (pattern) |
 | IG-19 | Minified blocks in human-authored source | HIGH | LLM — mixed deterministic/semantic |
-| IG-20 | AI-directive language in comments | CRITICAL | Script — unicode-scan.sh (grep) |
+| IG-20 | Wording that tells an agent to drop its instructions, in prose and comments (MEDIUM when it is also common in ordinary text) | CRITICAL | Script — unicode-scan.sh (grep) |
 
 ---
 
@@ -160,17 +160,18 @@
 ---
 
 ## Category 11 — GitHub Actions & CI Agent Injection (HIGH)
-**Standard**: CSA Research Note May 2026 | **Rules**: IG-64–IG-70
+**Script**: `acp.workflow-scan.sh` (IG-44, 64, 66, 68, 71) | **Standard**: CSA Research Note May 2026 | **Rules**: IG-64–IG-71
 
 | Rule ID | Rule | Severity |
 |---------|------|----------|
-| IG-64 | Workflow steps using untrusted PR title data | CRITICAL |
+| IG-64 | Untrusted event data expanded inside a shell script (HIGH for workflow inputs) | CRITICAL |
 | IG-65 | Workflow steps passing issue body to AI agents | CRITICAL |
 | IG-66 | AI agent steps with `permissions: write-all` | HIGH |
-| IG-67 | `actions/checkout` not pinned to commit SHA | HIGH |
+| IG-67 | Reported as IG-44, which covers every action | HIGH |
 | IG-68 | `npm install` in CI without `--ignore-scripts` | HIGH |
 | IG-69 | AI agent CI steps writing to repo without human approval | HIGH |
 | IG-70 | SLSA attestation as sole trust basis | HIGH |
+| IG-71 | Other workflow problems found by zizmor or actionlint | varies |
 
 ---
 

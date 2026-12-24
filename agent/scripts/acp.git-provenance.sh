@@ -28,12 +28,15 @@ else
 fi
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --since) SINCE="$2"; shift 2 ;;
+    --since)
+      [[ $# -ge 2 ]] || { echo "Error: --since requires a number" >&2; exit 2; }
+      SINCE="$2"; shift 2 ;;
     -h|--help)
       echo "Usage: acp.git-provenance.sh [--ci] [--json] [--since N]"
       exit 0
       ;;
-    *) shift ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
+    *) echo "Error: unexpected argument: $1 (this scan reads the current repository)" >&2; exit 2 ;;
   esac
 done
 
@@ -44,6 +47,8 @@ if [[ -f "$IDENTITY_FILE" ]]; then
     for ((i = 0; i < member_count; i++)); do
       email=$(yaml_get_nested "$IDENTITY_FILE" "team_members[${i}]" 2>/dev/null || true)
       email="${email//$'\r'/}"
+      # The parser keeps the quotes of a quoted list item.
+      email="${email//[\"\']/}"
       [[ -n "$email" ]] && TEAM_MEMBERS+=("$email")
     done
   fi
@@ -77,15 +82,17 @@ while IFS= read -r commit_hash; do
   [[ -z "$commit_hash" ]] && continue
   files_changed=$(git diff-tree --no-commit-id --name-only -r "$commit_hash" 2>/dev/null | tr '\n' ' ')
   commit_msg=$(git log --format="%s" -n 1 "$commit_hash" 2>/dev/null || echo "")
+  # The task ID may be in the message body.
+  commit_full=$(git log --format="%B" -n 1 "$commit_hash" 2>/dev/null || echo "")
   if grep -qE "$CRITICAL_PATHS" <<< "$files_changed"; then
     ins=$(git diff --shortstat "${commit_hash}^!" 2>/dev/null | grep -oE '[0-9]+ insertion' | grep -oE '[0-9]+' | head -1 || echo "0")
     if [[ "${ins:-0}" -gt 200 ]] 2>/dev/null; then
-      if ! echo "$commit_msg" | grep -qE 'route-[0-9]+|task-[0-9]+|M[0-9]+' 2>/dev/null; then
+      if ! grep -qE 'route-[0-9]+|task-[0-9]+|M[0-9]+' <<< "$commit_full"; then
         ig_emit_finding "" "0" "IG-33" "commit ${commit_hash:0:7}: >200 lines to critical paths without task ID"
       fi
     fi
     if grep -qE 'agent/core/constraints|network_whitelist|identity\.yml' <<< "$files_changed"; then
-      if ! echo "$commit_msg" | grep -qE 'route-[0-9]+|task-[0-9]+|security|audit' 2>/dev/null; then
+      if ! grep -qE 'route-[0-9]+|task-[0-9]+' <<< "$commit_full" && ! grep -qE 'security|audit' <<< "$commit_msg"; then
         ig_emit_finding "" "0" "IG-34" "security-critical file change without linked task ID"
       fi
     fi
@@ -131,10 +138,10 @@ while IFS= read -r entry; do
   [[ -z "$entry" ]] && continue
   commit_hash="${entry%% *}"
   binary_file="${entry#* }"
-  commit_msg=$(git log --format="%s" -n 1 "$commit_hash" 2>/dev/null || echo "")
+  commit_msg=$(git log --format="%B" -n 1 "$commit_hash" 2>/dev/null || echo "")
   if ! echo "$commit_msg" | grep -qiE 'document|justif|reason|rationale|decision' 2>/dev/null; then
     ig_emit_finding "$binary_file" "0" "IG-36" "binary added in ${commit_hash:0:7} without documented justification"
   fi
-done < <(git log --diff-filter=A --name-only --format="%H" -n "$SINCE" -- '*.png' '*.jpg' '*.gif' '*.ico' '*.pdf' 2>/dev/null | awk 'NR%2==1{h=$0} NR%2==0{print h" "$0}' || true)
+done < <(git log --diff-filter=A --name-only --format="@%H" -n "$SINCE" -- '*.png' '*.jpg' '*.gif' '*.ico' '*.pdf' 2>/dev/null | awk '/^@/{h=substr($0,2);next} NF{print h" "$0}' || true)
 
 ig_finalize_scan "git-provenance"

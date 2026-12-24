@@ -31,12 +31,15 @@ else
 fi
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --threshold) THRESHOLD="$2"; shift 2 ;;
+    --threshold)
+      [[ $# -ge 2 ]] || { echo "Error: --threshold requires a number" >&2; exit 2; }
+      THRESHOLD="$2"; shift 2 ;;
     --review-sc01) REVIEW_SC01_MODE=true; shift ;;
     -h|--help)
       echo "Usage: acp.entropy-scan.sh [--ci] [--json] [--threshold N] [--review-sc01] [file|dir]"
       exit 0
       ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
 done
@@ -46,138 +49,46 @@ if ! command -v python3 &>/dev/null; then
   exit 2
 fi
 
+# Reads file paths on stdin, so a whole tree needs one Python process.
 run_entropy_python() {
-  local file="$1"
-  ACP_THRESHOLD="$THRESHOLD" \
-  ACP_FILEPATH="$file" \
-  ACP_REVIEW_SC01_MODE="$REVIEW_SC01_MODE" \
-  python3 - <<'PY'
-import math
-import os
-import re
-import sys
-
-threshold = float(os.environ.get("ACP_THRESHOLD", "4.5"))
-filepath = os.environ.get("ACP_FILEPATH", "")
-review_mode = os.environ.get("ACP_REVIEW_SC01_MODE", "false") == "true"
-
-
-def shannon_entropy(value: str) -> float:
-    if not value:
-        return 0.0
-    freq: dict[str, int] = {}
-    for ch in value:
-        freq[ch] = freq.get(ch, 0) + 1
-    length = len(value)
-    return -sum((count / length) * math.log2(count / length) for count in freq.values())
-
-
-def emit_review(filepath: str, line_num: int, entropy: float) -> None:
-    print(
-        f"{filepath}\t{line_num}\tSC-01\t"
-        f"high-entropy secret-like assignment (entropy={entropy:.2f})\tCRITICAL"
-    )
-
-
-def emit_integrity(filepath: str, line_num: int, rule: str, message: str) -> None:
-    print(f"{filepath}:{line_num}:{rule}:{message}")
-
-
-try:
-    lines = open(filepath, "r", encoding="utf-8", errors="ignore").readlines()
-except Exception as exc:
-    print(f"Error reading {filepath}: {exc}", file=sys.stderr)
-    sys.exit(0)
-
-string_pattern = re.compile(r'(["\'`])(?:(?=(\\?))\2.)*?\1')
-secret_context = re.compile(
-    r"(?i)\b("
-    r"secret|token|credential|password|passphrase|"
-    r"api[_-]?key|access[_-]?key|private[_-]?key|"
-    r"client[_-]?secret|jwtsecret|databasepassword"
-    r")\b"
-)
-legacy_runtime = re.compile(r"(?:0x[0-9a-fA-F]{16,}|[A-Za-z0-9+/]{40,}={0,2})")
-legacy_skip = re.compile(r"^\s*(?:const|let|var|#define|0x[0-9a-fA-F]{1,8}\b)")
-
-for line_num, line in enumerate(lines, 1):
-    for match in string_pattern.finditer(line):
-        string_literal = match.group(0)
-        if len(string_literal) < 20:
-            continue
-        entropy = shannon_entropy(string_literal)
-        if entropy <= threshold:
-            continue
-        if review_mode:
-            if secret_context.search(line):
-                emit_review(filepath, line_num, entropy)
-        else:
-            emit_integrity(
-                filepath,
-                line_num,
-                "IG-17",
-                f"entropy={entropy:.2f} high-entropy string literal",
-            )
-    if not review_mode and legacy_runtime.search(line) and not legacy_skip.search(line):
-        emit_integrity(filepath, line_num, "IG-18", "potential hex/base64 runtime decoding")
-PY
+  ACP_THRESHOLD="$THRESHOLD" ACP_REVIEW_SC01_MODE="$REVIEW_SC01_MODE" \
+    python3 "${SCRIPT_DIR}/acp.entropy-scan.py"
 }
 
-scan_file_entropy() {
-  local file="$1"
-  local combined
-  combined="$(run_entropy_python "$file" 2>&1)"
-
-  while IFS= read -r line; do
-    [[ -z "$line" ]] && continue
-    if [[ "$line" =~ ^(.+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
-      ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"
-    fi
-  done <<< "$combined"
-}
-
-scan_file_review_sc01() {
-  local file="$1"
-  run_entropy_python "$file"
-}
-
-scan_dir_review_sc01() {
-  local target_dir="$1"
-  while IFS= read -r file; do
-    case "$file" in
-      */node_modules/*|*/.git/*|*.png|*.jpg|*.gif|*.min.js) continue ;;
-      *.ts|*.tsx|*.js|*.jsx|*.py|*.sh|*.yml|*.yaml|*.md|*.json)
-        scan_file_review_sc01 "$file"
-        ;;
-    esac
-  done < <(find "$target_dir" -type f 2>/dev/null || true)
-}
-
-if [[ "$REVIEW_SC01_MODE" == "true" ]]; then
+list_files() {
+  local file
   if [[ -f "$TARGET" ]]; then
-    scan_file_review_sc01 "$TARGET"
-  elif [[ -d "$TARGET" ]]; then
-    scan_dir_review_sc01 "$TARGET"
-  else
-    echo "Error: $TARGET not found" >&2
-    exit 2
+    printf '%s\n' "$TARGET"
+    return 0
   fi
-  exit 0
-fi
-
-if [[ -f "$TARGET" ]]; then
-  scan_file_entropy "$TARGET"
-elif [[ -d "$TARGET" ]]; then
   while IFS= read -r file; do
     case "$file" in
-      */node_modules/*|*/.git/*|*.png|*.jpg|*.gif|*.min.js) continue ;;
-      *.ts|*.tsx|*.js|*.jsx|*.py|*.sh|*.yml|*.yaml|*.md|*.json)
-        scan_file_entropy "$file" ;;
+      */node_modules/*|*/.git/*|*.min.js) continue ;;
+      */package-lock.json|*/pnpm-lock.yaml|*/integrity-manifest.yaml)
+        # Lockfiles hold checksums, not secrets. SC-01 needs a secret name, so it still reads them.
+        [[ "$REVIEW_SC01_MODE" == "true" ]] || continue ;;
     esac
-  done < <(find "$TARGET" -type f 2>/dev/null || true)
-else
+    case "$file" in
+      *.ts|*.tsx|*.js|*.jsx|*.py|*.sh|*.yml|*.yaml|*.md|*.json) printf '%s\n' "${file#./}" ;;
+    esac
+  done < <(find "$TARGET" -type f 2>/dev/null | LC_ALL=C sort)
+}
+
+if [[ ! -e "$TARGET" ]]; then
   echo "Error: $TARGET not found" >&2
   exit 2
 fi
+
+if [[ "$REVIEW_SC01_MODE" == "true" ]]; then
+  list_files | acp_native_paths | run_entropy_python
+  exit 0
+fi
+
+combined="$(list_files | acp_native_paths | run_entropy_python)"
+while IFS= read -r line; do
+  if [[ "$line" =~ ^(.+):([0-9]+):(IG-[0-9]+):(.+)$ ]]; then
+    ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"
+  fi
+done <<< "$combined"
 
 ig_finalize_scan "entropy-scan"

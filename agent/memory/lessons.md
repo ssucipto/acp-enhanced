@@ -663,3 +663,39 @@
   mistake: "Ran the CodeRabbit CLI when the developer asked for a CodeRabbit-style review."
   correction: "CodeRabbit-style means the agent's own review (/acp-review --pr-diff). Do not run the CodeRabbit service unless the developer asks for the service itself."
   priority: high
+
+- date: 2026-12-23
+  task_type: script-write
+  mistake: "A bulk edit script read shell files with newline translation and turned a raw carriage return inside a $'...' string into a newline, so two scanners merged all findings into one line"
+  correction: "Open files with newline='' when editing them from Python, write $'\\r' instead of a raw carriage return, and test scanners with two findings, not one"
+  priority: high
+- date: 2026-12-23
+  task_type: test-write
+  mistake: "Audit rules were documented and assumed to work; running them against known attack samples showed several detected nothing"
+  correction: "Every scripted rule needs a sample it must catch and ordinary text it must ignore"
+  priority: high
+- date: 2026-12-23
+  task_type: script-write
+  mistake: "Moved file lists from environment variables to stdin; Git Bash converts the former for Windows Python but not the latter, so two scanners read nothing and reported clean"
+  correction: "Pipe path lists through acp_native_paths, print paths with as_posix(), and never put a shell path inside Python source text"
+  priority: high
+- date: 2026-12-24
+  task_type: code-review
+  mistake: "Called PR 23 ready after tests passed, without finishing the line-by-line review the user had asked for; the review then found 12 defects, one a regression from the same change"
+  correction: "Finish the full-diff review and fix its findings before calling a PR ready, and say plainly which files were not reviewed"
+  priority: high
+- date: 2026-12-24
+  task_type: test-write
+  mistake: "The sessions suite backed up ~/.acp/sessions.yaml before every test, so later backups overwrote the first and the real file was replaced by test data"
+  correction: "Give every suite a private HOME; never back up and restore real user files. tests/acp.test-quality.test.sh enforces it"
+  priority: high
+- date: 2026-12-24
+  task_type: audit-run
+  mistake: "Rated F-155-11 low and deferred it, although it made /acp-ci fail in every other project; tests ran only inside this repository"
+  correction: "Before a release, upgrade a real project from the last version and run its commands there; rate findings by their effect on that project"
+  priority: high
+- date: 2026-12-24
+  task_type: bash-script-fix
+  mistake: "A regex with a lookahead before a repeated class made the hidden-character scan hang on one long line"
+  correction: "Time every scanner on 60,000-character repeated lines; search ordered parts one after another instead of joining them with .*"
+  priority: high

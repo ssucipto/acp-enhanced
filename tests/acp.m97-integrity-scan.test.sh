@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# M97: the combined integrity scan, workflow checks, baseline and SARIF output.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${PROJECT_ROOT}/tests/common.sh"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+R="$WORK/repo"
+mkdir -p "$R/agent" "$R/.github/workflows" "$R/src" "$R/local"
+cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/core" "${PROJECT_ROOT}/agent/configurables" "$R/agent/"
+
+print_suite_header "M97 combined integrity scan"
+
+python3 - "$R" <<'PY'
+import os, sys
+root = sys.argv[1]
+def w(name, text):
+    with open(os.path.join(root, name), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+w("src/a.js", "// \u202e one\n// \u202e two\nexec(`ls ${a}`);\nspawn(`ls ${b}`);\n")
+w("local/ignored.js", "// \u202e hidden\n")
+w(".gitignore", "local/\n")
+w(".github/workflows/bad.yml", """on: issues
+permissions:
+  contents: read
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo "${{ github.event.issue.title }}"
+          npm install left-pad
+      - name: "fine"
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: echo "$TITLE"
+      - run: echo "$TITLE"
+        env:
+          TITLE: ${{ github.event.issue.title }}
+      - run: echo "${{ inputs.task }}"
+      - run: echo "${{ github.event['issue']['body'] }}"
+      - run: echo "${{ format('{0}', github.event.workflow_run.head_branch) }}"
+      - run: echo "${{ github.event.issue.number }} ${{ steps.x.outputs.inputs.y }}"
+      - run: |
+          # ${{ github.event.comment.body }}
+          true
+""")
+PY
+( cd "$R" && git init -q && git add -A && git -c user.name=t -c user.email=t@example.com commit -q -m init ) >/dev/null 2>&1
+scan() { bash "$R/agent/scripts/acp.integrity-scan.sh" --skip manifest-hash,git-provenance "$@" 2>&1; }
+
+print_test_header "Every scanner reports through one command"
+OUT="$(scan --ci --sarif "$WORK/out.sarif")"; RC=$?
+assert_equals "1" "$RC" "--ci fails on CRITICAL findings"
+assert_contains "$OUT" "src/a.js:1 IG-15" "first hidden character"
+assert_contains "$OUT" "src/a.js:2 IG-15" "second hidden character is a separate finding"
+assert_contains "$OUT" "src/a.js:3 IG-21" "first dynamic command"
+assert_contains "$OUT" "src/a.js:4 IG-21" "second dynamic command is a separate finding"
+assert_not_contains "$OUT" "ignored.js" "files git ignores are left out"
+
+print_test_header "Workflow checks work without zizmor or actionlint"
+assert_contains "$OUT" "bad.yml:8 IG-44" "unpinned action"
+assert_contains "$OUT" "bad.yml:12 IG-64" "issue title expanded in a shell script"
+assert_contains "$OUT" "bad.yml:13 IG-68" "npm install without --ignore-scripts"
+assert_not_contains "$OUT" "bad.yml:16 IG-64" "a value passed through env is fine"
+
+assert_not_contains "$OUT" "bad.yml:20 IG-64" "env after an inline run is fine"
+assert_contains "$OUT" "HIGH. .github/workflows/bad.yml:21 IG-64" "workflow input"
+assert_contains "$OUT" "CRITICAL. .github/workflows/bad.yml:22 IG-64" "index syntax"
+assert_contains "$OUT" "CRITICAL. .github/workflows/bad.yml:23 IG-64" "expression that contains braces"
+assert_not_contains "$OUT" "bad.yml:24 IG-64" "issue numbers and step outputs are fine"
+assert_contains "$OUT" "bad.yml:26 IG-64" "expression in a shell comment is expanded too"
+mkdir -p "$WORK/none"
+bash "$R/agent/scripts/acp.workflow-scan.sh" "$WORK/none" >/dev/null 2>&1
+assert_equals "0" "$?" "a folder without workflows is fine"
+bash "$R/agent/scripts/acp.workflow-scan.sh" "$WORK/typo" >/dev/null 2>&1
+assert_equals "2" "$?" "a folder that does not exist is an error"
+
+print_test_header "SARIF and JSON output are valid"
+python3 - "$WORK/out.sarif" <<'PY'
+import json, sys
+run = json.load(open(sys.argv[1], encoding="utf-8"))["runs"][0]
+assert len(run["results"]) >= 7
+prints = [r["partialFingerprints"]["acpFinding/v1"] for r in run["results"]]
+assert len(set(prints)) == len(prints)
+assert all(r["ruleId"] and r["level"] in ("error", "warning", "note") for r in run["results"])
+PY
+assert_equals "0" "$?" "SARIF has unique fingerprints and levels"
+scan --json 2>/dev/null | python3 -c 'import json,sys; assert json.load(sys.stdin)["summary"]["critical"] >= 4'
+assert_equals "0" "$?" "JSON parses, including taint markers"
+bash "$R/agent/scripts/acp.unicode-scan.sh" "$R/src" --sarif "$WORK/one.sarif" >/dev/null 2>&1
+python3 -c 'import json,sys; assert len(json.load(open(sys.argv[1], encoding="utf-8"))["runs"][0]["results"]) == 2' "$WORK/one.sarif"
+assert_equals "0" "$?" "a single scanner writes SARIF too"
+
+print_test_header "A baseline accepts old findings and blocks new ones"
+scan --write-baseline "$WORK/base.json" >/dev/null
+scan --ci --baseline "$WORK/base.json" >/dev/null
+assert_equals "0" "$?" "baselined findings pass"
+( cd "$WORK" && scan --ci --baseline base.json --sarif rel.sarif >/dev/null )
+assert_equals "0" "$?" "file arguments are relative to the caller's folder"
+assert_file_exists "$WORK/rel.sarif" "SARIF is written to the caller's folder"
+printf 'exec(`rm ${c}`);\n' > "$R/src/new.js"
+OUT="$(scan --ci --baseline "$WORK/base.json")"; RC=$?
+assert_equals "1" "$RC" "a new finding fails"
+assert_contains "$OUT" "src/new.js:1 IG-21" "names the new finding"
+assert_not_contains "$OUT" "src/a.js" "old findings stay quiet"
+
+print_test_header "The full scan, with every scanner, works with a baseline"
+rm "$R/src/new.js"
+bash "$R/agent/scripts/acp.manifest-hash.sh" --generate >/dev/null 2>&1
+bash "$R/agent/scripts/acp.integrity-scan.sh" --write-baseline "$WORK/full.json" >/dev/null 2>&1
+bash "$R/agent/scripts/acp.integrity-scan.sh" --ci --baseline "$WORK/full.json" >/dev/null 2>&1
+assert_equals "0" "$?" "unchanged repository passes"
+echo "# changed" >> "$R/agent/scripts/acp.pr.sh"
+OUT="$(bash "$R/agent/scripts/acp.integrity-scan.sh" --ci --baseline "$WORK/full.json" 2>&1)"; RC=$?
+assert_equals "1" "$RC" "a tampered script fails"
+assert_contains "$OUT" "acp.pr.sh IG-42" "names the tampered script"
+
+print_test_header "A broken scanner is never reported as clean"
+printf '#!/usr/bin/env bash\nexit 3\n' > "$R/agent/scripts/acp.taint-scan.sh"
+OUT="$(scan)"; RC=$?
+assert_equals "3" "$RC" "incomplete scan exits 3"
+assert_contains "$OUT" "incomplete scan" "says the scan is incomplete"
+scan --skip nonsense >/dev/null
+assert_equals "2" "$?" "unknown scanner name is rejected"
+
+print_suite_summary

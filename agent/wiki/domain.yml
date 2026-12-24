@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-23 (M96 — v6.41.0; 76 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-23 (M97 — v6.42.0; 76 user commands, 4 wrapper surfaces)
 
 commands:
   count: 76  # 74 acp.* + 2 git.*; command.template.md not counted
@@ -223,10 +223,10 @@ commands:
       purpose: Read the routing ledger, group spend by executor, calculate actual vs. baseline cost (vs. all-Claude-Sonnet baseline), and produce taxonomy improvement suggestions.
     - command: acp.integrity
       category: core
-      purpose: Verify AI-generated code trustworthiness and provenance — detect malicious patterns, hidden Unicode, exfiltration, supply chain risks, and CI injection surfaces across 55 rules and 6 bash scripts.
+      purpose: Verify AI-generated code trustworthiness and provenance — detect malicious patterns, hidden Unicode, exfiltration, supply chain risks, and CI injection surfaces across 71 rules; acp.integrity-scan.sh runs every scripted check.
     - command: acp.review
       category: core
-      purpose: Enforce code quality, security, and consistency standards — 64 rules (54 core + 10 Appendix A) across OWASP Top 10:2025, TypeScript strictness, API conventions, and mobile MASVS v2.0; Phase 1 combines acp.review-scan.sh, optional local analyzers, and validate-owned structural checks.
+      purpose: Enforce code quality, security, and consistency standards — 87 rules (77 core + 10 Appendix A) across OWASP Top 10:2025, TypeScript strictness, API conventions, and mobile MASVS v2.0; Phase 1 combines acp.review-scan.sh, optional local analyzers, and validate-owned structural checks.
     - command: git.commit
       category: git
       purpose: Automate version detection, changelog updates, and git commits with proper semantic versioning.
@@ -348,6 +348,24 @@ scripts:
       implements: Generates and verifies SHA-256 hashes in agent/integrity-manifest.yaml for integrity gateway tamper detection.
     - script: acp.entropy-scan.sh
       implements: Shared entropy scanner for /acp-integrity plus SC-01 reuse in /acp-review (`--review-sc01` machine mode).
+    - script: acp.python-compat.sh
+      implements: "Makes python3 output usable by Bash on Windows; sourced by other scripts"
+    - script: acp.integrity-scan.sh
+      implements: "Runs every scripted /acp-integrity check and merges the results"
+    - script: acp.workflow-scan.sh
+      implements: "GitHub Actions scanner (IG-44, 64, 66, 68, 71); adds zizmor and actionlint when installed"
+    - script: acp.workflow-scan.py
+      implements: "Python back-end for acp.workflow-scan.sh"
+    - script: acp.findings-format.py
+      implements: "Merges scanner reports and prints text, JSON, SARIF or a baseline"
+    - script: acp.unicode-scan.py
+      implements: "Python back-end for acp.unicode-scan.sh"
+    - script: acp.entropy-scan.py
+      implements: "Python back-end for acp.entropy-scan.sh"
+    - script: acp.network-scan.py
+      implements: "Python back-end for acp.network-whitelist-validate.sh"
+    - script: acp.review-shell-dup.py
+      implements: "Finds shell blocks copied between scripts (CH-05)"
     - script: acp.integrity-output.sh
       implements: Shared finding emitter for integrity/review scanners with baseline files, inline suppressions, and JSON/text summaries.
     - script: acp.review-measure.sh
@@ -526,7 +544,7 @@ test_suites:
       coverage: M57 recurring tasks scheduler — schema validation, protocol Step 4.5, hooks block, template
       test_count: 16
     - suite: acp.review.test.sh
-      coverage: /acp-review — 64 rules (54 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)
+      coverage: /acp-review — 87 rules (77 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)
       test_count: 71
     - suite: acp.review-scan.test.sh
       coverage: acp.review-scan.sh behavioral fixtures — multi-path, --self, .mjs/.cjs, --ci/--json exit codes, SH-01 allowlist, lexing/EH-01 token match, shellcheck SH-03, baseline/inline suppression, rule_overrides (B30–B33), dupehound wiring, and entropy reuse (M83/M84)

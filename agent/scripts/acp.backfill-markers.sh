@@ -26,7 +26,7 @@ is_template() { echo "$1" | grep -qE '\.template\.'; }
 heading() { grep -m1 '^# ' "$1" | sed 's/^# //'; }
 keywords() { echo "$1" | sed 's/[^a-zA-Z0-9 -]//g' | sed 's/  */ /g' | tr '[:upper:]' '[:lower:]' | sed 's/ /, /g'; }
 
-prose_field() { head -30 "$1" | grep -E "^\*\*${2}\*\*:" | head -1 | sed 's/^*'${2}'*: *//'; }
+prose_field() { head -30 "$1" | grep -E "^\*\*${2}\*\*:" | head -1 | sed 's/^\*\*[^*]*\*\*: *//; s/ *$//'; }
 
 desc() {
   local f="$1" d
@@ -60,7 +60,8 @@ milestone_from_dir() {
 
 insert_after_heading() {
   local file="$1" marker="$2"
-  awk -v m="$marker" 'NR==1 && /^# / { print; print m; next } { print }' "$file" > "${file}.bak" && mv "${file}.bak" "$file"
+  # ENVIRON, because awk -v rejects line breaks on macOS.
+  MARKER="$marker" awk 'NR==1 && /^# / { print; print ENVIRON["MARKER"]; next } { print }' "$file" > "${file}.bak" && mv "${file}.bak" "$file"
 }
 
 strip_superseded() {
@@ -80,7 +81,7 @@ topic: $k
 description: $d
 status: $s
 updated: $u
-@acp.meta.end -->"
+@acp.meta.end -->
 BLOCK
       ;;
     task)
@@ -92,7 +93,7 @@ description: $d
 milestone: $m
 status: $s
 updated: $u
-@cp.meta.end -->"
+@acp.meta.end -->
 BLOCK
       ;;
     pattern)
@@ -104,7 +105,7 @@ description: $d
 applies_to: testing, quality
 status: active
 updated: $(date +%Y-%m-%d)
-@acp.meta.end -->"
+@acp.meta.end -->
 BLOCK
       ;;
   esac
@@ -126,9 +127,6 @@ process() {
 
     if ! $DRY_RUN; then
       marker=$(gen_marker "$kind" "$f")
-      echo "$marker" | head -3  # debugging
-      # Remove the quote that appears at end of marker block - that was a bug in the heredoc
-      marker="${marker%\"}"
       insert_after_heading "$f" "$marker" || { echo "  ❌ ERROR writing to $rel"; ERRS=$((ERRS+1)); continue; }
       strip_superseded "$f" || true
       ADDED=$((ADDED+1))
@@ -156,4 +154,4 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  Summary: Added=$ADDED  Skipped=$SKIPPED  Errors=$ERRS"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 $DRY_RUN && echo "  Dry run complete. Run without --dry-run to apply."
-exit $ERRS
+[ "$ERRS" -eq 0 ] || exit 1

@@ -40,7 +40,7 @@ hooks:
     - task_id: ci-npm-ignore-scripts
       description: "CI check: npm install --ignore-scripts for supply-chain isolation (ADR-20)"
     - task_id: post-milestone-sweep
-      description: "Run post-milestone sweep after /acp-proceed --complete (acp.post-milestone-sweep.sh)"
+      description: "Check deliverables after /acp-proceed --complete (ACP Enhanced repo: acp.post-milestone-sweep.sh)"
 
 # Context budget: a discipline practice, not a hard technical limit.
 # Modern LLMs have 100K+ context windows — this budget enforces reproducibility and focus.

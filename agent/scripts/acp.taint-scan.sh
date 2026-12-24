@@ -31,6 +31,7 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: acp.taint-scan.sh [--ci] [--json] [--prep-only] [file|dir]"
       exit 0
       ;;
+    -*) echo "Error: unexpected flag: $1" >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
   esac
 done
@@ -50,8 +51,8 @@ fi
 # Windows-only, so the conversion no-ops on Linux/macOS.
 py_script="${SCRIPT_DIR}/acp.taint-scan.py"
 command -v cygpath &>/dev/null && py_script="$(cygpath -w "$py_script")"
-combined=$(ACP_TARGET="$TARGET" python3 "$py_script" 2>&1)
-combined="${combined//$''/}"
+combined=$(ACP_TARGET="$TARGET" python3 "$py_script")
+combined="${combined//$'\r'/}"
 
 while IFS= read -r line; do
   [[ -z "$line" || "$line" == ACP_FINDING_COUNT=* || "$line" == ACP_MARKER_COUNT=* ]] && continue
@@ -61,7 +62,7 @@ while IFS= read -r line; do
       [[ "${BASH_REMATCH[3]}" == "IG-50" ]] && conf="LOW"
       ig_emit_finding "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}" "$conf"
     fi
-  elif [[ "$line" =~ ^(.+):([0-9]+)\ (SOURCE|SINK)\ (.+)$ ]]; then
+  elif [[ "$IG_JSON_MODE" != "true" && "$line" =~ ^(.+):([0-9]+)\ (SOURCE|SINK)\ (.+)$ ]]; then
     printf '%s:%s %s %s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}"
   fi
 done <<< "$combined"

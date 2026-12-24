@@ -34,6 +34,9 @@ HEURISTICS = [
 ]
 
 
+UNREADABLE = []
+
+
 def iter_files(root: Path):
     if root.is_file():
         yield root
@@ -50,26 +53,28 @@ def scan(path: Path, markers: list, findings: list):
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
         lines = text.splitlines()
-    except OSError:
+    except OSError as exc:
+        print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
+        UNREADABLE.append(path)
         return
     has_user_input = bool(re.search(r"req\.(query|body|params)", text))
     has_env = bool(re.search(r"process\.env", text))
     for i, line in enumerate(lines, 1):
         for pat, kind, label in SOURCES + SINKS:
             if pat.search(line):
-                markers.append((str(path), i, kind, label))
+                markers.append((path.as_posix(), i, kind, label))
         for pat, rule, msg in HEURISTICS:
             if pat.search(line):
-                findings.append((str(path), i, rule, msg))
+                findings.append((path.as_posix(), i, rule, msg))
     if has_user_input and re.search(r"(SELECT|INSERT|UPDATE|DELETE).+\+", text, re.I):
         if not any(f[2] == "IG-45" for f in findings):
-            findings.append((str(path), 1, "IG-45", "user input may flow to SQL concatenation"))
+            findings.append((path.as_posix(), 1, "IG-45", "user input may flow to SQL concatenation"))
     if has_user_input and re.search(r"fs\.(readFile|readFileSync)", text):
         sanitized = bool(re.search(r"ALLOWED", text) and re.search(r"path\.resolve", text))
         if not sanitized and re.search(r"path\.join", text):
             if not any(f[2] == "IG-47" for f in findings):
                 ln = next((i + 1 for i, l in enumerate(lines) if "readFile" in l), 1)
-                findings.append((str(path), ln, "IG-47", "file path may derive from user input"))
+                findings.append((path.as_posix(), ln, "IG-47", "file path may derive from user input"))
     if has_user_input and re.search(r"res\.redirect", text):
         allowlisted = bool(re.search(r"ALLOWED_HOSTS|allowlist", text, re.I)) and bool(
             re.search(r"new URL", text)
@@ -77,7 +82,7 @@ def scan(path: Path, markers: list, findings: list):
         if not allowlisted:
             if not any(f[2] == "IG-48" for f in findings):
                 ln = next((i + 1 for i, l in enumerate(lines) if re.search(r"res\.redirect", l)), 1)
-                findings.append((str(path), ln, "IG-48", "redirect may use unvalidated user URL"))
+                findings.append((path.as_posix(), ln, "IG-48", "redirect may use unvalidated user URL"))
     if re.search(r"req\.session\.(isAdmin|isTrusted)|\.isAdmin\s*=\s*true", text):
         external = bool(re.search(r"result\.(valid|authorized|trusted)|checkLicense|vendor-", text))
         local_verify = bool(
@@ -89,7 +94,7 @@ def scan(path: Path, markers: list, findings: list):
                     (i + 1 for i, l in enumerate(lines) if "isAdmin" in l or "result.valid" in l),
                     1,
                 )
-                findings.append((str(path), ln, "IG-50", "security decision may trust external output"))
+                findings.append((path.as_posix(), ln, "IG-50", "security decision may trust external output"))
     if has_env and re.search(r"fetch\s*\(", text):
         validated = bool(
             re.search(
@@ -98,7 +103,7 @@ def scan(path: Path, markers: list, findings: list):
             )
         )
         if not validated and not any(f[2] == "IG-49" for f in findings):
-            findings.append((str(path), 1, "IG-49", "network call may use unvalidated environment URL"))
+            findings.append((path.as_posix(), 1, "IG-49", "network call may use unvalidated environment URL"))
 
 
 def main():
@@ -118,7 +123,7 @@ def main():
         print(f"{f}:{ln}:{rule}:{msg}")
     print(f"ACP_FINDING_COUNT={len(findings)}")
     print(f"ACP_MARKER_COUNT={len(markers)}")
-    sys.exit(0)
+    sys.exit(3 if UNREADABLE else 0)
 
 
 if __name__ == "__main__":

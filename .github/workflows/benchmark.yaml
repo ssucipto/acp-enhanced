@@ -37,6 +37,9 @@ on:
           - '3'
           - '5'
 
+permissions:
+  contents: read
+
 jobs:
   benchmark:
     runs-on: ubuntu-latest
@@ -45,55 +48,48 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install jq
         run: sudo apt-get install -y jq
 
       - name: Install Claude CLI
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          npm install -g --ignore-scripts @anthropic-ai/claude-code
+          npm install -g --ignore-scripts @anthropic-ai/claude-code@2.1.357
           echo "Claude CLI installed"
-
-      - name: Configure Claude authentication
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          echo "ANTHROPIC_API_KEY is configured"
 
       - name: Run benchmark suite
         env:
+          TASK: ${{ inputs.task }}
+          MODE: ${{ inputs.mode }}
+          RUNS: ${{ inputs.runs }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          TASK="${{ github.event.inputs.task }}"
-          MODE="${{ github.event.inputs.mode }}"
-          RUNS="${{ github.event.inputs.runs }}"
-
-          ARGS=""
+          ARGS=()
 
           # Task selection
           if [ "$TASK" != "all" ]; then
-            ARGS="$ARGS --task $TASK"
+            ARGS+=(--task "$TASK")
           fi
 
           # Mode selection
           if [ "$MODE" = "acp" ]; then
-            ARGS="$ARGS --acp-only"
+            ARGS+=(--acp-only)
           elif [ "$MODE" = "baseline" ]; then
-            ARGS="$ARGS --baseline-only"
+            ARGS+=(--baseline-only)
           fi
 
           # Runs
-          ARGS="$ARGS --runs $RUNS"
+          ARGS+=(--runs "$RUNS")
 
-          echo "Running: bash agent/benchmarks/runner/run-benchmark.sh $ARGS"
-          bash agent/benchmarks/runner/run-benchmark.sh $ARGS
+          echo "Running: bash agent/benchmarks/runner/run-benchmark.sh ${ARGS[*]}"
+          bash agent/benchmarks/runner/run-benchmark.sh "${ARGS[@]}"
         timeout-minutes: 90
 
       - name: Generate report index
@@ -111,19 +107,24 @@ jobs:
 
       - name: Post summary
         if: always()
+        env:
+          TASK: ${{ inputs.task }}
+          MODE: ${{ inputs.mode }}
+          RUNS: ${{ inputs.runs }}
         run: |
+          # shellcheck disable=SC2012
           LATEST=$(ls -td agent/benchmarks/reports/benchmark-*/ 2>/dev/null | head -1)
           if [ -n "$LATEST" ] && [ -f "$LATEST/summary.yaml" ]; then
-            echo "## Benchmark Results" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**Task**: ${{ github.event.inputs.task }}" >> $GITHUB_STEP_SUMMARY
-            echo "**Mode**: ${{ github.event.inputs.mode }}" >> $GITHUB_STEP_SUMMARY
-            echo "**Runs**: ${{ github.event.inputs.runs }}" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo '```yaml' >> $GITHUB_STEP_SUMMARY
-            cat "$LATEST/summary.yaml" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "## Benchmark Results" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Task**: ${TASK}" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Mode**: ${MODE}" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Runs**: ${RUNS}" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```yaml' >> "$GITHUB_STEP_SUMMARY"
+            cat "$LATEST/summary.yaml" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "## Benchmark Results" >> $GITHUB_STEP_SUMMARY
-            echo "No summary.yaml found. Check artifacts for detailed reports." >> $GITHUB_STEP_SUMMARY
+            echo "## Benchmark Results" >> "$GITHUB_STEP_SUMMARY"
+            echo "No summary.yaml found. Check artifacts for detailed reports." >> "$GITHUB_STEP_SUMMARY"
           fi

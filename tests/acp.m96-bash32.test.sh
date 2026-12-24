@@ -73,6 +73,7 @@ for script in $trapped; do
     case "$name" in
         acp.package-install.sh) set -- --repo "$WORK/pkg" -y ;;
         acp.install.sh) set -- --target "$WORK/abort-target" --yes ;;
+        acp.workflow-scan.sh) mkdir -p "$WORK/wf"; printf 'on: push\n' > "$WORK/wf/a.yml"; set -- "$WORK/wf" ;;
         acp.atomic-write.sh) set -- "$WORK/abort-out" /dev/null ;;
     esac
     out="$(cd "$WORK" && HOME="$WORK/home" /bin/bash "$WORK/abort/$name" "$@" 2>&1 </dev/null)"
