@@ -70,7 +70,7 @@ for i in 1 2 3 4 5; do
 done
 wait
 assert_equals "5" "$(grep -c '^ *- id: sess_' "$HOME/.acp/sessions.yaml")" "five registrations at once are all kept"
-assert_true "the lock is released" "$([ ! -d "$HOME/.acp/sessions.yaml.lock" ]; echo $?)"
+assert_true "the lock is released" "$([ ! -e "$HOME/.acp/sessions.yaml.lock" ]; echo $?)"
 rm -f "$HOME/.acp/sessions.yaml"
 bash "$S/acp.sessions.sh" register --project text --pid $$ --description $'Fix #12: login\n    pid: 1' > /dev/null 2>&1
 out="$(bash "$S/acp.sessions.sh" list 2>&1)"

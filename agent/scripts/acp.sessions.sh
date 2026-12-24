@@ -58,23 +58,24 @@ owner_pid() {
 }
 
 # Every subcommand rewrites the file, so only one may run at a time.
-LOCK_DIR="${SESSIONS_FILE}.lock"
+LOCK_FILE="${SESSIONS_FILE}.lock"
 LOCK_HELD=false
 # Bash 3.2 hands status 0 to an EXIT trap after an unbound-variable abort.
 ACP_DONE=false
-trap '_rc=$?; [ "$LOCK_HELD" = false ] || rmdir "$LOCK_DIR" 2>/dev/null || true; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.sessions.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
+trap '_rc=$?; [ "$LOCK_HELD" = false ] || rm -f "$LOCK_FILE" 2>/dev/null || true; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.sessions.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
 
 take_lock() {
     local give_up=$((SECONDS + 100))   # one command can take several seconds on Windows
     mkdir -p "$(dirname "$SESSIONS_FILE")"
-    until mkdir "$LOCK_DIR" 2>/dev/null; do
+    # Not mkdir: with the uutils version (Ubuntu 26.04) two callers can both succeed.
+    # With noclobber, bash itself creates the file and fails if it already exists.
+    until (set -C; echo "$$" > "$LOCK_FILE") 2>/dev/null; do
         # A lock this old was left by a command that was killed
-        if [ -n "$(find "$LOCK_DIR" -prune -mmin +2 2>/dev/null)" ]; then
-            rmdir "$LOCK_DIR" 2>/dev/null || true
-            continue
+        if [ -n "$(find "$LOCK_FILE" -prune -mmin +2 2>/dev/null)" ]; then
+            rm -f "$LOCK_FILE" 2>/dev/null || true
         fi
         if [ "$SECONDS" -ge "$give_up" ]; then
-            echo "Error: Another session command is still running. Try again, or remove ${LOCK_DIR}" >&2
+            echo "Error: Another session command is still running. Try again, or remove ${LOCK_FILE}" >&2
             return 1
         fi
         sleep 0.2

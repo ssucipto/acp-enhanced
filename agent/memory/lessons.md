@@ -714,3 +714,8 @@
   mistake: "Helper scripts passed their suites while saving any git@ address failed, because the tests used only simple values"
   correction: "Test every writer with @ & | % # and a backslash, save twice, and combine two options in one command"
   priority: high
+- date: 2026-12-24
+  task_type: bash-scripting
+  mistake: "Used mkdir as a lock and blamed a short timeout when a session was lost, before the failure had been observed"
+  correction: "Lock with noclobber (set -C; echo $$ > lockfile), not mkdir; for a race, log who holds the lock and save the file after each writer before changing code"
+  priority: high
