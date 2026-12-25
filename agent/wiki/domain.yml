@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-24 (v6.43.3; 77 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-25 (v6.43.4; 77 user commands, 4 wrapper surfaces)
 
 commands:
   count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
@@ -342,7 +342,7 @@ scripts:
     - script: acp.version-update.sh
       implements: Downloads and applies the latest AGENT.md, template files, and utility scripts from the upstream repository, re-execing via a temp copy to survive self-overwrite.
     - script: acp.yaml-parser.sh
-      implements: Pure POSIX shell YAML parser with a lexer, AST builder, and query engine; zero external dependencies, portable across macOS/Linux.
+      implements: YAML parser for Bash 3.2 or later that keeps the tree in memory; needs no other YAML tool, portable across macOS/Linux/Windows (Git Bash).
     - script: acp.yaml-validate.sh
       implements: Validates YAML files against ACP schema definitions, reporting typed errors and warnings with pass/fail counts.
     - script: acp.review-scan.sh

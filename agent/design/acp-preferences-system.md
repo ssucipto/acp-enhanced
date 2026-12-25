@@ -16,9 +16,9 @@ updated: 2026-02-22
 
 The ACP Preferences System provides a hierarchical configuration mechanism that allows users to customize agent behavior, command defaults, and template substitutions at three distinct levels: user-global, workspace, and project. This system enables consistent, repeatable workflows while maintaining flexibility for different contexts.
 
-The preferences system integrates with ACP commands (like [`@acp.plan`](../commands/acp.plan.md:1)) and templates to provide context-aware defaults, reducing repetitive configuration and enabling sophisticated workflow automation. It supports both core ACP preferences and package-specific preferences, creating a unified configuration experience across the entire ACP ecosystem.
+The preferences system integrates with ACP commands (like [`@acp.plan`](../commands/acp.plan.md)) and templates to provide context-aware defaults, reducing repetitive configuration and enabling sophisticated workflow automation. It supports both core ACP preferences and package-specific preferences, creating a unified configuration experience across the entire ACP ecosystem.
 
-**Key Innovation**: Preferences are defined in [`agent/configurables/`](../configurables/acp.configurables.yaml:1) files that specify available options, descriptions, and defaults. Preference instances in [`agent/preferences/`](../preferences/acp.default.yaml:1) reference these definitions, ensuring type safety and discoverability.  
+**Key Innovation**: Preferences are defined in [`agent/configurables/`](../configurables/acp.configurables.yaml) files that specify available options, descriptions, and defaults. Preference instances in [`agent/preferences/`](../preferences/acp.default.yaml) reference these definitions, ensuring type safety and discoverability.  
 
 ---
 
@@ -269,7 +269,7 @@ resolve_preference(namespace, preference_path) {
 
 ### 6. Command Integration Example
 
-**In [`@acp.plan`](../commands/acp.plan.md:1) command**:
+**In [`@acp.plan`](../commands/acp.plan.md) command**:
 
 ```markdown
 ### 3. Gather Requirements
@@ -605,16 +605,16 @@ The command would load `agent/preferences/acp.batch-planning.yaml` and use those
 ## Dependencies
 
 ### Internal Dependencies
-- **YAML Parser**: [`agent/scripts/acp.yaml-parser.sh`](../scripts/acp.yaml-parser.sh:1) - Read/write YAML files
-- **Common Utilities**: [`agent/scripts/acp.common.sh`](../scripts/acp.common.sh:1) - Shared functions
+- **YAML Parser**: [`agent/scripts/acp.yaml-parser.sh`](../scripts/acp.yaml-parser.sh) - Read/write YAML files
+- **Common Utilities**: [`agent/scripts/acp.common.sh`](../scripts/acp.common.sh) - Shared functions
 - **Commands**: All commands that support preferences (plan, task-create, etc.)
 
 ### External Dependencies
 - None (pure bash implementation)
 
 ### Related Design Documents
-- [`acp-commands-design.md`](acp-commands-design.md:1) - Command system architecture
-- [`yaml-parser-design.md`](yaml-parser-design.md:1) - YAML parsing implementation
+- [`acp-commands-design.md`](acp-commands-design.md) - Command system architecture
+- [`yaml-parser-design.md`](yaml-parser-design.md) - YAML parsing implementation
 
 ---
 
@@ -880,9 +880,9 @@ test_validate_preferences() {
 **Status**: Design Specification  
 **Recommendation**: Proceed with implementation as Milestone 6  
 **Related Documents**: 
-- [`acp-commands-design.md`](acp-commands-design.md:1) - Command system
-- [`acp-package-management-system.md`](acp-package-management-system.md:1) - Package system
-- [`yaml-parser-design.md`](yaml-parser-design.md:1) - YAML parsing
+- [`acp-commands-design.md`](acp-commands-design.md) - Command system
+- [`acp-package-management-system.md`](acp-package-management-system.md) - Package system
+- [`yaml-parser-design.md`](yaml-parser-design.md) - YAML parsing
 
 **Next Steps**:
 1. Create Milestone 6: ACP Preferences System

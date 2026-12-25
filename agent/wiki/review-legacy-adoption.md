@@ -111,5 +111,5 @@ bash agent/scripts/acp.review-scan.sh --ci --baseline .acp/review-baseline.json 
 ## References
 
 - [acp.review.md](../commands/acp.review.md) — false-positive controls
-- [audit-105-m83-post-impl.md](../reports/audit-105-m83-post-impl.md) — limitations and strengths
-- [local.optional-external-tool.md](../patterns/local.optional-external-tool.md) — gitleaks / dupehound / shellcheck
+- audit-105-m83-post-impl.md — limitations and strengths
+- local.optional-external-tool.md — gitleaks / dupehound / shellcheck

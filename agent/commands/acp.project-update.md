@@ -23,7 +23,7 @@ This command updates metadata for a project in `~/.acp/projects.yaml`, allowing 
 
 Use this command to keep project metadata current as projects evolve, mark projects as archived when completed, add tags for organization, link related projects, or correct project information. All updates automatically update the `last_modified` timestamp.
 
-Unlike [`/acp-project-info`](acp.project-info.md:1) which displays information, this command modifies the registry. It supports multiple update operations in a single invocation.
+Unlike [`/acp-project-info`](acp.project-info.md) which displays information, this command modifies the registry. It supports multiple update operations in a single invocation.
 
 ---
 
