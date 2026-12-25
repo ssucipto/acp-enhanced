@@ -1,5 +1,12 @@
 - date: 2026-12-25
   executor: claude-code
+  branch: fix/task-status-check
+  tasks: [task-139, task-140, task-141, task-142, task-143, task-144, task-239, task-246]
+  done: [task-statuses-corrected, v6-43-4-released, validator-checks-task-status, branch-protection-false-warning-fixed, visualizer-repository-name]
+  deferred: [merge-and-release-v6-43-5 → awaiting approval, visualizer-skips-bad-entries → visualizer repository, macos-required-check → when runners are reliable]
+  key_fact: "The visualizer refuses the whole progress.yaml if one task has a status outside its list; GitHub answers 404 on /protection to anyone who is not an admin"
+- date: 2026-12-25
+  executor: claude-code
   branch: fix/quoted-descriptions
   tasks: []
   done: [v6-43-3-released, quoted-description-fix, documentation-links-and-parser-description, sessions-compacted]

@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.43.4-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.43.5-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-92%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Commands](https://img.shields.io/badge/commands-74%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
@@ -35,7 +35,7 @@ The framework layer solves a specific problem: as your project grows, the AI age
 | `agent/commands/` | 77 self-documenting slash commands (`/acp-help`, `/acp-init`, `/acp-ci`, `/acp-pr`, `/acp-smoke`, `/acp-review`, `/acp-integrity`, `/acp-audit`, etc.) |
 | `agent/scripts/` | 67 bash scripts + TypeScript tooling for dispatch and validation |
 
-> 🖥️ **Companion Tool**: [**ACP Enhanced Visualizer**](https://github.com/ssucipto/ACPEnhanced-Visual) (v1.5.0) — a full-featured local web dashboard that brings your `agent/progress.yaml` to life. Monitors milestones, tasks, sessions, ADRs, lessons, patterns, packages, and audit reports — all from a single interactive UI. **Multi-project tab support, GitHub remote read, and zero-config `npx acp-visualizer` CLI.** [See full feature list below →](#visualize-your-project)
+> 🖥️ **Companion Tool**: [**ACP Enhanced Visualizer**](https://github.com/ssucipto/ACPEnhanced-Visual) (v1.5.0) — a full-featured local web dashboard that brings your `agent/progress.yaml` to life. Monitors milestones, tasks, sessions, ADRs, lessons, patterns, packages, and audit reports — all from a single interactive UI. **Multi-project tab support, GitHub remote read, and a command-line launcher.** [See full feature list below →](#visualize-your-project)
 
 ---
 
@@ -612,11 +612,11 @@ If your planning artifacts do not match your expectations, you must iterate
 on them or your agent will produce garbage. Therefore it is critical
 to interrogate the planning artifacts rigorously.
 
-You may consider using the [ACP Enhanced Visualizer](https://github.com/ssucipto/agent-context-protocol-visualizer)
+You may consider using the [ACP Enhanced Visualizer](https://github.com/ssucipto/ACPEnhanced-Visual)
 to review your planning artifacts. Clone and run locally:
 ```bash
-git clone https://github.com/ssucipto/agent-context-protocol-visualizer
-cd agent-context-protocol-visualizer && npm install && npm run dev
+git clone https://github.com/ssucipto/ACPEnhanced-Visual
+cd ACPEnhanced-Visual && npm install && npm run dev
 ```
 in your project directory. This launches a web portal that ingests your
 `progress.yaml` and generates a project status dashboard. The dashboard includes
@@ -680,7 +680,7 @@ many reasons I recommend Claude over any other agent provider).
 
 > *[Search ACP packages](https://prmichaelsen.github.io/agent-context-protocol/)* (upstream registry)  
 
-> *[ACP Enhanced Visualizer](https://github.com/ssucipto/agent-context-protocol-visualizer)* — milestone dashboard for your project
+> *[ACP Enhanced Visualizer](https://github.com/ssucipto/ACPEnhanced-Visual)* — milestone dashboard for your project
 
 > *[Claude Code](https://code.claude.com/docs/en/overview) is ACP's preferred coding agent provider, however any provider will work out of the box.*
 ---
@@ -757,9 +757,9 @@ npm install
 PROGRESS_YAML_PATH=../acp-enhanced/agent/progress.yaml npm run visualize
 ```
 
-Or zero-install via npx:
+Or point the launcher in that folder at any project:
 ```bash
-npx acp-visualizer /path/to/agent/progress.yaml
+node bin/acp-visualizer.mjs --path /path/to/agent/progress.yaml
 ```
 
 Or from Copilot chat in any ACP Enhanced project:

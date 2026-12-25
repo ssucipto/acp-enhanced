@@ -1,10 +1,10 @@
 project:
   name: agent-context-protocol
-  version: 6.43.4
+  version: 6.43.5
   started: 2026-02-16
   status: active
   current_milestone: M99
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.4.\n\
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.5.\n\
     \  M99 — maintenance: recurring reviews and fixes.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
@@ -335,7 +335,7 @@ milestones:
     started: 2026-07-15
     completed: 2026-07-15
     estimated_weeks: 0.5
-    tasks_completed: 8
+    tasks_completed: 9
     tasks_total: 9
     file: agent/milestones/milestone-71-m70-remediation-release-gate.md
     design: agent/design/m71-m70-remediation-release-gate.md
@@ -2338,7 +2338,7 @@ tasks:
   - id: task-139
     name: Server Route + File Watcher (Auto-Refresh)
     priority: 5
-    status: not_started
+    status: completed
     started: null
     file: agent/tasks/milestone-25-acp-progress-visualizer/task-139-server-route-file-watcher.md
     completed_date: 2026-06-04
@@ -2348,7 +2348,7 @@ tasks:
   - id: task-140
     name: Milestone Table View
     priority: 5
-    status: not_started
+    status: completed
     started: null
     file: agent/tasks/milestone-25-acp-progress-visualizer/task-140-milestone-table-view.md
     completed_date: 2026-06-04
@@ -2358,7 +2358,7 @@ tasks:
   - id: task-141
     name: Milestone Tree View
     priority: 5
-    status: not_started
+    status: completed
     started: null
     file: agent/tasks/milestone-25-acp-progress-visualizer/task-141-milestone-tree-view.md
     completed_date: 2026-06-04
@@ -2368,7 +2368,7 @@ tasks:
   - id: task-142
     name: Search + Status Filter
     priority: 5
-    status: not_started
+    status: completed
     started: null
     file: agent/tasks/milestone-25-acp-progress-visualizer/task-142-search-and-filter.md
     completed_date: 2026-06-04
@@ -2378,7 +2378,7 @@ tasks:
   - id: task-143
     name: Dashboard Shell (metadata, progress bar, next steps)
     priority: 5
-    status: not_started
+    status: completed
     started: null
     file: agent/tasks/milestone-25-acp-progress-visualizer/task-143-dashboard-shell.md
     completed_date: 2026-06-04
@@ -2388,7 +2388,7 @@ tasks:
   - id: task-144
     name: '@acp.visualize Command + ACP Integration'
     priority: 5
-    status: not_started
+    status: completed
     started: null
     file: agent/tasks/milestone-25-acp-progress-visualizer/task-144-acp-visualize-command.md
     completed_date: 2026-06-04
@@ -3205,10 +3205,10 @@ tasks:
   - id: task-239
     name: consumer-project consumer verification (ops optional)
     priority: 3
-    status: planned
+    status: completed
     file: agent/tasks/milestone-71-m70-remediation-release-gate/task-239-consumer-project-consumer-ops.md
     started: null
-    completed_date: null
+    completed_date: 2026-07-24
     estimated_hours: 4
     notes: ''
   M72:
@@ -3269,10 +3269,10 @@ tasks:
   - id: task-246
     name: Branch protection ops + PR develop → mainline
     priority: 5
-    status: deferred
+    status: completed
     file: agent/tasks/milestone-72-validation-truth-drift-hardening/task-246-branch-protection-pr.md
     started: null
-    completed_date: null
+    completed_date: 2026-12-25
     estimated_hours: 1
     notes: ''
   - id: task-247
@@ -5213,6 +5213,12 @@ tasks:
     estimated_hours: 2
     notes: ''
 recent_work:
+- date: 2026-12-25
+  description: "Old task statuses corrected and checked by the validator (v6.43.5)"
+  items:
+  - "M25 tasks 139 to 144 confirmed as built in the visualizer repository"
+  - "Tasks 239 and 246 confirmed as done"
+  - "Validator warns about task statuses the schema does not allow"
 - date: 2026-12-25
   description: "v6.43.2 and v6.43.3 released; validate and sync pass (v6.43.4)"
   items:
@@ -8422,7 +8428,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 COMPLETE v6.43.1; v6.43.2 and v6.43.3 released. v6.43.4 is a small fix release; no milestone is planned after it."
+- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 is a small fix release; no milestone is planned after it."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
