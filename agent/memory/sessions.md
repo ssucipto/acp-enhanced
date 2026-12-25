@@ -1,3 +1,10 @@
+- date: 2026-12-26
+  executor: claude-code
+  branch: chore/close-m100
+  tasks: [task-448]
+  done: [v6-43-6-released, m100-closed]
+  deferred: [macos-required-check → when runners are reliable]
+  key_fact: "grep in Git Bash does not reliably find a carriage return; count with tr instead"
 - date: 2026-12-25
   executor: claude-code
   branch: fix/files-on-every-platform

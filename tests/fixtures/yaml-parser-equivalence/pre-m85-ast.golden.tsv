@@ -4822,12 +4822,12 @@
 606	map	M100		15	607,608,609,610,611,612,613,614,615,616,617
 607	scalar	name	Reliable files on every platform (v6.43.6)	606	
 608	scalar	priority	5	606	
-609	scalar	status	in_progress	606	
-610	scalar	progress	83	606	
+609	scalar	status	completed	606	
+610	scalar	progress	100	606	
 611	scalar	started	'2026-12-25'	606	
-612	scalar	completed	null	606	
+612	scalar	completed	'2026-12-26'	606	
 613	scalar	estimated_weeks	1	606	
-614	scalar	tasks_completed	5	606	
+614	scalar	tasks_completed	6	606	
 615	scalar	tasks_total	6	606	
 616	scalar	file	agent/milestones/milestone-100-reliable-files.md	606	
 617	scalar	notes	''	606	
@@ -9720,10 +9720,10 @@
 5504	scalar	id	task-448	5503	
 5505	scalar	name	"Test and release v6.43.6"	5503	
 5506	scalar	priority	5	5503	
-5507	scalar	status	in_progress	5503	
+5507	scalar	status	completed	5503	
 5508	scalar	file	agent/tasks/milestone-100-reliable-files/task-448-test-and-release-v6-43-6.md	5503	
 5509	scalar	started	'2026-12-25'	5503	
-5510	scalar	completed_date	null	5503	
+5510	scalar	completed_date	'2026-12-26'	5503	
 5511	scalar	actual_hours	null	5503	
 5512	scalar	estimated_hours	2	5503	
 5513	scalar	notes	''	5503	
@@ -12555,7 +12555,7 @@
 8339	scalar		'✅ Total: 11 commands implemented and documented'	8334	
 8340	scalar		🎊 ACP Commands v1.1.0 fully complete!	8334	
 8341	array	next_steps		0	8342,8343,8344,8345,8346
-8342	scalar		"M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 (v6.43.6) is implemented; its release awaits approval."	8341	
+8342	scalar		"M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6; no milestone is planned after it."	8341	
 8343	scalar		"Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."	8341	
 8344	scalar		"M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."	8341	
 8345	scalar		"M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."	8341	

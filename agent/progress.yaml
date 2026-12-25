@@ -608,12 +608,12 @@ milestones:
   M100:
     name: Reliable files on every platform (v6.43.6)
     priority: 5
-    status: in_progress
-    progress: 83
+    status: completed
+    progress: 100
     started: '2026-12-25'
-    completed: null
+    completed: '2026-12-26'
     estimated_weeks: 1
-    tasks_completed: 5
+    tasks_completed: 6
     tasks_total: 6
     file: agent/milestones/milestone-100-reliable-files.md
     notes: ''
@@ -5096,10 +5096,10 @@ tasks:
   - id: task-448
     name: "Test and release v6.43.6"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-100-reliable-files/task-448-test-and-release-v6-43-6.md
     started: '2026-12-25'
-    completed_date: null
+    completed_date: '2026-12-26'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -8506,7 +8506,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 (v6.43.6) is implemented; its release awaits approval."
+- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6; no milestone is planned after it."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
