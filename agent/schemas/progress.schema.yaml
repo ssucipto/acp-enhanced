@@ -137,6 +137,7 @@ fields:
           - not_started
           - in_progress
           - completed
+          - blocked
         description: "Task status"
       started:
         type: string

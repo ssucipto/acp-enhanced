@@ -9,7 +9,7 @@
 **Last Updated**: 2026-06-03  
 **Status**: Active  
 **Scripts**: None  
-**Requires**: agent-context-protocol-visualizer repository cloned locally  
+**Requires**: ACPEnhanced-Visual repository cloned locally  
 **Minimum visualizer version**: `0.3.0` (D-002-05 — Progress Visualizer; older clones may miss dual-store session/pattern views)
 
 ---
@@ -22,7 +22,7 @@
 
 ## What This Command Does
 
-Launches the TanStack Start development server for `agent-context-protocol-visualizer`
+Launches the TanStack Start development server for `ACPEnhanced-Visual`
 and opens the browser dashboard pointed at the current project's `progress.yaml`.
 
 If the cloned visualizer reports a version older than **0.3.0**, warn and recommend
@@ -32,7 +32,7 @@ updating before relying on session/pattern dual-store panels.
 
 ## Prerequisites
 
-- [ ] `agent-context-protocol-visualizer` cloned locally
+- [ ] `ACPEnhanced-Visual` cloned locally
 - [ ] Node.js 18+ installed
 - [ ] Dependencies installed (`npm install` in visualizer directory)
 
@@ -45,13 +45,13 @@ updating before relying on session/pattern dual-store panels.
 Check for the visualizer in these locations (in order):
 1. `VISUALIZER_PATH` environment variable (if set)
 2. `~/.acp/visualizer/` (default global install path)
-3. Sibling directory: `../agent-context-protocol-visualizer/`
-4. Current user's `~/code/agent-context-protocol-visualizer/`
+3. Sibling directory: `../ACPEnhanced-Visual/` (or its former name, `../agent-context-protocol-visualizer/`)
+4. Current user's `~/code/ACPEnhanced-Visual/` (or `~/code/agent-context-protocol-visualizer/`)
 
 If not found, display:
 ```
 ⚠️  Visualizer not found. Install it:
-  git clone https://github.com/ssucipto/agent-context-protocol-visualizer ~/.acp/visualizer
+  git clone https://github.com/ssucipto/ACPEnhanced-Visual ~/.acp/visualizer
   cd ~/.acp/visualizer && npm install
 ```
 

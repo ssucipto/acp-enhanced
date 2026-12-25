@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.43.5] — 2026-12-25
+
+### Added
+- **`/acp-validate`** warns about tasks in `progress.yaml` whose status is not `not_started`, `in_progress`, `completed` or `blocked`. ACP commands skip such a task, and the visualizer cannot open the file.
+
+### Fixed
+- **`/acp-validate`** no longer says `mainline` is unprotected when the signed-in GitHub account is simply not allowed to read the protection settings.
+- **`/acp-visualize`** and the README use the visualizer's current repository name, `ACPEnhanced-Visual`; clones under the former name are still found. The README no longer suggests `npx acp-visualizer`, which was never published to npm.
+
+---
+
 ## [6.43.4] — 2026-12-25
 
 ### Fixed

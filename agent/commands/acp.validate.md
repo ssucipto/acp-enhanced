@@ -93,7 +93,7 @@ Check YAML syntax and required fields.
 - Validate date formats (YYYY-MM-DD)
 - Verify progress percentages (0-100)
 - Check milestone/task references are consistent
-- Validate status values (not_started, in_progress, completed)
+- Validate status values (not_started, in_progress, completed; tasks may also be blocked). A task with another status is a warning: commands skip it and the visualizer refuses the whole file
 
 **Expected Outcome**: progress.yaml is valid  
 
