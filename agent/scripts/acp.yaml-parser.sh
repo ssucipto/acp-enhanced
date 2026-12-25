@@ -1,6 +1,6 @@
 #!/bin/bash
 # Generic YAML Parser with AST
-# Pure POSIX shell implementation
+# Needs Bash 3.2 or later and no other YAML tool
 # Version: 1.0.0
 # Created: 2026-02-21
 

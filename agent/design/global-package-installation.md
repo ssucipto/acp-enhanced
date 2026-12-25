@@ -468,7 +468,7 @@ fi
 
 - [`agent/design/acp-package-management-system.md`](acp-package-management-system.md)
 - [`agent/commands/acp.package-install.md`](../commands/acp.package-install.md)
-- [`agent/tasks/task-6-selective-installation.md`](../tasks/task-6-selective-installation.md)
+- `agent/tasks/task-6-selective-installation.md`
 
 ---
 

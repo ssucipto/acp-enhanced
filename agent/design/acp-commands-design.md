@@ -866,7 +866,7 @@ Commands can instruct agents to:
 
 ### Command Template
 
-A command template is provided at [`agent/commands/command.template.md`](../../commands/command.template.md) for creating new commands.
+A command template is provided at [`agent/commands/command.template.md`](../commands/command.template.md) for creating new commands.
 
 **Usage**:
 ```bash

@@ -118,5 +118,4 @@ Pending carryovers (--pending):
 
 - [`/acp-audit`](acp.audit.md) — Creates audit reports and carryover entries
 - [`/acp-review`](acp.review.md) — Creates review carryovers via `--carryover` flag
-- [`/acp-repair-tools`](acp.repair-tools.md) — Auto-resolve carryover findings
 - [`/acp-status`](acp.status.md) — Project health check including carryover counts

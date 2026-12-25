@@ -2,13 +2,19 @@
 
 <!-- @acp.meta.design
 topic: generic, yaml, parser, with, ast, design
-description: Pure POSIX shell YAML parser using Abstract Syntax Tree for efficient querying
-status: draft
-updated: 2026-02-21
+description: Bash YAML parser using Abstract Syntax Tree for efficient querying
+status: implemented
+updated: 2026-12-25
 @acp.meta.end -->
 
-**Concept**: Pure POSIX shell YAML parser using Abstract Syntax Tree for efficient querying  
+**Concept**: Bash YAML parser using Abstract Syntax Tree for efficient querying  
 **Created**: 2026-02-21  
+**Implemented in**: `agent/scripts/acp.yaml-parser.sh`
+
+> **As built (v6.43.3)**: the parser needs Bash 3.2 or later, not plain POSIX `sh`. The tree is kept in
+> an indexed Bash array (`_YR`), one `id|type|key|value|parent|children` record per node, and mirrored
+> to a file so that changes made inside `$(...)` reach the caller. Reading and changing values starts no
+> other program. The sections below are the original proposal and keep its wording.
 
 ---
 

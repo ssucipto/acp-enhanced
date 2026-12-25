@@ -73,7 +73,7 @@ Arguments are inferred from chat context. The agent will:
 
 ## What This Command Does
 
-This command helps agents systematically plan project milestones and tasks. It scans [`agent/progress.yaml`](../progress.yaml:1) for undefined milestones or tasks, guides the user through planning options, and creates well-structured milestone and task documents.
+This command helps agents systematically plan project milestones and tasks. It scans [`agent/progress.yaml`](../progress.yaml) for undefined milestones or tasks, guides the user through planning options, and creates well-structured milestone and task documents.
 
 **Key Features**:
 - Automatic detection of undefined milestones/tasks in progress.yaml
@@ -207,7 +207,7 @@ Scan project patterns to inform planning decisions.
 Automatically scan progress.yaml for items needing planning:
 
 **Actions**:
-- Read [`agent/progress.yaml`](../progress.yaml:1)
+- Read [`agent/progress.yaml`](../progress.yaml)
 - Check for undefined milestones:
   - Milestone ID exists in progress.yaml but no `milestone-{N}-{name}.md` file
   - Milestone has no tasks defined in progress.yaml
@@ -755,4 +755,4 @@ Dependencies may be inferred from:
 **Dependency Expression**:
 - If task undefined: "Task 24"
 - If task defined but no document: "Task 24: Pre-Commit Hook System"
-- If task document exists: "[Task 24](../tasks/milestone-4-package-development/task-24-precommit-hook-system.md)"  
+- If task document exists: `[Task 24](../tasks/milestone-4-package-development/task-24-precommit-hook-system.md)`  

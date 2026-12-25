@@ -431,7 +431,7 @@ Local projects can still have their own ACP installation. Local always takes pre
 ## Related Documents
 
 - [`agent/design/global-package-installation.md`](global-package-installation.md)
-- [`agent/tasks/task-25-global-infrastructure.md`](../tasks/task-25-global-infrastructure.md)
+- `agent/tasks/task-25-global-infrastructure.md`
 - [`agent/scripts/acp.install.sh`](../scripts/acp.install.sh)
 
 ---
