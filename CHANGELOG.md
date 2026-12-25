@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **User guides**: a [Quick Start](docs/QUICK-START.md), a [User Guide](docs/USER-GUIDE.md) with flowcharts for common scenarios, and [Templates](docs/TEMPLATES.md) to copy. Each is also available for Microsoft Word in `docs/word/`.
+
+### Changed
+- `docs/USAGE.md` and `scripts/QUICKSTART.md` point to the new guides. The old quick start used files that a normal installation does not contain.
+
+### Fixed
+- **README**: counts, versions, the branch safety example, Windows advice, and how to get the commands in GitHub Copilot.
+
 ---
 
 ## [6.43.6] — 2026-12-25

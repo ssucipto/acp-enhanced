@@ -3,7 +3,7 @@ project:
   version: 6.43.6
   started: 2026-02-16
   status: active
-  current_milestone: M100
+  current_milestone: M101
   description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.6.\n\
     \  M100 — reliable files on every platform.\n\
     \  Aikido track ADR-19 gated.\n"
@@ -604,6 +604,18 @@ milestones:
     tasks_completed: 4
     tasks_total: 4
     file: agent/milestones/milestone-99-maintenance.md
+    notes: ''
+  M101:
+    name: User guides in Markdown and Word
+    priority: 5
+    status: in_progress
+    progress: 75
+    started: '2026-12-26'
+    completed: null
+    estimated_weeks: 1
+    tasks_completed: 3
+    tasks_total: 4
+    file: agent/milestones/milestone-101-user-guides.md
     notes: ''
   M100:
     name: Reliable files on every platform (v6.43.6)
@@ -5042,6 +5054,47 @@ tasks:
     actual_hours: null
     estimated_hours: 2
     notes: ''
+  M101:
+  - id: task-449
+    name: "Write the quick start, user guide and templates"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-101-user-guides/task-449-write-the-quick-start-user-guide-and-templates.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-450
+    name: "Build the Word versions and test that they match"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-101-user-guides/task-450-build-the-word-versions-and-test-that-they-match.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-451
+    name: "Correct the README and replace the old guides"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-101-user-guides/task-451-correct-the-readme-and-replace-the-old-guides.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-452
+    name: "Audit 163 report, full tests and pull request"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-101-user-guides/task-452-audit-163-report-full-tests-and-pull-request.md
+    started: '2026-12-26'
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
   M100:
   - id: task-443
     name: "YAML parser: line endings, comments and multi-line text"
@@ -5286,6 +5339,11 @@ tasks:
     estimated_hours: 2
     notes: ''
 recent_work:
+- date: 2026-12-26
+  description: "User guides with flowcharts, in Markdown and Word (audit 163)"
+  items:
+  - "Quick start, user guide and templates, checked against a fresh installation"
+  - "README corrected; the two old guides now point to the new ones"
 - date: 2026-12-25
   description: "Audits 161 and 162 app-wide, and their fixes (v6.43.6)"
   items:
@@ -8506,7 +8564,8 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6; no milestone is planned after it."
+- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides: merge awaits approval."
+- "Audit 163: eleven findings about setup and protocol wait for a decision (all but F-163-09)."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."

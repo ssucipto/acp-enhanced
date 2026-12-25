@@ -6,7 +6,7 @@
 **Maintained by**: [ssucipto/acp-enhanced](https://github.com/ssucipto/acp-enhanced)
 **Created**: 2026-02-11
 **Updated**: 2026-07-28
-**Status**: Production Pattern — 92 milestones complete (M74–M77 gated per ADR-19)
+**Status**: Production Pattern — 95 milestones complete (M74–M77 gated per ADR-19)
 
 > **Canonical protocol file**: `AGENTS.md` (auto-loaded by Cursor/Copilot/Claude). This `AGENT.md` is the legacy comprehensive reference; keep its `**Version**` in sync with `agent/core/identity.yml` via `/acp-sync`.
 
@@ -818,7 +818,7 @@ All personas share the same three-layer context architecture. The layers determi
 
 Layer 1 and Layer 2 are prompt-cached by supported providers (Claude, Gemini), meaning repeated calls within a session cost a fraction of a new call. Layer 3 rotates per task, keeping the window lean and task-specific.
 
-> **For detailed setup instructions per persona**, see [`scripts/QUICKSTART.md`](scripts/QUICKSTART.md).
+> **To set up a project**, see the [Quick Start](docs/QUICK-START.md). For model routing per persona, see [AI Tools & Model Routing](README.md#ai-tools--model-routing).
 
 ---
 
