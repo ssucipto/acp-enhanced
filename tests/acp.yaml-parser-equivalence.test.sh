@@ -39,17 +39,13 @@
 #       false "UNEXPECTED DIVERGENCE" that has nothing to do with parser
 #       equivalence. This is not hypothetical: it broke CI within the same
 #       session the fixture was first committed (M85 task-304).
-# Run the pre-M85 parser (git show
-# 75ea1a0c94cf913def28a69a8f5c3cb611030820:agent/scripts/acp.yaml-parser.sh)
-# over the affected file(s) and dump each AST node as
-# "id\ttype\tkey\tvalue\tparent\tchildren" (raw, undecoded — the pre-M85
-# parser never percent-encoded), framed per file with "@@FILE <path>" /
-# "@@COUNT <n>" markers, matching the format dump_parser() below produces —
-# then splice that block in place of the stale one (keep the file sorted by
-# `git ls-files`, one block per file, no duplicates). Do NOT regenerate the
-# WHOLE fixture casually for case (a) — the whole point is that it is the
-# frozen pre-M85 behaviour, not a moving target; only case (b) is routine
-# maintenance.
+# Both are done with:
+#   bash tests/acp.yaml-parser-equivalence.test.sh --refresh FILE...
+# It writes what the CURRENT parser reads, so look at the diff of the fixture before
+# committing it: every changed line must follow from the change you made. Until v6.43.6
+# the blocks came from the pre-M85 parser. Files that parser misread (spaces before a
+# comment kept in the value, lists indented like their key, a dash on its own line) were
+# refreshed then. scripts/yaml-roundtrip.test.ts checks the parser against js-yaml.
 #
 # NOTE: Do NOT add set -e. Loops below tolerate individual node/file
 # mismatches by design — a failure must be reported with file+key+both
@@ -314,6 +310,24 @@ run_equivalence_check() {
 # to skip the block below.
 if [ "${ACP_YAML_EQUIV_LIB_ONLY:-0}" = "1" ]; then
     return 0 2>/dev/null || exit 0
+fi
+
+if [ "${1:-}" = "--refresh" ]; then
+    shift
+    YAML_FILES=("$@")
+    WORKDIR="$(mktemp -d)"
+    trap 'rm -rf "$WORKDIR"' EXIT
+    dump_parser "$WORKDIR/new" || exit 1
+    if grep -q '^@@PARSE_ERROR' "$WORKDIR/new"; then echo "Cannot read one of: $*" >&2; exit 1; fi
+    # Replace the blocks in place; a file that is new goes to the end
+    awk '
+        FNR == NR { if (/^@@FILE /) name = $0; block[name] = block[name] $0 "\n"; next }
+        /^@@FILE / { skip = ($0 in block); if (skip) { printf "%s", block[$0]; done[$0] = 1 } }
+        !skip { print }
+        END { for (name in block) if (!(name in done)) printf "%s", block[name] }
+    ' "$WORKDIR/new" "$GOLDEN_FIXTURE" > "$WORKDIR/fixture" && cat "$WORKDIR/fixture" > "$GOLDEN_FIXTURE"
+    echo "Refreshed: $*"
+    exit
 fi
 
 if [ ! -s "$GOLDEN_FIXTURE" ]; then

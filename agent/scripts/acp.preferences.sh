@@ -143,7 +143,7 @@ get_preference() {
     value="$(yaml_get "$project_file" "${namespace}.${pref_path}" 2>/dev/null || true)"
     [[ -z "$value" ]] && value="$(_flat_dot_get "$project_file" "$pref_path")"
     if [[ -n "$value" ]]; then
-      echo "$value"
+      yaml_plain "$value"
       return 0
     fi
   fi
@@ -155,7 +155,7 @@ get_preference() {
     value="$(yaml_get "$workspace_file" "${namespace}.${pref_path}" 2>/dev/null || true)"
     [[ -z "$value" ]] && value="$(_flat_dot_get "$workspace_file" "$pref_path")"
     if [[ -n "$value" ]]; then
-      echo "$value"
+      yaml_plain "$value"
       return 0
     fi
   fi
@@ -167,7 +167,7 @@ get_preference() {
     value="$(yaml_get "$user_file" "${namespace}.${pref_path}" 2>/dev/null || true)"
     [[ -z "$value" ]] && value="$(_flat_dot_get "$user_file" "$pref_path")"
     if [[ -n "$value" ]]; then
-      echo "$value"
+      yaml_plain "$value"
       return 0
     fi
   fi
@@ -178,7 +178,7 @@ get_preference() {
   if [[ -f "$configurables_file" ]]; then
     value="$(yaml_get "$configurables_file" "${namespace}.${pref_path}.default" 2>/dev/null || true)"
     if [[ -n "$value" ]]; then
-      echo "$value"
+      yaml_plain "$value"
       return 0
     fi
   fi
@@ -388,7 +388,7 @@ set_preference() {
     echo "Error: Failed to parse preference file: ${target_file}" >&2
     return 1
   }
-  yaml_set ".${namespace}.${pref_path}" "$value" || {
+  yaml_set ".${namespace}.${pref_path}" "$(yaml_text "$value")" || {
     echo "Error: Failed to set preference path: ${namespace}.${pref_path}" >&2
     return 1
   }

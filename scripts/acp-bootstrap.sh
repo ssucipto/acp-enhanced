@@ -127,9 +127,9 @@ echo ""
 
 # Read manifest overrides if present (args already parsed above)
 if [ -f "agent/manifest.yaml" ]; then
-    MANIFEST_TEAM=$(grep -A5 "^scaffold:" agent/manifest.yaml 2>/dev/null | grep "team_size:" | awk '{print $2}' || echo "")
-    MANIFEST_PROMPTS=$(grep -A5 "^scaffold:" agent/manifest.yaml 2>/dev/null | grep "generate_prompts:" | awk '{print $2}' || echo "")
-    MANIFEST_OPENCODE=$(grep -A5 "^scaffold:" agent/manifest.yaml 2>/dev/null | grep "generate_opencode:" | awk '{print $2}' || echo "")
+    MANIFEST_TEAM=$(grep -A5 "^scaffold:" agent/manifest.yaml 2>/dev/null | tr -d '\r' | grep "team_size:" | awk '{print $2}' || echo "")
+    MANIFEST_PROMPTS=$(grep -A5 "^scaffold:" agent/manifest.yaml 2>/dev/null | tr -d '\r' | grep "generate_prompts:" | awk '{print $2}' || echo "")
+    MANIFEST_OPENCODE=$(grep -A5 "^scaffold:" agent/manifest.yaml 2>/dev/null | tr -d '\r' | grep "generate_opencode:" | awk '{print $2}' || echo "")
     [ -n "$MANIFEST_TEAM" ] && TEAM_SIZE="$MANIFEST_TEAM"
     [ -n "$MANIFEST_PROMPTS" ] && GENERATE_PROMPTS="$MANIFEST_PROMPTS"
     [ -n "$MANIFEST_OPENCODE" ] && GENERATE_OPENCODE="$MANIFEST_OPENCODE"

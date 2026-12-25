@@ -189,9 +189,7 @@ check_graduation() {
     ' "$MANIFEST_FILE")
     
     # Check if is experimental in new package.yaml
-    local is_experimental=$(grep -A 1000 "^  ${file_type}:" "$package_yaml_path" 2>/dev/null | grep -A 2 "name: ${file_name}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1)
-    
-    if [ "$was_experimental" = "true" ] && [ -z "$is_experimental" ]; then
+    if [ "$was_experimental" = "true" ] && ! acp_is_experimental_file "$package_yaml_path" "$file_type" "$file_name"; then
         return 0  # Graduated
     fi
     
@@ -209,7 +207,7 @@ check_package_for_updates() {
     current_version=$(awk -v pkg="$package_name" '
         $0 ~ "^  " pkg ":" { in_pkg=1; next }
         in_pkg && /^  [a-z]/ { in_pkg=0 }
-        in_pkg && /^    package_version:/ { print $2; exit }
+        in_pkg && /^    package_version:/ { gsub(/["\047]/, "", $2); print $2; exit }
     ' "$MANIFEST_FILE")
     
     local source_url
@@ -239,7 +237,7 @@ check_package_for_updates() {
     # Get remote version
     local remote_version
     if [ -f "$temp_dir/package.yaml" ]; then
-        remote_version=$(awk '/^version:/ {print $2; exit}' "$temp_dir/package.yaml")
+        remote_version=$(acp_package_yaml_version "$temp_dir/package.yaml")
     else
         warn "No package.yaml found in repository"
         return 1
@@ -394,7 +392,8 @@ update_package() {
             fi
 
             # Check if this is a new experimental feature
-            local is_experimental=$(grep -A 1000 "^  ${file_type}:" "$temp_dir/package.yaml" 2>/dev/null | grep -A 2 "name: ${file_name}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1)
+            local is_experimental=""
+            if acp_is_experimental_file "$temp_dir/package.yaml" "$file_type" "$file_name"; then is_experimental=true; fi
             
             if [ -n "$is_experimental" ]; then
                 # This is an experimental feature
@@ -572,6 +571,8 @@ if [ ! -f "$MANIFEST_FILE" ]; then
         die "No manifest found. No packages installed."
     fi
 fi
+
+acp_use_lf "$MANIFEST_FILE" || exit 1
 
 # Source YAML parser
 source_yaml_parser

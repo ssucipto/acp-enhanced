@@ -87,6 +87,8 @@ if [ ! -f "$MANIFEST_FILE" ]; then
     fi
 fi
 
+acp_use_lf "$MANIFEST_FILE" || exit 1
+
 # Source YAML parser
 source_yaml_parser
 
@@ -370,7 +372,7 @@ temp_file=$(mktemp)
 awk -v pkg="$PACKAGE_NAME" '
     BEGIN { in_pkg=0; skip=0 }
     $0 ~ "^  " pkg ":" { in_pkg=1; skip=1; next }
-    in_pkg && /^  [a-z]/ && /:$/ { in_pkg=0; skip=0 }
+    in_pkg && (/^  [A-Za-z0-9_"\047]/ || /^[^[:space:]#]/) { in_pkg=0; skip=0 }
     in_pkg { next }
     !skip { print }
 ' "$MANIFEST_FILE" > "$temp_file"

@@ -24,23 +24,23 @@ LIMIT=10
 while [[ $# -gt 0 ]]; do
     case $1 in
         --tag)
-            TAG="$2"
+            TAG="${2?--tag needs a value}"
             shift 2
             ;;
         --user)
-            USER="$2"
+            USER="${2?--user needs a value}"
             shift 2
             ;;
         --org)
-            ORG="$2"
+            ORG="${2?--org needs a value}"
             shift 2
             ;;
         --sort)
-            SORT="$2"
+            SORT="${2?--sort needs a value}"
             shift 2
             ;;
         --limit)
-            LIMIT="$2"
+            LIMIT="${2?--limit needs a value}"
             shift 2
             ;;
         *)
@@ -145,8 +145,8 @@ while IFS=$'\t' read -r full_name BRANCH STARS DESCRIPTION; do
     PACKAGE_YAML=$(curl -fs "$PACKAGE_YAML_URL" 2>/dev/null || true)
 
     if [ -n "$PACKAGE_YAML" ]; then
-        VERSION=$(echo "$PACKAGE_YAML" | awk '/^version:/ {print $2; exit}')
-        PACKAGE_NAME=$(echo "$PACKAGE_YAML" | awk '/^name:/ {print $2; exit}')
+        VERSION=$(echo "$PACKAGE_YAML" | awk '/^version:/ {gsub(/["\047\r]/, "", $2); print $2; exit}')
+        PACKAGE_NAME=$(echo "$PACKAGE_YAML" | awk '/^name:/ {gsub(/["\047\r]/, "", $2); print $2; exit}')
         TAGS=$(echo "$PACKAGE_YAML" | awk '/^tags:/,/^[a-z]/ {if (/^  - /) {gsub(/^  - /, ""); print}}' | tr '\n' ', ' | sed 's/,$//')
     else
         VERSION="unknown"

@@ -39,7 +39,7 @@ _driver_section() {
     _driver_exists || return 0
     awk -v key="$1" '
         /^[^[:space:]#]/ { inside = ($0 ~ "^" key ":"); next }
-        inside { print }
+        inside { sub(/\r$/, ""); print }
     ' "$(_driver_file)"
 }
 
@@ -154,7 +154,7 @@ driver_override() {
     # Rewrite through a temp file (BSD-safe), touching only the drivers: map.
     local tmpfile
     tmpfile="$(mktemp)"
-    awk -v tool="$tool" -v field="$field" -v val="$value" '
+    tr -d '\r' < "$file" | awk -v tool="$tool" -v field="$field" -v val="$value" '
         function add_field() { printf "    %s: %s\n", field, val; done = 1 }
         function add_tool() { printf "  %s:\n", tool; add_field() }
         function leave_tool() { if (in_tool && !done) add_field(); in_tool = 0 }
@@ -179,7 +179,7 @@ driver_override() {
                 add_tool()
             }
         }
-    ' "$file" > "$tmpfile" && mv "$tmpfile" "$file"
+    ' > "$tmpfile" && mv "$tmpfile" "$file"
 }
 
 # driver_validate

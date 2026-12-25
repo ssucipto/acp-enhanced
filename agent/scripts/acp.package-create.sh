@@ -63,39 +63,39 @@ show_usage() {
 while [[ $# -gt 0 ]]; do
     case $1 in
         --name)
-            PACKAGE_NAME="$2"
+            PACKAGE_NAME="${2?--name needs a value}"
             shift 2
             ;;
         --description)
-            DESCRIPTION="$2"
+            DESCRIPTION="${2?--description needs a value}"
             shift 2
             ;;
         --author)
-            AUTHOR="$2"
+            AUTHOR="${2?--author needs a value}"
             shift 2
             ;;
         --license)
-            LICENSE="$2"
+            LICENSE="${2?--license needs a value}"
             shift 2
             ;;
         --homepage)
-            HOMEPAGE="$2"
+            HOMEPAGE="${2?--homepage needs a value}"
             shift 2
             ;;
         --repository)
-            REPO_URL="$2"
+            REPO_URL="${2?--repository needs a value}"
             shift 2
             ;;
         --tags)
-            TAGS_INPUT="$2"
+            TAGS_INPUT="${2?--tags needs a value}"
             shift 2
             ;;
         --branch)
-            RELEASE_BRANCH="$2"
+            RELEASE_BRANCH="${2?--branch needs a value}"
             shift 2
             ;;
         --target-dir)
-            TARGET_DIR="$2"
+            TARGET_DIR="${2?--target-dir needs a value}"
             shift 2
             ;;
         -h|--help)

@@ -45,8 +45,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --generate) MODE="generate"; shift ;;
     --verify|--diff) MODE="verify"; shift ;;
-    --file) SINGLE_FILE="$2"; shift 2 ;;
-    --output) OUTPUT_FILE="$2"; shift 2 ;;
+    --file) SINGLE_FILE="${2?--file needs a value}"; shift 2 ;;
+    --output) OUTPUT_FILE="${2?--output needs a value}"; shift 2 ;;
     -h|--help)
       echo "Usage: acp.manifest-hash.sh --generate|--verify [--output path] [--ci] [--json] [--sarif file] [--baseline file] [--file path]"
       exit 0

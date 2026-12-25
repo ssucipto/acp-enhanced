@@ -1,0 +1,2 @@
+# ACP scripts and data files need LF line endings on every platform.
+* text=auto eol=lf

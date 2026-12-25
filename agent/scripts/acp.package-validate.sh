@@ -64,10 +64,11 @@ check_package_context() {
         exit 1
     fi
     pass "package.yaml found"
+    acp_use_lf package.yaml || exit 1
     
     # Extract package name and version
-    PACKAGE_NAME=$(yaml_get "package.yaml" "name" 2>/dev/null || echo "unknown")
-    PACKAGE_VERSION=$(yaml_get "package.yaml" "version" 2>/dev/null || echo "unknown")
+    PACKAGE_NAME=$(yaml_plain "$(yaml_get "package.yaml" "name" 2>/dev/null || echo "unknown")")
+    PACKAGE_VERSION=$(yaml_plain "$(yaml_get "package.yaml" "version" 2>/dev/null || echo "unknown")")
     
     echo ""
     echo "${BOLD}Package: ${PACKAGE_NAME} (v${PACKAGE_VERSION})${NC}"
@@ -855,7 +856,8 @@ validate_experimental_consistency() {
             fi
             
             # Check if marked experimental in package.yaml (exclude comments)
-            local is_experimental=$(grep -A 1000 "^  ${type}:" package.yaml 2>/dev/null | grep -A 2 "name: ${file_name}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1)
+            local is_experimental=""
+            if acp_is_experimental_file package.yaml "$type" "$file_name"; then is_experimental=true; fi
             
             # Check if file has Status: Experimental
             local has_experimental_status=$(grep "^\*\*Status\*\*: Experimental" "$file_path" 2>/dev/null)

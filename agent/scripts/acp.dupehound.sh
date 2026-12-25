@@ -40,7 +40,7 @@ _dupehound_acp_version() {
     echo ""
     return 0
   fi
-  version="$(awk '/^version:/ { print $2; exit }' "$package_file" 2>/dev/null || true)"
+  version="$(awk '/^version:/ { gsub(/["\047\r]/, "", $2); print $2; exit }' "$package_file" 2>/dev/null || true)"
   echo "${version}"
 }
 
@@ -69,7 +69,7 @@ dupehound_hint_if_missing() {
 _dupehound_default_branch() {
   local root branch
   root="$(_dupehound_repo_root)"
-  branch="$(yaml_get "${root}/agent/core/identity.yml" "git_workflow.default_working_branch" 2>/dev/null || true)"
+  branch="$(yaml_plain "$(yaml_get "${root}/agent/core/identity.yml" "git_workflow.default_working_branch" 2>/dev/null || true)")"
   echo "${branch:-develop}"
 }
 
