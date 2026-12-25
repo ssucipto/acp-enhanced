@@ -7,31 +7,50 @@
 # Bash 5.2 gives "&" a meaning in ${var//pattern/text}; older versions do not.
 shopt -u patsub_replacement 2>/dev/null || true
 
-# Replace one AST record. The text goes into a sed expression, so escape what sed reads.
-# Usage: _yaml_put_node "node_id" "record"
-_yaml_put_node() {
-    local _row="$2"
-    _row="${_row//\\/\\\\}"
-    _row="${_row//&/\\&}"
-    _row="${_row//@/\\@}"
-    _yaml_sed_i "$(($1 + 1))s@.*@${_row}@" "$AST_FILE"
+# ============================================================================
+# HOW THE TREE IS KEPT
+# ============================================================================
+# _YR[n] is the record of node n: "id|type|key|value|parent|children". AST_FILE holds
+# the same lines. Reading goes through _YR, so no program is started per field: that
+# cost seconds per command, and far more on Windows.
+#
+# Callers may change the tree inside $(...), for example node=$(yaml_array_append_object p).
+# Such a change reaches the parent shell only through AST_FILE. Every change therefore
+# also writes a new number to AST_FILE.v, and _yaml_load reads the file again when that
+# number is not the one this shell knows. Call _yaml_load before using _YR.
+
+_yaml_load() {
+    local _v="" _l
+    if [ -f "$AST_FILE.v" ]; then read -r _v < "$AST_FILE.v" || true; fi
+    if [ "$_YR_FILE" = "$AST_FILE" ] && [ "$_YR_VERSION" = "$_v" ]; then return 0; fi
+    _YR=()
+    while IFS= read -r _l || [ -n "$_l" ]; do _YR[${#_YR[@]}]="$_l"; done < "$AST_FILE"
+    _YR_FILE="$AST_FILE"; _YR_VERSION="$_v"
 }
 
-# ============================================================================
-# PORTABILITY HELPERS
-# ============================================================================
+_yaml_changed() {
+    _YR_VERSION=$((${_YR_VERSION:-0} + 1))
+    printf '%s\n' "$_YR_VERSION" > "$AST_FILE.v"
+}
 
-# Portable in-place sed (works on both GNU and BSD/macOS sed)
-# Usage: _yaml_sed_i "expression" "file"
-# Delegates to _sed_i when acp.common.sh is also loaded (avoids duplication).
-_yaml_sed_i() {
-    if declare -f _sed_i > /dev/null 2>&1; then
-        _sed_i "$@"
-    elif [ "$(uname)" = "Darwin" ]; then
-        sed -i '' "$@"
-    else
-        sed -i "$@"
-    fi
+# Usage: _yaml_put_node "node_id" "record"
+_yaml_put_node() {
+    _YR[$(($1))]="$2"
+    printf '%s\n' "${_YR[@]}" > "$AST_FILE"
+    _yaml_changed
+}
+
+# Add a record that no parent lists yet. Sets _YC to its id.
+# Usage: _yaml_new_node "type" "key" "value" "parent_id"
+_yaml_new_node() {
+    local _k
+    _yaml_load
+    _yaml_pct_encode "$2"; _k="$_YE"
+    _yaml_pct_encode "$3"
+    _YC=${#_YR[@]}
+    _YR[$_YC]="${_YC}|$1|${_k}|${_YE}|$4|"
+    printf '%s\n' "${_YR[$_YC]}" >> "$AST_FILE"
+    _yaml_changed
 }
 
 # ============================================================================
@@ -44,6 +63,7 @@ if [ -z "${YAML_PARSER_LOADED:-}" ]; then
     AST_FILE=""
     AST_ROOT_ID=0
     YAML_CURRENT_FILE=""
+    _YR=(); _YR_FILE=""; _YR_VERSION=""
 fi
 
 # ============================================================================
@@ -55,6 +75,7 @@ init_ast() {
     AST_FILE=$(mktemp)
     echo "0|map||root|-1|" > "$AST_FILE"
     AST_ROOT_ID=0
+    _YR=("0|map||root|-1|"); _YR_FILE="$AST_FILE"; _YR_VERSION=""
     # Script-level trap cleanup_ast on EXIT is set at the bottom of this file.
     # Do NOT set trap here — subshells ($(...)) inherit the trap and would
     # delete AST_FILE on subshell exit, breaking the parent shell's AST state.
@@ -62,12 +83,13 @@ init_ast() {
 
 cleanup_ast() {
     if [ -n "$AST_FILE" ] && [ -f "$AST_FILE" ]; then
-        rm -f "$AST_FILE"
+        rm -f "$AST_FILE" "$AST_FILE.v"
     fi
 }
 
 get_next_node_id() {
-    wc -l < "$AST_FILE"
+    _yaml_load
+    echo "${#_YR[@]}"
 }
 
 # NOTE (M85 task-299 / F2-06): a SECOND definition of create_node() lived here.
@@ -79,8 +101,8 @@ get_next_node_id() {
 # percent-encodes instead. Do not reintroduce a second definition.
 
 get_node() {
-    local node_id="$1"
-    sed -n "$((node_id + 1))p" "$AST_FILE"
+    _yaml_load
+    printf '%s\n' "${_YR[$(($1))]:-}"
 }
 
 # Percent-encode / decode the record delimiter so a value containing `|` survives
@@ -177,7 +199,8 @@ _yaml_ltrim() {   # sets _YT
 get_node_field() {
     local node_id="$1"
     local field_num="$2"
-    _yaml_split_node "$(get_node "$node_id")"
+    _yaml_load
+    _yaml_split_node "${_YR[$((node_id))]:-}"
     case "$field_num" in
         1) printf '%s\n' "$_YN_ID" ;;
         2) printf '%s\n' "$_YN_TYPE" ;;
@@ -190,41 +213,20 @@ get_node_field() {
 }
 
 add_child() {
-    local parent_id="$1"
-    local child_id="$2"
-    
-    local node
-    node=$(get_node "$parent_id")
-    
-    local id type key value parent children
-    _yaml_split_node "$node"
-    id="$_YN_ID"; type="$_YN_TYPE"; key="$_YN_KEY"
-    value="$_YN_VALUE"; parent="$_YN_PARENT"; children="$_YN_CHILDREN"
-    
-    if [ -z "$children" ]; then
-        children="$child_id"
-    else
-        children="$children,$child_id"
-    fi
-    
-    local updated="$id|$type|$key|$value|$parent|$children"
-    _yaml_put_node "$parent_id" "$updated"
+    local rec
+    _yaml_load
+    rec="${_YR[$(($1))]}"
+    # The list of children is the last field
+    case "$rec" in
+        *\|) _yaml_put_node "$1" "${rec}$2" ;;
+        *) _yaml_put_node "$1" "${rec},$2" ;;
+    esac
 }
 
 update_node_type() {
-    local node_id="$1"
-    local new_type="$2"
-    
-    local node
-    node=$(get_node "$node_id")
-    
-    local id type key value parent children
-    _yaml_split_node "$node"
-    id="$_YN_ID"; key="$_YN_KEY"; value="$_YN_VALUE"
-    parent="$_YN_PARENT"; children="$_YN_CHILDREN"
-    
-    local updated="$id|$new_type|$key|$value|$parent|$children"
-    _yaml_put_node "$node_id" "$updated"
+    _yaml_load
+    _yaml_split_node "${_YR[$(($1))]}"
+    _yaml_put_node "$1" "${_YN_ID}|$2|${_YN_KEY}|${_YN_VALUE}|${_YN_PARENT}|${_YN_CHILDREN}"
 }
 
 # Count leading spaces in a string.
@@ -243,13 +245,13 @@ get_indent_level() {
 # Usage: strip_comments "key: value # comment"  → "key: value "
 #        strip_comments 'quoted_hash: "tracked #42 open"'  → full line preserved
 # A `#` is a comment only when outside quotes AND at line start or after whitespace.
-strip_comments() {
+_yaml_strip_comments() {   # sets _YS
     local line="$1"
 
     # Fast paths — keep yaml_parse hot loop under the unit perf budget.
     case "$line" in
         *'#'*) ;;
-        *) printf '%s\n' "$line"; return ;;
+        *) _YS="$line"; return ;;
     esac
     case "$line" in
         *\"*|*"'"*) ;;
@@ -257,12 +259,12 @@ strip_comments() {
             # Unquoted: strip from first whitespace-# (or leading #).
             local _sc="$line"
             if [[ "$_sc" =~ ^(.*[[:space:]])# ]]; then
-                printf '%s\n' "${BASH_REMATCH[1]}"
+                _YS="${BASH_REMATCH[1]}"
             elif [[ "$_sc" == \#* ]]; then
-                printf '%s\n' ""
+                _YS=""
             else
                 # bare # without prior whitespace (e.g. URL fragment) — keep
-                printf '%s\n' "$line"
+                _YS="$line"
             fi
             return
             ;;
@@ -321,7 +323,12 @@ strip_comments() {
         fi
         i=$((i + 1))
     done
-    printf '%s\n' "$out"
+    _YS="$out"
+}
+
+strip_comments() {
+    _yaml_strip_comments "$1"
+    printf '%s\n' "$_YS"
 }
 
 # Trim leading and trailing whitespace from a string.
@@ -365,6 +372,11 @@ yaml_parse() {
     local current_parent=0
     local prev_indent=-1
     local last_key_node=-1
+    local line _has_colon _ekey n=1
+
+    # Node n: its type, its "key|value|parent" and its children. Joined at the end.
+    local -a types middles kids
+    types=("map"); middles=("|root|-1"); kids=("")
     
     while IFS= read -r line || [ -n "$line" ]; do
         # Skip empty lines
@@ -375,7 +387,7 @@ yaml_parse() {
         case "${line#"${line%%[![:space:]]*}"}" in \#*) continue ;; esac
         
         # Strip inline comments (quote-aware — F2-09)
-        line=$(strip_comments "$line")
+        case "$line" in *'#'*) _yaml_strip_comments "$line"; line="$_YS" ;; esac
         
         # Calculate indentation
         local indent=0
@@ -418,7 +430,7 @@ yaml_parse() {
             
             # Convert last key node to array if needed
             if [ "$last_key_node" -ge 0 ]; then
-                update_node_type "$last_key_node" "array"
+                types[$last_key_node]="array"
                 current_parent="$last_key_node"
                 last_key_node=-1
             fi
@@ -428,8 +440,9 @@ yaml_parse() {
             if [ "$_has_colon" -eq 1 ]; then
                 # Inline object: - name: value
                 local obj_node
-                obj_node=$(create_node "map" "" "" "$current_parent")
-                add_child "$current_parent" "$obj_node"
+                obj_node=$n; n=$((n + 1))
+                types[$obj_node]="map"; middles[$obj_node]="||$current_parent"; kids[$obj_node]=""
+                kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$obj_node"
                 
                 # Parse first field
                 local key value
@@ -437,8 +450,11 @@ yaml_parse() {
                 _yaml_ltrim "${item_content#*:}"; value="$_YT"
                 
                 local field_node
-                field_node=$(create_node "scalar" "$key" "$value" "$obj_node")
-                add_child "$obj_node" "$field_node"
+                field_node=$n; n=$((n + 1))
+                _yaml_pct_encode "$key"; _ekey="$_YE"
+                _yaml_pct_encode "$value"
+                types[$field_node]="scalar"; middles[$field_node]="${_ekey}|${_YE}|$obj_node"; kids[$field_node]=""
+                kids[$obj_node]="${kids[$obj_node]:+${kids[$obj_node]},}$field_node"
                 
                 # Push object onto stack for potential additional fields
                 parent_stack="$parent_stack,$obj_node"
@@ -448,8 +464,10 @@ yaml_parse() {
             else
                 # Simple array item: - value
                 local item_node
-                item_node=$(create_node "scalar" "" "$item_content" "$current_parent")
-                add_child "$current_parent" "$item_node"
+                item_node=$n; n=$((n + 1))
+                _yaml_pct_encode "$item_content"
+                types[$item_node]="scalar"; middles[$item_node]="|${_YE}|$current_parent"; kids[$item_node]=""
+                kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$item_node"
             fi
         elif case "$trimmed" in *:*) true ;; *) false ;; esac; then
             # Key-value pair
@@ -460,8 +478,10 @@ yaml_parse() {
             if [ -z "$value" ]; then
                 # Key with no value - map or array follows
                 local node_id
-                node_id=$(create_node "map" "$key" "" "$current_parent")
-                add_child "$current_parent" "$node_id"
+                node_id=$n; n=$((n + 1))
+                _yaml_pct_encode "$key"; _ekey="$_YE"
+                types[$node_id]="map"; middles[$node_id]="${_ekey}||$current_parent"; kids[$node_id]=""
+                kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
                 
                 # Push onto stack
                 parent_stack="$parent_stack,$node_id"
@@ -474,23 +494,34 @@ yaml_parse() {
                 if [ "$value" = "[]" ]; then
                     # Empty array
                     local node_id
-                    node_id=$(create_node "array" "$key" "" "$current_parent")
-                    add_child "$current_parent" "$node_id"
+                    node_id=$n; n=$((n + 1))
+                    _yaml_pct_encode "$key"; _ekey="$_YE"
+                    types[$node_id]="array"; middles[$node_id]="${_ekey}||$current_parent"; kids[$node_id]=""
+                    kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
                 elif [ "$value" = "{}" ]; then
                     # Empty map
                     local node_id
-                    node_id=$(create_node "map" "$key" "" "$current_parent")
-                    add_child "$current_parent" "$node_id"
+                    node_id=$n; n=$((n + 1))
+                    _yaml_pct_encode "$key"; _ekey="$_YE"
+                    types[$node_id]="map"; middles[$node_id]="${_ekey}||$current_parent"; kids[$node_id]=""
+                    kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
                 else
                     # Scalar value
                     local node_id
-                    node_id=$(create_node "scalar" "$key" "$value" "$current_parent")
-                    add_child "$current_parent" "$node_id"
+                    node_id=$n; n=$((n + 1))
+                    _yaml_pct_encode "$key"; _ekey="$_YE"
+                    _yaml_pct_encode "$value"
+                    types[$node_id]="scalar"; middles[$node_id]="${_ekey}|${_YE}|$current_parent"; kids[$node_id]=""
+                    kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
                 fi
             fi
         fi
     done < "$file"
-    
+
+    local i
+    _YR=()
+    for ((i = 0; i < n; i++)); do _YR[$i]="${i}|${types[$i]}|${middles[$i]}|${kids[$i]}"; done
+    printf '%s\n' "${_YR[@]}" > "$AST_FILE"
     return 0
 }
 
@@ -498,47 +529,65 @@ yaml_parse() {
 # QUERY ENGINE
 # ============================================================================
 
-find_child_by_key() {
-    local parent_id="$1"
-    local key="$2"
-    
-    local children
-    children=$(get_node_field "$parent_id" 6)
-    
-    [ -z "$children" ] && return 1
-    
-    local IFS=','
-    for child_id in $children; do
-        local child_key
-        child_key=$(get_node_field "$child_id" 3)
-        
-        if [ "$child_key" = "$key" ]; then
-            echo "$child_id"
-            return 0
-        fi
+# These three set _YC to the id of the node found, and return 1 if there is none.
+
+_yaml_child_by_key() {   # parent_id key
+    local _ids _id _want
+    _yaml_split_node "${_YR[$(($1))]:-}"; _ids="$_YN_CHILDREN"
+    _yaml_pct_encode "$2"; _want="$_YE"
+    while [ -n "$_ids" ]; do
+        _id="${_ids%%,*}"
+        case "$_ids" in *,*) _ids="${_ids#*,}" ;; *) _ids="" ;; esac
+        _yaml_split_node "${_YR[$((_id))]:-}"
+        if [ "$_YN_KEY" = "$_want" ]; then _YC="$_id"; return 0; fi
     done
-    
+    _YC=""
     return 1
 }
 
+_yaml_child_by_index() {   # parent_id index
+    local _ids _n="${2:-0}"
+    _YC=""
+    case "$_n" in *[!0-9]*) return 1 ;; esac
+    _yaml_split_node "${_YR[$(($1))]:-}"; _ids="$_YN_CHILDREN"
+    while [ "$_n" -gt 0 ]; do
+        case "$_ids" in *,*) _ids="${_ids#*,}" ;; *) return 1 ;; esac
+        _n=$((_n - 1))
+    done
+    _YC="${_ids%%,*}"
+    [ -n "$_YC" ]
+}
+
+# Follow a path such as "projects.demo.tags[0]", with or without a leading dot
+_yaml_find() {
+    local _rest="${1#.}" _seg _at="$AST_ROOT_ID" _index
+    _yaml_load
+    while [ -n "$_rest" ]; do
+        _seg="${_rest%%.*}"
+        case "$_rest" in *.*) _rest="${_rest#*.}" ;; *) _rest="" ;; esac
+        case "$_seg" in
+            *\[*)
+                _index="${_seg##*\[}"
+                _yaml_child_by_key "$_at" "${_seg%%\[*}" || return 1
+                _yaml_child_by_index "$_YC" "${_index%%\]*}" || return 1
+                ;;
+            *) _yaml_child_by_key "$_at" "$_seg" || return 1 ;;
+        esac
+        _at="$_YC"
+    done
+    _YC="$_at"
+}
+
+find_child_by_key() {
+    _yaml_load
+    _yaml_child_by_key "$1" "$2" || return 1
+    echo "$_YC"
+}
+
 find_child_by_index() {
-    local parent_id="$1"
-    local index="$2"
-    
-    local children
-    children=$(get_node_field "$parent_id" 6)
-    
-    [ -z "$children" ] && return 1
-    
-    local child_id
-    child_id=$(echo "$children" | tr ',' '\n' | sed -n "$((index + 1))p")
-    
-    if [ -n "$child_id" ]; then
-        echo "$child_id"
-        return 0
-    fi
-    
-    return 1
+    _yaml_load
+    _yaml_child_by_index "$1" "$2" || return 1
+    echo "$_YC"
 }
 
 # yaml_query: query the loaded AST for a value at the given dot-path.
@@ -552,64 +601,32 @@ find_child_by_index() {
 # Returns: empty output and exit 1 if path not found.
 # Note: Call yaml_get(file, path) instead if the AST is not yet loaded.
 yaml_query() {
-    local path="$1"
-    
     if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
         echo "Error: No AST loaded. Call yaml_parse first." >&2
         return 1
     fi
-    
-    path=$(echo "$path" | sed 's/^\.//')
-    
-    local current_node="$AST_ROOT_ID"
-    
-    local IFS='.'
-    for segment in $path; do
-        if echo "$segment" | grep -q '\['; then
-            local key index
-            key=$(echo "$segment" | sed 's/\[.*//')
-            index=$(echo "$segment" | sed 's/.*\[\([0-9]*\)\].*/\1/')
-            
-            current_node=$(find_child_by_key "$current_node" "$key")
-            [ -z "$current_node" ] && return 1
-            
-            current_node=$(find_child_by_index "$current_node" "$index")
-            [ -z "$current_node" ] && return 1
-        else
-            current_node=$(find_child_by_key "$current_node" "$segment")
-            [ -z "$current_node" ] && return 1
-        fi
-    done
-    
-    # Check node type
-    local node_type
-    node_type=$(get_node_field "$current_node" 2)
-    
-    # For map or array nodes, return children keys in YAML format
-    if [ "$node_type" = "map" ] || [ "$node_type" = "array" ]; then
-        local children
-        children=$(get_node_field "$current_node" 6)
-        
-        if [ -n "$children" ]; then
-            # Split by comma and iterate
-            local IFS=','
-            for child_id in $children; do
-                local child_type child_key child_value
-                child_type=$(get_node_field "$child_id" 2)
-                child_key=$(get_node_field "$child_id" 3)
-                child_value=$(get_node_field "$child_id" 4)
-                if [ "$child_type" = "scalar" ] && [ -z "$child_key" ]; then
+
+    _yaml_find "$1" || return 1
+    _yaml_split_node "${_YR[$((_YC))]:-}"
+
+    case "$_YN_TYPE" in
+        map|array)
+            local ids="$_YN_CHILDREN" id
+            while [ -n "$ids" ]; do
+                id="${ids%%,*}"
+                case "$ids" in *,*) ids="${ids#*,}" ;; *) ids="" ;; esac
+                _yaml_split_node "${_YR[$((id))]:-}"
+                if [ "$_YN_TYPE" = "scalar" ] && [ -z "$_YN_KEY" ]; then
                     # Bare array scalar item (e.g. "- production") — return value
-                    echo "$child_value"
+                    _yaml_pct_decode "$_YN_VALUE"; printf '%s\n' "$_YD"
                 else
-                    echo "${child_key}:"
+                    _yaml_pct_decode "$_YN_KEY"; printf '%s:\n' "$_YD"
                 fi
             done
-        fi
-    else
-        # For scalar nodes, return the value
-        get_node_field "$current_node" 4
-    fi
+            ;;
+        *) _yaml_pct_decode "$_YN_VALUE"; printf '%s\n' "$_YD" ;;
+    esac
+    return 0
 }
 
 # Create a new node in the AST (used by yaml_set for auto-creation)
@@ -617,161 +634,69 @@ yaml_query() {
 # Returns: new node ID
 # NOTE: This version adds the node as a child of parent (for yaml_set)
 create_node_and_link() {
-    local type="$1"
-    local key="$2"
-    local value="$3"
-    local parent_id="$4"
-    
-    # Get next node ID
-    local next_id
-    next_id=$(wc -l < "$AST_FILE")
-    
-    # Create node: id|type|key|value|parent|children
-    # F-112-01: encode the delimiter out of user data before it reaches the record.
-    local _ekey _evalue
-    _yaml_pct_encode "$key";   _ekey="$_YE"
-    _yaml_pct_encode "$value"; _evalue="$_YE"
-    echo "${next_id}|${type}|${_ekey}|${_evalue}|${parent_id}|" >> "$AST_FILE"
-    
-    # Add this node to parent's children list
-    if [ "$parent_id" != "-1" ]; then
-        # Read current parent node
-        local parent_line
-        parent_line=$(sed -n "$((parent_id + 1))p" "$AST_FILE")
-        
-        # Extract parent fields
-        local parent_children
-        _yaml_split_node "$parent_line"
-        parent_children="$_YN_CHILDREN"
-        
-        # Append new child ID
-        if [ -z "$parent_children" ]; then
-            parent_children="$next_id"
-        else
-            parent_children="${parent_children},${next_id}"
-        fi
-        
-        # Update parent node with new children list
-        local parent_prefix
-        # cut -f1-5 joins fields 1..5 with the delimiter; stripping the last
-        # field is the same thing for a 6-field record, and `children` is a
-        # comma-joined id list that never contains a pipe.
-        parent_prefix="${parent_line%|*}"
-        _yaml_put_node "$parent_id" "${parent_prefix}|${parent_children}"
-    fi
-    
-    echo "$next_id"
+    _yaml_new_node "$1" "$2" "$3" "$4"
+    local new_id="$_YC"
+    if [ "$4" != "-1" ]; then add_child "$4" "$new_id"; fi
+    _YC="$new_id"
+    echo "$new_id"
 }
 
 # Original create_node for backward compatibility (does NOT link to parent)
 create_node() {
-    local type="$1"
-    local key="$2"
-    local value="$3"
-    local parent_id="$4"
-    
-    # Get next node ID
-    local next_id
-    next_id=$(wc -l < "$AST_FILE")
-    
-    # Create node: id|type|key|value|parent|children
-    # F-112-01: encode the delimiter out of user data before it reaches the record.
-    local _ekey _evalue
-    _yaml_pct_encode "$key";   _ekey="$_YE"
-    _yaml_pct_encode "$value"; _evalue="$_YE"
-    echo "${next_id}|${type}|${_ekey}|${_evalue}|${parent_id}|" >> "$AST_FILE"
-    
-    echo "$next_id"
+    _yaml_new_node "$1" "$2" "$3" "$4"
+    echo "$_YC"
 }
 
 yaml_set() {
-    local path="$1"
     local new_value="$2"
-    
+
     if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
         echo "Error: No AST loaded. Call yaml_parse first." >&2
         return 1
     fi
-    
-    path=$(echo "$path" | sed 's/^\.//')
-    
-    local current_node="$AST_ROOT_ID"
-    local IFS='.'
-    local segments=($path)
-    local last_index=$((${#segments[@]} - 1))
-    
-    # Traverse path, creating missing nodes
-    local i=0
-    for segment in "${segments[@]}"; do
-        local is_last=$((i == last_index))
-        
-        if echo "$segment" | grep -q '\['; then
-            local key index
-            key=$(echo "$segment" | sed 's/\[.*//')
-            index=$(echo "$segment" | sed 's/.*\[\([0-9]*\)\].*/\1/')
-            
-            local child_node
-            child_node=$(find_child_by_key "$current_node" "$key") || true
-            if [ -z "$child_node" ]; then
-                # Create missing array node
-                child_node=$(create_node_and_link "array" "$key" "" "$current_node")
-            fi
-            current_node="$child_node"
-            
-            child_node=$(find_child_by_index "$current_node" "$index")
-            if [ -z "$child_node" ]; then
-                echo "Error: Cannot create array index $index (not supported yet)" >&2
-                return 1
-            fi
-            current_node="$child_node"
-        else
-            local child_node
-            child_node=$(find_child_by_key "$current_node" "$segment") || true
-            
-            if [ -z "$child_node" ]; then
-                # Create missing node
-                if [ "$is_last" -eq 1 ]; then
-                    # Last segment - check for empty array/map
-                    if [ "$new_value" = "[]" ]; then
-                        # Create empty array
-                        child_node=$(create_node_and_link "array" "$segment" "" "$current_node")
-                    elif [ "$new_value" = "{}" ]; then
-                        # Create empty map
-                        child_node=$(create_node_and_link "map" "$segment" "" "$current_node")
-                    else
-                        # Create scalar with value
-                        child_node=$(create_node_and_link "scalar" "$segment" "$new_value" "$current_node")
-                    fi
-                    return 0
-                else
-                    # Intermediate segment - create map
-                    child_node=$(create_node_and_link "map" "$segment" "" "$current_node")
+
+    _yaml_load
+    local rest="${1#.}" segment index current_node="$AST_ROOT_ID" type
+
+    # Follow the path, creating what is missing
+    while [ -n "$rest" ]; do
+        segment="${rest%%.*}"
+        case "$rest" in *.*) rest="${rest#*.}" ;; *) rest="" ;; esac
+        case "$segment" in
+            *\[*)
+                index="${segment##*\[}"; index="${index%%\]*}"
+                _yaml_child_by_key "$current_node" "${segment%%\[*}" \
+                    || create_node_and_link "array" "${segment%%\[*}" "" "$current_node" >/dev/null
+                if ! _yaml_child_by_index "$_YC" "$index"; then
+                    echo "Error: Cannot create array index $index (not supported yet)" >&2
+                    return 1
                 fi
-            fi
-            current_node="$child_node"
-        fi
-        
-        i=$((i + 1))
+                ;;
+            *)
+                if ! _yaml_child_by_key "$current_node" "$segment"; then
+                    if [ -z "$rest" ]; then
+                        case "$new_value" in
+                            "[]") create_node_and_link "array" "$segment" "" "$current_node" >/dev/null ;;
+                            "{}") create_node_and_link "map" "$segment" "" "$current_node" >/dev/null ;;
+                            *) create_node_and_link "scalar" "$segment" "$new_value" "$current_node" >/dev/null ;;
+                        esac
+                        return 0
+                    fi
+                    create_node_and_link "map" "$segment" "" "$current_node" >/dev/null
+                fi
+                ;;
+        esac
+        current_node="$_YC"
     done
-    
+
     # Update existing node value
-    local node
-    node=$(get_node "$current_node")
-    
-    local id type key value parent children
-    _yaml_split_node "$node"
-    id="$_YN_ID"; type="$_YN_TYPE"; key="$_YN_KEY"
-    parent="$_YN_PARENT"; children="$_YN_CHILDREN"
-    
-    # Check if converting to empty array
+    _yaml_split_node "${_YR[$((current_node))]}"
     if [ "$new_value" = "[]" ]; then
         # Convert node to array type and clear children
-        local updated="$id|array|$key||$parent|"
-        _yaml_put_node "$current_node" "$updated"
+        _yaml_put_node "$current_node" "${_YN_ID}|array|${_YN_KEY}||${_YN_PARENT}|"
     else
-        _yaml_pct_encode "$new_value"; new_value="$_YE"
-        local updated="$id|$type|$key|$new_value|$parent|$children"
-        _yaml_put_node "$current_node" "$updated"
+        _yaml_pct_encode "$new_value"
+        _yaml_put_node "$current_node" "${_YN_ID}|${_YN_TYPE}|${_YN_KEY}|${_YE}|${_YN_PARENT}|${_YN_CHILDREN}"
     fi
 }
 
@@ -783,6 +708,7 @@ yaml_write() {
         return 1
     fi
     
+    _yaml_load
     serialize_node "$AST_ROOT_ID" 0 > "$output_file"
 }
 
@@ -792,7 +718,7 @@ serialize_node() {
     local parent_type="${3:-}"
     
     local node
-    node=$(get_node "$node_id")
+    node="${_YR[$((node_id))]:-}"
     
     local type key value children parent_id
     _yaml_split_node "$node"
@@ -803,7 +729,8 @@ serialize_node() {
     
     # Determine parent type if not provided
     if [ -z "$parent_type" ] && [ "$parent_id" -ge 0 ]; then
-        parent_type=$(get_node_field "$parent_id" 2)
+        _yaml_split_node "${_YR[$((parent_id))]:-}"
+        parent_type="$_YN_TYPE"
     fi
     
     local indent=""
@@ -845,7 +772,7 @@ serialize_node() {
                     if [ "$parent_type" = "array" ] && [ "$is_first_child" = true ]; then
                         # Serialize first field with dash
                         local child_node
-                        child_node=$(get_node "$child_id")
+                        child_node="${_YR[$((child_id))]:-}"
                         local child_type child_key child_value
                         _yaml_split_node "$child_node"
                         child_type="$_YN_TYPE"
@@ -924,30 +851,7 @@ yaml_has_key() {
         yaml_parse "$file" || return 1
     fi
     
-    # Try to find the node (returns empty string on failure, but exit code tells us)
-    path=$(echo "$key" | sed 's/^\.//')
-    local current_node="$AST_ROOT_ID"
-    
-    local IFS='.'
-    for segment in $path; do
-        if echo "$segment" | grep -q '\['; then
-            local k index
-            k=$(echo "$segment" | sed 's/\[.*//')
-            index=$(echo "$segment" | sed 's/.*\[\([0-9]*\)\].*/\1/')
-            
-            current_node=$(find_child_by_key "$current_node" "$k" 2>/dev/null)
-            [ -z "$current_node" ] && return 1
-            
-            current_node=$(find_child_by_index "$current_node" "$index" 2>/dev/null)
-            [ -z "$current_node" ] && return 1
-        else
-            current_node=$(find_child_by_key "$current_node" "$segment" 2>/dev/null)
-            [ -z "$current_node" ] && return 1
-        fi
-    done
-    
-    # Node exists
-    return 0
+    _yaml_find "$key"
 }
 
 # Get array count (for object arrays)
@@ -961,24 +865,14 @@ yaml_get_array() {
         yaml_parse "$file" || return 1
     fi
     
-    # Find the array node
-    path=$(echo "$path" | sed 's/^\.//')
-    local current_node="$AST_ROOT_ID"
-    
-    local IFS='.'
-    for segment in $path; do
-        current_node=$(find_child_by_key "$current_node" "$segment")
-        [ -z "$current_node" ] && return 1
-    done
-    
-    # Get children count
-    local children
-    children=$(get_node_field "$current_node" 6)
-    
-    if [ -z "$children" ]; then
+    _yaml_find "$path" || return 1
+    _yaml_split_node "${_YR[$((_YC))]:-}"
+    local ids="$_YN_CHILDREN" commas
+    if [ -z "$ids" ]; then
         echo "0"
     else
-        echo "$children" | tr ',' '\n' | wc -l | tr -d ' '
+        commas="${ids//[!,]/}"
+        echo "$((${#commas} + 1))"
     fi
 }
 
@@ -986,52 +880,22 @@ yaml_get_array() {
 # Usage: yaml_array_append ".path.to.array" "value"
 # Returns: node_id of new item
 yaml_array_append() {
-    local path="$1"
-    local value="$2"
-    
     if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
         echo "Error: No AST loaded. Call yaml_parse first." >&2
         return 1
     fi
-    
-    # Find the array node
-    path=$(echo "$path" | sed 's/^\.//')
-    local current_node="$AST_ROOT_ID"
-    
-    local IFS='.'
-    for segment in $path; do
-        if echo "$segment" | grep -q '\['; then
-            local key index
-            key=$(echo "$segment" | sed 's/\[.*//')
-            index=$(echo "$segment" | sed 's/.*\[\([0-9]*\)\].*/\1/')
-            
-            current_node=$(find_child_by_key "$current_node" "$key")
-            [ -z "$current_node" ] && return 1
-            
-            current_node=$(find_child_by_index "$current_node" "$index")
-            [ -z "$current_node" ] && return 1
-        else
-            current_node=$(find_child_by_key "$current_node" "$segment")
-            [ -z "$current_node" ] && return 1
-        fi
-    done
-    
-    # Verify it's an array
-    local node_type
-    node_type=$(get_node_field "$current_node" 2)
-    
-    if [ "$node_type" != "array" ]; then
+
+    _yaml_find "$1" || return 1
+    local array="$_YC" new_node
+    _yaml_split_node "${_YR[$((array))]:-}"
+    if [ "$_YN_TYPE" != "array" ]; then
         echo "Error: Path does not point to an array" >&2
         return 1
     fi
-    
-    # Create new scalar node
-    local new_node
-    new_node=$(create_node "scalar" "" "$value" "$current_node")
-    
-    # Add as child
-    add_child "$current_node" "$new_node"
-    
+
+    _yaml_new_node "scalar" "" "$2" "$array"
+    new_node="$_YC"
+    add_child "$array" "$new_node"
     echo "$new_node"
 }
 
@@ -1039,86 +903,29 @@ yaml_array_append() {
 # Usage: yaml_delete ".path.to.node"
 # Returns: 0 on success, 1 on failure
 yaml_delete() {
-    local path="$1"
+    local path="${1#.}"
     
-    if [ -z "$path" ]; then
+    if [ -z "$1" ]; then
         echo "Error: Path is required" >&2
         return 1
     fi
     
-    # Remove leading dot
-    path="${path#.}"
-    
-    # Navigate to parent and get the key to delete
     local parent_path=""
-    local key_to_delete=""
-    
-    # Split path into parent and key
-    if echo "$path" | grep -q '\.'; then
-        parent_path=$(echo "$path" | sed 's/\.[^.]*$//')
-        key_to_delete=$(echo "$path" | sed 's/.*\.//')
-    else
-        parent_path=""
-        key_to_delete="$path"
-    fi
-    
-    # Find parent node
-    local current_node=0
-    if [ -n "$parent_path" ]; then
-        local IFS='.'
-        for segment in $parent_path; do
-            if echo "$segment" | grep -q '\['; then
-                local key index
-                key=$(echo "$segment" | sed 's/\[.*//')
-                index=$(echo "$segment" | sed 's/.*\[\([0-9]*\)\].*/\1/')
-                
-                current_node=$(find_child_by_key "$current_node" "$key")
-                [ -z "$current_node" ] && return 1
-                
-                current_node=$(find_child_by_index "$current_node" "$index")
-                [ -z "$current_node" ] && return 1
-            else
-                current_node=$(find_child_by_key "$current_node" "$segment")
-                [ -z "$current_node" ] && return 1
-            fi
-        done
-    fi
-    
-    # Find the child node to delete
-    local node_to_delete
-    node_to_delete=$(find_child_by_key "$current_node" "$key_to_delete")
-    
-    if [ -z "$node_to_delete" ]; then
+    case "$path" in *.*) parent_path="${path%.*}" ;; esac
+    _yaml_find "$parent_path" || return 1
+    local parent="$_YC" node_to_delete
+    if ! _yaml_child_by_key "$parent" "${path##*.}"; then
         echo "Error: Node not found: $path" >&2
         return 1
     fi
+    node_to_delete="$_YC"
     
-    # Remove child from parent's children list
-    local parent_node
-    parent_node=$(get_node "$current_node")
-    
-    local id type key value parent children
-    _yaml_split_node "$parent_node"
-    id="$_YN_ID"; type="$_YN_TYPE"; key="$_YN_KEY"
-    value="$_YN_VALUE"; parent="$_YN_PARENT"; children="$_YN_CHILDREN"
-    
-    # Remove node_to_delete from children list
-    local new_children=""
-    local IFS=','
-    for child_id in $children; do
-        if [ "$child_id" != "$node_to_delete" ]; then
-            if [ -z "$new_children" ]; then
-                new_children="$child_id"
-            else
-                new_children="$new_children,$child_id"
-            fi
-        fi
-    done
-    
-    # Update parent node
-    local updated="$id|$type|$key|$value|$parent|$new_children"
-    _yaml_put_node "$current_node" "$updated"
-    
+    # Remove the child from its parent's list
+    _yaml_split_node "${_YR[$((parent))]}"
+    local ids=",${_YN_CHILDREN},"
+    ids="${ids/,$node_to_delete,/,}"
+    ids="${ids#,}"; ids="${ids%,}"
+    _yaml_put_node "$parent" "${_YN_ID}|${_YN_TYPE}|${_YN_KEY}|${_YN_VALUE}|${_YN_PARENT}|${ids}"
     return 0
 }
 
@@ -1126,84 +933,44 @@ yaml_delete() {
 # Usage: yaml_array_append_object ".path.to.array"
 # Returns: node_id of new object (use yaml_object_set to add fields)
 yaml_array_append_object() {
-    local path="$1"
-    
     if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
         echo "Error: No AST loaded. Call yaml_parse first." >&2
         return 1
     fi
-    
-    # Find the node
-    path=$(echo "$path" | sed 's/^\.//')
-    local current_node="$AST_ROOT_ID"
-    
-    local IFS='.'
-    for segment in $path; do
-        if echo "$segment" | grep -q '\['; then
-            local key index
-            key=$(echo "$segment" | sed 's/\[.*//')
-            index=$(echo "$segment" | sed 's/.*\[\([0-9]*\)\].*/\1/')
-            
-            current_node=$(find_child_by_key "$current_node" "$key")
-            [ -z "$current_node" ] && return 1
-            
-            current_node=$(find_child_by_index "$current_node" "$index")
-            [ -z "$current_node" ] && return 1
-        else
-            current_node=$(find_child_by_key "$current_node" "$segment")
-            [ -z "$current_node" ] && return 1
-        fi
-    done
-    
-    # Check node type
-    local node_type
-    node_type=$(get_node_field "$current_node" 2)
-    
-    # If it's a map with no children, convert to array
-    if [ "$node_type" = "map" ]; then
-        local children
-        children=$(get_node_field "$current_node" 6)
-        if [ -z "$children" ]; then
-            # Empty map - convert to array
-            update_node_type "$current_node" "array"
-        else
-            echo "Error: Path points to non-empty map, not array" >&2
-            return 1
-        fi
-    elif [ "$node_type" != "array" ]; then
-        echo "Error: Path does not point to an array" >&2
-        return 1
-    fi
-    
-    # Create new map node (object)
-    local new_node
-    new_node=$(create_node "map" "" "" "$current_node")
-    
-    # Add as child
-    add_child "$current_node" "$new_node"
-    
+
+    _yaml_find "$1" || return 1
+    local array="$_YC" new_node
+    _yaml_split_node "${_YR[$((array))]:-}"
+    case "$_YN_TYPE" in
+        array) ;;
+        map)
+            # An empty map becomes an array
+            if [ -n "$_YN_CHILDREN" ]; then
+                echo "Error: Path points to non-empty map, not array" >&2
+                return 1
+            fi
+            update_node_type "$array" "array"
+            ;;
+        *) echo "Error: Path does not point to an array" >&2; return 1 ;;
+    esac
+
+    _yaml_new_node "map" "" "" "$array"
+    new_node="$_YC"
+    add_child "$array" "$new_node"
     echo "$new_node"
 }
 
 # Set field on object (for building objects in arrays)
 # Usage: yaml_object_set node_id "field_name" "value"
 yaml_object_set() {
-    local object_node="$1"
-    local field_name="$2"
-    local field_value="$3"
-    
     if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
         echo "Error: No AST loaded. Call yaml_parse first." >&2
         return 1
     fi
-    
-    # Create scalar field
-    local field_node
-    field_node=$(create_node "scalar" "$field_name" "$field_value" "$object_node")
-    
-    # Add as child
-    add_child "$object_node" "$field_node"
-    
+
+    _yaml_new_node "scalar" "$2" "$3" "$1"
+    local field_node="$_YC"
+    add_child "$1" "$field_node"
     echo "$field_node"
 }
 
