@@ -1290,6 +1290,47 @@ function validateProgressYamlParses(): boolean {
 }
 
 /**
+ * Task statuses in progress.yaml that agent/schemas/progress.schema.yaml does not allow.
+ * ACP commands skip such a task, and the visualizer refuses the whole file.
+ * Reported as warnings, so that projects with older entries keep passing.
+ */
+export function validateTaskStatuses(root: string = getRepoRoot()): ValidationError[] {
+  const progressPath = path.join(root, "agent", "progress.yaml");
+  const schemaPath = path.join(root, "agent", "schemas", "progress.schema.yaml");
+  if (!existsSync(progressPath) || !existsSync(schemaPath)) return [];
+  let allowed: unknown;
+  let tasks: unknown;
+  try {
+    const schema = yaml.load(readFileSync(schemaPath, "utf-8")) as any;
+    allowed = schema?.fields?.tasks?.item_fields?.status?.enum;
+    tasks = (yaml.load(readFileSync(progressPath, "utf-8")) as any)?.tasks;
+  } catch {
+    return []; // validateProgressYamlParses() reports a file that does not parse
+  }
+  if (!Array.isArray(allowed) || !tasks || typeof tasks !== "object") return [];
+  const found: ValidationError[] = [];
+  for (const [milestone, list] of Object.entries(tasks)) {
+    if (!Array.isArray(list)) continue;
+    for (const task of list) {
+      if (!task || typeof task !== "object" || allowed.includes(task.status)) continue;
+      found.push({
+        file: progressPath,
+        line: 0,
+        severity: "warning",
+        message: `${milestone} ${task.id ?? "(no id)"}: status "${task.status ?? ""}" is not one of ${allowed.join(", ")}`,
+      });
+    }
+  }
+  return found;
+}
+
+function reportTaskStatuses(): void {
+  const found = validateTaskStatuses();
+  for (const w of found) console.warn(`⚠️  progress.yaml: ${w.message}`);
+  if (found.length === 0) console.log("✅ Task statuses: all allowed by the schema");
+}
+
+/**
  * ADR-20: `hooks.<phase>` in constraints.yml is a list of `{ task_id, description }`
  * entries whose `task_id` MUST resolve to a `recurring_tasks[].id` in progress.yaml.
  * The ADR explicitly says validation "can enforce that every hook task_id resolves
@@ -1524,6 +1565,21 @@ function resolveOriginGithubRepo(): string | null {
   }
 }
 
+const runGh = (args: string[]): string =>
+  execFileSync("gh", args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
+
+/**
+ * True only when GitHub says the branch is not protected. The /protection endpoint answers
+ * 404 to anyone who is not an admin, so it cannot tell "unprotected" from "not allowed to look".
+ */
+export function isBranchUnprotected(repo: string, branch: string, gh = runGh): boolean {
+  try {
+    return gh(["api", `repos/${repo}/branches/${branch}`, "--jq", ".protected"]).trim() === "false";
+  } catch {
+    return false; // offline, not signed in or no such branch: nothing is known
+  }
+}
+
 /** M70 task-220: warn when branch protection checklist in USAGE.md is incomplete */
 export function validateBranchProtectionDocs(): ValidationError[] {
   const errors: ValidationError[] = [];
@@ -1558,21 +1614,14 @@ export function validateBranchProtectionDocs(): ValidationError[] {
   }
 
   if (commandExists("gh") && !isBranchProtectionDeferred()) {
-    try {
-      const repo = resolveOriginGithubRepo();
-      if (repo) {
-        // F-M82-02: never shell-interpolate owner/repo into a command string
-        execFileSync("gh", ["api", `repos/${repo}/branches/mainline/protection`], {
-          encoding: "utf8",
-          stdio: ["pipe", "pipe", "pipe"],
-        });
-      }
-    } catch {
+    // F-M82-02: never shell-interpolate owner/repo into a command string
+    const repo = resolveOriginGithubRepo();
+    if (repo && isBranchUnprotected(repo, "mainline")) {
       errors.push({
         file: USAGE_PATH,
         line: 0,
         message:
-          "GitHub mainline branch protection not detected (gh api 404) — enable via Settings or acp.branch-protection-setup.sh",
+          "GitHub reports that mainline is not protected — enable via Settings or acp.branch-protection-setup.sh",
         severity: "warning",
       });
     }
@@ -2712,6 +2761,7 @@ if (taskFileArgs.length === 0) {
   const sessionsValid = validateSessionsMemory();
   const memoryDupesOk = validateMemoryDuplicateKeys();
   const progressParsesOk = validateProgressYamlParses();
+  reportTaskStatuses(); // warnings only
   const hookBindingsOk = validateHookTaskBindings();
   const versionOk = validateVersionConsistency().length === 0;
   const statusOk = validateStatusConsistency();

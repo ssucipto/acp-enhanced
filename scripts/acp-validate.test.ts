@@ -5,6 +5,8 @@ import { fileURLToPath } from "url";
 import { tmpdir } from "os";
 import path from "path";
 import {
+  validateTaskStatuses,
+  isBranchUnprotected,
   validatePlaceholders,
   validateFrontmatter,
   validateVersionConsistency,
@@ -440,6 +442,24 @@ describe("validateBranchProtectionDocs (M70)", () => {
   });
 });
 
+describe("isBranchUnprotected", () => {
+  it("warns only when GitHub says the branch is not protected", () => {
+    expect(isBranchUnprotected("o/r", "mainline", () => "false\n")).toBe(true);
+    expect(isBranchUnprotected("o/r", "mainline", () => "true\n")).toBe(false);
+  });
+  it("does not guess when GitHub cannot be asked", () => {
+    const failing = () => {
+      throw new Error("HTTP 404");
+    };
+    expect(isBranchUnprotected("o/r", "mainline", failing)).toBe(false);
+  });
+  it("does not use the endpoint that only admins can read", () => {
+    let args: string[] = [];
+    isBranchUnprotected("o/r", "mainline", (a) => ((args = a), "true"));
+    expect(args[1]).toBe("repos/o/r/branches/mainline");
+  });
+});
+
 describe("validateCarryoverFreshness (M70)", () => {
   it("returns warnings only (no throw)", () => {
     const errors = validateCarryoverFreshness();
@@ -830,6 +850,44 @@ describe("progress.yaml pointer resolution", () => {
   it("validates active_handoff.path relative to repo root when cwd is scripts", () => {
     const errors = validateActiveHandoff();
     expect(errors).toHaveLength(0);
+  });
+});
+
+describe("validateTaskStatuses", () => {
+  const schema = readFileSync(path.join(getRepoRoot(), "agent", "schemas", "progress.schema.yaml"), "utf-8");
+  const check = (progress: string, withSchema = true): string[] => {
+    const root = mkdtempSync(path.join(tmpdir(), "acp-task-status-"));
+    try {
+      mkdirSync(path.join(root, "agent", "schemas"), { recursive: true });
+      writeFileSync(path.join(root, "agent", "progress.yaml"), progress);
+      if (withSchema) writeFileSync(path.join(root, "agent", "schemas", "progress.schema.yaml"), schema);
+      return validateTaskStatuses(root).map((e) => e.message);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  const tasks = (...statuses: string[]) =>
+    "tasks:\n  M1:\n" + statuses.map((s, i) => `  - id: task-${i + 1}\n    status: ${s}\n`).join("");
+
+  it("accepts every status the schema allows", () => {
+    expect(check(tasks("not_started", "in_progress", "completed", "blocked"))).toEqual([]);
+  });
+  it("names each task with another status", () => {
+    const found = check(tasks("completed", "planned", "deferred"));
+    expect(found).toHaveLength(2);
+    expect(found[0]).toContain('M1 task-2: status "planned"');
+    expect(found[1]).toContain('M1 task-3: status "deferred"');
+  });
+  it("reports a missing status", () => {
+    expect(check("tasks:\n  M1:\n  - id: task-1\n")).toHaveLength(1);
+  });
+  it("stays quiet without a schema, tasks or valid YAML", () => {
+    expect(check(tasks("planned"), false)).toEqual([]);
+    expect(check("project:\n  name: x\n")).toEqual([]);
+    expect(check("tasks: [\n")).toEqual([]);
+  });
+  it("finds nothing in this repository", () => {
+    expect(validateTaskStatuses(getRepoRoot())).toEqual([]);
   });
 });
 
