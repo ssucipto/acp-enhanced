@@ -860,10 +860,10 @@ exit 0
 
 ## Related Documents
 
-- [`agent/clarifications/clarification-1-package-create-enhancements.md`](../clarifications/clarification-1-package-create-enhancements.md)
-- [`agent/clarifications/clarification-2-package-development-commands.md`](../clarifications/clarification-2-package-development-commands.md)
-- [`agent/clarifications/clarification-3-draft-files-schema-validation.md`](../clarifications/clarification-3-draft-files-schema-validation.md)
-- [`agent/clarifications/clarification-4-implementation-edge-cases.md`](../clarifications/clarification-4-implementation-edge-cases.md)
+- `agent/clarifications/clarification-1-package-create-enhancements.md`
+- `agent/clarifications/clarification-2-package-development-commands.md`
+- `agent/clarifications/clarification-3-draft-files-schema-validation.md`
+- `agent/clarifications/clarification-4-implementation-edge-cases.md`
 - [`agent/design/acp-package-management-system.md`](acp-package-management-system.md)
 - [`agent/commands/git.commit.md`](../commands/git.commit.md)
 

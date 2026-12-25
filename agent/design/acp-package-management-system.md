@@ -1259,9 +1259,9 @@ verification:
 ## Related Documents
 
 - [`commands/acp.package-install.md`](../commands/acp.package-install.md) - Current package install command
-- [`patterns/bootstrap.md`](../patterns/bootstrap.md) - Bootstrap pattern (candidate for extraction)
-- [`patterns/mcp-integration-patterns.md`](../patterns/mcp-integration-patterns.md) - MCP patterns (candidate for extraction)
-- [`patterns/oauth-integration.md`](../patterns/oauth-integration.md) - OAuth patterns (candidate for extraction)
+- `patterns/bootstrap.md` - Bootstrap pattern (candidate for extraction)
+- `patterns/mcp-integration-patterns.md` - MCP patterns (candidate for extraction)
+- `patterns/oauth-integration.md` - OAuth patterns (candidate for extraction)
 
 ---
 

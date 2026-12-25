@@ -23,7 +23,7 @@ This command displays comprehensive information about a project registered in `~
 
 Use this command to understand project details, check project status, view relationships with other projects, and verify project directory existence. It's particularly useful when working with multiple projects in the global workspace to quickly understand project context.
 
-Unlike [`/acp-project-list`](acp.project-list.md:1) which shows all projects in a summary view, `/acp-project-info` focuses on a single project and displays all available metadata in detail.
+Unlike [`/acp-project-list`](acp.project-list.md) which shows all projects in a summary view, `/acp-project-info` focuses on a single project and displays all available metadata in detail.
 
 ---
 

@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.43.4] — 2026-12-25
+
+### Fixed
+- **Project and session descriptions** that contain `"` together with `#` no longer show stray backslashes on macOS, and `/acp-projects-sync` no longer keeps the surrounding quotes of a description.
+- **Documentation:** repaired broken links, removed mentions of `/acp-repair-tools`, which does not exist, and described the YAML parser as it works now.
+
+---
+
 ## [6.43.3] — 2026-12-25
 
 ### Changed

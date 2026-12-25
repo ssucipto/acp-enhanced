@@ -393,6 +393,8 @@ assert_equals "first" "$(yaml_query "name")" "Subshell: the caller's earlier cha
 yaml_write "$FIXTURE_DIR/subshell.yaml"; yaml_parse "$FIXTURE_DIR/subshell.yaml"
 assert_equals "yes" "$(yaml_query "added.deep")" "Subshell: a later change by the caller is written"
 assert_equals "2" "$(yaml_get_array "$FIXTURE_DIR/subshell.yaml" "items")" "Subshell: nothing was lost or doubled"
+assert_equals "\"say 'hi' #1\"" "$(yaml_text 'say "hi" #1')" "Text: inner double quotes become single quotes, without a backslash"
+assert_equals "Fix #1: a" "$(yaml_plain "$(yaml_text "$(yaml_plain '"Fix #1: a"')")")" "Text: a quoted value comes back unchanged"
 # Starting a program per field is what made these commands slow
 SUB_FORKS=$( (PATH=/nonexistent; yaml_query "items[1].name"; yaml_set "name" "x"; yaml_query "name") 2>&1 | tr '\n' ' ')
 assert_equals "b|c x " "$SUB_FORKS" "Speed: reading and changing values starts no other program"

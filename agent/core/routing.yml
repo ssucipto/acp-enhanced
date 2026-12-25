@@ -185,14 +185,13 @@ command_suggestions:
 
   acp-review:
     - acp-audit: "Deep-dive a specific finding from review report"
-    - acp-repair-tools: "Resolve carryover findings from reviews"
+    - acp-carryover-query: "Search open findings from reviews"
     - acp-commit: "Save session after fixing review findings"
     - acp-stakeholder-report: "Include review health in Friday update"
     - acp-review: "Optional /acp-review --pr-diff agent pass before merge (not Phase 1 --diff; not a substitute for /acp-ci)"
 
   acp-carryover-query:
     - acp-review: "Re-run review after resolving carryovers"
-    - acp-repair-tools: "Auto-resolve carryover findings"
     - acp-commit: "Commit after carryover resolution"
 
   acp-integrity:

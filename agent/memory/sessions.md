@@ -1,5 +1,12 @@
 - date: 2026-12-25
   executor: claude-code
+  branch: fix/quoted-descriptions
+  tasks: []
+  done: [v6-43-3-released, quoted-description-fix, documentation-links-and-parser-description, sessions-compacted]
+  deferred: [macos-required-check → when runners are reliable]
+  key_fact: "Bash 3.2 keeps the backslash of an escaped quote inside a quoted parameter expansion; put the quote in a variable"
+- date: 2026-12-25
+  executor: claude-code
   branch: feature/faster-project-registry
   tasks: []
   done: [v6-43-2-released, yaml-parser-in-memory, project-list-name-fix, large-file-snapshots-refreshed]
@@ -1318,261 +1325,24 @@
     needed (the existing --ci invocation already runs it). task-304 is
     next, unblocked.
 
-- date: 2026-07-31
-  executor: claude-opus
-  branch: develop
-  tasks: [M85-phase1, task-297, task-299, task-298, plan-amend]
-  done:
-    - m85-phase-1-complete-3-of-8
-    - parser-1498-to-320-forks-yaml_parse-3.5x
-    - f-112-01-fixed-root-cause-f2-06-duplicate-create_node
-    - task-298-array-cache-rejected-on-evidence
-    - a-110-07-fixed-at-root-159s-to-28s
-    - phase-2-re-scoped-against-measured-numbers
-  deferred:
-    - task-300-304 -> next-session
-    - f2-08-dim-unbound -> outside-m85
-    - f2-09-hash-in-quoted-value -> outside-m85
-  key_fact: >
-    M85 Phase 1 landed: 1498 -> 320 forks per parse (79%), yaml_parse 3384 -> 966ms
-    on the fixture and 1369 -> 360ms on the real preference file. The win came
-    entirely from replacing cut/grep/awk/sed with bash parameter expansion —
-    byte-identical at every step, verified by diffing AST files across 30 tracked
-    YAML files. F-112-01 (values containing `|` truncated) is fixed; the root cause
-    was NOT what audit-112 recorded — create_node was DEFINED TWICE and bash kept
-    the non-escaping definition (F2-06). task-298's array cache was REJECTED on
-    evidence: it targeted ~19 of 635 forks (3%) for a staleness hazard across 10
-    mutation sites, so the same safe technique went to the bigger targets instead.
-    Side effect: preferences-validate 159s -> 28s, fixing A-110-07 at the root.
-    Re-measured afterwards: the <150ms yaml_parse criterion is NOT reachable in
-    pure bash (remaining wc/sed -i forks need state that cannot cross the $( )
-    boundaries create_node is invoked through), so it was amended to the measured
-    floor; and Phase 2 is CONFIRMED still needed because get_preference is 854ms.
-    Process failure worth remembering: two turns reported progress.yaml notes as
-    updated when the .replace() had silently no-opped — assert every scripted edit.
+# === Compacted Block: 2026-07-28 – 2026-07-31 (10 sessions, /acp-commit v6.43.4) ===
+- type: weekly-summary
+  week: 2026-07-28-to-2026-07-31
+  key_facts:
+    - "M85 phase 1: parser forks 1498 to 320, yaml_parse 3384 to 966 ms, by replacing cut/grep/awk/sed with parameter expansion; the array cache was rejected on evidence (3% of forks for a staleness hazard)."
+    - "F-112-01: values containing | were cut off because create_node was defined twice and bash kept the version that did not escape."
+    - "Two turns reported a file as updated when a scripted replace had silently done nothing: assert every scripted edit."
+    - "Any performance figure in a planning doc must be a mean of at least 5 runs on an idle machine; read the function before recording its cost."
+    - "A byte-identical-output gate can make an existing bug permanent; put the known-bad case in the fixture first."
+    - "Check whether an optional tool is installed before resolving its preference: single-file scan 2.95 to 0.16 s. High system time means process churn, not computation."
+    - "A-110-06 was a false positive from matching a substring; check structure, not text."
+    - "An ADR that describes an enforcement mechanism is not enforcement: 3 of 4 pre_commit hooks resolved to nothing until validateHookTaskBindings()."
+    - "A fallback that swallows the error it was built for is a disabled check: progress.yaml now has a strict-parse gate."
+    - "Duplicate YAML keys silently shadow earlier values (last one wins): the validator must fail, not warn. Split memory entries on any list marker."
+    - "6 of 8 scanners aborted without arguments while every test passed an explicit path; the consumer's executor default was rejected upstream because it is their model policy."
+  tasks_completed: 10
+  compacted: true
 
-- date: 2026-07-30
-  executor: claude-opus
-  branch: develop
-  tasks: [audit-113, plan-m85-amend-r2]
-  done:
-    - audit-113-round2-on-own-amendments
-    - task-305-merged-into-299-circular-dep-removed
-    - task-301-layer-model-corrected-configurables
-    - noise-derived-measurements-corrected-across-docs
-    - a-110-04-downgraded-to-medium
-  deferred: []
-  key_fact: >
-    Round 2 pre-impl audited round 1's OWN amendments and found 5 findings, all
-    defects in my round-1 output. (1) The task-305 I added was CIRCULAR: task-299
-    declared depends_on:[task-305] while task-305 step 3 said the reader fix was
-    "unblocked by task-299's splitter" — an implementer would have written the
-    reader twice, the exact failure the split claimed to prevent. Merged into one
-    atomic task. (2) task-301 specified a 4-layer model naming _pref_default_file,
-    which does not exist; the real 4th layer is _pref_configurables_file and reads
-    a DIFFERENT key shape (${ns}.${path}.default) — a uniform resolver would
-    return empty where bash returns a value. (3) Several figures were single
-    samples taken while E2E sweeps ran: "get_preference_or 5.5s vs strict 13.8s"
-    was structurally impossible (the former is a 5-line wrapper CALLING the
-    latter — 1521ms vs 1545ms measured), and "coderabbit_active 21.5s" was wrong
-    by 15x (actual 1439ms, one preference call since it short-circuits when
-    disabled). Those wrong numbers had propagated into the milestone doc, a
-    carryover, and two audit reports as fact. What survived: yaml_parse 1369ms
-    (mean/7 vs 1370ms recorded) and the ~900-fork count — a count cannot be
-    skewed by load. Rule adopted: any perf figure entering a planning doc must be
-    a mean over >=5 runs on an idle machine, and read the function before
-    recording its cost.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [m84-backfill, audit-112, plan-m85-amend]
-  done:
-    - m84-milestone-record-backfilled
-    - audit-112-pre-impl-m85-ready-with-3-amendments
-    - f-112-01-pipe-truncation-found-in-live-ast-writers
-    - m85-amended-task-305-added-297-299-300-revised
-  deferred: []
-  key_fact: >
-    /acp-audit --pre-impl M85 Phase 2 found a HIGH correctness bug inside the very
-    functions M85 was about to rewrite: the live AST writers
-    (acp.yaml-parser.sh:444,:484) emit records with NO escaping, so any YAML value
-    containing `|` is silently truncated — `piped: "a|b|c"` returns `"a`. 19 files
-    source this parser including acp.install.sh and acp.package-install.sh.
-    Worse, add_node() IS the only function that escapes `|` and has ZERO call
-    sites — dead code — so task-299 had told the implementer to read it as the
-    encoding authority, which would have produced false confidence. Worst of all,
-    task-300's "byte-identical output" gate would have PERMANENTLY ENSHRINED the
-    bug, because the corrected behaviour differs from the old truncated output.
-    Three amendments applied: task-305 added (fix writer+reader together, before
-    task-299), task-300 equivalence scoped modulo the pipe fix, task-297 fixture
-    must contain a pipe value so the fix shows as a diff not a claim.
-    Lesson: a pre-impl audit earns its keep on the cross-reference phase — the
-    plan's every number was right and it was still about to cement a bug.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [plan-m85]
-  done:
-    - m85-planned-8-tasks-3-phases
-    - parser-fork-cost-quantified-900-forks-per-parse
-  deferred:
-    - m84-milestone-record-missing -> flagged-to-maintainer
-  key_fact: >
-    M85 planned from audit-110/111. Quantified the defect before planning:
-    parsing a 106-line file spawns ~1,428 traced subprocesses (~900 real forks —
-    tr 270, cut 264, sed 233), because get_node() does `sed -n Np` per node
-    (yaml-parser.sh:78) and get_field() pipes to cut per field (:84, 39 such
-    sites). Reading one field of one node costs two forks; 19 files source this
-    parser. Maintainer chose BOTH the bash-native parser rewrite and a python3
-    preference fast path, plus a wall-clock corpus gate. Phase 2 is gated on
-    task-300 proving byte-identical output first. Also found: M84 shipped in
-    v6.29.1/6.29.2 and is referenced in prose but has NO milestone entry in
-    progress.yaml — numbering gap, left for the maintainer to decide.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [audit-111]
-  done:
-    - readiness-verified-for-mainline-merge
-    - a-110-06-retracted-as-false-positive
-    - a-110-04-risk-framing-corrected
-  deferred:
-    - a-110-04-05-07 -> preference-layer-work
-  key_fact: >
-    Readiness check found my own audit-110 finding A-110-06 was FALSE:
-    acp.review-scan.sh never sourced acp.coderabbit.sh — `grep -l` had matched a
-    case pattern in is_sh_allowlisted()'s SH-01 allowlist. Retracted, and
-    A-110-04's risk downgraded (coderabbit_active is unreachable from the
-    scanner). Third substring-vs-structure error in three audits. Merge decision:
-    mainline baseline is macOS+Windows RED; develop is macOS red only, so the
-    merge strictly improves CI — Windows goes red->green for the first time. The
-    remaining macOS failure is one suite (preferences-validate, 159s vs a 180s
-    limit) tracked as A-110-07, root-caused to A-110-05, and not caused by these
-    commits.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [audit-110]
-  done:
-    - windows-timeout-root-caused-to-preference-ordering
-    - gitleaks-dupehound-availability-short-circuit-plus-memoisation
-    - windows-600s-timeout-band-aid-reverted
-  deferred:
-    - coderabbit-21s-memoisation -> A-110-04
-    - get_preference-13.8s-profile -> A-110-05
-    - unused-coderabbit-source -> A-110-06
-  key_fact: >
-    The Windows E2E timeout was never a Windows problem or a hang. Every scanner
-    invocation spent ~3s asking whether two optional analyzers were ENABLED
-    before checking whether they were INSTALLED — gitleaks_active() and
-    dupehound_active() each resolved a ~1.5s preference first, then ran a
-    microsecond `command -v`. When the tool is absent the answer is "inactive"
-    for every preference value, so the expensive call could never change it.
-    Reordering took a single-file scan 2.95s -> 0.16s (18x) and
-    acp.review.test.sh 66s -> 3s (22x); the 600s Windows timeout added hours
-    earlier was then reverted as a symptom fix. The tell was sys=1.78s of a 2.95s
-    run — high system time means process/filesystem churn, not computation.
-    Why nobody noticed: the corpus gate measures recall/precision, never time, so
-    a scanner 18x slower than necessary still scores 100%/100%.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [audit-110, validate-sync-update-commit]
-  done:
-    - adr-20-hook-binding-violation-found-and-enforced
-    - three-dangling-precommit-hooks-resolved
-    - validate-step-2g-documented
-    - progress-recent-work-and-next-steps-updated
-  deferred:
-    - marker-coverage-24-percent-repo-wide → out-of-scope-m66-rescope
-  key_fact: >
-    /acp-validate passed clean, but a manual ADR-20 cross-check found 3 of 4
-    `hooks.pre_commit` task_ids in constraints.yml resolved to nothing —
-    pre-commit-integrity-phase1, ci-npm-ignore-scripts and post-milestone-sweep
-    were never added to recurring_tasks. ADR-20 explicitly says validation "can
-    enforce that every hook task_id resolves to a real recurring_task"; nothing
-    ever did, so the hooks silently fired nothing since M62. Added the 3 registry
-    entries plus validateHookTaskBindings(). Lesson: an ADR that describes an
-    enforcement mechanism is not enforcement — grep for the check before trusting
-    the decision. Also measured: @acp.meta marker coverage is 277/1171 (~24%)
-    repo-wide, not the "100% across 232 files repo-wide" sessions.md claims —
-    M66 covered entity docs only (scripts 2/51, commands 0/73, reports 0/115).
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [audit-108-remediation]
-  done:
-    - progress-yaml-strict-parse-gate-restored
-    - sc2046-eliminated-across-review-and-integrity-suites
-    - suppressed-write-audit-mutating-class-now-empty
-    - package-update-remove-flag-made-literal-and-symmetric
-  deferred: []
-  key_fact: >
-    loadProgressSafe() caught js-yaml's duplicate-key exception, printed a
-    WARNING, and fell back to line-based parsing — so the original 191-key
-    progress.yaml incident would recur with a green CI exit code. A resilience
-    fallback that swallows the error it was built for is not resilience, it is a
-    disabled check; the fallback now stays for other checks but a strict-parse
-    gate fails the run. Audited all 70 `2>/dev/null || true` sites in
-    agent/scripts: the mutating-write class (the A-108-07 class) is now empty —
-    the rest are read-only probes, optional copies, or idempotent chmod.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [audit-108, G-107-02, G-107-07, G-107-08]
-  done:
-    - audit-108-today-work-gap-analysis-and-review
-    - all-three-audit-107-carryovers-closed
-    - memory-duplicate-key-gate-shipped-with-unit-tests
-    - four-preexisting-memory-corruptions-repaired
-    - corpus-fixtures-tracked-fresh-clone-verified
-    - package-update-sed-newline-replaced-with-awk
-  deferred:
-    - integrity-test-sc2046-findings -> pre-existing-out-of-scope
-  key_fact: >
-    Building the G-107-02 duplicate-key validator immediately exposed FOUR real
-    pre-existing memory corruptions that every prior validation had passed: a
-    lessons.md entry where the audit-070 lesson was silently shadowed by a
-    version-bump lesson that lost its `- date:` header, and three
-    audit-carryovers entries with duplicate stamp keys — one where
-    `fix_applied_date: null` overrode a real date while `status: fixed`.
-    YAML last-wins makes this class invisible: every key-presence check passes
-    and the entry count absorbs the merge. The validator must FAIL, not warn.
-    Second lesson: my first implementation of that validator was itself wrong,
-    splitting on `- date:` and false-positiving on sessions.md's legitimate
-    `- type: weekly-summary` compaction blocks — split on any list marker.
-
-- date: 2026-07-28
-  executor: claude-opus
-  branch: develop
-  tasks: [F-107-01, F-107-02, F-107-03, F-107-04]
-  done:
-    - upstream-port-of-coderabbit-pr13-findings
-    - positional-args-fix-across-8-scanners
-    - sc15-lockfile-tracking-check-repaired
-    - json-array-formatting-desed-portable-helper
-    - baseline-capture-moved-after-inline-suppression
-    - regression-tests-b34-b37-added
-  deferred:
-    - executor-default-change → rejected-upstream-see-key_fact
-  key_fact: >
-    CodeRabbit findings on a DOWNSTREAM consumer repo (PR #13) were real upstream
-    bugs in ACP's own v6.29.2 scripts — 3 of 4 ported back here; the 4th
-    (task.schema.yaml executor default deepseek-v4-flash → composer-2.5) was
-    correctly REJECTED upstream: composer-2.5 appears nowhere in
-    routing/taxonomy.yml, so that fix encodes the consumer's model policy and
-    belongs in the consumer's overrides, not in the framework default.
-    Finding #1 was materially worse upstream than reported: 6 of 8 scanners
-    aborted on a bare no-argument invocation (verified by e2e B26, which fails
-    on exactly those 6 at HEAD). 59 review-scan E2E assertions
-    passed throughout because every one passed an explicit path.
 
 # === Compacted Block: 2026-07-24 – 2026-07-28 (10 sessions, /acp-commit M95 close) ===
 - type: weekly-summary

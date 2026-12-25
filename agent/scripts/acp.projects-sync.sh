@@ -71,6 +71,7 @@ for project_dir in "$PROJECTS_DIR"/*; do
         # Query metadata
         project_type=$(yaml_query ".project.type" 2>/dev/null || echo "unknown")
         project_desc=$(yaml_query ".project.description" 2>/dev/null || echo "No description")
+        project_desc=$(yaml_plain "$project_desc")
         
         # Clean up multiline descriptions
         project_desc=$(echo "$project_desc" | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-80)
