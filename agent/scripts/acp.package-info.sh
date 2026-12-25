@@ -61,6 +61,8 @@ if [ ! -f "$MANIFEST_FILE" ]; then
     fi
 fi
 
+acp_use_lf "$MANIFEST_FILE" || exit 1
+
 # Source YAML parser
 source_yaml_parser
 

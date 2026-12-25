@@ -32,23 +32,23 @@ parse_args() {
   while [[ $# -gt 0 ]]; do
     case $1 in
       --status)
-        UPDATE_STATUS="$2"
+        UPDATE_STATUS="${2?--status needs a value}"
         shift 2
         ;;
       --description)
-        UPDATE_DESCRIPTION="$2"
+        UPDATE_DESCRIPTION="${2?--description needs a value}"
         shift 2
         ;;
       --type)
-        UPDATE_TYPE="$2"
+        UPDATE_TYPE="${2?--type needs a value}"
         shift 2
         ;;
       --git-origin)
-        UPDATE_GIT_ORIGIN="$2"
+        UPDATE_GIT_ORIGIN="${2?--git-origin needs a value}"
         shift 2
         ;;
       --git-branch)
-        UPDATE_GIT_BRANCH="$2"
+        UPDATE_GIT_BRANCH="${2?--git-branch needs a value}"
         shift 2
         ;;
       --add-tag)

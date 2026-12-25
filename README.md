@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.43.5-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.43.6-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-92%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Commands](https://img.shields.io/badge/commands-74%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
@@ -947,6 +947,8 @@ See [AGENT.md](./AGENT.md) for complete command documentation and methodology.
    rm -rf $TEMP/acp-temp
    ```
 4. Verify: `ls agent/commands/` should show 69+ files, `ls agent/scripts/` should show 36+ files
+5. If scripts fail with `$'\r': command not found`, the project was cloned with Windows line endings.
+   Commit an `agent/.gitattributes` with the line `* text=auto eol=lf` (ACP v6.43.6 and later include it), then clone again.
 
 ### Cursor IDE
 

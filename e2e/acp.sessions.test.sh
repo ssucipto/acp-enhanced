@@ -57,7 +57,7 @@ assert_contains "$output" "registered" "Register confirms success"
 # Verify YAML content
 content=$(cat "$ORIG_SESSIONS_FILE")
 assert_contains "$content" "project: my-project" "Project field stored"
-assert_contains "$content" "description: Task 1: Build Feature" "Description field stored"
+assert_contains "$content" 'description: "Task 1: Build Feature"' "Description field stored"
 assert_contains "$content" "status: active" "Status set to active"
 assert_contains "$content" "pid: $$" "PID stored correctly"
 

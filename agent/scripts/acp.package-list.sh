@@ -59,6 +59,7 @@ else
     echo "${BLUE}📦 Installed ACP Packages${NC}"
 fi
 echo ""
+acp_use_lf "$MANIFEST_FILE" || exit 1
 
 # Check if manifest exists
 if [ ! -f "$MANIFEST_FILE" ]; then
@@ -101,7 +102,7 @@ for package in $INSTALLED_PACKAGES; do
     version=$(awk -v pkg="$package" '
         $0 ~ "^  " pkg ":" { in_pkg=1; next }
         in_pkg && /^  [a-z]/ { in_pkg=0 }
-        in_pkg && /^    package_version:/ { print $2; exit }
+        in_pkg && /^    package_version:/ { gsub(/["\047]/, "", $2); print $2; exit }
     ' "$MANIFEST_FILE")
     
     source_url=$(awk -v pkg="$package" '
@@ -174,7 +175,7 @@ for package in $INSTALLED_PACKAGES; do
         
         if git clone -c core.autocrlf=false --depth 1 "$source_url" "$temp_dir" &>/dev/null 2>&1; then
             if [ -f "$temp_dir/package.yaml" ]; then
-                remote_version=$(awk '/^version:/ {print $2; exit}' "$temp_dir/package.yaml")
+                remote_version=$(acp_package_yaml_version "$temp_dir/package.yaml")
                 comparison=$(compare_versions "$version" "$remote_version")
                 if [ "$comparison" = "newer" ]; then
                     has_updates=true

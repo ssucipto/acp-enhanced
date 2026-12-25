@@ -113,6 +113,7 @@ while IFS= read -r commit_hash; do
   declared_files=()
   in_fa=false
   while IFS= read -r line; do
+    line="${line%$'\r'}"
     if [[ "$line" =~ ^files_affected: ]]; then in_fa=true; continue; fi
     if $in_fa && [[ "$line" =~ ^[[:space:]]+-[[:space:]]+ ]]; then
       f=$(echo "$line" | sed -E 's/^[[:space:]]*-[[:space:]]*//')

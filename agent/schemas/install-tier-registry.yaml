@@ -20,6 +20,7 @@ tiers:
       - agent/preferences/local.*.yaml
       - agent/wiki/local.*
       - agent/upstream-delta.yml
+      - agent/.gitattributes
     notes: >
       Third-party command namespaces (not acp, git) are tier A on update.
       upstream-delta.yml is a project's own list of edits to protect. Ours is not

@@ -106,6 +106,25 @@ source_yaml_parser() {
     return 1
 }
 
+# ACP reads its own data files with awk and sed, which take the CR of a Windows line
+# ending as part of the value. Usage: acp_use_lf file...
+acp_use_lf() {
+    local file text
+    for file in "$@"; do
+        # Counted with tr: grep in Git Bash does not reliably find a carriage return
+        [ -f "$file" ] && [ "$(tr -dc '\r' < "$file" | wc -c)" -gt 0 ] || continue
+        text="$(tr -d '\r' < "$file")" && printf '%s\n' "$text" > "$file" || {
+            echo "Error: $file has Windows line endings and cannot be rewritten" >&2
+            return 1
+        }
+    done
+}
+
+# The version in package.yaml, without quotes. Usage: acp_package_yaml_version file
+acp_package_yaml_version() {
+    awk '/^version:/ { gsub(/["\047\r]/, "", $2); print $2; exit }' "$1"
+}
+
 # Initialize manifest file if it doesn't exist
 # Usage: init_manifest
 init_manifest() {
@@ -508,8 +527,8 @@ parse_package_metadata() {
     fi
     
     # Extract metadata
-    PACKAGE_NAME=$(yaml_get "$package_yaml" "name" 2>/dev/null || echo "unknown")
-    PACKAGE_VERSION=$(yaml_get "$package_yaml" "version" 2>/dev/null || echo "0.0.0")
+    PACKAGE_NAME=$(yaml_plain "$(yaml_get "$package_yaml" "name" 2>/dev/null || echo "unknown")")
+    PACKAGE_VERSION=$(yaml_plain "$(yaml_get "$package_yaml" "version" 2>/dev/null || echo "0.0.0")")
     PACKAGE_DESCRIPTION=$(yaml_get "$package_yaml" "description" 2>/dev/null || echo "No description")
     
     info "Package: $PACKAGE_NAME"
@@ -536,6 +555,7 @@ get_file_version() {
     local version
     version=$(awk -v type="$file_type" -v name="$file_name" '
         BEGIN { in_section=0; in_item=0 }
+        { gsub(/["\047\r]/, "") }
         /^  [a-z_]+:/ { in_section=0 }
         $0 ~ "^  " type ":" { in_section=1; next }
         in_section && /^    - name:/ {
@@ -643,7 +663,7 @@ add_file_to_manifest() {
     # Check if experimental (if package.yaml provided)
     local is_experimental=""
     if [ -n "$package_yaml_path" ] && [ -f "$package_yaml_path" ]; then
-        is_experimental=$(grep -A 1000 "^  ${file_type}:" "$package_yaml_path" 2>/dev/null | grep -A 2 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1 || true)
+        if acp_is_experimental_file "$package_yaml_path" "$file_type" "$filename"; then is_experimental=true; fi
     fi
     
     # Source YAML parser
@@ -1728,7 +1748,9 @@ get_projects_registry_path() {
 # Check if projects registry exists
 # Usage: if projects_registry_exists; then ...
 projects_registry_exists() {
-    [ -f "$(get_projects_registry_path)" ]
+    local registry
+    registry="$(get_projects_registry_path)"
+    [ -f "$registry" ] && acp_use_lf "$registry"
 }
 
 # Initialize projects registry
@@ -1877,7 +1899,7 @@ get_current_project() {
     fi
     
     local current
-    current=$(grep "^current_project:" "$registry_path" | awk '{print $2}')
+    current=$(awk '/^current_project:/ { gsub(/["\047]/, "", $2); print $2; exit }' "$registry_path")
     if [ -n "$current" ] && [ "$current" != "null" ]; then
         echo "$current"
     fi
@@ -1897,9 +1919,12 @@ get_current_project_path() {
     local registry_path
     registry_path=$(get_projects_registry_path)
     local path
-    path=$(awk "/^  ${current}:/,/^  [a-z]/ {if (/^    path:/) print \$2}" "$registry_path")
-    # Expand ~ to HOME
-    echo "$path" | sed "s|^~|$HOME|"
+    source_yaml_parser || return 1
+    path=$(yaml_plain "$(yaml_get "$registry_path" "projects.${current}.path" 2>/dev/null)")
+    case "$path" in
+        "~"|"~/"*) path="$HOME${path#\~}" ;;
+    esac
+    printf '%s\n' "$path"
 }
 
 # ── Safe install/update tier helpers (M68) ───────────────────────────────────
@@ -2230,6 +2255,9 @@ acp_sync_framework_assets() {
     root="$(acp_upstream_root)"
     if acp_is_self_repo .; then self=true; fi
 
+    # Keeps LF line endings in a Windows checkout. A project's own file stays.
+    acp_copy_framework_file agent/.gitattributes A
+
     for f in "$root"/agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md \
         "$root"/agent/{progress,manifest,package,driver}.template.yaml \
         "$root"/agent/core/*.template.yml "$root"/agent/upstream-delta.template.yml \
@@ -2399,6 +2427,31 @@ acp_retire_legacy_agent_dir() {
     while [ -e "$kept" ]; do n=$((n + 1)); kept="$1/.agent.pre-acp.bak$n"; done
     mv "$old" "$kept"
     echo "⚠ Legacy .agent/ had files that were not migrated; they are kept in $(basename "$kept")/"
+}
+
+# True when package.yaml marks this entry of a section experimental. Reads only that
+# entry: the flag of the next one is not its own.
+# Usage: acp_is_experimental_file package.yaml type name   (type: commands, designs, ...)
+acp_is_experimental_file() {
+    local type="$2"
+    case "$type" in design) type=designs ;; index) type=indices ;; esac
+    [ -f "$1" ] || return 1
+    awk -v type="$type" -v name="$3" '
+        { gsub(/["\047\r]/, "") }
+        /^[^[:space:]#]/ { section = 0 }
+        /^  [A-Za-z_]+:/ { section = ($1 == type ":"); depth = 0; current = 0; next }
+        !section { next }
+        $1 == "-" {
+            match($0, /^ */)
+            if (!depth) depth = RLENGTH + 1
+            if (RLENGTH + 1 != depth) next
+            current = ($2 == "name:" && $3 == name)
+            next
+        }
+        $1 == "name:" { current = ($2 == name) }
+        current && $1 == "experimental:" && $2 == "true" { found = 1 }
+        END { exit !found }
+    ' "$1"
 }
 
 # True when package.yaml marks the command experimental.

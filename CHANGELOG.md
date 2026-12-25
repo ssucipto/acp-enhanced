@@ -11,6 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.43.6] — 2026-12-25
+
+### Added
+- **`agent/.gitattributes`** keeps ACP's files with LF line endings. Without it, a project cloned on Windows with Git's default settings got scripts that Bash cannot run. A project's own `agent/.gitattributes` is never replaced. The updater of v6.43.5 and earlier does not know this file, so run `/acp-version-update` twice. To repair an existing Windows clone, update ACP on another system or in WSL, commit, and clone again.
+- **`/acp-project-list --tags`** works: it shows projects that have any of the tags given.
+
+### Fixed
+- **YAML files with Windows line endings** are read correctly. `/acp-package-list` said no packages were installed, and `/acp-projects-sync` registered projects without type and description. ACP converts its manifest and project registry to LF when it reads them.
+- **Saving a YAML file** keeps comments, blank lines and text over several lines. `/acp-project-update` emptied such descriptions, and `/acp-preferences-set` removed all comments.
+- **`/acp-pr`** refuses to open a pull request from the production branch also when `identity.yml` has the branch name in quotes.
+- **`/acp-package-install`** and **`/acp-package-update`** no longer skip a normal file listed just before an experimental one, and recognize experimental designs.
+- **`/acp-package-remove`** keeps the other keys of the manifest when it removes the last package.
+- **`/acp-project-set`** works after the current project was removed.
+- **Preferences and descriptions** that contain ` #` or `: ` are saved in quotes, so nothing is cut off.
+- **Options without their value** give a clear message instead of "unbound variable".
+- **The YAML parser** reports a value it cannot set, and leaves no temporary files behind when it only reads.
+
+---
+
 ## [6.43.5] — 2026-12-25
 
 ### Added

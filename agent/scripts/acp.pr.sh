@@ -37,8 +37,8 @@ PRODUCTION_BRANCH="mainline"
 DEFAULT_WORKING="develop"
 
 if [[ -f "${IDENTITY}" ]]; then
-  PRODUCTION_BRANCH="$(yaml_get "${IDENTITY}" "git_workflow.production_branch" 2>/dev/null || echo mainline)"
-  DEFAULT_WORKING="$(yaml_get "${IDENTITY}" "git_workflow.default_working_branch" 2>/dev/null || echo develop)"
+  PRODUCTION_BRANCH="$(yaml_plain "$(yaml_get "${IDENTITY}" "git_workflow.production_branch" 2>/dev/null || echo mainline)")"
+  DEFAULT_WORKING="$(yaml_plain "$(yaml_get "${IDENTITY}" "git_workflow.default_working_branch" 2>/dev/null || echo develop)")"
 fi
 BASE_BRANCH="${DEFAULT_WORKING}"
 
@@ -74,11 +74,11 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --base) BASE_BRANCH="$2"; shift 2 ;;
-    --branch) BRANCH="$2"; shift 2 ;;
-    --title) TITLE="$2"; shift 2 ;;
-    --body) BODY="$2"; shift 2 ;;
-    --body-file) BODY_FILE="$2"; shift 2 ;;
+    --base) BASE_BRANCH="${2?--base needs a value}"; shift 2 ;;
+    --branch) BRANCH="${2?--branch needs a value}"; shift 2 ;;
+    --title) TITLE="${2?--title needs a value}"; shift 2 ;;
+    --body) BODY="${2?--body needs a value}"; shift 2 ;;
+    --body-file) BODY_FILE="${2?--body-file needs a value}"; shift 2 ;;
     --dry-run) DRY_RUN=true; shift ;;
     --skip-local) SKIP_LOCAL=true; shift ;;
     --strict-local) STRICT_LOCAL=true; shift ;;

@@ -35,7 +35,7 @@ SKIP_CONFIRM=false
 while [[ $# -gt 0 ]]; do
     case $1 in
         --repo)
-            REPO_URL="$2"
+            REPO_URL="${2?--repo needs a value}"
             shift 2
             ;;
         --global)
@@ -185,6 +185,8 @@ else
     echo ""
     init_manifest
 fi
+
+acp_use_lf "$MANIFEST_FILE" || exit 1
 
 # Parse package metadata
 parse_package_metadata "$TEMP_DIR"
@@ -439,15 +441,7 @@ for dir in "${INSTALL_DIRS[@]}"; do
         # Check experimental status
         is_experimental=""
         if [ -f "$TEMP_DIR/package.yaml" ]; then
-            if [ "$dir" = "files" ] && [ "$HAS_FILE_METADATA" = false ]; then
-                : # No per-file experimental marking without metadata
-            elif [ "$dir" = "files" ]; then
-                # Files entries have more fields (name, description, target, required, experimental)
-                # so need a wider context window (-A 6) to catch experimental: true
-                is_experimental=$(grep -A 1000 "^  ${dir}:" "$TEMP_DIR/package.yaml" 2>/dev/null | grep -A 6 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1 || true)
-            else
-                is_experimental=$(grep -A 1000 "^  ${dir}:" "$TEMP_DIR/package.yaml" 2>/dev/null | grep -A 2 "name: ${filename}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1 || true)
-            fi
+            if acp_is_experimental_file "$TEMP_DIR/package.yaml" "$dir" "$filename"; then is_experimental=true; fi
         fi
 
         if [ -n "$is_experimental" ] && [ "$INSTALL_EXPERIMENTAL" = false ]; then
@@ -597,12 +591,7 @@ should_install_file() {
         return 0
     fi
 
-    # Check if file is marked experimental in package.yaml
-    # Extract only the relevant section, then find the specific entry
-    local section=$(grep -A 1000 "^  ${file_type}:" "$TEMP_DIR/package.yaml" 2>/dev/null | grep -B 1000 "^  [a-z]" 2>/dev/null | head -n -1 || true)
-    local is_experimental=$(echo "$section" | grep -A 3 "^    - name: ${filename}$" 2>/dev/null | grep "^ *experimental: true" 2>/dev/null | grep -v "^[[:space:]]*#" | head -1 || true)
-
-    if [ -n "$is_experimental" ]; then
+    if acp_is_experimental_file "$TEMP_DIR/package.yaml" "$file_type" "$filename"; then
         if [ "$INSTALL_EXPERIMENTAL" = true ]; then
             echo "  ${YELLOW}⚠${NC}  Installing experimental: ${filename}"
             return 0  # Install it
@@ -800,7 +789,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
             # Check experimental status
             is_experimental=""
             if [ -f "$TEMP_DIR/package.yaml" ]; then
-                is_experimental=$(grep -A 1000 "^  scripts:" "$TEMP_DIR/package.yaml" 2>/dev/null | grep -A 2 "name: ${script}" | grep "^ *experimental: true" | grep -v "^[[:space:]]*#" | head -1 || true)
+                if acp_is_experimental_file "$TEMP_DIR/package.yaml" scripts "$script"; then is_experimental=true; fi
             fi
             _aset FILE_METADATA "scripts/$script" "$FILE_VERSION|$is_experimental"
 

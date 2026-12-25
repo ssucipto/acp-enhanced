@@ -18,9 +18,15 @@ shopt -u patsub_replacement 2>/dev/null || true
 # Such a change reaches the parent shell only through AST_FILE. Every change therefore
 # also writes a new number to AST_FILE.v, and _yaml_load reads the file again when that
 # number is not the one this shell knows. Call _yaml_load before using _YR.
+#
+# What the tree does not hold is kept beside it, by node id, so that yaml_write can put
+# it back: _YPRE (comments and blank lines above), _YTAIL (comment on the same line),
+# _YPOST (further lines of a value; _YORIG is the value they belong to), _YFLOW ("{}")
+# and _YEND (what follows the last node). Their indentation is relative to the node.
 
 _yaml_load() {
     local _v="" _l
+    [ "$_YMEM" = 0 ] || return 0
     if [ -f "$AST_FILE.v" ]; then read -r _v < "$AST_FILE.v" || true; fi
     if [ "$_YR_FILE" = "$AST_FILE" ] && [ "$_YR_VERSION" = "$_v" ]; then return 0; fi
     _YR=()
@@ -53,6 +59,8 @@ _yaml_new_node() {
     _yaml_changed
 }
 
+_yaml_forget_extras() { _YPRE=(); _YTAIL=(); _YPOST=(); _YORIG=(); _YFLOW=(); _YEND=""; }
+
 # ============================================================================
 # GLOBAL STATE
 # ============================================================================
@@ -63,7 +71,11 @@ if [ -z "${YAML_PARSER_LOADED:-}" ]; then
     AST_FILE=""
     AST_ROOT_ID=0
     YAML_CURRENT_FILE=""
+    AST_OWNER=0
     _YR=(); _YR_FILE=""; _YR_VERSION=""
+    _YMEM=0   # 1: the tree is only in memory, see _yaml_open
+    _YDASH=""
+    _yaml_forget_extras
 fi
 
 # ============================================================================
@@ -72,16 +84,18 @@ fi
 
 init_ast() {
     cleanup_ast  # remove any prior temp file before creating a new one
-    AST_FILE=$(mktemp)
+    AST_FILE=$(mktemp "${TMPDIR:-/tmp}/acp-ast.XXXXXX")
+    AST_OWNER=$BASH_SUBSHELL
+    _YMEM=0
     echo "0|map||root|-1|" > "$AST_FILE"
     AST_ROOT_ID=0
     _YR=("0|map||root|-1|"); _YR_FILE="$AST_FILE"; _YR_VERSION=""
-    # Script-level trap cleanup_ast on EXIT is set at the bottom of this file.
-    # Do NOT set trap here — subshells ($(...)) inherit the trap and would
-    # delete AST_FILE on subshell exit, breaking the parent shell's AST state.
+    # Do NOT set an EXIT trap here: it would replace the calling script's own.
 }
 
+# A subshell inherits AST_FILE but must leave it: the parent still uses it.
 cleanup_ast() {
+    [ "$AST_OWNER" = "$BASH_SUBSHELL" ] || return 0
     if [ -n "$AST_FILE" ] && [ -f "$AST_FILE" ]; then
         rm -f "$AST_FILE" "$AST_FILE.v"
     fi
@@ -124,12 +138,13 @@ _yaml_pct_encode() {   # sets _YE
     _YE="${_YE//$'\n'/ }"
 }
 
-# Quote free text that would not survive as a plain scalar: " #" starts a comment.
+# Quote free text that would not survive as a plain scalar: " #" starts a comment,
+# ": " a mapping, and some first characters have a meaning of their own.
 # Usage: safe=$(yaml_text "Fix #12: login")     yaml_plain "$safe" reverses it
 yaml_text() {
     local text="${1//$'\n'/ }" quote="'"   # Bash 3.2 would keep the backslash of \'
     case "$text" in
-        *[[:space:]]\#*|\#*|\"*|\'*|\[*|\{*|-\ *) printf '"%s"\n' "${text//\"/$quote}" ;;
+        *[[:space:]]\#*|\#*|\"*|\'*|\[*|\{*|-\ *|*:\ *|*:|\&*|\**|!*|%*|@*|\`*|\|*|\>*|\?\ *) printf '"%s"\n' "${text//\"/$quote}" ;;
         *) printf '%s\n' "$text" ;;
     esac
 }
@@ -138,6 +153,7 @@ yaml_plain() {
     local text="$1"
     case "$text" in
         \"*\") text="${text#?}"; text="${text%?}" ;;
+        \'*\') text="${text#?}"; text="${text%?}"; text="${text//$_YAML_QUOTE$_YAML_QUOTE/$_YAML_QUOTE}" ;;
     esac
     printf '%s\n' "$text"
 }
@@ -172,7 +188,8 @@ _yaml_split_node() {
 # Trim whitespace without forking. bash 3.2 has no extglob-free greedy suffix
 # strip, so these loop — still far cheaper than `sed`, which cost one fork per call
 # and was paired with `cut` on every key:value line (M85 task-299).
-_YAML_TAB="$(printf '\t')"
+_YAML_TAB=$'\t'
+_YAML_QUOTE="'"
 
 _yaml_rtrim() {   # sets _YT
     _YT="$1"
@@ -354,6 +371,29 @@ is_array_item() {
 # PARSER
 # ============================================================================
 
+# Is a quoted value still open at the end of the line? Usage: _yaml_quote_open "text" '"' 0|1
+# The last argument says whether the text starts inside the quotes.
+_yaml_quote_open() {
+    local text="$1" rest
+    if [ "$2" = '"' ]; then text="${text//\\\\/}"; text="${text//\\\"/}"; fi
+    rest="${text//[!$2]/}"
+    [ $(( (${#rest} + $3) % 2 )) -eq 1 ]
+}
+
+# Remember the comments and blank lines in "above" as belonging to node $1, indented by $2.
+# Uses the variables of yaml_parse.
+_yaml_keep_above() {
+    local text="" l pad
+    while IFS= read -r l; do
+        pad="${l%%[! ]*}"
+        if [ "${#pad}" -gt "$2" ]; then l="${l:$2}"; else l="${l:${#pad}}"; fi
+        text="$text$l"$'\n'
+    done <<< "${above%$'\n'}"
+    _YPRE[$1]="$text"
+    above=""
+}
+
+# Usage: yaml_parse file [memory]     "memory": read only, without a temporary file
 yaml_parse() {
     local file="$1"
     
@@ -363,166 +403,173 @@ yaml_parse() {
     fi
     
     cleanup_ast
-    init_ast
+    if [ "${2:-}" = memory ]; then
+        AST_FILE=""; AST_OWNER=$BASH_SUBSHELL; AST_ROOT_ID=0; _YMEM=1
+    else
+        init_ast
+    fi
+    _yaml_forget_extras
     YAML_CURRENT_FILE="$file"
     
-    # State tracking
-    local parent_stack="0"
-    local indent_stack="-1"
-    local current_parent=0
-    local prev_indent=-1
-    local last_key_node=-1
-    local line _has_colon _ekey n=1
+    # Open levels, innermost last: node ids and their indentation
+    local parent_stack="0" indent_stack="-1"
+    local current_parent=0 prev_indent=-1
+    local last_key_node=-1          # a key without a value: a map or a list may follow
+    local line trimmed indent tail is_item content column key value node n=1 _ekey
+    local above="" gap=""           # comments and blank lines not yet given to a node
+    # The value that may go on in the next lines: its node, indentation and kind
+    local open=-1 open_indent=0 open_kind=""
 
     # Node n: its type, its "key|value|parent" and its children. Joined at the end.
     local -a types middles kids
     types=("map"); middles=("|root|-1"); kids=("")
     
     while IFS= read -r line || [ -n "$line" ]; do
-        # Skip empty lines
-        [ -z "$line" ] && continue
-        
-        # Skip comment lines, indented or not (strip_comments only removes inline
-        # comments, so an indented "#  key: v  # hint" would otherwise parse as a key)
-        case "${line#"${line%%[![:space:]]*}"}" in \#*) continue ;; esac
-        
-        # Strip inline comments (quote-aware — F2-09)
-        case "$line" in *'#'*) _yaml_strip_comments "$line"; line="$_YS" ;; esac
-        
-        # Calculate indentation
-        local indent=0
-        local trimmed="$line"
-        while [ "$trimmed" != "${trimmed# }" ]; do
-            indent=$((indent + 1))
-            trimmed="${trimmed# }"
-        done
-        
-        # Skip empty after trim
-        [ -z "$trimmed" ] && continue
-        
-        # Handle dedent - pop stack
+        line="${line%$'\r'}"
+        trimmed="${line%%[! ]*}"; indent=${#trimmed}; trimmed="${line:$indent}"
+
+        # Further lines of a value
+        if [ "$open" -ge 0 ]; then
+            case "$trimmed" in *[![:space:]]*) ;; *) gap="$gap"$'\n'; continue ;; esac
+            if [ "$indent" -le "$open_indent" ]; then open=-1
+            elif [ "$open_kind" = plain ]; then
+                case "$trimmed" in \#*|"- "*|-) open=-1 ;; esac
+            fi
+            if [ "$open" -ge 0 ]; then
+                _YPOST[$open]="${_YPOST[$open]:-}$gap${line:$open_indent}"$'\n'; gap=""
+                case "$open_kind" in
+                    \"|\') _yaml_quote_open "$trimmed" "$open_kind" 1 || open=-1 ;;
+                esac
+                continue
+            fi
+            above="$gap"; gap=""
+        fi
+
+        case "$trimmed" in
+            \#*) above="$above$line"$'\n'; continue ;;
+            *[![:space:]]*) ;;
+            *) above="$above"$'\n'; continue ;;
+        esac
+
+        # Inline comment (quote-aware, F2-09) and trailing spaces
+        tail=""
+        case "$trimmed" in
+            *'#'*) _yaml_strip_comments "$trimmed"; _yaml_rtrim "$_YS"; tail="${trimmed#"$_YT"}"; trimmed="$_YT" ;;
+            *[[:space:]]) _yaml_rtrim "$trimmed"; trimmed="$_YT" ;;
+        esac
+
+        case "$trimmed" in "- "*|-|"-$_YAML_TAB"*) is_item=1 ;; *) is_item=0 ;; esac
+
+        # Close the levels that end here
         while [ "$prev_indent" -ge 0 ] && [ "$indent" -le "$prev_indent" ]; do
-            # Pop one level
-            # ${s%,*} strips from the LAST comma — same as sed 's/,[^,]*$//',
-            # and a no-op when there is no comma, matching sed.
-            parent_stack="${parent_stack%,*}"
-            indent_stack="${indent_stack%,*}"
-            
-            # Get new current parent
-            # ${s##*,} is the last comma-separated field — same as awk -F, '{print $NF}',
-            # and a no-op when there is no comma, matching awk's single-field case.
-            current_parent="${parent_stack##*,}"
-            prev_indent="${indent_stack##*,}"
-            
-            # Handle empty stack
-            [ -z "$current_parent" ] && current_parent=0
-            [ -z "$prev_indent" ] && prev_indent=-1
-            
+            # A list may have the same indentation as its key
+            if [ "$is_item" -eq 1 ] && [ "$indent" -eq "$prev_indent" ]; then
+                if [ "$last_key_node" -ge 0 ] || [ "${types[$current_parent]}" = array ]; then break; fi
+            fi
+            parent_stack="${parent_stack%,*}"; indent_stack="${indent_stack%,*}"
+            current_parent="${parent_stack##*,}"; prev_indent="${indent_stack##*,}"
             last_key_node=-1
         done
-        
-        # Parse line content
-        # case-glob instead of `grep -q` — one fork per parsed line removed.
-        if [ "${trimmed#-[[:space:]]}" != "$trimmed" ] || [ "${trimmed#- }" != "$trimmed" ]; then
-            # Array item
-            local item_content
-            _yaml_ltrim "${trimmed#-}"; item_content="$_YT"
-            
-            # Convert last key node to array if needed
-            if [ "$last_key_node" -ge 0 ]; then
-                types[$last_key_node]="array"
-                current_parent="$last_key_node"
-                last_key_node=-1
-            fi
-            
-            # Check if inline object (has colon on same line)
-            case "$item_content" in *:*) _has_colon=1 ;; *) _has_colon=0 ;; esac
-            if [ "$_has_colon" -eq 1 ]; then
-                # Inline object: - name: value
-                local obj_node
-                obj_node=$n; n=$((n + 1))
-                types[$obj_node]="map"; middles[$obj_node]="||$current_parent"; kids[$obj_node]=""
-                kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$obj_node"
-                
-                # Parse first field
-                local key value
-                _yaml_rtrim "${item_content%%:*}"; key="$_YT"
-                _yaml_ltrim "${item_content#*:}"; value="$_YT"
-                
-                local field_node
-                field_node=$n; n=$((n + 1))
-                _yaml_pct_encode "$key"; _ekey="$_YE"
-                _yaml_pct_encode "$value"
-                types[$field_node]="scalar"; middles[$field_node]="${_ekey}|${_YE}|$obj_node"; kids[$field_node]=""
-                kids[$obj_node]="${kids[$obj_node]:+${kids[$obj_node]},}$field_node"
-                
-                # Push object onto stack for potential additional fields
-                parent_stack="$parent_stack,$obj_node"
-                indent_stack="$indent_stack,$indent"
-                current_parent="$obj_node"
-                prev_indent="$indent"
+
+        content="$trimmed"; column=$indent
+        if [ "$is_item" -eq 1 ]; then
+            if [ "$last_key_node" -ge 0 ]; then types[$last_key_node]="array"; last_key_node=-1; fi
+            _yaml_ltrim "${trimmed#-}"; content="$_YT"
+            column=$((indent + ${#trimmed} - ${#content}))
+            # An item is a map if it is "key: value" or "key:"; a bare dash is followed by one
+            case "$content" in
+                \"*) case "$content" in *\":|*\":[[:space:]]*) ;; *) is_item=2 ;; esac ;;
+                \'*) case "$content" in *\':|*\':[[:space:]]*) ;; *) is_item=2 ;; esac ;;
+                ""|*:|*:[[:space:]]*) ;;
+                *) is_item=2 ;;
+            esac
+            node=$n; n=$((n + 1))
+            kids[$node]=""
+            kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node"
+            [ -z "$above" ] || _yaml_keep_above "$node" "$indent"
+            if [ "$is_item" -eq 2 ]; then
+                _yaml_pct_encode "$content"
+                types[$node]="scalar"; middles[$node]="|${_YE}|$current_parent"
+                value="$content"; column=$indent
             else
-                # Simple array item: - value
-                local item_node
-                item_node=$n; n=$((n + 1))
-                _yaml_pct_encode "$item_content"
-                types[$item_node]="scalar"; middles[$item_node]="|${_YE}|$current_parent"; kids[$item_node]=""
-                kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$item_node"
-            fi
-        elif case "$trimmed" in *:*) true ;; *) false ;; esac; then
-            # Key-value pair
-            local key value
-            _yaml_rtrim "${trimmed%%:*}"; key="$_YT"
-            _yaml_ltrim "${trimmed#*:}"; value="$_YT"
-            
-            if [ -z "$value" ]; then
-                # Key with no value - map or array follows
-                local node_id
-                node_id=$n; n=$((n + 1))
-                _yaml_pct_encode "$key"; _ekey="$_YE"
-                types[$node_id]="map"; middles[$node_id]="${_ekey}||$current_parent"; kids[$node_id]=""
-                kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
-                
-                # Push onto stack
-                parent_stack="$parent_stack,$node_id"
-                indent_stack="$indent_stack,$indent"
-                current_parent="$node_id"
-                prev_indent="$indent"
-                last_key_node="$node_id"
-            else
-                # Check for empty array [] or empty map {}
-                if [ "$value" = "[]" ]; then
-                    # Empty array
-                    local node_id
-                    node_id=$n; n=$((n + 1))
-                    _yaml_pct_encode "$key"; _ekey="$_YE"
-                    types[$node_id]="array"; middles[$node_id]="${_ekey}||$current_parent"; kids[$node_id]=""
-                    kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
-                elif [ "$value" = "{}" ]; then
-                    # Empty map
-                    local node_id
-                    node_id=$n; n=$((n + 1))
-                    _yaml_pct_encode "$key"; _ekey="$_YE"
-                    types[$node_id]="map"; middles[$node_id]="${_ekey}||$current_parent"; kids[$node_id]=""
-                    kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
-                else
-                    # Scalar value
-                    local node_id
-                    node_id=$n; n=$((n + 1))
-                    _yaml_pct_encode "$key"; _ekey="$_YE"
-                    _yaml_pct_encode "$value"
-                    types[$node_id]="scalar"; middles[$node_id]="${_ekey}|${_YE}|$current_parent"; kids[$node_id]=""
-                    kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node_id"
+                types[$node]="map"; middles[$node]="||$current_parent"
+                parent_stack="$parent_stack,$node"; indent_stack="$indent_stack,$indent"
+                current_parent="$node"; prev_indent="$indent"
+                if [ -z "$content" ]; then
+                    [ -z "$tail" ] || above="$tail"$'\n'
+                    continue
                 fi
             fi
         fi
+
+        if [ "$is_item" -ne 2 ]; then
+            case "$content" in
+                *:*) ;;
+                *) above="$above$line"$'\n'; continue ;;   # such as "---"
+            esac
+            _yaml_rtrim "${content%%:*}"; key="$_YT"
+            _yaml_ltrim "${content#*:}"; value="$_YT"
+            _yaml_pct_encode "$key"; _ekey="$_YE"
+            node=$n; n=$((n + 1))
+            kids[$node]=""
+            kids[$current_parent]="${kids[$current_parent]:+${kids[$current_parent]},}$node"
+            [ -z "$above" ] || _yaml_keep_above "$node" "$indent"
+            case "$value" in
+                "")
+                    types[$node]="map"; middles[$node]="${_ekey}||$current_parent"
+                    parent_stack="$parent_stack,$node"; indent_stack="$indent_stack,$column"
+                    current_parent="$node"; prev_indent="$column"; last_key_node="$node"
+                    ;;
+                "[]") types[$node]="array"; middles[$node]="${_ekey}||$current_parent" ;;
+                "{}") types[$node]="map"; middles[$node]="${_ekey}||$current_parent"; _YFLOW[$node]=1 ;;
+                *)
+                    _yaml_pct_encode "$value"
+                    types[$node]="scalar"; middles[$node]="${_ekey}|${_YE}|$current_parent"
+                    ;;
+            esac
+        fi
+
+        [ -z "$tail" ] || _YTAIL[$node]="$tail"
+        if [ "${types[$node]}" = scalar ]; then
+            open=$node; open_indent=$column; open_kind=plain
+            case "$value" in
+                [\|\>]|[\|\>][-+0-9]|[\|\>][-+0-9][-+0-9]) open_kind=block ;;
+                \"*|\'*)
+                    open_kind="${value:0:1}"
+                    _yaml_quote_open "$value" "$open_kind" 0 || open=-1
+                    ;;
+            esac
+            _YORIG[$node]="$value"
+        fi
     done < "$file"
+    _YEND="$above$gap"
 
     local i
     _YR=()
-    for ((i = 0; i < n; i++)); do _YR[$i]="${i}|${types[$i]}|${middles[$i]}|${kids[$i]}"; done
-    printf '%s\n' "${_YR[@]}" > "$AST_FILE"
+    for ((i = 0; i < n; i++)); do
+        # A dash with nothing after it is an empty value
+        case "${types[$i]}|${middles[$i]}|${kids[$i]}" in
+            "map|||"*"|") if [ "${types[${middles[$i]##*|}]}" = array ]; then types[$i]="scalar"; fi ;;
+        esac
+        _YR[$i]="${i}|${types[$i]}|${middles[$i]}|${kids[$i]}"
+    done
+    if [ "$_YMEM" = 0 ]; then printf '%s\n' "${_YR[@]}" > "$AST_FILE"; fi
     return 0
+}
+
+# Is a tree loaded? Changes also need the temporary file: pass "change".
+_yaml_ready() {
+    if [ "$_YMEM" = 1 ]; then
+        [ "${1:-}" = change ] || return 0
+        local records=("${_YR[@]}")
+        init_ast
+        _YR=("${records[@]}")
+        printf '%s\n' "${_YR[@]}" > "$AST_FILE"
+        return 0
+    fi
+    if [ -n "$AST_FILE" ] && [ -f "$AST_FILE" ]; then return 0; fi
+    echo "Error: No AST loaded. Call yaml_parse first." >&2
+    return 1
 }
 
 # ============================================================================
@@ -590,6 +637,24 @@ find_child_by_index() {
     echo "$_YC"
 }
 
+# Print a value; the lines of a longer one are joined, except those of a "|" text.
+_yaml_print_value() {
+    local id="$1" text line first="" joint=" "
+    _yaml_split_node "${_YR[$((id))]:-}"
+    _yaml_pct_decode "$_YN_VALUE"; text="$_YD"
+    if [ -n "${_YPOST[$id]:-}" ] && [ "$text" = "${_YORIG[$id]:-}" ]; then
+        case "$text" in
+            [\|\>]*) case "$text" in \|*) joint=$'\n' ;; esac; text="" ;;
+        esac
+        while IFS= read -r line; do
+            if [ -z "$first" ]; then first="${line%%[! ]*}"; fi
+            if [ "$joint" = " " ]; then _yaml_ltrim "$line"; _yaml_rtrim "$_YT"; line="$_YT"; else line="${line#"$first"}"; fi
+            text="${text:+$text$joint}$line"
+        done <<< "${_YPOST[$id]%$'\n'}"
+    fi
+    printf '%s\n' "$text"
+}
+
 # yaml_query: query the loaded AST for a value at the given dot-path.
 # The path must NOT start with a dot (e.g. "acp.plan.draft.create_mode").
 #
@@ -601,10 +666,7 @@ find_child_by_index() {
 # Returns: empty output and exit 1 if path not found.
 # Note: Call yaml_get(file, path) instead if the AST is not yet loaded.
 yaml_query() {
-    if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
-        echo "Error: No AST loaded. Call yaml_parse first." >&2
-        return 1
-    fi
+    _yaml_ready || return 1
 
     _yaml_find "$1" || return 1
     _yaml_split_node "${_YR[$((_YC))]:-}"
@@ -624,7 +686,7 @@ yaml_query() {
                 fi
             done
             ;;
-        *) _yaml_pct_decode "$_YN_VALUE"; printf '%s\n' "$_YD" ;;
+        *) _yaml_print_value "$_YC" ;;
     esac
     return 0
 }
@@ -650,13 +712,10 @@ create_node() {
 yaml_set() {
     local new_value="$2"
 
-    if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
-        echo "Error: No AST loaded. Call yaml_parse first." >&2
-        return 1
-    fi
+    _yaml_ready change || return 1
 
     _yaml_load
-    local rest="${1#.}" segment index current_node="$AST_ROOT_ID" type
+    local rest="${1#.}" segment index current_node="$AST_ROOT_ID"
 
     # Follow the path, creating what is missing
     while [ -n "$rest" ]; do
@@ -687,6 +746,16 @@ yaml_set() {
                 ;;
         esac
         current_node="$_YC"
+        if [ -n "$rest" ]; then
+            _yaml_split_node "${_YR[$((current_node))]}"
+            case "$_YN_TYPE|$_YN_VALUE" in
+                scalar\||scalar\|null|scalar\|~) _yaml_put_node "$current_node" "${_YN_ID}|map|${_YN_KEY}||${_YN_PARENT}|" ;;
+                scalar\|*)
+                    echo "Error: Cannot set $1: '$segment' already has the value '$_YN_VALUE'" >&2
+                    return 1
+                    ;;
+            esac
+        fi
     done
 
     # Update existing node value
@@ -694,121 +763,84 @@ yaml_set() {
     if [ "$new_value" = "[]" ]; then
         # Convert node to array type and clear children
         _yaml_put_node "$current_node" "${_YN_ID}|array|${_YN_KEY}||${_YN_PARENT}|"
+    elif [ "$new_value" = "{}" ]; then
+        _yaml_put_node "$current_node" "${_YN_ID}|map|${_YN_KEY}||${_YN_PARENT}|"
+    elif [ -n "$_YN_CHILDREN" ]; then
+        echo "Error: Cannot set $1: it holds other values" >&2
+        return 1
     else
         _yaml_pct_encode "$new_value"
-        _yaml_put_node "$current_node" "${_YN_ID}|${_YN_TYPE}|${_YN_KEY}|${_YE}|${_YN_PARENT}|${_YN_CHILDREN}"
+        _yaml_put_node "$current_node" "${_YN_ID}|scalar|${_YN_KEY}|${_YE}|${_YN_PARENT}|"
     fi
 }
 
 yaml_write() {
     local output_file="$1"
     
-    if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
-        echo "Error: No AST loaded. Call yaml_parse first." >&2
-        return 1
-    fi
+    _yaml_ready || return 1
     
     _yaml_load
-    serialize_node "$AST_ROOT_ID" 0 > "$output_file"
+    {
+        serialize_node "$AST_ROOT_ID" 0
+        printf '%s' "$_YEND"
+    } > "$output_file"
 }
 
+# Print one line of the file. The first line of a map in a list starts with a dash.
+_yaml_line() {   # indent text
+    printf '%s%s\n' "${_YDASH:-$1}" "$2"
+    _YDASH=""
+}
+
+_yaml_kept_lines() {   # indent text
+    local l
+    [ -n "$2" ] || return 0
+    while IFS= read -r l; do printf '%s\n' "${l:+$1$l}"; done <<< "${2%$'\n'}"
+}
+
+# Usage: serialize_node "node_id" "indent_level"
 serialize_node() {
-    local node_id="$1"
-    local indent_level="$2"
-    local parent_type="${3:-}"
-    
-    local node
-    node="${_YR[$((node_id))]:-}"
-    
-    local type key value children parent_id
-    _yaml_split_node "$node"
-    type="$_YN_TYPE"
+    local id="$1" level="$2" indent="" i key value children tail type
+    _yaml_split_node "${_YR[$((id))]:-}"
+    type="$_YN_TYPE"; children="$_YN_CHILDREN"
     _yaml_pct_decode "$_YN_KEY"; key="$_YD"
     _yaml_pct_decode "$_YN_VALUE"; value="$_YD"
-    parent_id="$_YN_PARENT"; children="$_YN_CHILDREN"
-    
-    # Determine parent type if not provided
-    if [ -z "$parent_type" ] && [ "$parent_id" -ge 0 ]; then
-        _yaml_split_node "${_YR[$((parent_id))]:-}"
-        parent_type="$_YN_TYPE"
-    fi
-    
-    local indent=""
-    local i=0
-    while [ "$i" -lt "$indent_level" ]; do
-        indent="$indent  "
-        i=$((i + 1))
-    done
-    
+    for ((i = 0; i < level; i++)); do indent="$indent  "; done
+    tail="${_YTAIL[$id]:-}"
+    _yaml_kept_lines "$indent" "${_YPRE[$id]:-}"
+
     case "$type" in
         scalar)
             if [ -n "$key" ]; then
-                echo "$indent$key: $value"
+                _yaml_line "$indent" "$key: $value$tail"
             else
-                echo "$indent-  $value"
+                _yaml_line "$indent" "-  $value$tail"
             fi
+            if [ "$value" = "${_YORIG[$id]:-}" ]; then _yaml_kept_lines "$indent" "${_YPOST[$id]:-}"; fi
+            return 0
             ;;
-        
-        map)
-            # If this map is in an array, first child gets dash prefix
-            local is_first_child=true
-            
-            if [ "$node_id" -ne 0 ] && [ -n "$key" ]; then
-                echo "$indent$key:"
-            fi
-            
-            if [ -n "$children" ]; then
-                local IFS=','
-                local next_indent
-                # Root node (id=0) doesn't add indentation
-                if [ "$node_id" -eq 0 ]; then
-                    next_indent="$indent_level"
-                else
-                    next_indent="$((indent_level + 1))"
-                fi
-                
-                for child_id in $children; do
-                    # If parent is array and this is first child, use dash
-                    if [ "$parent_type" = "array" ] && [ "$is_first_child" = true ]; then
-                        # Serialize first field with dash
-                        local child_node
-                        child_node="${_YR[$((child_id))]:-}"
-                        local child_type child_key child_value
-                        _yaml_split_node "$child_node"
-                        child_type="$_YN_TYPE"
-                        _yaml_pct_decode "$_YN_KEY"; child_key="$_YD"
-                        _yaml_pct_decode "$_YN_VALUE"; child_value="$_YD"
-                        
-                        if [ "$child_type" = "scalar" ] && [ -n "$child_key" ]; then
-                            echo "$indent- $child_key: $child_value"
-                        fi
-                        is_first_child=false
-                    else
-                        serialize_node "$child_id" "$next_indent" "$type"
-                    fi
-                done
-            fi
-            ;;
-        
         array)
+            # An empty array needs its [], or it would be read back as a map
+            if [ -z "$children" ]; then _yaml_line "$indent" "$key: []$tail"; return 0; fi
+            _yaml_line "$indent" "$key:$tail"
+            ;;
+        map)
             if [ -n "$key" ]; then
-                if [ -z "$children" ]; then
-                    # Empty array — emit inline [] so yaml_parse reloads it as array, not map
-                    echo "$indent$key: []"
-                else
-                    echo "$indent$key:"
-                fi
-            fi
-            
-            if [ -n "$children" ]; then
-                local IFS=','
-                # Array children need to be indented
-                for child_id in $children; do
-                    serialize_node "$child_id" "$((indent_level + 1))" "array"
-                done
+                if [ -z "$children" ] && [ -n "${_YFLOW[$id]:-}" ]; then tail=" {}$tail"; fi
+                _yaml_line "$indent" "$key:$tail"
+            elif [ "$id" -ne 0 ]; then
+                _YDASH="$indent- "
             fi
             ;;
     esac
+
+    if [ "$id" -ne 0 ]; then level=$((level + 1)); fi
+    while [ -n "$children" ]; do
+        i="${children%%,*}"
+        case "$children" in *,*) children="${children#*,}" ;; *) children="" ;; esac
+        serialize_node "$i" "$level"
+    done
+    _YDASH=""
 }
 
 # ============================================================================
@@ -817,16 +849,21 @@ serialize_node() {
 
 # _ast_valid: returns 0 if AST is loaded and the temp file still exists
 _ast_valid() {
-    [ -n "$AST_FILE" ] && [ -f "$AST_FILE" ]
+    [ "$_YMEM" = 1 ] || { [ -n "$AST_FILE" ] && [ -f "$AST_FILE" ]; }
+}
+
+# Load a file unless it is loaded already. In $(...) the tree ends with the subshell,
+# so it stays in memory and leaves no temporary file.
+_yaml_open() {
+    if [ "$YAML_CURRENT_FILE" = "$1" ] && _ast_valid; then return 0; fi
+    if [ "$BASH_SUBSHELL" -gt 0 ]; then yaml_parse "$1" memory; else yaml_parse "$1"; fi
 }
 
 yaml_get() {
     local file="$1"
     local key="$2"
     
-    if [ "$YAML_CURRENT_FILE" != "$file" ] || ! _ast_valid; then
-        yaml_parse "$file" || return 1
-    fi
+    _yaml_open "$file" || return 1
     
     yaml_query ".$key"
 }
@@ -835,9 +872,7 @@ yaml_get_nested() {
     local file="$1"
     local path="$2"
     
-    if [ "$YAML_CURRENT_FILE" != "$file" ] || ! _ast_valid; then
-        yaml_parse "$file" || return 1
-    fi
+    _yaml_open "$file" || return 1
     
     yaml_query ".$path"
 }
@@ -847,9 +882,7 @@ yaml_has_key() {
     local file="$1"
     local key="$2"
     
-    if [ "$YAML_CURRENT_FILE" != "$file" ] || ! _ast_valid; then
-        yaml_parse "$file" || return 1
-    fi
+    _yaml_open "$file" || return 1
     
     _yaml_find "$key"
 }
@@ -861,9 +894,7 @@ yaml_get_array() {
     local file="$1"
     local path="$2"
     
-    if [ "$YAML_CURRENT_FILE" != "$file" ] || ! _ast_valid; then
-        yaml_parse "$file" || return 1
-    fi
+    _yaml_open "$file" || return 1
     
     _yaml_find "$path" || return 1
     _yaml_split_node "${_YR[$((_YC))]:-}"
@@ -880,10 +911,7 @@ yaml_get_array() {
 # Usage: yaml_array_append ".path.to.array" "value"
 # Returns: node_id of new item
 yaml_array_append() {
-    if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
-        echo "Error: No AST loaded. Call yaml_parse first." >&2
-        return 1
-    fi
+    _yaml_ready change || return 1
 
     _yaml_find "$1" || return 1
     local array="$_YC" new_node
@@ -910,6 +938,7 @@ yaml_delete() {
         return 1
     fi
     
+    _yaml_ready change || return 1
     local parent_path=""
     case "$path" in *.*) parent_path="${path%.*}" ;; esac
     _yaml_find "$parent_path" || return 1
@@ -933,10 +962,7 @@ yaml_delete() {
 # Usage: yaml_array_append_object ".path.to.array"
 # Returns: node_id of new object (use yaml_object_set to add fields)
 yaml_array_append_object() {
-    if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
-        echo "Error: No AST loaded. Call yaml_parse first." >&2
-        return 1
-    fi
+    _yaml_ready change || return 1
 
     _yaml_find "$1" || return 1
     local array="$_YC" new_node
@@ -963,10 +989,7 @@ yaml_array_append_object() {
 # Set field on object (for building objects in arrays)
 # Usage: yaml_object_set node_id "field_name" "value"
 yaml_object_set() {
-    if [ -z "$AST_FILE" ] || [ ! -f "$AST_FILE" ]; then
-        echo "Error: No AST loaded. Call yaml_parse first." >&2
-        return 1
-    fi
+    _yaml_ready change || return 1
 
     _yaml_new_node "scalar" "$2" "$3" "$1"
     local field_node="$_YC"
@@ -978,9 +1001,7 @@ yaml_object_set() {
 # MAIN
 # ============================================================================
 
-# No EXIT trap here — subshells inherit traps and cleanup_ast would
-# delete AST_FILE on subshell exit, breaking the parent's AST state.
-# Cleanup happens in init_ast() → cleanup_ast() before each yaml_parse.
+# No EXIT trap here: it would replace the one of the script that sources this file.
 
 # Only run main if script is executed directly (not sourced)
 if [ -n "${1:-}" ] && [ "${1:-}" != "-" ] && [ "${BASH_SOURCE[0]}" = "${0}" ]; then

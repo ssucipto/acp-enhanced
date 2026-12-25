@@ -21,9 +21,9 @@ RUN_DATE="$(date +%Y-%m-%d)"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --id) TASK_ID="$2"; shift 2 ;;
-    --findings-count) FINDINGS_COUNT="$2"; shift 2 ;;
-    --date) RUN_DATE="$2"; shift 2 ;;
+    --id) TASK_ID="${2?--id needs a value}"; shift 2 ;;
+    --findings-count) FINDINGS_COUNT="${2?--findings-count needs a value}"; shift 2 ;;
+    --date) RUN_DATE="${2?--date needs a value}"; shift 2 ;;
     -h|--help)
       echo "Usage: acp.recurring-complete.sh --id <task-id> [--findings-count N] [--date YYYY-MM-DD]"
       exit 0
