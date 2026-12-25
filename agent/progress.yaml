@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.43.5
+  version: 6.43.6
   started: 2026-02-16
   status: active
-  current_milestone: M99
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.5.\n\
-    \  M99 — maintenance: recurring reviews and fixes.\n\
+  current_milestone: M100
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.6.\n\
+    \  M100 — reliable files on every platform.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -604,6 +604,18 @@ milestones:
     tasks_completed: 4
     tasks_total: 4
     file: agent/milestones/milestone-99-maintenance.md
+    notes: ''
+  M100:
+    name: Reliable files on every platform (v6.43.6)
+    priority: 5
+    status: in_progress
+    progress: 83
+    started: '2026-12-25'
+    completed: null
+    estimated_weeks: 1
+    tasks_completed: 5
+    tasks_total: 6
+    file: agent/milestones/milestone-100-reliable-files.md
     notes: ''
   M98:
     name: Usage insights with permission
@@ -5030,6 +5042,67 @@ tasks:
     actual_hours: null
     estimated_hours: 2
     notes: ''
+  M100:
+  - id: task-443
+    name: "YAML parser: line endings, comments and multi-line text"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-100-reliable-files/task-443-yaml-parser-line-endings-comments-and-multi-line-text.md
+    started: '2026-12-25'
+    completed_date: '2026-12-25'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-444
+    name: "Keep LF line endings in every checkout"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-100-reliable-files/task-444-keep-lf-line-endings-in-every-checkout.md
+    started: '2026-12-25'
+    completed_date: '2026-12-25'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-445
+    name: "Package entries and the manifest"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-100-reliable-files/task-445-package-entries-and-the-manifest.md
+    started: '2026-12-25'
+    completed_date: '2026-12-25'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-446
+    name: "Quoted values and the current project"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-100-reliable-files/task-446-quoted-values-and-the-current-project.md
+    started: '2026-12-25'
+    completed_date: '2026-12-25'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-447
+    name: "Options without a value, and --tags"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-100-reliable-files/task-447-options-without-a-value-and-tags.md
+    started: '2026-12-25'
+    completed_date: '2026-12-25'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-448
+    name: "Test and release v6.43.6"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-100-reliable-files/task-448-test-and-release-v6-43-6.md
+    started: '2026-12-25'
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
   M98:
   - id: task-434
     name: "Decide the consent and privacy rules for usage insights"
@@ -5213,6 +5286,11 @@ tasks:
     estimated_hours: 2
     notes: ''
 recent_work:
+- date: 2026-12-25
+  description: "Audits 161 and 162 app-wide, and their fixes (v6.43.6)"
+  items:
+  - "Files with Windows line endings work, and saving YAML keeps comments and long text"
+  - "Package entries, quoted branch names and missing option values handled correctly"
 - date: 2026-12-25
   description: "Old task statuses corrected and checked by the validator (v6.43.5)"
   items:
@@ -8428,7 +8506,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 is a small fix release; no milestone is planned after it."
+- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 (v6.43.6) is implemented; its release awaits approval."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
@@ -8440,18 +8518,18 @@ recurring_tasks:
     command: /acp-review --report --carryover
     frequency: weekly
     executor: copilot
-    last_run: '2026-12-24'
-    next_due: '2026-12-31'
-    last_findings_count: 15
+    last_run: '2026-12-25'
+    next_due: '2027-01-01'
+    last_findings_count: 5
     status: current
     description: Weekly code quality review with carryover tracking
   - id: weekly-integrity-scan
     command: /acp-integrity --self --report --carryover
     frequency: weekly
     executor: copilot
-    last_run: '2026-12-24'
-    next_due: '2026-12-31'
-    last_findings_count: 0
+    last_run: '2026-12-25'
+    next_due: '2027-01-01'
+    last_findings_count: 4
     status: current
     description: Weekly ACP framework integrity scan
   - id: pre-commit-rule-audit

@@ -19,15 +19,15 @@ TAGS_FILTER=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --type)
-            TYPE_FILTER="$2"
+            TYPE_FILTER="${2?--type needs a value}"
             shift 2
             ;;
         --status)
-            STATUS_FILTER="$2"
+            STATUS_FILTER="${2?--status needs a value}"
             shift 2
             ;;
         --tags)
-            TAGS_FILTER="$2"
+            TAGS_FILTER="${2?--tags needs a value}"
             shift 2
             ;;
         *)
@@ -36,6 +36,23 @@ while [ $# -gt 0 ]; do
             ;;
     esac
 done
+
+has_wanted_tag() {
+    local i=0 tag tags wanted=",${TAGS_FILTER//[[:space:]]/},"
+    tags="$(yaml_query ".projects.$1.tags" 2>/dev/null || true)"
+    case "$tags" in
+        \[*)
+            tags="${tags//[][\"\' ]/}"
+            for tag in ${tags//,/ }; do case "$wanted" in *",$tag,"*) return 0 ;; esac; done
+            return 1
+            ;;
+    esac
+    while tag="$(yaml_query ".projects.$1.tags[$i]" 2>/dev/null)" && [ -n "$tag" ] && [ "$tag" != null ]; do
+        case "$wanted" in *",$(yaml_plain "$tag"),"*) return 0 ;; esac
+        i=$((i + 1))
+    done
+    return 1
+}
 
 # Get registry path
 REGISTRY_PATH=$(get_projects_registry_path)
@@ -96,7 +113,10 @@ for project_name in $PROJECT_NAMES; do
         continue
     fi
     
-    # NOTE: Tag filtering deferred — requires array parsing in yaml-parser (no backlog task yet)
+    # Shown when it has any of the tags asked for
+    if [ -n "$TAGS_FILTER" ] && ! has_wanted_tag "$project_name"; then
+        continue
+    fi
     
     # Display project
     DISPLAYED_COUNT=$((DISPLAYED_COUNT + 1))

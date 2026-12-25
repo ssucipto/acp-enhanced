@@ -1,5 +1,12 @@
 - date: 2026-12-25
   executor: claude-code
+  branch: fix/files-on-every-platform
+  tasks: [task-443, task-444, task-445, task-446, task-447]
+  done: [weekly-review-and-integrity-scan, audit-162-app-wide, yaml-parser-keeps-comments-and-long-text, windows-line-endings, package-entry-lookup, production-branch-guard, missing-option-values]
+  deferred: [merge-and-release-v6-43-6 → task-448 awaiting approval, macos-required-check → when runners are reliable]
+  key_fact: "Compare a hand-written parser with a real YAML library: the frozen snapshot had recorded the old parser's mistakes as correct"
+- date: 2026-12-25
+  executor: claude-code
   branch: fix/task-status-check
   tasks: [task-139, task-140, task-141, task-142, task-143, task-144, task-239, task-246]
   done: [task-statuses-corrected, v6-43-4-released, validator-checks-task-status, branch-protection-false-warning-fixed, visualizer-repository-name]

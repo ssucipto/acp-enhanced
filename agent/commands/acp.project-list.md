@@ -97,7 +97,7 @@ Examine the project list and identify projects of interest.
 
 - `--type <type>` - Filter by project type (e.g., `mcp-server`, `web-app`, `cli-tool`)
 - `--status <status>` - Filter by status (`active`, `archived`, `paused`)
-- `--tags <tag1,tag2>` - Filter by tags (comma-separated) [Not yet implemented]
+- `--tags <tag1,tag2>` - Show projects that have any of these tags (comma-separated)
 
 ---
 

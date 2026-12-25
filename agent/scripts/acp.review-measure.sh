@@ -44,15 +44,15 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --min-recall)
-      MIN_RECALL="$2"
+      MIN_RECALL="${2?--min-recall needs a value}"
       shift 2
       ;;
     --min-precision)
-      MIN_PRECISION="$2"
+      MIN_PRECISION="${2?--min-precision needs a value}"
       shift 2
       ;;
     --perf-budget-ms)
-      PERF_BUDGET_MS="$2"
+      PERF_BUDGET_MS="${2?--perf-budget-ms needs a value}"
       shift 2
       ;;
     -h|--help)

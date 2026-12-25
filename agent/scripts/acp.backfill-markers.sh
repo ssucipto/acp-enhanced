@@ -12,7 +12,7 @@ trap 'echo "[acp.backfill-markers] Error on line $LINENO" >&2; exit 1' ERR
 
 DRY_RUN=false; AREA="all"
 while [[ $# -gt 0 ]]; do
-  case "$1" in --dry-run) DRY_RUN=true; shift ;; --area) AREA="$2"; shift 2 ;;
+  case "$1" in --dry-run) DRY_RUN=true; shift ;; --area) AREA="${2?--area needs a value}"; shift 2 ;;
     *) echo "Usage: $0 [--dry-run] [--area design|tasks|patterns|all]"; exit 1 ;;
   esac
 done

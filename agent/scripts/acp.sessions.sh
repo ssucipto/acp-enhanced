@@ -258,10 +258,10 @@ do_register() {
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --project) project="$2"; shift 2 ;;
-            --description) description="$2"; shift 2 ;;
-            --remote-url) remote_url="$2"; shift 2 ;;
-            --pid) explicit_pid="$2"; shift 2 ;;
+            --project) project="${2?--project needs a value}"; shift 2 ;;
+            --description) description="${2?--description needs a value}"; shift 2 ;;
+            --remote-url) remote_url="${2?--remote-url needs a value}"; shift 2 ;;
+            --pid) explicit_pid="${2?--pid needs a value}"; shift 2 ;;
             *) shift ;;
         esac
     done
@@ -299,7 +299,7 @@ do_deregister() {
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --id) target_id="$2"; shift 2 ;;
+            --id) target_id="${2?--id needs a value}"; shift 2 ;;
             *) shift ;;
         esac
     done
@@ -321,7 +321,7 @@ do_list() {
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --project) filter_project="$2"; shift 2 ;;
+            --project) filter_project="${2?--project needs a value}"; shift 2 ;;
             *) shift ;;
         esac
     done
@@ -382,9 +382,9 @@ do_heartbeat() {
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --id) target_id="$2"; shift 2 ;;
-            --task) new_task="$2"; shift 2 ;;
-            --description) new_description="$2"; shift 2 ;;
+            --id) target_id="${2?--id needs a value}"; shift 2 ;;
+            --task) new_task="${2?--task needs a value}"; shift 2 ;;
+            --description) new_description="${2?--description needs a value}"; shift 2 ;;
             *) shift ;;
         esac
     done

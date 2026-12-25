@@ -6331,3 +6331,163 @@ carryovers:
     fix_applied_date: 2026-12-24
     verified_in_audit: null
     escalated_to: null
+  - audit_id: 161
+    finding_id: F-161-01
+    severity: medium
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "YAML files with Windows line endings: every nested section reads as empty (package-list says no packages, projects-sync registers type unknown)"
+    fix_target: "drop a trailing carriage return from each line in yaml_parse; add CRLF tests"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: 162
+    escalated_to: null
+  - audit_id: 161
+    finding_id: F-161-02
+    severity: medium
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "rewriting a file loses content the parser does not model: folded or literal text, comments, and list items that start with a bare dash"
+    fix_target: "keep unsupported lines, or refuse to write a file that contains them"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: 162
+    escalated_to: null
+  - audit_id: 161
+    finding_id: F-161-03
+    severity: low
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "yaml_set below a plain value changes nothing and returns success"
+    fix_target: "return an error"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: 162
+    escalated_to: null
+  - audit_id: 161
+    finding_id: F-161-04
+    severity: low
+    file: agent/scripts/acp.project-list.sh
+    finding: "an option without its value ends in 'unbound variable'; --tags is accepted but ignored"
+    fix_target: "print a usage error; say that --tags has no effect yet"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: 162
+    escalated_to: null
+  - audit_id: 161
+    finding_id: F-161-05
+    severity: low
+    file: agent/scripts/acp.package-publish.sh
+    finding: "unquoted branch name in git rev-list (SC2086)"
+    fix_target: "quote it"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: 162
+    escalated_to: null
+  - audit_id: 161
+    finding_id: F-161-06
+    severity: low
+    file: agent/scripts/acp.git-provenance.sh
+    finding: "IG-33 and IG-34 on 574ed03 and b2923f3: large commits without a task ID; content reviewed, both are this project's own releases"
+    fix_target: "name a task in release commits; published history stays as it is"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: 162
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-01
+    severity: high
+    file: agent/scripts/acp.install.sh
+    finding: "a clone made with core.autocrlf=true gives every ACP script CRLF, and none runs"
+    fix_target: "ship agent/.gitattributes"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-02
+    severity: high
+    file: agent/scripts/acp.package-install.sh
+    finding: "a normal package entry listed just before an experimental one is skipped (also update and validate)"
+    fix_target: "one lookup that reads only the entry itself"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-03
+    severity: high
+    file: agent/scripts/acp.pr.sh
+    finding: "a quoted production_branch turns off the production branch guard"
+    fix_target: "remove the quotes"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-04
+    severity: medium
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "a value set on an empty key is lost, so project-set fails after the current project was removed"
+    fix_target: "make the key a plain value"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-05
+    severity: medium
+    file: agent/scripts/acp.package-remove.sh
+    finding: "removing the last package drops manifest_version and last_updated"
+    fix_target: "stop at the next key"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-06
+    severity: medium
+    file: agent/scripts/acp.common.sh
+    finding: "awk and sed readers of the manifest and registry fail on CRLF"
+    fix_target: "convert these files to LF before reading"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-07
+    severity: low
+    file: agent/scripts/acp.package-create.sh
+    finding: "47 options without their value end in unbound variable, in 14 scripts"
+    fix_target: "say which option needs a value"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-08
+    severity: low
+    file: agent/scripts/acp.common.sh
+    finding: "get_current_project_path always prints nothing"
+    fix_target: "read the path with the parser"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-09
+    severity: low
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "temporary files left behind; a read in a subshell deletes the loaded tree"
+    fix_target: "keep reads in memory; only the owner removes the file"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 162
+    finding_id: F-162-10
+    severity: low
+    file: agent/scripts/acp.yaml-parser.sh
+    finding: "text with a colon and space, or a special first character, is saved without quotes"
+    fix_target: "quote it"
+    status: fixed
+    fix_applied_date: 2026-12-25
+    verified_in_audit: null
+    escalated_to: null

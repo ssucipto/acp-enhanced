@@ -22,10 +22,12 @@ if [ ! -f "package.yaml" ]; then
     exit 1
 fi
 
+acp_use_lf package.yaml || exit 1
+
 # Extract package info
-PACKAGE_NAME=$(yaml_get "package.yaml" "name" 2>/dev/null || echo "unknown")
-CURRENT_VERSION=$(yaml_get "package.yaml" "version" 2>/dev/null || echo "0.0.0")
-REPO_URL=$(yaml_get "package.yaml" "repository" 2>/dev/null || echo "")
+PACKAGE_NAME=$(yaml_plain "$(yaml_get "package.yaml" "name" 2>/dev/null || echo "unknown")")
+CURRENT_VERSION=$(yaml_plain "$(yaml_get "package.yaml" "version" 2>/dev/null || echo "0.0.0")")
+REPO_URL=$(yaml_plain "$(yaml_get "package.yaml" "repository" 2>/dev/null || echo "")")
 
 echo "${BLUE}🚀 ACP Package Publishing${NC}"
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -74,7 +76,7 @@ CURRENT_BRANCH=$(git branch --show-current)
 echo "Current branch: ${BOLD}${CURRENT_BRANCH}${NC}"
 
 # Validate branch
-RELEASE_BRANCH=$(yaml_get "package.yaml" "release.branch" 2>/dev/null || echo "main")
+RELEASE_BRANCH=$(yaml_plain "$(yaml_get "package.yaml" "release.branch" 2>/dev/null || echo "main")")
 VALID_BRANCHES="main master mainline release ${RELEASE_BRANCH}"
 
 ON_RELEASE_BRANCH=false
@@ -114,7 +116,7 @@ if git fetch origin >/dev/null 2>&1; then
     echo "${GREEN}✓${NC} Fetched latest from origin"
     
     # Check if remote is ahead
-    COMMITS_BEHIND=$(git rev-list HEAD..origin/${CURRENT_BRANCH} --count 2>/dev/null || echo "0")
+    COMMITS_BEHIND=$(git rev-list "HEAD..origin/${CURRENT_BRANCH}" --count 2>/dev/null || echo "0")
     if [ "$COMMITS_BEHIND" -gt 0 ]; then
         echo ""
         echo "${RED}❌ Remote is ahead of local${NC}"

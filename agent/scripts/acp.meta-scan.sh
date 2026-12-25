@@ -38,7 +38,7 @@ kinds=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --kind)
-            kinds="$2"
+            kinds="${2?--kind needs a value}"
             shift 2
             ;;
         -h|--help)
