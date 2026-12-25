@@ -375,6 +375,31 @@ TESTS_RUN=$((TESTS_RUN + 1))
 echo ""
 
 # ============================================================================
+# Test Group 10b: Changes made inside $(...) reach the caller
+# ============================================================================
+echo -e "${BLUE}${BOLD}Test Group 10b: Changes in subshells${NC}"
+echo ""
+
+printf 'name: demo\nitems:\n  - name: a\n' > "$FIXTURE_DIR/subshell.yaml"
+yaml_parse "$FIXTURE_DIR/subshell.yaml"
+yaml_set "name" "first"
+SUB_NODE=$(yaml_array_append_object "items")
+yaml_object_set "$SUB_NODE" "name" "b|c" >/dev/null
+SUB_IGNORED=$(yaml_object_set "$SUB_NODE" "version" "2")
+yaml_set "added.deep" "yes"
+assert_equals "b|c" "$(yaml_query "items[1].name")" "Subshell: object added in \$(...) can be filled in by the caller"
+assert_equals "2" "$(yaml_query "items[1].version")" "Subshell: field set in \$(...) is seen by the caller"
+assert_equals "first" "$(yaml_query "name")" "Subshell: the caller's earlier change survives"
+yaml_write "$FIXTURE_DIR/subshell.yaml"; yaml_parse "$FIXTURE_DIR/subshell.yaml"
+assert_equals "yes" "$(yaml_query "added.deep")" "Subshell: a later change by the caller is written"
+assert_equals "2" "$(yaml_get_array "$FIXTURE_DIR/subshell.yaml" "items")" "Subshell: nothing was lost or doubled"
+# Starting a program per field is what made these commands slow
+SUB_FORKS=$( (PATH=/nonexistent; yaml_query "items[1].name"; yaml_set "name" "x"; yaml_query "name") 2>&1 | tr '\n' ' ')
+assert_equals "b|c x " "$SUB_FORKS" "Speed: reading and changing values starts no other program"
+rm -f "$FIXTURE_DIR/subshell.yaml"
+echo ""
+
+# ============================================================================
 # Test Group 11: AST Structure Tests
 # ============================================================================
 echo -e "${BLUE}${BOLD}Test Group 11: AST Structure Tests${NC}"

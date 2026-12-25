@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
 # task-300 (M85): parser equivalence for large YAML files.
 #
-# Deliberately NOT named *.test.sh: run-e2e-tests.sh globs tests/*.test.sh
-# into the timeout-sensitive parallel suite (180s/test — see
-# run-e2e-tests.sh TIMEOUT_SECS). agent/progress.yaml (9,480 lines / 7,880
-# nodes) alone takes ~100s to parse with the CURRENT parser because
-# add_child rewrites the whole growing AST_FILE with `sed -i` on every child
-# appended — an O(n^2) cost M85's field-access optimisation never touched.
+# Deliberately NOT named *.test.sh, so it is not part of the suite: comparing the
+# records of agent/progress.yaml takes several seconds, and minutes on Windows.
 #
 # This script covers exactly the files tests/acp.yaml-parser-equivalence.test.sh
 # excludes (>= LARGE_FILE_LINES, see that file's header for the full

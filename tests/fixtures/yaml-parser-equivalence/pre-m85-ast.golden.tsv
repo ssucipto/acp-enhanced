@@ -1186,8 +1186,8 @@
 @@COUNT 9
 @@FILE agent/configurables/acp.configurables.yaml
 0	map		root	-1	       1
-       1	map	acp		0	       2,      17,      47,      61,      74,      94,     101,     110
-       2	array	_index		       1	       3,       4,       5,       6,       7,       8,       9,      10,      11,      12,      13,      14,      15,      16
+       1	map	acp		0	       2,      18,      48,      62,      75,      95,     102,     111
+       2	array	_index		       1	       3,       4,       5,       6,       7,       8,       9,      10,      11,      12,      13,      14,      15,      16,      17
        3	scalar		plan.draft.create_mode	       2	
        4	scalar		plan.batch.auto_confirm	       2	
        5	scalar		task.create.granularity	       2	
@@ -1199,165 +1199,181 @@
       11	scalar		integrations.coderabbit.enabled	       2	
       12	scalar		integrations.coderabbit.config_path	       2	
       13	scalar		integrations.gitleaks.enabled	       2	
-      14	scalar		integrations.dupehound.enabled	       2	
-      15	scalar		integrations.dupehound.min_tokens	       2	
-      16	scalar		integrations.dupehound.install_prompt_version	       2	
-      17	map	plan		       1	      18,      41
-      18	map	draft		      17	      19
-      19	map	create_mode		      18	      20,      21,      22,      23,      24
-      20	scalar	id	'plan.draft.create_mode'	      19	
-      21	scalar	description	Define your agent's default behavior when creating draft documents.	      19	
-      22	scalar	default	structured	      19	
-      23	scalar	type	string	      19	
-      24	array	options		      19	      25,      29,      33,      37
-      25	map			      24	      26,      27,      28
-      26	scalar	name	unstructured	      25	
-      27	scalar	description			      25
-      28	scalar	value	unstructured	      25	
-      29	map			      24	      30,      31,      32
-      30	scalar	name	structured	      29	
-      31	scalar	description			      29
-      32	scalar	value	structured	      29	
-      33	map			      24	      34,      35,      36
-      34	scalar	name	guided	      33	
-      35	scalar	description			      33
-      36	scalar	value	guided	      33	
-      37	map			      24	      38,      39,      40
-      38	scalar	name	contextual	      37	
-      39	scalar	description			      37
-      40	scalar	value	contextual	      37	
-      41	map	batch		      17	      42
-      42	map	auto_confirm		      41	      43,      44,      45,      46
-      43	scalar	id	'plan.batch.auto_confirm'	      42	
-      44	scalar	description			      42
-      45	scalar	default	false	      42	
-      46	scalar	type	boolean	      42	
-      47	map	task		       1	      48
-      48	map	create		      47	      49,      56
-      49	map	granularity		      48	      50,      51,      52,      53,      54,      55
-      50	scalar	id	'task.create.granularity'	      49	
-      51	scalar	description			      49
-      52	scalar	default	3	      49	
-      53	scalar	type	number	      49	
-      54	scalar	min	1	      49	
-      55	scalar	max	8	      49	
-      56	map	auto_number		      48	      57,      58,      59,      60
-      57	scalar	id	'task.create.auto_number'	      56	
-      58	scalar	description			      56
-      59	scalar	default	true	      56	
-      60	scalar	type	boolean	      56	
-      61	map	validation		       1	      62,      68
-      62	map	auto_fix		      61	      63
-      63	map	enabled		      62	      64,      65,      66,      67
-      64	scalar	id	'validation.auto_fix.enabled'	      63	
-      65	scalar	description			      63
-      66	scalar	default	true	      63	
-      67	scalar	type	boolean	      63	
-      68	map	strict_mode		      61	      69
-      69	map	enabled		      68	      70,      71,      72,      73
-      70	scalar	id	'validation.strict_mode.enabled'	      69	
-      71	scalar	description			      69
-      72	scalar	default	false	      69	
-      73	scalar	type	boolean	      69	
-      74	map	output		       1	      75
-      75	map	verbosity		      74	      76
-      76	map	level		      75	      77,      78,      79,      80,      81
-      77	scalar	id	'output.verbosity.level'	      76	
-      78	scalar	description	Default output verbosity level for ACP commands.	      76	
-      79	scalar	default	normal	      76	
-      80	scalar	type	string	      76	
-      81	array	options		      76	      82,      86,      90
-      82	map			      81	      83,      84,      85
-      83	scalar	name	quiet	      82	
-      84	scalar	description	Minimal output — errors only. Suitable for scripted use.	      82	
-      85	scalar	value	quiet	      82	
-      86	map			      81	      87,      88,      89
-      87	scalar	name	normal	      86	
-      88	scalar	description	Standard output — progress indicators and final results.	      86	
-      89	scalar	value	normal	      86	
-      90	map			      81	      91,      92,      93
-      91	scalar	name	verbose	      90	
-      92	scalar	description			      90
-      93	scalar	value	verbose	      90	
-      94	map	git		       1	      95
-      95	map	auto_commit		      94	      96
-      96	map	enabled		      95	      97,      98,      99,     100
-      97	scalar	id	'git.auto_commit.enabled'	      96	
-      98	scalar	description			      96
-      99	scalar	default	false	      96	
-     100	scalar	type	boolean	      96	
-     101	map	review		       1	     102
-     102	map	rule_overrides		     101	     103,     104,     105,     106,     107,     108,     109
-     103	scalar	id	'review.rule_overrides'	     102	
-     104	scalar	description			     102
-     105	scalar	`CH-03`). Values may set `enabled	false` to silence a rule project-wide,	     102	
-     106	scalar	or `severity	LOW	MEDIUM	HIGH|CRITICAL` to downgrade/upshift without|     102|
-     107	scalar	Precedence	project preferences override workspace and user files.	     102	
-     108	map	default		     102	
-     109	scalar	type	object	     102	
-     110	map	integrations		       1	     111,     122,     141
-     111	map	coderabbit		     110	     112,     117
-     112	map	enabled		     111	     113,     114,     115,     116
-     113	scalar	id	'integrations.coderabbit.enabled'	     112	
-     114	scalar	description			     112
-     115	scalar	default	false	     112	
-     116	scalar	type	boolean	     112	
-     117	map	config_path		     111	     118,     119,     120,     121
-     118	scalar	id	'integrations.coderabbit.config_path'	     117	
-     119	scalar	description			     117
-     120	scalar	default	.coderabbit.yaml	     117	
-     121	scalar	type	string	     117	
-     122	map	gitleaks		     110	     123
-     123	map	enabled		     122	     124,     125,     126,     127,     128
-     124	scalar	id	'integrations.gitleaks.enabled'	     123	
-     125	scalar	description			     123
-     126	scalar	default	auto	     123	
-     127	scalar	type	string	     123	
-     128	array	options		     123	     129,     133,     137
-     129	map			     128	     130,     131,     132
-     130	scalar	name	auto	     129	
-     131	scalar	description	Auto-enable gitleaks when it is installed locally.	     129	
-     132	scalar	value	auto	     129	
-     133	map			     128	     134,     135,     136
-     134	scalar	name	true	     133	
-     135	scalar	description	Expect gitleaks to be available; hint once if missing.	     133	
-     136	scalar	value	true	     133	
-     137	map			     128	     138,     139,     140
-     138	scalar	name	false	     137	
-     139	scalar	description	Disable gitleaks integration completely.	     137	
-     140	scalar	value	false	     137	
-     141	map	dupehound		     110	     142,     160,     167
-     142	map	enabled		     141	     143,     144,     145,     146,     147
-     143	scalar	id	'integrations.dupehound.enabled'	     142	
-     144	scalar	description			     142
-     145	scalar	default	auto	     142	
-     146	scalar	type	string	     142	
-     147	array	options		     142	     148,     152,     156
-     148	map			     147	     149,     150,     151
-     149	scalar	name	auto	     148	
-     150	scalar	description	Auto-enable dupehound when it is installed locally.	     148	
-     151	scalar	value	auto	     148	
-     152	map			     147	     153,     154,     155
-     153	scalar	name	true	     152	
-     154	scalar	description	Expect dupehound to be available; hint once if missing.	     152	
-     155	scalar	value	true	     152	
-     156	map			     147	     157,     158,     159
-     157	scalar	name	false	     156	
-     158	scalar	description	Disable dupehound integration completely.	     156	
-     159	scalar	value	false	     156	
-     160	map	min_tokens		     141	     161,     162,     163,     164,     165,     166
-     161	scalar	id	'integrations.dupehound.min_tokens'	     160	
-     162	scalar	description			     160
-     163	scalar	default	40	     160	
-     164	scalar	type	number	     160	
-     165	scalar	min	1	     160	
-     166	scalar	max	500	     160	
-     167	map	install_prompt_version		     141	     168,     169,     170,     171
-     168	scalar	id	'integrations.dupehound.install_prompt_version'	     167	
-     169	scalar	description			     167
-     170	scalar	default	''	     167	
-     171	scalar	type	string	     167	
-@@COUNT 172
+      14	scalar		integrations.workflow_linters.enabled	       2	
+      15	scalar		integrations.dupehound.enabled	       2	
+      16	scalar		integrations.dupehound.min_tokens	       2	
+      17	scalar		integrations.dupehound.install_prompt_version	       2	
+      18	map	plan		       1	      19,      42
+      19	map	draft		      18	      20
+      20	map	create_mode		      19	      21,      22,      23,      24,      25
+      21	scalar	id	'plan.draft.create_mode'	      20	
+      22	scalar	description	Define your agent's default behavior when creating draft documents.	      20	
+      23	scalar	default	structured	      20	
+      24	scalar	type	string	      20	
+      25	array	options		      20	      26,      30,      34,      38
+      26	map			      25	      27,      28,      29
+      27	scalar	name	unstructured	      26	
+      28	scalar	description			      26	
+      29	scalar	value	unstructured	      26	
+      30	map			      25	      31,      32,      33
+      31	scalar	name	structured	      30	
+      32	scalar	description			      30	
+      33	scalar	value	structured	      30	
+      34	map			      25	      35,      36,      37
+      35	scalar	name	guided	      34	
+      36	scalar	description			      34	
+      37	scalar	value	guided	      34	
+      38	map			      25	      39,      40,      41
+      39	scalar	name	contextual	      38	
+      40	scalar	description			      38	
+      41	scalar	value	contextual	      38	
+      42	map	batch		      18	      43
+      43	map	auto_confirm		      42	      44,      45,      46,      47
+      44	scalar	id	'plan.batch.auto_confirm'	      43	
+      45	scalar	description			      43	
+      46	scalar	default	false	      43	
+      47	scalar	type	boolean	      43	
+      48	map	task		       1	      49
+      49	map	create		      48	      50,      57
+      50	map	granularity		      49	      51,      52,      53,      54,      55,      56
+      51	scalar	id	'task.create.granularity'	      50	
+      52	scalar	description			      50	
+      53	scalar	default	3	      50	
+      54	scalar	type	number	      50	
+      55	scalar	min	1	      50	
+      56	scalar	max	8	      50	
+      57	map	auto_number		      49	      58,      59,      60,      61
+      58	scalar	id	'task.create.auto_number'	      57	
+      59	scalar	description			      57	
+      60	scalar	default	true	      57	
+      61	scalar	type	boolean	      57	
+      62	map	validation		       1	      63,      69
+      63	map	auto_fix		      62	      64
+      64	map	enabled		      63	      65,      66,      67,      68
+      65	scalar	id	'validation.auto_fix.enabled'	      64	
+      66	scalar	description			      64	
+      67	scalar	default	true	      64	
+      68	scalar	type	boolean	      64	
+      69	map	strict_mode		      62	      70
+      70	map	enabled		      69	      71,      72,      73,      74
+      71	scalar	id	'validation.strict_mode.enabled'	      70	
+      72	scalar	description			      70	
+      73	scalar	default	false	      70	
+      74	scalar	type	boolean	      70	
+      75	map	output		       1	      76
+      76	map	verbosity		      75	      77
+      77	map	level		      76	      78,      79,      80,      81,      82
+      78	scalar	id	'output.verbosity.level'	      77	
+      79	scalar	description	Default output verbosity level for ACP commands.	      77	
+      80	scalar	default	normal	      77	
+      81	scalar	type	string	      77	
+      82	array	options		      77	      83,      87,      91
+      83	map			      82	      84,      85,      86
+      84	scalar	name	quiet	      83	
+      85	scalar	description	Minimal output — errors only. Suitable for scripted use.	      83	
+      86	scalar	value	quiet	      83	
+      87	map			      82	      88,      89,      90
+      88	scalar	name	normal	      87	
+      89	scalar	description	Standard output — progress indicators and final results.	      87	
+      90	scalar	value	normal	      87	
+      91	map			      82	      92,      93,      94
+      92	scalar	name	verbose	      91	
+      93	scalar	description			      91	
+      94	scalar	value	verbose	      91	
+      95	map	git		       1	      96
+      96	map	auto_commit		      95	      97
+      97	map	enabled		      96	      98,      99,     100,     101
+      98	scalar	id	'git.auto_commit.enabled'	      97	
+      99	scalar	description			      97	
+     100	scalar	default	false	      97	
+     101	scalar	type	boolean	      97	
+     102	map	review		       1	     103
+     103	map	rule_overrides		     102	     104,     105,     106,     107,     108,     109,     110
+     104	scalar	id	'review.rule_overrides'	     103	
+     105	scalar	description			     103	
+     106	scalar	`CH-03`). Values may set `enabled	false` to silence a rule project-wide,	     103	
+     107	scalar	or `severity	LOW	MEDIUM	HIGH	CRITICAL` to downgrade/upshift without	     103	
+     108	scalar	Precedence	project preferences override workspace and user files.	     103	
+     109	map	default		     103	
+     110	scalar	type	object	     103	
+     111	map	integrations		       1	     112,     123,     142,     157
+     112	map	coderabbit		     111	     113,     118
+     113	map	enabled		     112	     114,     115,     116,     117
+     114	scalar	id	'integrations.coderabbit.enabled'	     113	
+     115	scalar	description			     113	
+     116	scalar	default	false	     113	
+     117	scalar	type	boolean	     113	
+     118	map	config_path		     112	     119,     120,     121,     122
+     119	scalar	id	'integrations.coderabbit.config_path'	     118	
+     120	scalar	description			     118	
+     121	scalar	default	.coderabbit.yaml	     118	
+     122	scalar	type	string	     118	
+     123	map	gitleaks		     111	     124
+     124	map	enabled		     123	     125,     126,     127,     128,     129
+     125	scalar	id	'integrations.gitleaks.enabled'	     124	
+     126	scalar	description			     124	
+     127	scalar	default	auto	     124	
+     128	scalar	type	string	     124	
+     129	array	options		     124	     130,     134,     138
+     130	map			     129	     131,     132,     133
+     131	scalar	name	auto	     130	
+     132	scalar	description	Auto-enable gitleaks when it is installed locally.	     130	
+     133	scalar	value	auto	     130	
+     134	map			     129	     135,     136,     137
+     135	scalar	name	true	     134	
+     136	scalar	description	Expect gitleaks to be available; hint once if missing.	     134	
+     137	scalar	value	true	     134	
+     138	map			     129	     139,     140,     141
+     139	scalar	name	false	     138	
+     140	scalar	description	Disable gitleaks integration completely.	     138	
+     141	scalar	value	false	     138	
+     142	map	workflow_linters		     111	     143
+     143	map	enabled		     142	     144,     145,     146,     147,     148
+     144	scalar	id	'integrations.workflow_linters.enabled'	     143	
+     145	scalar	description			     143	
+     146	scalar	default	auto	     143	
+     147	scalar	type	string	     143	
+     148	array	options		     143	     149,     153
+     149	map			     148	     150,     151,     152
+     150	scalar	name	auto	     149	
+     151	scalar	description	Use zizmor and actionlint when they are installed locally.	     149	
+     152	scalar	value	auto	     149	
+     153	map			     148	     154,     155,     156
+     154	scalar	name	false	     153	
+     155	scalar	description	Use only the built-in workflow checks.	     153	
+     156	scalar	value	false	     153	
+     157	map	dupehound		     111	     158,     176,     183
+     158	map	enabled		     157	     159,     160,     161,     162,     163
+     159	scalar	id	'integrations.dupehound.enabled'	     158	
+     160	scalar	description			     158	
+     161	scalar	default	auto	     158	
+     162	scalar	type	string	     158	
+     163	array	options		     158	     164,     168,     172
+     164	map			     163	     165,     166,     167
+     165	scalar	name	auto	     164	
+     166	scalar	description	Auto-enable dupehound when it is installed locally.	     164	
+     167	scalar	value	auto	     164	
+     168	map			     163	     169,     170,     171
+     169	scalar	name	true	     168	
+     170	scalar	description	Expect dupehound to be available; hint once if missing.	     168	
+     171	scalar	value	true	     168	
+     172	map			     163	     173,     174,     175
+     173	scalar	name	false	     172	
+     174	scalar	description	Disable dupehound integration completely.	     172	
+     175	scalar	value	false	     172	
+     176	map	min_tokens		     157	     177,     178,     179,     180,     181,     182
+     177	scalar	id	'integrations.dupehound.min_tokens'	     176	
+     178	scalar	description			     176	
+     179	scalar	default	40	     176	
+     180	scalar	type	number	     176	
+     181	scalar	min	1	     176	
+     182	scalar	max	500	     176	
+     183	map	install_prompt_version		     157	     184,     185,     186,     187
+     184	scalar	id	'integrations.dupehound.install_prompt_version'	     183	
+     185	scalar	description			     183	
+     186	scalar	default	''	     183	
+     187	scalar	type	string	     183	
+@@COUNT 188
 @@FILE agent/configurables/ci.yml
 0	map		root	-1	       1,       2,       3,      34
        1	scalar	workflow	.github/workflows/ci.yaml	0	
@@ -1677,7 +1693,7 @@
       29	scalar	test_coverage	every command must have an E2E test file	      28	
       30	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
       31	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-      32	scalar	version	6.43.2	0	
+      32	scalar	version	6.43.3	0	
       33	map	git_workflow		0	      34,      35,      36
       34	scalar	default_working_branch	develop	      33	
       35	scalar	production_branch	mainline	      33	
@@ -1726,7 +1742,7 @@
       11	scalar		load_recent         	       8	
       12	scalar		confirm             	       8	
       13	scalar	budget_limit_tokens	800	       7	
-      14	scalar	confirm_output	"[ACP] light 	 executor: {executor} 	 last session: {date} | est. ~200 tokens | mode: light"|       7|
+      14	scalar	confirm_output	"[ACP] light 	 executor: {executor} 	 last session: {date} 	 est. ~200 tokens 	 mode: light"	       7	
       15	array	recommend_full_for		       7	      16,      17,      18,      19,      20
       16	scalar		architecture-design	      15	
       17	scalar		data-schema	      15	
@@ -1743,7 +1759,7 @@
       28	scalar		load_reference      	      23	
       29	scalar		confirm             	      23	
       30	scalar	budget_limit_tokens	2800	      22	
-      31	scalar	confirm_output	"[ACP] full 	 executor: {executor} 	 est. ~800 tokens | files: {count} | mode: full"|      22|
+      31	scalar	confirm_output	"[ACP] full 	 executor: {executor} 	 est. ~800 tokens 	 files: {count} 	 mode: full"	      22	
       32	array	recommend_light_for		      22	      33,      34,      35,      36,      37,      38,      39
       33	scalar		bug-fix	      32	
       34	scalar		command-doc-update	      32	
@@ -1762,7 +1778,7 @@
       47	scalar	first_session	true	      46	
       48	map			      43	      49
       49	scalar	task_type	[architecture-design, data-schema, adr-write, milestone-create, upstream-parity-check]	      48	
-      50	map	command_suggestions		0	      51,      58,      65,      72,      79,      86,      95,     102,     109,     118,     125,     132,     139,     146,     153,     160,     169,     176,     185,     192,     199,     206,     213,     220,     229,     236,     247,     254,     263,     270,     277,     284,     291
+      50	map	command_suggestions		0	      51,      58,      65,      72,      79,      86,      95,     102,     111,     120,     127,     138,     145,     154,     161,     168,     175,     182,     189,     196,     207,     214,     223,     230,     237,     244,     251,     258,     267,     274,     285,     292,     301,     308,     315,     322,     329
       51	array	acp-audit		      50	      52,      54,      56
       52	map			      51	      53
       53	scalar	acp-commit	"Save audit findings to session memory"	      52	
@@ -1811,206 +1827,244 @@
       96	map			      95	      97
       97	scalar	acp-commit	"Write session memory before pushing"	      96	
       98	map			      95	      99
-      99	scalar	ci-check	"Verify CI passes on develop before pushing"	      98	
+      99	scalar	acp-ci	"Run /acp-ci --fast (or --static) before pushing develop"	      98	
      100	map			      95	     101
      101	scalar	acp-status	"Check overall project state after push"	     100	
-     102	array	git-pr		      50	     103,     105,     107
+     102	array	git-pr		      50	     103,     105,     107,     109
      103	map			     102	     104
-     104	scalar	ci-check	"Verify CI passes before creating PR to mainline"	     103	
+     104	scalar	acp-ci	"Run /acp-ci --fast before opening PR; --full for local CI parity"	     103	
      105	map			     102	     106
-     106	scalar	acp-stakeholder-report	"Generate summary for PR description"	     105	
+     106	scalar	acp-pr	"Create PR after local gates pass (/acp-pr delegates to /acp-ci)"	     105	
      107	map			     102	     108
-     108	scalar	acp-commit	"Ensure session is committed before PR"	     107	
-     109	array	acp-stakeholder-report		      50	     110,     112,     114,     116
-     110	map			     109	     111
-     111	scalar	acp-report	"Full archive when stakeholders need detail"	     110	
-     112	map			     109	     113
-     113	scalar	acp-update	"Refresh progress.yaml before reporting"	     112	
-     114	map			     109	     115
-     115	scalar	acp-cost-report	"Pair on Fridays — AI spend"	     114	
-     116	map			     109	     117
-     117	scalar	acp-commit	"Save session after reporting phase"	     116	
-     118	array	acp-update		      50	     119,     121,     123
-     119	map			     118	     120
-     120	scalar	acp-status	"Verify progress.yaml update was applied"	     119	
-     121	map			     118	     122
-     122	scalar	acp-commit	"Commit updated progress.yaml to memory"	     121	
-     123	map			     118	     124
-     124	scalar	acp-cost-report	"Track cost trends alongside progress"	     123	
-     125	array	acp-package-install		      50	     126,     128,     130
-     126	map			     125	     127
-     127	scalar	acp-package-list	"See all installed packages"	     126	
-     128	map			     125	     129
-     129	scalar	acp-package-info	"View details of the installed package"	     128	
-     130	map			     125	     131
-     131	scalar	acp-package-search	"Discover more packages to install"	     130	
-     132	array	git-commit		      50	     133,     135,     137
-     133	map			     132	     134
-     134	scalar	acp-commit	"Also write ACP session memory entry"	     133	
-     135	map			     132	     136
-     136	scalar	acp-status	"Check project status after committing"	     135	
-     137	map			     132	     138
-     138	scalar	acp-version-check	"Verify version after version-bump commit"	     137	
-     139	array	acp-version-update		      50	     140,     142,     144
-     140	map			     139	     141
-     141	scalar	acp-version-check	"Verify new version after update"	     140	
-     142	map			     139	     143
-     143	scalar	acp-init	"Reload context with updated framework files"	     142	
-     144	map			     139	     145
-     145	scalar	acp-status	"Check project state after framework update"	     144	
-     146	array	acp-package-update		      50	     147,     149,     151
-     147	map			     146	     148
-     148	scalar	acp-package-list	"See updated package versions"	     147	
-     149	map			     146	     150
-     150	scalar	acp-package-info	"View details of updated packages"	     149	
-     151	map			     146	     152
-     152	scalar	acp-status	"Check impact of package updates"	     151	
-     153	array	acp-route		      50	     154,     156,     158
-     154	map			     153	     155
-     155	scalar	acp-proceed	"Execute the task after routing"	     154	
-     156	map			     153	     157
-     157	scalar	acp-dispatch	"Auto-dispatch the routed task"	     156	
-     158	map			     153	     159
-     159	scalar	acp-cost-report	"Track costs from dispatched tasks"	     158	
-     160	array	acp-review		      50	     161,     163,     165,     167
-     161	map			     160	     162
-     162	scalar	acp-audit	"Deep-dive a specific finding from review report"	     161	
-     163	map			     160	     164
-     164	scalar	acp-repair-tools	"Resolve carryover findings from reviews"	     163	
-     165	map			     160	     166
-     166	scalar	acp-commit	"Save session after fixing review findings"	     165	
-     167	map			     160	     168
-     168	scalar	acp-stakeholder-report	"Include review health in Friday update"	     167	
-     169	array	acp-carryover-query		      50	     170,     172,     174
-     170	map			     169	     171
-     171	scalar	acp-review	"Re-run review after resolving carryovers"	     170	
-     172	map			     169	     173
-     173	scalar	acp-repair-tools	"Auto-resolve carryover findings"	     172	
-     174	map			     169	     175
-     175	scalar	acp-commit	"Commit after carryover resolution"	     174	
-     176	array	acp-integrity		      50	     177,     179,     181,     183
-     177	map			     176	     178
-     178	scalar	acp-review	"Code quality review after integrity scan passes"	     177	
-     179	map			     176	     180
-     180	scalar	acp-audit	"Deep-dive a specific integrity finding"	     179	
-     181	map			     176	     182
-     182	scalar	acp-commit	"Save session after addressing integrity findings"	     181	
-     183	map			     176	     184
-     184	scalar	acp-rule-file-audit	"Fast pre-commit scan of ACP rule files"	     183	
-     185	array	acp-cost-report		      50	     186,     188,     190
-     186	map			     185	     187
-     187	scalar	acp-route	"Re-route expensive task types to cheaper models"	     186	
-     188	map			     185	     189
-     189	scalar	acp-commit	"Commit cost findings to session memory"	     188	
-     190	map			     185	     191
-     191	scalar	acp-dispatch	"Apply routing changes to new dispatches"	     190	
-     192	array	acp-decide		      50	     193,     195,     197
-     193	map			     192	     194
-     194	scalar	acp-commit	"Commit ADR to decisions.md"	     193	
-     195	map			     192	     196
-     196	scalar	acp-init	"Reload context with new architectural decision"	     195	
-     197	map			     192	     198
-     198	scalar	acp-status	"Check project impact of decision"	     197	
-     199	array	acp-design-spec		      50	     200,     202,     204
-     200	map			     199	     201
-     201	scalar	acp-audit	"Verify spec against codebase (--audit flag)"	     200	
-     202	map			     199	     203
-     203	scalar	acp-visualize	"Render Mermaid diagrams in Docs tab"	     202	
-     204	map			     199	     205
-     205	scalar	acp-commit	"Save session when spec completes a milestone phase"	     204	
-     206	array	acp-feedback		      50	     207,     209,     211
-     207	map			     206	     208
-     208	scalar	acp-commit	"Save feedback findings to sessions.md"	     207	
-     209	map			     206	     210
-     210	scalar	acp-audit	"Deep-dive investigation of feedback topics"	     209	
-     211	map			     206	     212
-     212	scalar	acp-report	"Generate comprehensive feedback report"	     211	
-     213	array	acp-task		      50	     214,     216,     218
-     214	map			     213	     215
-     215	scalar	acp-proceed	"Execute the created task"	     214	
-     216	map			     213	     217
-     217	scalar	acp-plan	"Plan a milestone around multiple tasks"	     216	
-     218	map			     213	     219
-     219	scalar	acp-status	"Check task status after creation"	     218	
-     220	array	acp-report		      50	     221,     223,     225,     227
-     221	map			     220	     222
-     222	scalar	acp-commit	"Commit report findings to session memory"	     221	
-     223	map			     220	     224
-     224	scalar	acp-audit	"Deep-dive a specific finding from the report"	     223	
-     225	map			     220	     226
-     226	scalar	acp-design-spec	"Generate interface spec (not progress report)"	     225	
-     227	map			     220	     228
-     228	scalar	acp-status	"Quick status check vs detailed report"	     227	
-     229	array	acp-sync		      50	     230,     232,     234
-     230	map			     229	     231
-     231	scalar	acp-status	"Verify sync results"	     230	
-     232	map			     229	     233
-     233	scalar	acp-update	"Update progress after syncing docs"	     232	
-     234	map			     229	     235
-     235	scalar	acp-validate	"Validate structure after sync"	     234	
-     236	array	acp-validate		      50	     237,     239,     241,     243,     245
-     237	map			     236	     238
-     238	scalar	acp-review	"ACP self-review to check framework code quality"	     237	
-     239	map			     236	     240
-     240	scalar	acp-integrity	"Scan ACP framework for Unicode injection and tampering"	     239	
-     241	map			     236	     242
-     242	scalar	acp-audit	"Investigate validation failures in depth"	     241	
-     243	map			     236	     244
-     244	scalar	acp-sync	"Sync after fixing validation issues"	     243	
-     245	map			     236	     246
-     246	scalar	acp-status	"Check project health after validation"	     245	
-     247	array	acp-resume		      50	     248,     250,     252
-     248	map			     247	     249
-     249	scalar	acp-proceed	"Jump straight to the current task"	     248	
-     250	map			     247	     251
-     251	scalar	acp-status	"Quick check without full resume"	     250	
-     252	map			     247	     253
-     253	scalar	acp-commit	"Commit at end of resumed session"	     252	
-     254	array	acp-handoff		      50	     255,     257,     259,     261
-     255	map			     254	     256
-     256	scalar	acp-commit	"Commit session before handoff"	     255	
-     257	map			     254	     258
-     258	scalar	acp-receive	"Incoming agent loads and verifies handoff (M67)"	     257	
-     259	map			     254	     260
-     260	scalar	acp-report	"Generate session summary (distinct from executor handoff)"	     259	
-     261	map			     254	     262
-     262	scalar	acp-status	"Include status snapshot in handoff"	     261	
-     263	array	acp-receive		      50	     264,     266,     268
-     264	map			     263	     265
-     265	scalar	acp-proceed	"Start work after receive checklist"	     264	
-     266	map			     263	     267
-     267	scalar	acp-resume	"Resume session with handoff path"	     266	
-     268	map			     263	     269
-     269	scalar	acp-status	"Verify project state matches handoff pin"	     268	
-     270	array	acp-install		      50	     271,     273,     275
-     271	map			     270	     272
-     272	scalar	acp-version-check	"Verify ACP version after install"	     271	
-     273	map			     270	     274
-     274	scalar	acp-init	"Initialize context in newly installed project"	     273	
-     275	map			     270	     276
-     276	scalar	acp-package-install	"Install packages into new ACP project"	     275	
-     277	array	acp-memory-sync		      50	     278,     280,     282
-     278	map			     277	     279
-     279	scalar	acp-commit	"Commit synced memory entries"	     278	
-     280	map			     277	     281
-     281	scalar	acp-audit	"Audit memory quality after sync"	     280	
-     282	map			     277	     283
-     283	scalar	acp-status	"Check lessons.md growth after sync"	     282	
-     284	array	acp-wiki-update		      50	     285,     287,     289
-     285	map			     284	     286
-     286	scalar	acp-validate	"Validate wiki structure after update"	     285	
-     287	map			     284	     288
-     288	scalar	acp-status	"Check project state after wiki changes"	     287	
-     289	map			     284	     290
-     290	scalar	acp-commit	"Commit wiki updates to session memory"	     289	
-     291	array	acp-dispatch		      50	     292,     294,     296
-     292	map			     291	     293
-     293	scalar	acp-cost-report	"Review dispatch costs and trends"	     292	
-     294	map			     291	     295
-     295	scalar	acp-route	"Re-route if dispatch costs are high"	     294	
-     296	map			     291	     297
-     297	scalar	acp-commit	"Commit dispatch results to session"	     296	
-@@COUNT 298
+     108	scalar	acp-stakeholder-report	"Generate summary for PR description"	     107	
+     109	map			     102	     110
+     110	scalar	acp-commit	"Ensure session is committed before PR"	     109	
+     111	array	acp-ci		      50	     112,     114,     116,     118
+     112	map			     111	     113
+     113	scalar	acp-pr	"Open PR after /acp-ci is green"	     112	
+     114	map			     111	     115
+     115	scalar	acp-smoke	"Optional device preflight (exit 2 if unconfigured; not a CI step)"	     114	
+     116	map			     111	     117
+     117	scalar	acp-validate	"Doc/schema validate when static gates fail"	     116	
+     118	map			     111	     119
+     119	scalar	acp-commit	"Commit fixes before re-running /acp-ci"	     118	
+     120	array	acp-smoke		      50	     121,     123,     125
+     121	map			     120	     122
+     122	scalar	acp-ci	"Run /acp-ci --fast after smoke"	     121	
+     123	map			     120	     124
+     124	scalar	acp-pr	"Open PR; /acp-pr does not wait on smoke"	     123	
+     125	map			     120	     126
+     126	scalar	acp-review	"Quality scan before a device/UI slice"	     125	
+     127	array	acp-pr		      50	     128,     130,     132,     134,     136
+     128	map			     127	     129
+     129	scalar	acp-ci	"Local gates run via /acp-ci (no duplicate gate logic)"	     128	
+     130	map			     127	     131
+     131	scalar	acp-status	"Confirm branch/PR readiness"	     130	
+     132	map			     127	     133
+     133	scalar	acp-commit	"Session memory before PR"	     132	
+     134	map			     127	     135
+     135	scalar	acp-review	"Optional /acp-review --pr-diff before merge (does not replace /acp-ci)"	     134	
+     136	map			     127	     137
+     137	scalar	acp-smoke	"Optional device preflight; not invoked here"	     136	
+     138	array	ci-check		      50	     139,     141,     143
+     139	map			     138	     140
+     140	scalar	acp-ci	"Canonical local CI predictor (/acp-ci-check is an alias)"	     139	
+     141	map			     138	     142
+     142	scalar	acp-pr	"Open PR after gates are green"	     141	
+     143	map			     138	     144
+     144	scalar	acp-review	"Rule scan before pushing"	     143	
+     145	array	acp-stakeholder-report		      50	     146,     148,     150,     152
+     146	map			     145	     147
+     147	scalar	acp-report	"Full archive when stakeholders need detail"	     146	
+     148	map			     145	     149
+     149	scalar	acp-update	"Refresh progress.yaml before reporting"	     148	
+     150	map			     145	     151
+     151	scalar	acp-cost-report	"Pair on Fridays — AI spend"	     150	
+     152	map			     145	     153
+     153	scalar	acp-commit	"Save session after reporting phase"	     152	
+     154	array	acp-update		      50	     155,     157,     159
+     155	map			     154	     156
+     156	scalar	acp-status	"Verify progress.yaml update was applied"	     155	
+     157	map			     154	     158
+     158	scalar	acp-commit	"Commit updated progress.yaml to memory"	     157	
+     159	map			     154	     160
+     160	scalar	acp-cost-report	"Track cost trends alongside progress"	     159	
+     161	array	acp-package-install		      50	     162,     164,     166
+     162	map			     161	     163
+     163	scalar	acp-package-list	"See all installed packages"	     162	
+     164	map			     161	     165
+     165	scalar	acp-package-info	"View details of the installed package"	     164	
+     166	map			     161	     167
+     167	scalar	acp-package-search	"Discover more packages to install"	     166	
+     168	array	git-commit		      50	     169,     171,     173
+     169	map			     168	     170
+     170	scalar	acp-commit	"Also write ACP session memory entry"	     169	
+     171	map			     168	     172
+     172	scalar	acp-status	"Check project status after committing"	     171	
+     173	map			     168	     174
+     174	scalar	acp-version-check	"Verify version after version-bump commit"	     173	
+     175	array	acp-version-update		      50	     176,     178,     180
+     176	map			     175	     177
+     177	scalar	acp-version-check	"Verify new version after update"	     176	
+     178	map			     175	     179
+     179	scalar	acp-init	"Reload context with updated framework files"	     178	
+     180	map			     175	     181
+     181	scalar	acp-status	"Check project state after framework update"	     180	
+     182	array	acp-package-update		      50	     183,     185,     187
+     183	map			     182	     184
+     184	scalar	acp-package-list	"See updated package versions"	     183	
+     185	map			     182	     186
+     186	scalar	acp-package-info	"View details of updated packages"	     185	
+     187	map			     182	     188
+     188	scalar	acp-status	"Check impact of package updates"	     187	
+     189	array	acp-route		      50	     190,     192,     194
+     190	map			     189	     191
+     191	scalar	acp-proceed	"Execute the task after routing"	     190	
+     192	map			     189	     193
+     193	scalar	acp-dispatch	"Auto-dispatch the routed task"	     192	
+     194	map			     189	     195
+     195	scalar	acp-cost-report	"Track costs from dispatched tasks"	     194	
+     196	array	acp-review		      50	     197,     199,     201,     203,     205
+     197	map			     196	     198
+     198	scalar	acp-audit	"Deep-dive a specific finding from review report"	     197	
+     199	map			     196	     200
+     200	scalar	acp-repair-tools	"Resolve carryover findings from reviews"	     199	
+     201	map			     196	     202
+     202	scalar	acp-commit	"Save session after fixing review findings"	     201	
+     203	map			     196	     204
+     204	scalar	acp-stakeholder-report	"Include review health in Friday update"	     203	
+     205	map			     196	     206
+     206	scalar	acp-review	"Optional /acp-review --pr-diff agent pass before merge (not Phase 1 --diff; not a substitute for /acp-ci)"	     205	
+     207	array	acp-carryover-query		      50	     208,     210,     212
+     208	map			     207	     209
+     209	scalar	acp-review	"Re-run review after resolving carryovers"	     208	
+     210	map			     207	     211
+     211	scalar	acp-repair-tools	"Auto-resolve carryover findings"	     210	
+     212	map			     207	     213
+     213	scalar	acp-commit	"Commit after carryover resolution"	     212	
+     214	array	acp-integrity		      50	     215,     217,     219,     221
+     215	map			     214	     216
+     216	scalar	acp-review	"Code quality review after integrity scan passes"	     215	
+     217	map			     214	     218
+     218	scalar	acp-audit	"Deep-dive a specific integrity finding"	     217	
+     219	map			     214	     220
+     220	scalar	acp-commit	"Save session after addressing integrity findings"	     219	
+     221	map			     214	     222
+     222	scalar	acp-rule-file-audit	"Fast pre-commit scan of ACP rule files"	     221	
+     223	array	acp-cost-report		      50	     224,     226,     228
+     224	map			     223	     225
+     225	scalar	acp-route	"Re-route expensive task types to cheaper models"	     224	
+     226	map			     223	     227
+     227	scalar	acp-commit	"Commit cost findings to session memory"	     226	
+     228	map			     223	     229
+     229	scalar	acp-dispatch	"Apply routing changes to new dispatches"	     228	
+     230	array	acp-decide		      50	     231,     233,     235
+     231	map			     230	     232
+     232	scalar	acp-commit	"Commit ADR to decisions.md"	     231	
+     233	map			     230	     234
+     234	scalar	acp-init	"Reload context with new architectural decision"	     233	
+     235	map			     230	     236
+     236	scalar	acp-status	"Check project impact of decision"	     235	
+     237	array	acp-design-spec		      50	     238,     240,     242
+     238	map			     237	     239
+     239	scalar	acp-audit	"Verify spec against codebase (--audit flag)"	     238	
+     240	map			     237	     241
+     241	scalar	acp-visualize	"Render Mermaid diagrams in Docs tab"	     240	
+     242	map			     237	     243
+     243	scalar	acp-commit	"Save session when spec completes a milestone phase"	     242	
+     244	array	acp-feedback		      50	     245,     247,     249
+     245	map			     244	     246
+     246	scalar	acp-commit	"Save feedback findings to sessions.md"	     245	
+     247	map			     244	     248
+     248	scalar	acp-audit	"Deep-dive investigation of feedback topics"	     247	
+     249	map			     244	     250
+     250	scalar	acp-report	"Generate comprehensive feedback report"	     249	
+     251	array	acp-task		      50	     252,     254,     256
+     252	map			     251	     253
+     253	scalar	acp-proceed	"Execute the created task"	     252	
+     254	map			     251	     255
+     255	scalar	acp-plan	"Plan a milestone around multiple tasks"	     254	
+     256	map			     251	     257
+     257	scalar	acp-status	"Check task status after creation"	     256	
+     258	array	acp-report		      50	     259,     261,     263,     265
+     259	map			     258	     260
+     260	scalar	acp-commit	"Commit report findings to session memory"	     259	
+     261	map			     258	     262
+     262	scalar	acp-audit	"Deep-dive a specific finding from the report"	     261	
+     263	map			     258	     264
+     264	scalar	acp-design-spec	"Generate interface spec (not progress report)"	     263	
+     265	map			     258	     266
+     266	scalar	acp-status	"Quick status check vs detailed report"	     265	
+     267	array	acp-sync		      50	     268,     270,     272
+     268	map			     267	     269
+     269	scalar	acp-status	"Verify sync results"	     268	
+     270	map			     267	     271
+     271	scalar	acp-update	"Update progress after syncing docs"	     270	
+     272	map			     267	     273
+     273	scalar	acp-validate	"Validate structure after sync"	     272	
+     274	array	acp-validate		      50	     275,     277,     279,     281,     283
+     275	map			     274	     276
+     276	scalar	acp-review	"ACP self-review to check framework code quality"	     275	
+     277	map			     274	     278
+     278	scalar	acp-integrity	"Scan ACP framework for Unicode injection and tampering"	     277	
+     279	map			     274	     280
+     280	scalar	acp-audit	"Investigate validation failures in depth"	     279	
+     281	map			     274	     282
+     282	scalar	acp-sync	"Sync after fixing validation issues"	     281	
+     283	map			     274	     284
+     284	scalar	acp-status	"Check project health after validation"	     283	
+     285	array	acp-resume		      50	     286,     288,     290
+     286	map			     285	     287
+     287	scalar	acp-proceed	"Jump straight to the current task"	     286	
+     288	map			     285	     289
+     289	scalar	acp-status	"Quick check without full resume"	     288	
+     290	map			     285	     291
+     291	scalar	acp-commit	"Commit at end of resumed session"	     290	
+     292	array	acp-handoff		      50	     293,     295,     297,     299
+     293	map			     292	     294
+     294	scalar	acp-commit	"Commit session before handoff"	     293	
+     295	map			     292	     296
+     296	scalar	acp-receive	"Incoming agent loads and verifies handoff (M67)"	     295	
+     297	map			     292	     298
+     298	scalar	acp-report	"Generate session summary (distinct from executor handoff)"	     297	
+     299	map			     292	     300
+     300	scalar	acp-status	"Include status snapshot in handoff"	     299	
+     301	array	acp-receive		      50	     302,     304,     306
+     302	map			     301	     303
+     303	scalar	acp-proceed	"Start work after receive checklist"	     302	
+     304	map			     301	     305
+     305	scalar	acp-resume	"Resume session with handoff path"	     304	
+     306	map			     301	     307
+     307	scalar	acp-status	"Verify project state matches handoff pin"	     306	
+     308	array	acp-install		      50	     309,     311,     313
+     309	map			     308	     310
+     310	scalar	acp-version-check	"Verify ACP version after install"	     309	
+     311	map			     308	     312
+     312	scalar	acp-init	"Initialize context in newly installed project"	     311	
+     313	map			     308	     314
+     314	scalar	acp-package-install	"Install packages into new ACP project"	     313	
+     315	array	acp-memory-sync		      50	     316,     318,     320
+     316	map			     315	     317
+     317	scalar	acp-commit	"Commit synced memory entries"	     316	
+     318	map			     315	     319
+     319	scalar	acp-audit	"Audit memory quality after sync"	     318	
+     320	map			     315	     321
+     321	scalar	acp-status	"Check lessons.md growth after sync"	     320	
+     322	array	acp-wiki-update		      50	     323,     325,     327
+     323	map			     322	     324
+     324	scalar	acp-validate	"Validate wiki structure after update"	     323	
+     325	map			     322	     326
+     326	scalar	acp-status	"Check project state after wiki changes"	     325	
+     327	map			     322	     328
+     328	scalar	acp-commit	"Commit wiki updates to session memory"	     327	
+     329	array	acp-dispatch		      50	     330,     332,     334
+     330	map			     329	     331
+     331	scalar	acp-cost-report	"Review dispatch costs and trends"	     330	
+     332	map			     329	     333
+     333	scalar	acp-route	"Re-route if dispatch costs are high"	     332	
+     334	map			     329	     335
+     335	scalar	acp-commit	"Commit dispatch results to session"	     334	
+@@COUNT 336
 @@FILE agent/driver.template.yaml
 0	map		root	-1	       1
        1	map	drivers		0	       2,       4,       6
@@ -4174,11 +4228,11 @@
 0	map		root	-1	       1,       9,      16,    1141,    5637,    5638,    5644,    5651,    5657,    5664,    5671,    5679,    5687,    5694,    5702,    5708,    5715,    5721,    5726,    5732,    5739,    5746,    5752,    5758,    5764,    5771,    5776,    5783,    5791,    5799,    5806,    5813,    5821,    5829,    5837,    5846,    5853,    5860,    5867,    5875,    5883,    5890,    5897,    5904,    5911,    5920,    5928,    5936,    5945,    5957,    5969,    5981,    5993,    6004,    6014,    6023,    6036,    6045,    6052,    6061,    6068,    6074,    6082,    6088,    6095,    6101,    6107,    6118,    6129,    6140,    6149,    6158,    6161,    6170,    6179,    6187,    6196,    6204,    6212,    6220,    6229,    6242,    6256,    6266,    6285,    6294,    6312,    6321,    6331,    6340,    6351,    6365,    6387,    6406,    6427,    6441,    6452,    6483,    6525,    6549,    6565,    6577,    6595,    6615,    6643,    6658,    6673,    6691,    6705,    6728,    6743,    6755,    6788,    6821,    6849,    6865,    6881,    6896,    6909,    6927,    6942,    6953,    6981,    6997,    7023,    7041,    7058,    7076,    7106,    7131,    7171,    7203,    7229,    7250,    7271,    7283,    7309,    7329,    7353,    7374,    7402,    7444,    7481,    7510,    7530,    7555,    7583,    7610,    7634,    7663,    7702,    7726,    7750,    7771,    7785,    7810,    7830,    7850,    7883,    7899,    7922,    7951,    7969,    7985,    8011,    8043,    8059,    8077,    8091,    8106,    8132,    8153,    8172,    8199,    8231,    8261,    8282,    8320,    8346,    8363,    8383,    8404,    8428,    8454,    8474,    8498,    8515,    8535,    8561,    8575,    8601,    8616,    8643,    8668,    8702,    8737,    8754,    8772,    8788,    8802,    8816,    8833,    8845,    8860,    8871,    8887,    8888,    8890,    8892,    8893,    8895,    8896,    8897,    8978,    8988,    8989
        1	map	project		0	       2,       3,       4,       5,       6,       7,       8
        2	scalar	name	agent-context-protocol	       1	
-       3	scalar	version	6.43.2	       1	
+       3	scalar	version	6.43.3	       1	
        4	scalar	started	2026-02-16	       1	
        5	scalar	status	active	       1	
        6	scalar	current_milestone	M99	       1	
-       7	scalar	description	"Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.2.\n\	       1	
+       7	scalar	description	"Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.3.\n\	       1	
        8	scalar	\  M99 — maintenance	recurring reviews and fixes.\n\	       1	
        9	map	active_handoff		0	      10,      11,      12,      13,      14,      15
       10	scalar	path	agent/reports/handoff-claude-m96-wave4-2026-12-23.md	       9	
@@ -13060,7 +13114,7 @@
     8886	scalar		🎊 ACP Commands v1.1.0 fully complete!	    8871	
     8887	map	next_steps		0	
     8888	map			0	    8889
-    8889	scalar	"M99 COMPLETE v6.43.1. Next	release v6.43.2 (updates keep experimental commands optional; every suite runs on Windows)."	    8888	
+    8889	scalar	"M99 COMPLETE v6.43.1. v6.43.2 released. Next	release v6.43.3 (YAML parser works in memory)."	    8888	
     8890	map			0	    8891
     8891	scalar	"M96 COMPLETE v6.41.0. Was (route-244)	task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."	    8890	
     8892	scalar		"M95 COMPLETE v6.40.0 (PR 	0	
@@ -13246,7 +13300,7 @@
 @@COUNT 70
 @@FILE agent/routing/taxonomy.yml
 0	map		root	-1	       1,       2,     247
-       1	scalar	last_updated	2026-06-07	0	
+       1	scalar	last_updated	2026-12-23	0	
        2	map	task_types		0	       3,       9,      15,      21,      27,      33,      40,      46,      52,      58,      64,      70,      77,      84,      90,      96,     102,     108,     114,     122,     129,     136,     143,     150,     157,     164,     171,     178,     185,     192,     200,     207,     215,     222,     230,     239
        3	map	command-doc-write		       2	       4,       5,       6,       7,       8
        4	scalar	executor	deepseek-v4-pro	       3	
@@ -15375,7 +15429,7 @@
 @@COUNT 11
 @@FILE agent/upstream-delta.yml
 0	map		root	-1	       1,       2,       3,       4,     165
-       1	scalar	acp_core_version	6.41.0	0	
+       1	scalar	acp_core_version	6.42.0	0	
        2	scalar	upstream	https://github.com/prmichaelsen/agent-context-protocol	0	
        3	scalar	last_reviewed	2026-12-23	0	
        4	array	collisions		0	       5,      11,      18,      24,      29,      35,      40,      45,      50,      55,      60,      65,      70,      75,      80,      85,      90,      95,     100,     105,     110,     115,     120,     125,     130,     135,     140,     145,     150,     155,     160
@@ -16556,7 +16610,7 @@
 @@FILE package.yaml
 0	map		root	-1	       1,       2,       3,       4,       5,       6,       7,       8,      12,      14,     831,     833
        1	scalar	name	acp-enhanced	0	
-       2	scalar	version	6.43.2	0	
+       2	scalar	version	6.43.3	0	
        3	scalar	description	ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)	0	
        4	scalar	author	Suryo Sucipto	0	
        5	scalar	license	MIT	0	

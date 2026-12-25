@@ -10,16 +10,9 @@
 # explicitly rather than folded into a silent pass.
 #
 # Golden-fixture design (not "re-run both parsers every CI invocation"):
-# `add_child` rewrites the whole (growing) AST_FILE with `sed -i` on every
-# single child appended, in BOTH the old and the current parser — that call
-# was never touched by M85's field-access optimisation, and it is
-# effectively O(n^2) in node count. The pre-M85 parser is additionally
-# fork-heavy on top of that (create_node/get_node_field used cut+sed per
-# field — the whole reason M85 exists). Measured directly: dumping the AST
-# of every tracked YAML file with the pre-M85 parser did not finish in 5
-# minutes. Re-deriving the reference output from git history on every test
-# run is therefore not viable inside a 180s CI budget (run-e2e-tests.sh
-# TIMEOUT_SECS).
+# the pre-M85 parser starts several programs per field and rewrites its whole tree
+# file for every node. Dumping every tracked YAML file with it did not finish in 5
+# minutes, so it cannot run in CI.
 #
 # Instead, the pre-M85 parser's output was captured ONCE into a committed
 # fixture (tests/fixtures/yaml-parser-equivalence/pre-m85-ast.golden.tsv) and
@@ -28,15 +21,9 @@
 # regression test — see "Regenerating the fixture" below for when it needs
 # a refresh.
 #
-# Large-file carve-out: even with only the current parser to run, a single
-# file the size of agent/progress.yaml (9,480 lines / 7,880 nodes) took
-# ~100s alone (add_child's O(n^2) sed -i rewrite, unaffected by M85). Every
-# other tracked YAML file is under 700 lines. Files at/above
-# LARGE_FILE_LINES are excluded here and covered instead by the slower,
-# deliberately-not-*.test.sh companion script
-# tests/acp.yaml-parser-equivalence-large.sh (same convention as
-# acp.yaml-parser-perf.sh, excluded from the fast suite for the same reason:
-# real cost, not flakiness).
+# Large files: those at/above LARGE_FILE_LINES are compared by
+# tests/acp.yaml-parser-equivalence-large.sh, which is not part of the suite. The
+# parser itself is fast since v6.43.3; comparing thousands of records in bash is not.
 #
 # Regenerating the fixture: the golden file snapshots BOTH the pre-M85
 # parser's behaviour AND the tracked-file CONTENT at generation time. It
@@ -77,12 +64,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 NEW_PARSER="${SCRIPT_DIR}/agent/scripts/acp.yaml-parser.sh"
 GOLDEN_FIXTURE="${SCRIPT_DIR}/tests/fixtures/yaml-parser-equivalence/pre-m85-ast.golden.tsv"
-# 200, not 2000: yaml_parse's add_child does a `sed -i` fork per node
-# appended (unaffected by M85's field-access work — see the header above).
-# 200 keeps the suite inside its time limit on Windows, where starting a program is slow.
-# Excluding files over 200 lines cuts the fast suite to its ~55 smallest
-# files; everything above that already goes
-# through the large-file companion script either way.
 LARGE_FILE_LINES=200
 
 # agent/integrity-manifest.yaml is rewritten in place by e2e/acp.integrity.test.sh
