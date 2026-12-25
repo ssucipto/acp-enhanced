@@ -978,7 +978,7 @@ files:
     sha256: "305fbedbf3cc6bb3c3831d76679f2a1cd55cf716784a5c00521143bda6bf3fe5"
     last_verified: "2026-12-25"
   - path: "agent/scripts/acp.common.sh"
-    sha256: "0a78faa28771419bea52415407d46f23ecce2fcedd193bb0c0f30451ab6102df"
+    sha256: "f562e3c2226e6952fe3156c9a47a55c3ee4451e6dd5b259074621583e5953a37"
     last_verified: "2026-12-25"
   - path: "agent/scripts/acp.cursor-commands-sync.sh"
     sha256: "6c41a6e2736f693d0e59a7645928b0960c27a922b514df06610d40cc992c0243"

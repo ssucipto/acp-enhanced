@@ -111,7 +111,8 @@ source_yaml_parser() {
 acp_use_lf() {
     local file text
     for file in "$@"; do
-        [ -f "$file" ] && LC_ALL=C grep -q $'\r$' "$file" || continue
+        # Counted with tr: grep in Git Bash does not reliably find a carriage return
+        [ -f "$file" ] && [ "$(tr -dc '\r' < "$file" | wc -c)" -gt 0 ] || continue
         text="$(tr -d '\r' < "$file")" && printf '%s\n' "$text" > "$file" || {
             echo "Error: $file has Windows line endings and cannot be rewritten" >&2
             return 1

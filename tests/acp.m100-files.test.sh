@@ -172,7 +172,12 @@ mkdir -p "$W/win/agent"; cd "$W/win" || exit 1; git init -q
 cp -R "$S" agent/; printf 'packages: {}\n' > agent/manifest.yaml
 git add -A 2>/dev/null; git commit -qm x
 git -c core.autocrlf=true clone -q --no-local "$W/win" "$W/win2"
-assert_equals "" "$(cd "$W/win2" && grep -l $'\r' agent/scripts/*.sh agent/manifest.yaml)" "ACP files keep LF in a Windows checkout"
+cd "$W/win2" || exit 1
+assert_equals 0 "$(cat agent/scripts/*.sh agent/manifest.yaml | tr -dc '\r' | wc -c | tr -d ' ')" "ACP files keep LF in a Windows checkout"
+assert_equals "" "$(git ls-files --eol agent | grep 'w/crlf')" "and Git reports none with CRLF"
+touch -t 202001010000 agent/manifest.yaml
+bash -c '. "$1"; acp_use_lf agent/manifest.yaml' _ "$S/acp.common.sh"
+assert_equals yes "$([ agent/manifest.yaml -ot agent/scripts/acp.common.sh ] && echo yes)" "a file that already has LF is not rewritten"
 mkdir -p "$W/up/agent" "$W/new"; cd "$W/new" || exit 1; mkdir agent; echo '# mine' > agent/.gitattributes
 ACP_UPSTREAM_ROOT="$ROOT" bash -c '. "$1"; acp_copy_framework_file agent/.gitattributes A' _ "$S/acp.common.sh" >/dev/null 2>&1
 assert_equals "# mine" "$(cat agent/.gitattributes)" "a project's own agent/.gitattributes is kept"
