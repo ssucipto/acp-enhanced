@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Project and session descriptions** that contain `"` together with `#` no longer show stray backslashes on macOS, and `/acp-projects-sync` no longer keeps the surrounding quotes of a description.
+
 ---
 
 ## [6.43.3] — 2026-12-25

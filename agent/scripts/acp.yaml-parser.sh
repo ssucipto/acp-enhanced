@@ -127,9 +127,9 @@ _yaml_pct_encode() {   # sets _YE
 # Quote free text that would not survive as a plain scalar: " #" starts a comment.
 # Usage: safe=$(yaml_text "Fix #12: login")     yaml_plain "$safe" reverses it
 yaml_text() {
-    local text="${1//$'\n'/ }"
+    local text="${1//$'\n'/ }" quote="'"   # Bash 3.2 would keep the backslash of \'
     case "$text" in
-        *[[:space:]]\#*|\#*|\"*|\'*|\[*|\{*|-\ *) printf '"%s"\n' "${text//\"/\'}" ;;
+        *[[:space:]]\#*|\#*|\"*|\'*|\[*|\{*|-\ *) printf '"%s"\n' "${text//\"/$quote}" ;;
         *) printf '%s\n' "$text" ;;
     esac
 }
