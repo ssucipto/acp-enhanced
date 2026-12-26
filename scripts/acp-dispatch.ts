@@ -100,6 +100,8 @@ function extractSection(filePath: string, sectionId: string): string {
 }
 
 export function getSkillFile(taskType: string): string {
+  const productTypes = ["feature", "ui-screen", "api-endpoint", "database-change", "product-test", "product-bug"];
+  if (productTypes.includes(taskType)) return "skills/project.md";
   const commandTypes = ["command-doc-write", "command-doc-update"];
   const scriptTypes = ["bash-script-create", "bash-script-fix", "bash-script-refactor", "preference-system", "bug-fix-simple", "bug-fix-complex"];
   const schemaTypes = ["yaml-schema"];

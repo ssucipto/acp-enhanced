@@ -2,7 +2,7 @@
 # This file defines the Agent Context Protocol core package
 
 name: acp-enhanced
-version: 6.44.0
+version: 6.45.0
 description: ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)
 author: Suryo Sucipto
 license: MIT
@@ -272,7 +272,10 @@ contents:
     # Workflow Commands (LLM-based, no scripts)
     - name: acp.init.md
       description: Initialize agent context
-      scripts: []
+      scripts:
+        - acp.records.sh
+        - acp.records.py
+        - acp.python-compat.sh
     
     - name: acp.proceed.md
       description: Proceed with current task
@@ -329,6 +332,8 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.python-compat.sh
+        - acp.records.sh
+        - acp.records.py
 
     - name: acp.ci.md
       description: Local CI parity predictor (tiers static/fast/full)
@@ -346,6 +351,7 @@ contents:
         - acp.common.sh
         - acp.yaml-parser.sh
         - acp.python-compat.sh
+        - acp.branch-protection-setup.sh
 
     - name: acp.smoke.md
       description: Optional device preflight; unconfigured exits 2
@@ -358,7 +364,10 @@ contents:
 
     - name: acp.commit.md
       description: End-of-session memory commit and route stamping
-      scripts: []
+      scripts:
+        - acp.records.sh
+        - acp.records.py
+        - acp.python-compat.sh
 
     - name: acp.decide.md
       description: Create architecture decision records
@@ -398,7 +407,10 @@ contents:
 
     - name: acp.memory-sync.md
       description: Compact and sync memory registries to documents
-      scripts: []
+      scripts:
+        - acp.records.sh
+        - acp.records.py
+        - acp.python-compat.sh
 
     - name: acp.pattern-sync.md
       description: Sync patterns registry to pattern documents
@@ -664,7 +676,15 @@ contents:
       type: utility
 
     - name: acp.branch-protection-setup.sh
-      description: GitHub branch protection setup for mainline and develop (M70)
+      description: Shows and sets GitHub branch protection from the project's own branches and checks
+      type: utility
+
+    - name: acp.records.sh
+      description: Prints the active plan, checks records and archives finished ones
+      type: utility
+
+    - name: acp.records.py
+      description: Implementation of acp.records.sh
       type: utility
 
     - name: acp.cursor-commands-sync.sh

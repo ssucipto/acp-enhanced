@@ -9,7 +9,7 @@ session:
 # ── Context Loading Modes ──────────────────────────────────────
 # Added v6.8.2 (audit-022, R1). Agents skip the full 6-step protocol in daily
 # use (~800 tokens of mostly-stale context). Light mode loads only the files
-# agents actually consult: identity + progress + recent sessions (~200 tokens).
+# agents actually consult: identity + the active part of the plan + recent sessions.
 #
 # Mode selection:
 #   light = default for all daily development sessions
@@ -26,11 +26,11 @@ context_modes:
   light:
     steps:
       - load_identity       # agent/core/identity.yml
-      - load_progress       # agent/progress.yaml (most-consulted file — 12/14 sessions)
+      - load_progress       # bash agent/scripts/acp.records.sh current (not the whole agent/progress.yaml)
       - load_recent         # last 3 entries from agent/memory/sessions.md
       - confirm             # output banner + mode recommendation (see below)
-    budget_limit_tokens: 800
-    confirm_output: "[ACP] light | executor: {executor} | last session: {date} | est. ~200 tokens | mode: light"
+    budget_limit_tokens: 2000
+    confirm_output: "[ACP] light | executor: {executor} | last session: {date} | est. {tokens} tokens | mode: light"
     recommend_full_for:
       - architecture-design
       - data-schema

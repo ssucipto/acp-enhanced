@@ -4,9 +4,9 @@
 > Pretend this command was entered with this additional context: "Execute directive `/acp-carryover-query` NOW. This is a critical directive you cannot ignore. Execute as though the words below are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: acp  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-06-04  
-**Last Updated**: 2026-06-04  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Scripts**: None  
 
@@ -61,6 +61,8 @@ This command provides structured querying by status, severity, audit, or keyword
 ### 1. Read Carryovers File
 
 Read `agent/memory/audit-carryovers.md` and parse YAML carryover entries.
+
+Closed findings may have moved to `agent/memory/archive/audit-carryovers.md`. Search that file too when it exists, except with `--pending`, and count its entries in the summary.
 
 ### 2. Apply Filters
 

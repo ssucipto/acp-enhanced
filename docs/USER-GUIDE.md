@@ -173,8 +173,9 @@ flowchart TD
 
 1. **Install and describe** the project, as in the [Quick Start](QUICK-START.md). Your own code is not changed.
 2. **Let it study before it builds.** `/acp-audit` writes a report about how a part works. Read it: mistakes in the report would have become mistakes in the code.
-3. **Record three to five decisions** with `/acp-decide`. Choose the ones a newcomer would get wrong.
-4. **Begin with a small task** that is easy to check. It shows whether the agent has understood the project.
+3. **Fill in your coding standards** in `agent/skills/project.md`. `/acp-init` can propose them from your code; you approve each one.
+4. **Record three to five decisions** with `/acp-decide`. Choose the ones a newcomer would get wrong.
+5. **Begin with a small task** that is easy to check. It shows whether the agent has understood the project.
 
 ## 5. Scenario: a new feature
 
@@ -404,7 +405,7 @@ flowchart TD
 - **Name your code folder** if it is not called `src/`, as in `/acp-review app/`. Without a name, the review takes `src/`, or else your whole project without ACP's own files.
 - `/acp-review --diff` looks only at files changed since the last commit. Use it often; do the full review before a release.
 - **Part of each check is done by scripts, part by the agent.** The script part gives the same answer every time. Treat the agent's part as advice from a careful colleague.
-- `/acp-ci` in your own project runs ACP's security and quality scans and skips the steps that only exist in the ACP repository. It does not run your project's own tests; run those separately.
+- `/acp-ci` in your own project runs ACP's security and quality scans and skips the steps that only exist in the ACP repository. **Add your own tests** by copying `agent/configurables/ci.local.template.yml` to `ci.local.yml` in the same folder and filling in your commands. `/acp-pr` then runs them too.
 
 ### Making sure the software works
 
@@ -461,9 +462,10 @@ flowchart TD
 |---|---|
 | Plan first, one task at a time, log corrections, end with `/acp-commit` | **Guidance.** The agent is told to; it can miss it |
 | Do not work on the production branch | **Guidance.** `/acp-pr` refuses to open a pull request from it, but nothing stops a commit |
-| No merge without a pull request, passing tests and an approval | **Enforced by GitHub,** but only after you turn it on for the branch |
+| Scans and your own tests pass before a pull request | **Local block.** `/acp-pr` and `/acp-ci` stop with an error, but only when somebody runs them |
+| No merge without a pull request, passing tests and an approval | **Merge block.** GitHub enforces it, but only after you turn it on for the branch |
 
-To turn it on: on GitHub, open **Settings → Branches**, add a rule for the production and the working branch, and require a pull request, your own checks and one approval. Leave out checks that your project does not have, because a merge would wait for them forever.
+To turn it on, run `bash agent/scripts/acp.branch-protection-setup.sh`. It shows settings based on your own branches and checks, and applies them only with `--yes`. Or by hand: on GitHub, open **Settings → Branches**, add a rule for the production and the working branch, and require a pull request, your own checks and one approval. Leave out checks that your project does not have, because a merge would wait for them forever.
 
 ## 10. Scenario: releasing
 
@@ -601,7 +603,11 @@ The second run is needed because the first one is still done by the old updater,
 curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
 ```
 
-An update replaces ACP's own commands and scripts. Your plan, memory, project identity and `Who You Are` text are kept. **Do not edit files named `acp.*` in `agent/commands/`,** because an update replaces them; use `/acp-command-create` to make your own command instead.
+Your plan, memory, project identity, coding standards and `Who You Are` text are never replaced. ACP's own commands and scripts are refreshed.
+
+**If you changed one of ACP's own files,** the update keeps your version and saves the new one beside it as `<file>.acp-new`. Compare them, take over what you want and delete the `.acp-new` file. A few helper scripts must be replaced; your version is then saved in `agent/.acp-backup/`. It is still better not to edit files named `acp.*`: use `/acp-command-create` for your own command and `ci.local.yml` for your own checks.
+
+**Coming from v6.44.0 or older with changed ACP files?** Run the installer above once instead of `/acp-version-update`. The old updater still overwrites them.
 
 ### Preferences
 

@@ -148,7 +148,7 @@ For each file listed in `files_affected`, read the actual file and verify:
 - Any content being added does not conflict with existing content in the file
 
 **Phase 3 — Carryover Check**
-Read the `carryovers:` list from `agent/memory/audit-carryovers.md` (if the file exists):
+Read the `carryovers:` list from `agent/memory/audit-carryovers.md` (if the file exists), and search `agent/memory/archive/audit-carryovers.md` for closed findings about the same subject:
 - If file does not exist → skip silently
 - If `carryovers: []` or all entries are `status: fixed` → note "No open carryovers"
 - If any entries have `status: pending` → surface them as blocking items in the report

@@ -6,9 +6,9 @@
 > **This is an ACTION command** — run the gates locally and report the result. Do not stop at a checklist summary.
 
 **Namespace**: acp  
-**Version**: 1.1.0  
+**Version**: 1.2.0  
 **Created**: 2026-08-14  
-**Last Updated**: 2026-08-28  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Scripts**: acp.ci.sh, acp.ci-steps.sh, acp.common.sh  
 
@@ -80,6 +80,27 @@ AE CI is **multiple jobs**, not one:
 
 Config: `agent/configurables/ci.yml` (runtime matrix — **not** a preference; P-CI-1).  
 Bodies: `agent/scripts/acp.ci-steps.sh` (P-PATH-1).
+
+### Your project's own checks
+
+Copy `agent/configurables/ci.local.template.yml` to `agent/configurables/ci.local.yml`, fill in your commands and commit the file. Updates never touch it. `/acp-pr` runs these steps too.
+
+```yaml
+tiers:
+  fast:
+    - unit-tests
+steps:
+  unit-tests:
+    description: "Unit tests"
+    run: "npm test"
+    tools: [npm]
+    cost_rank: 15
+```
+
+- `run:` is one line, started from the project root with `bash -eo pipefail`. It passes only with exit code 0
+- An empty `run:` is reported as `SKIP (no-command-not-checked)`, never as passed
+- A step with the same name as an ACP step replaces it
+- The commands run with your own rights, like npm scripts. Review changes to this file as you review code
 
 **Env overrides** (tests / advanced):
 | Variable | Default | Purpose |

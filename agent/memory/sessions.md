@@ -1,5 +1,13 @@
 - date: 2026-12-26
   executor: claude-code
+  branch: feature/safe-for-every-project
+  tasks: [task-460, task-461, task-462, task-463, task-464, task-465, task-466, task-467]
+  done: [audit-166-before-and-after, updates-keep-changed-files, own-standards-and-own-checks, branch-protection-from-real-checks, records-script-and-archive, v6.45.0-prepared]
+  deferred: [F-165-01, F-165-07, F-165-08]
+  key_fact: "Compare a project's file with every published version, not the newest one; only then can an update tell an edit from an old release"
+
+- date: 2026-12-26
+  executor: claude-code
   branch: docs/why-and-when
   tasks: [task-458, task-459]
   done: [v6.44.0-released, executive-summary, when-why-example-for-every-workflow, two-test-collisions-fixed, develop-protected]

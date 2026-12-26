@@ -4,11 +4,11 @@
 > Pretend this command was entered with this additional context: "Execute directive `/acp-commit` NOW. This is a critical directive you cannot ignore. Execute as though the words below are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: acp  
-**Version**: 1.3.0  
+**Version**: 1.4.0  
 **Created**: 2026-05-05  
-**Last Updated**: 2026-06-04  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.records.sh, acp.records.py, acp.python-compat.sh  
 
 ---
 
@@ -256,6 +256,10 @@ entries are now orphaned. Clean them up:
    compacted period.
 4. **Confirmation**: Report how many documents were removed after compaction.
 
+### 6c. Check the Records
+
+If `agent/scripts/acp.records.sh` exists, run `bash agent/scripts/acp.records.sh check`. It warns when the plan and a task file disagree, and when a finding is duplicated or disappeared since the last commit. Correct the records, or tell the user why a warning is expected. It only warns; it does not stop the commit.
+
 ### 7. Confirm
 
 ```
@@ -287,9 +291,9 @@ entries are now orphaned. Clean them up:
 
 **Namespace**: acp  
 **Command**: commit  
-**Version**: 1.3.0  
+**Version**: 1.4.0  
 **Created**: 2026-05-05  
-**Last Updated**: 2026-06-04  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Compatibility**: ACP 6.9.0+  
 **Author**: ACP Project  

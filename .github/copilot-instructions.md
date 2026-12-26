@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-> v6.44.0 — Context Loading Protocol (light + full modes)
+> v6.45.0 — Context Loading Protocol (light + full modes)
 >
 > This file is auto-loaded by GitHub Copilot, Cursor, and Claude Code.
 > Do NOT add project content here. This file contains ONLY the context
@@ -66,6 +66,11 @@ If uncertain between two types, choose the one with the higher-risk executor.
 
 ### Step 3 — Load Skill (one file only)
 Based on task_type, load EXACTLY ONE skill file:
+- Product code, tests, UI, APIs, database → `agent/skills/project.md`, this project's own standards
+- Reviews → `agent/skills/code-review.md`; integrity scans → `agent/skills/code-integrity.md`
+
+If a file named here or in the taxonomy does not exist, use `agent/skills/project.md`.
+The files below exist only in the ACP Enhanced repository itself:
 - Command doc writing/updating → `agent/skills/commands.md`
 - Bash shell scripting → `agent/skills/scripts.md`
 - YAML schema / config design → `agent/skills/schemas.md`

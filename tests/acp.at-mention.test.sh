@@ -34,6 +34,8 @@ fi
 missing_skills=0
 while IFS= read -r line; do
     fpath=$(echo "$line" | sed "s/.*file: //" | tr -d ' ')
+    # project.md is created in each project from the template
+    [ "$fpath" != "agent/skills/project.md" ] || fpath="agent/skills/project.template.md"
     if [ -n "$fpath" ] && [ ! -f "$PROJECT_ROOT/$fpath" ]; then
         missing_skills=$((missing_skills+1))
         echo "  ✗ Missing skill file: $fpath"

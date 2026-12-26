@@ -156,7 +156,9 @@ def load_findings(path: Path):
     raise SystemExit(f"[acp.findings-import] ERROR: unrecognized findings shape in {path}")
 
 existing = carry.read_text(encoding="utf-8") if carry.exists() else ""
-existing_ids = set(re.findall(r"finding_id:\s*(\S+)", existing))
+closed = carry.parent / "archive" / carry.name  # closed findings moved by acp.records.sh archive
+known = existing + "\n" + (closed.read_text(encoding="utf-8") if closed.exists() else "")
+existing_ids = set(re.findall(r"finding_id:\s*(\S+)", known))
 
 try:
     findings = load_findings(inp)
@@ -227,6 +229,7 @@ if added == 0:
     sys.exit(0)
 
 text = carry.read_text(encoding="utf-8") if carry.exists() else "carryovers:\n"
+text = re.sub(r"(?m)^carryovers:[ \t]*\[\][ \t]*$", "carryovers:", text)  # an emptied list
 if not re.search(r"(?m)^carryovers:\s*$", text) and "carryovers:" not in text:
     text = text.rstrip() + "\n\ncarryovers:\n"
 

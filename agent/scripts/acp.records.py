@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Read, check and archive a project's records (M103). Run through acp.records.sh.
+
+  current            print only what is active in agent/progress.yaml
+  check              warn about records that contradict each other or went missing
+  archive [--apply]  move closed findings and old work notes to agent/memory/archive/
+
+Works on lines of text, not on a parsed document, so comments and unknown fields survive
+and no YAML package is needed.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+PROGRESS = "agent/progress.yaml"
+LEDGER = "agent/memory/audit-carryovers.md"
+LEDGER_ARCHIVE = "agent/memory/archive/audit-carryovers.md"
+WORK_ARCHIVE = "agent/memory/archive/recent-work.yaml"
+
+CLOSED = re.compile(r"^(fixed|closed.*|resolved|superseded|accepted|verified|wont[ _-]?fix)$")
+DONE = {"completed", "complete", "done"}
+NOT_DONE = re.compile(r"\b(not[ _-]started|in[ _-]progress|pending|planned|to[ -]?do|blocked|deferred)\b", re.I)
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", newline="") as handle:
+            return handle.read()
+    except FileNotFoundError:
+        return None
+
+
+def write(path, text):
+    """Replace a file in one step, so an interruption never leaves half of it."""
+    folder = os.path.dirname(path)
+    os.makedirs(folder, exist_ok=True)
+    fd, temp = tempfile.mkstemp(dir=folder)
+    with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+    if os.path.exists(path):
+        os.chmod(temp, os.stat(path).st_mode & 0o777)
+    else:
+        os.chmod(temp, 0o644)
+    os.replace(temp, path)
+
+
+def section(text, name):
+    """(start, end) of the lines below a top-level key, or None."""
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, l in enumerate(lines) if re.match(re.escape(name) + r":\s*(#.*)?$", l.rstrip("\r\n"))), None)
+    if start is None:
+        return None
+    end = start + 1
+    while end < len(lines) and not re.match(r"[^\s#-]", lines[end]):
+        end += 1
+    # Comments directly above the next section belong to that section.
+    while end > start + 1 and end < len(lines) and re.match(r"#|\s*$", lines[end - 1]):
+        end -= 1
+    return start + 1, end
+
+
+def entries(lines):
+    """Split the lines of a list or map into (leading lines, [entry, ...])."""
+    first = next((l for l in lines if l.strip() and not l.lstrip().startswith("#")), None)
+    if first is None:
+        return lines, []
+    indent = len(first) - len(first.lstrip())
+    is_list = first.lstrip().startswith("- ")
+    lead, result, pending = [], [], []
+    for line in lines:
+        depth = len(line) - len(line.lstrip())
+        text = line.strip()
+        starts = depth == indent and text and not text.startswith("#") and (text.startswith("- ") or not is_list)
+        if starts:
+            result.append(pending + [line])
+            pending = []
+        elif depth <= indent and text.startswith("#"):
+            pending.append(line)  # a heading above the next entry
+        elif result:
+            result[-1] += pending + [line]
+            pending = []
+        else:
+            lead.append(line)
+    if pending:
+        (result[-1] if result else lead).extend(pending)
+    return lead, result
+
+
+def field(entry, *names):
+    for line in entry:
+        m = re.match(r"\s*(?:- )?(%s):\s*(.*?)\s*$" % "|".join(names), line.rstrip("\r\n"))
+        if m:
+            value = m.group(2)
+            if value[:1] in "\"'" and value[:1]:
+                return value[1:].split(value[0])[0]
+            return re.sub(r"\s+#.*$", "", value)
+    return ""
+
+
+def name_of(entry):
+    """The key of a map entry, or the id of a list entry."""
+    head = next((l for l in entry if l.strip() and not l.lstrip().startswith("#")), "")
+    m = re.match(r"\s*([A-Za-z0-9_.-]+):\s*(#.*)?$", head.rstrip("\r\n"))
+    return m.group(1) if m else field(entry, "id", "task_id", "finding_id")
+
+
+def part(text, name):
+    span = section(text, name)
+    if span is None:
+        return []
+    return entries(text.splitlines(keepends=True)[span[0]:span[1]])[1]
+
+
+def all_tasks(text):
+    """[(milestone or "", entry)]; tasks are grouped by milestone or in one flat list."""
+    found = []
+    for entry in part(text, "tasks"):
+        head = next((l for l in entry if l.strip() and not l.lstrip().startswith("#")), "")
+        if head.lstrip().startswith("- "):
+            found.append((field(entry, "milestone", "milestone_id"), entry))
+        else:
+            at = entry.index(head)
+            found += [(name_of(entry), task) for task in entries(entry[at + 1:])[1]]
+    return found
+
+
+def current(_args):
+    text = read(PROGRESS)
+    if text is None:
+        print(f"No {PROGRESS} yet. /acp-plan creates it.")
+        return 0
+    lines = text.splitlines(keepends=True)
+    span = section(text, "project")
+    if span:
+        print("project:\n" + "".join(lines[span[0]:span[1]]).rstrip())
+    now = field(lines[span[0]:span[1]], "current_milestone") if span else ""
+    active = [m for m in part(text, "milestones") if name_of(m) == now or field(m, "status") == "in_progress"]
+    names = {name_of(m) for m in active} | ({now} if now else set())
+    if active:
+        print("\nmilestones:   # only the active ones\n" + "".join("".join(m) for m in active).rstrip())
+    tasks = [(m, t) for m, t in all_tasks(text) if field(t, "status") not in DONE | {"cancelled", "superseded"}]
+    mine = [t for m, t in tasks if m in names or not m or field(t, "status") == "in_progress"]
+    print(f"\nopen tasks:   # {len(mine)} in the active milestone(s), {len(tasks) - len(mine)} elsewhere")
+    print("".join("".join(t) for t in mine[:20]).rstrip() or "  none")
+    if len(mine) > 20:
+        print(f"  # and {len(mine) - 20} more")
+    work = part(text, "recent_work")
+    if work:
+        newest = work[-3:] if oldest_first(work) else work[:3]
+        print(f"\nrecent_work:   # the latest {len(newest)} of {len(work)}\n" + "".join("".join(w) for w in newest).rstrip())
+    for name in ("next_steps", "current_blockers"):
+        items = part(text, name)
+        if items:
+            more = f"   # the first 10 of {len(items)}" if len(items) > 10 else ""
+            print(f"\n{name}:{more}\n" + "".join("".join(i) for i in items[:10]).rstrip())
+    print("\nThe complete plan is in agent/progress.yaml. Read a part of it only when this is not enough.")
+    return 0
+
+
+def oldest_first(work):
+    dates = [d for d in (field(w, "date") for w in work) if d]
+    return len(dates) > 1 and dates[0] < dates[-1]
+
+
+def finding_ids(text):
+    """[(audit, id)]; two audits may both have a finding with the same id."""
+    found = [(field(e, "audit_id"), field(e, "finding_id", "id")) for e in part(text or "", "carryovers")]
+    return [f for f in found if f[1]]
+
+
+def label(finding):
+    return f"{finding[1]} (audit {finding[0]})" if finding[0] else finding[1]
+
+
+def check(args):
+    warnings, unchecked = [], []
+
+    text = read(PROGRESS)
+    compared = 0
+    if text is None:
+        unchecked.append(f"task status: no {PROGRESS}")
+    else:
+        for _, task in all_tasks(text):
+            path = field(task, "file")
+            body = read(path) if path and os.path.isfile(path) else None
+            stated = re.search(r"^\*\*Status(?::\*\*|\*\*:)\s*(.+?)\s*$", body or "", re.M)
+            if not stated or "|" in stated.group(1):  # none, or a template never filled in
+                continue
+            compared += 1
+            plan, own = field(task, "status").lower(), stated.group(1)
+            own_done = not NOT_DONE.search(own) and re.search(r"complete|done", own, re.I)
+            if plan in DONE and NOT_DONE.search(own):
+                warnings.append(f"{name_of(task)}: the plan says '{plan}', but its file says '{own}' ({path})")
+            elif plan not in DONE and own_done:
+                warnings.append(f"{name_of(task)}: its file says '{own}', but the plan says '{plan}' ({path})")
+
+    ledger = read(LEDGER)
+    ids = finding_ids(ledger) + finding_ids(read(LEDGER_ARCHIVE))
+    if ledger is None and not ids:
+        unchecked.append(f"findings: no {LEDGER}")
+    seen = set()
+    for one in ids:
+        if one in seen:
+            warnings.append(f"finding {label(one)} is recorded more than once")
+        seen.add(one)
+    before = []
+    try:
+        for path in (LEDGER, LEDGER_ARCHIVE):
+            shown = subprocess.run(["git", "show", f"{args.since}:{path}"], capture_output=True)
+            if shown.returncode == 0:
+                before += finding_ids(shown.stdout.decode("utf-8", "replace"))
+        known = subprocess.run(["git", "rev-parse", "-q", "--verify", args.since + "^{commit}"], capture_output=True)
+        if known.returncode != 0:
+            unchecked.append(f"missing findings: Git does not know '{args.since}'")
+    except OSError:
+        unchecked.append("missing findings: Git is not installed")
+    for one in sorted(set(before) - seen):
+        warnings.append(f"finding {label(one)} was in {args.since} and is gone, also from the archive")
+
+    for line in warnings:
+        print(f"WARN: {line}")
+    for line in unchecked:
+        print(f"not checked: {line}")
+    print(f"[acp.records] {len(warnings)} warning(s) | {compared} task files compared | {len(ids)} findings, {len(set(before))} in {args.since}")
+    return 1 if args.strict and (warnings or unchecked) else 0
+
+
+def plan_move(path, name, archive, header, moves, keep_order):
+    """Work out which entries move. Returns (moved, new source text, new archive text)."""
+    text = read(path)
+    span = section(text, name) if text is not None else None
+    if span is None:
+        return 0, None, None
+    lines = text.splitlines(keepends=True)
+    lead, items = entries(lines[span[0]:span[1]])
+    chosen = moves(items)
+    if not any(chosen):
+        return 0, None, None
+    moved = ["".join(e) for e, go in zip(items, chosen) if go]
+    kept = ["".join(e) for e, go in zip(items, chosen) if not go]
+    if moved and not moved[-1].endswith("\n"):
+        moved[-1] += "\n"
+    if "".join(sorted(moved + kept)).replace("\n", "") != "".join(sorted("".join(e) for e in items)).replace("\n", ""):
+        raise SystemExit(f"[acp.records] ERROR: entries of {path} do not add up; nothing was changed")
+    eol = "\r\n" if "\r\n" in text else "\n"
+    old = read(archive)
+    if old is None:
+        old = header.replace("\n", eol) + name + ":" + eol
+    if not old.endswith("\n"):
+        old += eol
+    # After an interrupted run an entry can be in both files. Do not add it twice.
+    have = {"".join(e).strip() for e in part(old, name)}
+    new_archive = old + "".join(m for m in moved if m.strip() not in have)
+    start = lines[:span[0]]
+    if not kept:
+        start[-1] = re.sub(r":\s*(#.*)?(\r?\n)?$", ": []" + eol, start[-1], count=1)
+    new_text = "".join(start + lead) + "".join(kept) + "".join(lines[span[1]:])
+    return len(moved), new_text, new_archive
+
+
+def archive(args):
+    def closed(items):
+        return [bool(CLOSED.match(field(e, "status").lower())) for e in items]
+
+    def old_work(items):
+        spare = max(len(items) - args.keep, 0)
+        if oldest_first(items):
+            return [i < spare for i in range(len(items))]
+        return [i >= args.keep for i in range(len(items))]
+
+    jobs = [
+        (LEDGER, "carryovers", LEDGER_ARCHIVE, "# Closed audit findings, moved here by acp.records.sh archive.\n# /acp-carryover-query searches this file too.\n\n", closed, "closed findings"),
+        (PROGRESS, "recent_work", WORK_ARCHIVE, "# Older work notes from agent/progress.yaml, moved here by acp.records.sh archive.\n\n", old_work, "work notes"),
+    ]
+    total = 0
+    for path, name, target, header, choose, label in jobs:
+        before = len(part(read(path) or "", name)) + len(part(read(target) or "", name))
+        moved, text, kept = plan_move(path, name, target, header, choose, True)
+        total += moved
+        if not moved:
+            print(f"{path}: no {label} to archive")
+            continue
+        verb = "moved" if args.apply else "would move"
+        size = len(read(path).encode()) // 1024
+        print(f"{path}: {verb} {moved} {label} to {target} ({size} KB, then {len(text.encode()) // 1024} KB)")
+        if args.apply:
+            after = len(part(text, name)) + len(part(kept, name))
+            if after > before or after < before - moved:
+                raise SystemExit(f"[acp.records] ERROR: {before} entries before, {after} after; {path} was not changed")
+            write(target, kept)  # first the copy, then the original
+            write(path, text)
+    if total and not args.apply:
+        print("Nothing was changed. Run again with --apply to do it.")
+    return 0
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", newline="\n")
+    parser = argparse.ArgumentParser(prog="acp.records.sh", description="Read, check and archive a project's records.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("current", help="print only what is active in the plan").set_defaults(run=current)
+    one = sub.add_parser("check", help="warn about contradicting, duplicate or missing records")
+    one.add_argument("--since", default="HEAD", help="commit to compare the findings with (default: HEAD)")
+    one.add_argument("--strict", action="store_true", help="exit 1 on a warning, or when something could not be checked")
+    one.set_defaults(run=check)
+    one = sub.add_parser("archive", help="move closed findings and old work notes out of the way")
+    one.add_argument("--apply", action="store_true", help="do it; without this, only show what would move")
+    one.add_argument("--keep", type=int, default=20, help="work notes to keep in the plan (default: 20)")
+    one.set_defaults(run=archive)
+    args = parser.parse_args()
+    if getattr(args, "keep", 0) < 0 or str(getattr(args, "since", "")).startswith("-"):
+        parser.error("invalid value")
+    return args.run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

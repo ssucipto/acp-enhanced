@@ -125,6 +125,15 @@ tree_out=$(bash "$SCANNER" "${PROJECT_ROOT}/agent/specs" 2>/dev/null || bash "$S
 assert_not_empty "$tree_out" "scan of agent/ tree returns at least 1 result"
 
 # ---------------------------------------------------------------------------
+# Test 18: Text that only mentions a marker is not a marker (M103)
+# ---------------------------------------------------------------------------
+PROSE="$(mktemp -d)"
+printf 'The @acp.meta.task block is described here.\nUse `@acp.meta.design` for designs.\n' > "${PROSE}/a.md"
+printf '<!-- @acp.meta.design\ntopic: real\n@acp.meta.end -->\n' > "${PROSE}/b.md"
+assert_equals "kind: design" "$(bash "$SCANNER" "${PROSE}" | grep '^kind')" "only the real marker is found"
+rm -rf "${PROSE}"
+
+# ---------------------------------------------------------------------------
 # Print summary
 # ---------------------------------------------------------------------------
 echo ""

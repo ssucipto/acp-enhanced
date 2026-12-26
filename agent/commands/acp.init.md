@@ -3,11 +3,11 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-init` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.2.0  
+**Version**: 1.3.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-12-24  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
-**Scripts**: acp.insights.sh  
+**Scripts**: acp.insights.sh, acp.records.sh, acp.records.py, acp.python-compat.sh  
 
 ---
 
@@ -183,8 +183,9 @@ After registering the session and before loading key files, check for concurrent
 Load what the current work needs, and know what else there is. This follows the context limits in `AGENTS.md`.
 
 **Actions**:
-- Read `agent/progress.yaml` for current status
-  - If it does not exist, create it: `cp agent/progress.template.yaml agent/progress.yaml`, then set the project name and today's date
+- Run `bash agent/scripts/acp.records.sh current`. It prints the current milestone, its open tasks and the latest work from `agent/progress.yaml`. Do not read the whole file: it can be hundreds of kilobytes
+  - Without that script, read only the `project:` part and the current milestone
+  - If `agent/progress.yaml` does not exist, create it: `cp agent/progress.template.yaml agent/progress.yaml`, then set the project name and today's date
 - Read `agent/design/requirements.md` for project goals, if it exists
 - Read the document of the current milestone, and those of its unfinished tasks. With more than five unfinished tasks, read the next five and list the others
 - Read a design document only when one of those tasks refers to it
@@ -290,6 +291,10 @@ Load architectural patterns and coding standards before reviewing source files.
 ```
 
 **Note**: If `agent/patterns/` does not exist, skip silently. Do NOT spend excessive time here.  
+
+**The project's own standards**:
+- Read `agent/skills/project.md`, if it exists
+- If it still contains `TODO` lines and the project has source code, offer once to propose rules: "Your coding standards in `agent/skills/project.md` are not filled in. Shall I propose some from your code?" Write only what the user approves. Do not guess rules the code does not show
 
 ### 2.8. Read Key Files from Index
 
@@ -722,9 +727,9 @@ available but only ~8 are commonly used.
 
 **Namespace**: acp  
 **Command**: init  
-**Version**: 1.2.0  
+**Version**: 1.3.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-12-24  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Compatibility**: ACP 1.0.3+  
 **Author**: ACP Project  

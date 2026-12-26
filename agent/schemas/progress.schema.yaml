@@ -76,6 +76,10 @@ fields:
           - not_started
           - in_progress
           - completed
+          - planned      # described, not scheduled yet
+          - deferred     # moved past the current release on purpose
+          - cancelled    # will not be done
+          - superseded   # replaced by a later milestone
         description: "Milestone status"
       progress:
         type: number
@@ -138,6 +142,9 @@ fields:
           - in_progress
           - completed
           - blocked
+          - deferred     # moved past the current release on purpose
+          - cancelled    # will not be done
+          - superseded   # replaced by a later task
         description: "Task status"
       started:
         type: string

@@ -2,9 +2,59 @@
 # Maps task types to executor + context required
 # Generated 2026-05-01 — update weekly via /acp-cost-report suggestions
 # Updated 2026-06-03: added skills_catalog + mention fields (audit-022 R6, route-053)
-last_updated: 2026-12-23
+last_updated: 2026-12-26
 
 task_types:
+
+  # ── PRODUCT WORK (any project that uses ACP) ─────────────────
+  # These follow the project's own standards in agent/skills/project.md.
+  feature:
+    executor: claude-sonnet
+    complexity: medium
+    context_required: [skills/project.md, memory/decisions.md]
+    tokens_est: 12000
+    skill: project
+    description: New or changed behaviour of the product
+
+  ui-screen:
+    executor: claude-sonnet
+    complexity: medium
+    context_required: [skills/project.md, memory/patterns.md]
+    tokens_est: 10000
+    skill: project
+    description: A screen, component, layout or text the user sees
+
+  api-endpoint:
+    executor: claude-sonnet
+    complexity: medium
+    context_required: [skills/project.md, memory/decisions.md]
+    tokens_est: 10000
+    skill: project
+    description: An API route, its validation, permissions and errors
+
+  database-change:
+    executor: claude-sonnet
+    complexity: high
+    context_required: [skills/project.md, memory/decisions.md]
+    tokens_est: 12000
+    skill: project
+    description: A schema change, migration or data fix; plan the way back first
+
+  product-test:
+    executor: deepseek-v4-flash
+    complexity: low
+    context_required: [skills/project.md]
+    tokens_est: 5000
+    skill: project
+    description: Tests for the product, in the project's own test framework
+
+  product-bug:
+    executor: claude-sonnet
+    complexity: medium
+    context_required: [skills/project.md, memory/lessons.md]
+    tokens_est: 8000
+    skill: project
+    description: A bug in the product; start with a test that fails
 
   # ── COMMAND DOCS ────────────────────────────────────────────
   command-doc-write:
@@ -339,7 +389,16 @@ task_types:
 #
 # Usage: User types @{skill-name} → Agent reads skill file → Applies conventions.
 
+# Skills other than project, code-review and code-integrity exist only in the ACP Enhanced
+# repository. In other projects, use agent/skills/project.md instead.
+
 skills_catalog:
+  - name: project
+    mention: "@{project}"
+    file: agent/skills/project.md
+    description: The project's own coding standards, written by its team
+    triggers: [feature, ui-screen, api-endpoint, database-change, product-test, product-bug]
+
   - name: commands
     mention: "@{commands}"
     file: agent/skills/commands.md
