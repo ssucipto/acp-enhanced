@@ -228,6 +228,12 @@ run_fixture_matrix "acp.network-whitelist-validate.sh" "network-ig01-bad.js" "ne
 
 print_test_header "B16 — Fixture matrix: exfil IG-07"
 run_fixture_matrix "acp.pattern-scan.sh" "exfil-ig07-bad.js" "exfil-ig07-good.js" "IG-07"
+_ig07="$(mktemp -d)"
+printf 'import os\nx = os.environ["A"]\ndef pull_request(n): pass\nq = "pullRequest(number: 1)"\n' > "$_ig07/name.py"
+assert_not_contains "$(bash "${PROJECT_ROOT}/agent/scripts/acp.pattern-scan.sh" "$_ig07" 2>&1)" "IG-07" "a name such as pull_request( is not a network call"
+printf 'import os\nx = os.environ["A"]\nrequest(x)\nurllib.request(x)\n' > "$_ig07/name.py"
+assert_contains "$(bash "${PROJECT_ROOT}/agent/scripts/acp.pattern-scan.sh" "$_ig07" 2>&1)" "IG-07" "request( still is"
+rm -r "$_ig07"
 
 print_test_header "B17 — Fixture matrix: persistence IG-21"
 run_fixture_matrix "acp.pattern-scan.sh" "persist-ig21-bad.js" "persist-ig21-good.js" "IG-21"

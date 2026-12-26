@@ -124,6 +124,7 @@ C="$(new_consumer)"
 echo "# My own agent notes" > "$C/AGENTS.md"
 update_consumer "$C" >/dev/null
 assert_equals "# My own agent notes" "$(cat "$C/AGENTS.md.pre-acp.bak")" "original AGENTS.md saved"
+assert_contains "$(awk '/^## Context Loading Protocol/ { exit } { print }' "$C/AGENTS.md")" "#### My own agent notes" "and its text stays active, among the rules that updates keep"
 
 print_test_header "C7 — update check goes from 1 to 0 after updating; old source URL is migrated"
 C="$(new_consumer)"

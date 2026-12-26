@@ -60,7 +60,9 @@ curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/scri
 
 **Check it worked:** the last line says `Done. ACP Enhanced is ready.`
 
-**Using another tool, such as Cline?** ACP creates no `/acp-` commands for it, and we have not tested it. If the tool can read your project's files, type the request in full instead: *Read and follow `agent/commands/acp.init.md`.* The same works for every other command.
+**Using Cline?** After the installation, run `bash agent/scripts/acp.install.sh --yes --cline`. In Cline, type `/acp-init.md`. We have not tested this in Cline itself yet.
+
+**Using another tool?** If it can read your project's files, type the request in full instead: *Read and follow `agent/commands/acp.init.md`.* The same works for every other command.
 
 ## Step 2: Describe your project
 

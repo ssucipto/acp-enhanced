@@ -1,6 +1,6 @@
 ---
 mode: agent
-description: "End-of-session memory commit — write session summary, stamp completed tasks, compact memory if needed, auto-sync session and pattern documents"
+description: "End-of-session memory commit — write session summary, stamp completed tasks, archive old entries if needed, auto-sync session and pattern documents"
 ---
 
 # ACP Command: /acp-commit

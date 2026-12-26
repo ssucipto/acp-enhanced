@@ -131,7 +131,13 @@ FORMAT="${SCRIPT_DIR}/acp.findings-format.py"
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   python3 "$FORMAT" json "${REPORTS[@]}" \
     | python3 -c 'import json,sys; print("\n".join(sorted({f["file"] for f in json.load(sys.stdin)["findings"] if f["file"]})))' \
-    | sed '/^$/d' | { git check-ignore --stdin 2>/dev/null || true; } > "$WORK/ignored"
+    > "$WORK/files"
+  # A path that was named is checked, whatever it is.
+  if [[ "$WHOLE_REPO" == "true" ]]; then
+    ig_not_own < "$WORK/files" > "$WORK/ignored"
+  else
+    sed '/^$/d' "$WORK/files" | { git check-ignore --stdin 2>/dev/null || true; } > "$WORK/ignored"
+  fi
 fi
 
 if [[ -n "$IG_WRITE_BASELINE_FILE" ]]; then

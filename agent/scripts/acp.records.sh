@@ -6,9 +6,12 @@
 #   acp.records.sh check [--since REF] [--strict]
 #                                            Plan and task files that disagree; findings that
 #                                            are duplicated or disappeared. Warns only.
-#   acp.records.sh archive [--apply] [--keep N]
-#                                            Move closed findings and old work notes to
-#                                            agent/memory/archive/. Without --apply: preview.
+#   acp.records.sh archive [--apply] [--keep N] [--only findings|work|sessions]
+#                                            Move closed findings, old work notes and old
+#                                            session entries to agent/memory/archive/.
+#   acp.records.sh resolve [--apply]         After a Git conflict in the notes: join both
+#                                            sides, entry by entry. Leaves the plan to you.
+# archive and resolve only show what they would do, until you add --apply.
 
 set -euo pipefail
 
@@ -20,7 +23,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${SCRIPT_DIR}/../.."
 
 case "${1:-}" in
-  ""|-h|--help) sed -n '2,13s/^# \{0,1\}//p' "${SCRIPT_DIR}/acp.records.sh"; exit 0 ;;
+  ""|-h|--help) sed -n '2,16s/^# \{0,1\}//p' "${SCRIPT_DIR}/acp.records.sh"; exit 0 ;;
 esac
 
 rc=0

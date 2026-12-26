@@ -1,3 +1,19 @@
+- date: 2026-12-27
+  executor: claude-code
+  branch: feature/proof-and-guards
+  tasks: [task-478]
+  done: [second-review-of-the-whole-change, trial-on-three-consumer-projects, early-files-recognised, integrity-scan-false-alarms-fixed, full-regression, ci-review-integrity]
+  deferred: [release-v6.46.0]
+  key_fact: "A trial in real project folders found six problems that 116 passing suites did not: old files taken for changes, and scans reporting code that is not the project's"
+
+- date: 2026-12-26
+  executor: claude-code
+  branch: feature/proof-and-guards
+  tasks: [task-468, task-469, task-470, task-471, task-472, task-473, task-474, task-475, task-476, task-477, task-479]
+  done: [audit-167, pr-branches-and-tested-commits, agents-hook, guards, notes-joined-after-conflicts, core-commands, cline-on-request, setup-check-after-updates]
+  deferred: [task-478]
+  key_fact: "After an update, tell a project what to decide and change nothing; people prefer to choose themselves"
+
 - date: 2026-12-26
   executor: claude-code
   branch: chore/records-tidy
@@ -65,60 +81,3 @@
   done: [task-statuses-corrected, v6-43-4-released, validator-checks-task-status, branch-protection-false-warning-fixed, visualizer-repository-name]
   deferred: [merge-and-release-v6-43-5 → awaiting approval, visualizer-skips-bad-entries → visualizer repository, macos-required-check → when runners are reliable]
   key_fact: "The visualizer refuses the whole progress.yaml if one task has a status outside its list; GitHub answers 404 on /protection to anyone who is not an admin"
-- date: 2026-12-25
-  executor: claude-code
-  branch: fix/quoted-descriptions
-  tasks: []
-  done: [v6-43-3-released, quoted-description-fix, documentation-links-and-parser-description, sessions-compacted]
-  deferred: [macos-required-check → when runners are reliable]
-  key_fact: "Bash 3.2 keeps the backslash of an escaped quote inside a quoted parameter expansion; put the quote in a variable"
-- date: 2026-12-25
-  executor: claude-code
-  branch: feature/faster-project-registry
-  tasks: []
-  done: [v6-43-2-released, yaml-parser-in-memory, project-list-name-fix, large-file-snapshots-refreshed]
-  deferred: [merge-and-release-v6-43-3 → awaiting approval, macos-required-check → when runners are reliable]
-  key_fact: "An update is run by the updater already in the project, so a fix to it only works from the update after"
-- date: 2026-12-24
-  executor: claude-code
-  branch: fix/update-experimental-and-windows-suites
-  tasks: [task-441, task-442]
-  done: [v6-43-1-released, session-lock-race-fixed, sessions-file-without-yaml-parser, update-keeps-experimental-optional, windows-suite-skips-removed]
-  deferred: [merge-and-release-v6-43-2 → awaiting approval]
-  key_fact: "mkdir from uutils coreutils (Ubuntu 26.04) is not a safe lock; GitHub merges use the account e-mail unless it is set to private"
-- date: 2026-12-24
-  executor: claude-code
-  branch: feature/m99-maintenance
-  tasks: [task-439, task-440, task-441, task-442]
-  done: [v6-42-0-v6-43-0-released, history-rewrite, preference-speed-test, audit-160-15-findings-fixed, recurring-reviews-run]
-  deferred: [merge-and-release → task-442, seven-windows-skipped-suites → next milestone]
-  key_fact: "yaml_set could not save a value containing @, and yaml_write re-encoded | and % on every save"
-- date: 2026-12-24
-  executor: claude-code
-  branch: feature/m98-usage-insights
-  tasks: [task-434, task-435, task-436, task-437]
-  done: [audit-158-159, acp-insights-with-permission, one-time-question-in-init, parallel-chat-advice, personal-data-removed-from-files, adr-33-34, private-vulnerability-reporting-on]
-  deferred: [history-rewrite → adr-34-phrase, release → task-438]
-  key_fact: "A fresh install copies only scripts listed under a command in package.yaml; tests/acp.test-quality.test.sh now checks this"
-- date: 2026-12-24
-  executor: claude-code
-  branch: feature/m97-enforcement-hardening
-  tasks: [task-432, task-433]
-  done: [full-diff-review-fixes, tests-for-every-script, wider-ig-20-wording, audit-157-second-round, ci-works-in-other-projects]
-  deferred: [release-and-tag → task-432, seven-windows-skipped-suites → next milestone, usage-insights-proposal → awaiting approval]
-  key_fact: "Running the released upgrade path in a separate project finds failures that this repository's own suites cannot"
-- date: 2026-12-23
-  executor: claude-code
-  branch: feature/m97-enforcement-hardening
-  tasks: [task-421, task-422, task-423, task-424, task-425, task-426, task-427, task-428, task-429, task-430, task-431]
-  done: [audit-155-156, combined-integrity-scan, workflow-scan, ci-scans-repository, documented-rule-ids, sarif-output, zero-npm-audit-findings, adr-32]
-  deferred: [release-and-tag → task-432]
-  key_fact: "CI now blocks new CRITICAL and HIGH findings; agent/integrity-baseline.json holds only deliberate test samples"
-
-- type: weekly-summary
-  week: 2026-06-08-to-2026-12-23
-  key_facts:
-    - "The 77 older entries are in agent/memory/archive/sessions.md, word for word"
-    - "M85 to M99: fast YAML parser, local CI (/acp-ci, /acp-pr), upgrade guard, scanners, /acp-insights, safe project commands (v6.28.0 to v6.43.1)"
-    - "Lasting lessons are in lessons.md, choices in decisions.md"
-  tasks: 77

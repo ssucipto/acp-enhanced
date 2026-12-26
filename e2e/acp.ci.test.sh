@@ -173,6 +173,20 @@ if bash "${CI_SH}" --only smoke >/tmp/acp-ci-only-smoke.out 2>&1; then SMOKEONLY
 assert_true "--only smoke exits non-zero" "$([ "${SMOKEONLY_RC}" -ne 0 ] && echo 0 || echo 1)"
 assert_contains "$(cat /tmp/acp-ci-only-smoke.out)" "unknown step" "smoke is not a ci step id"
 
+print_test_header "B10 — a repository without a commit is not safe to push"
+FRESH="$(mktemp -d)"; mkdir -p "$FRESH/agent"; cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/configurables" "$FRESH/agent/"
+OUT="$(cd "$FRESH" && git init -q && bash agent/scripts/acp.ci.sh --only workflow-scan 2>&1)"
+assert_contains "$OUT" "has no commit yet" "the result says there is no commit"
+assert_not_contains "$OUT" "safe to /acp-pr" "and does not call it safe"
+(cd "$FRESH" && git add -A && git -c user.name=t -c user.email=t@example.com commit -qm one)
+OUT="$(cd "$FRESH" && bash agent/scripts/acp.ci.sh --only workflow-scan 2>&1)"
+assert_not_contains "$OUT" "safe to /acp-pr" "one step alone is not called safe either"
+echo "$(git -C "$FRESH" rev-parse HEAD) fast" > "$FRESH/.git/acp-ci-passed"; mkdir -p "$FRESH/.github/workflows"
+printf 'on: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo "${{ github.event.issue.title }}"\n' > "$FRESH/.github/workflows/a.yml"
+(cd "$FRESH" && bash agent/scripts/acp.ci.sh --only workflow-scan >/dev/null 2>&1); assert_equals "1" "$?" "a finding fails"
+assert_equals "gone" "$([ -f "$FRESH/.git/acp-ci-passed" ] || echo gone)" "and an earlier pass is forgotten"
+rm -rf "$FRESH"
+
 print_test_header "O1 — a project's own steps in ci.local.yml (M103)"
 OWN="$(mktemp -d "${TMPDIR:-/tmp}/acp-ci-own.XXXXXX")"
 mkdir -p "${OWN}/agent"

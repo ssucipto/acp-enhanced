@@ -211,6 +211,7 @@ Prompt the receiving agent (and user) to acknowledge the assignment.
 - [ ] `--latest` tries `active_handoff.path` then `agent/reports/HANDOFF-LATEST.md` before error
 - [ ] Frontmatter parsed; legacy body scrape attempted when frontmatter absent
 - [ ] Git drift check run; `match` or `DRIFT` reported with `git log` on drift
+- [ ] A claim that tests passed is only trusted for the commit it names. After drift, run them again
 - [ ] Session gap warning when handoff date > last `sessions.md` entry
 - [ ] Executor mode prints assignment, NOT list, and sequence
 - [ ] Status banner matches: `[ACP Receive] handoff loaded | git {match|DRIFT} | mode {executor|cross-repo}`

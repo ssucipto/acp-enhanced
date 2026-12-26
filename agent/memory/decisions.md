@@ -308,3 +308,11 @@
 **Decision:** Option 3. It works at once for existing projects and needs no file in the project. A file that matches no published version is kept, and the new version is saved beside it as `<file>.acp-new`. Helper scripts that others load are replaced after a backup, because an old helper breaks new scripts. Without history, everything that differs is backed up and then replaced.
 **Consequences:** Installer and updater clone the history without old file contents. A kept file stays on its old version until somebody merges it. Rewriting ACP's history must keep file contents, or unchanged files look customised.
 **DO NOT re-open** unless GitHub stops supporting partial clones.
+
+## ADR-36 | 2026-12-26 | Guards give three answers, warn first, and leave the decision to the project
+**Status:** Accepted
+**Context:** ACP's rules are instructions, which an agent can miss. A consumer project had built its own guards against that.
+**Options considered:** (1) More rules in AGENTS.md. (2) Guards that block from the first day. (3) One script with the answers passed, blocked and not checked, that only warns until the project chooses to block.
+**Decision:** Option 3. "Not checked" is never a pass. Settings live in `guards.local.yml`, which updates never touch. For the proof, the settings from before the change count, so a change cannot switch off its own check. The Claude Code hook asks a person and never decides. It is installed only on request.
+**Consequences:** A guard recognises the usual commands and is no protection against someone who avoids it. Only required checks on GitHub can stop a merge. After an update ACP lists what a project should decide and changes none of it.
+**DO NOT re-open** unless a project reports false alarms that make people switch the guards off.

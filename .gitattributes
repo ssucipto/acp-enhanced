@@ -15,3 +15,6 @@
 
 # Command docs, wrappers and skills are hashed in agent/integrity-manifest.yaml
 *.md text eol=lf
+
+# Compared line by line by the updater
+scripts/acp-published-early.txt text eol=lf

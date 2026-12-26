@@ -30,7 +30,7 @@
 
 ## What This Command Does
 
-This is a **manual repair tool** — not the primary workflow. The primary sync trigger is `/acp-commit` (steps 2b, 6b), which auto-syncs session documents on every commit.
+This is a **manual repair tool** — not the primary workflow. The primary sync trigger is `/acp-commit` (step 2b), which auto-syncs session documents on every commit.
 
 Use `/acp-session-sync` when:
 - Sessions accumulated in `agent/memory/sessions.md` before v6.9 (pre-auto-sync era)

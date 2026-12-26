@@ -173,7 +173,7 @@ for package in $INSTALLED_PACKAGES; do
         temp_dir=$(mktemp -d)
         trap "rm -rf $temp_dir" RETURN
         
-        if git clone -c core.autocrlf=false --depth 1 "$source_url" "$temp_dir" &>/dev/null 2>&1; then
+        if git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 "$source_url" "$temp_dir" &>/dev/null 2>&1; then
             if [ -f "$temp_dir/package.yaml" ]; then
                 remote_version=$(acp_package_yaml_version "$temp_dir/package.yaml")
                 comparison=$(compare_versions "$version" "$remote_version")

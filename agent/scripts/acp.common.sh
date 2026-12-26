@@ -1939,7 +1939,7 @@ acp_scaffold_flag_is() {
 }
 
 # Regenerate the IDE wrapper surfaces a project has enabled, from its command docs.
-# Usage: acp_sync_enabled_wrappers <target_dir> [force_prompts] [force_opencode]
+# Usage: acp_sync_enabled_wrappers <target_dir> [force_prompts] [force_opencode] [force_cline]
 acp_sync_enabled_wrappers() {
     local target="$1" force_prompts="${2:-false}" force_opencode="${3:-false}"
     local manifest="$1/agent/manifest.yaml"
@@ -1954,6 +1954,11 @@ acp_sync_enabled_wrappers() {
         surfaces="$surfaces github-prompts"
     fi
 
+    if [ "${4:-false}" = true ] || [ -f "$target/.clinerules/workflows/acp-init.md" ] \
+        || acp_scaffold_flag_is "$manifest" generate_cline true; then
+        surfaces="$surfaces cline-workflows"
+    fi
+
     for surface in $surfaces; do
         script="$target/agent/scripts/acp.${surface}-sync.sh"
         if [ ! -f "$script" ]; then
@@ -1962,6 +1967,83 @@ acp_sync_enabled_wrappers() {
         fi
         bash "$script" || echo "Warning: ${surface} sync failed" >&2
     done
+}
+
+# ── Pre-commit hook ──────────────────────────────────────────────────────────
+# Plain sh that never exits: it goes first in a project's own hook, which may end with exit.
+_acp_agents_hook_block() {
+    cat <<'HOOK'
+# ACP: auto-sync AGENTS.md (begin). Commits the same text as CLAUDE.md and copilot-instructions.md.
+if git diff --cached --name-only --diff-filter=ACMR | grep -qx 'AGENTS.md'; then
+  for acp_copy in CLAUDE.md .github/copilot-instructions.md; do
+    if [ ! -d "$(dirname "$acp_copy")" ] || [ -L "$acp_copy" ] || git check-ignore -q "$acp_copy"; then continue; fi
+    acp_edited=no
+    if [ -f "$acp_copy" ] && ! git diff --quiet -- "$acp_copy"; then acp_edited=yes; fi
+    git update-index --add --cacheinfo "100644,$(git rev-parse :AGENTS.md),$acp_copy" || continue
+    # "git commit FILE" uses a temporary index; the index that stays is waiting in index.lock.
+    case "${GIT_INDEX_FILE:-}" in
+      *next-index-*) GIT_INDEX_FILE="$(git rev-parse --git-path index.lock)" git update-index --add --cacheinfo "100644,$(git rev-parse :AGENTS.md),$acp_copy" || true ;;
+    esac
+    if [ "$acp_edited" = yes ]; then
+      echo "[ACP] $acp_copy: committed the text of AGENTS.md; your unfinished edit stays in the file"
+    else
+      git checkout-index -f -- "$acp_copy"
+    fi
+  done
+  echo "[ACP] CLAUDE.md and copilot-instructions.md synced from AGENTS.md"
+fi
+# ACP: auto-sync AGENTS.md (end)
+HOOK
+}
+
+# Install the hook in the current folder, or with --refresh only replace ACP's own older one.
+acp_install_agents_hook() {
+    local refresh=false top hooks file text rest first
+    [ "${1:-}" != --refresh ] || refresh=true
+    top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+    if [ -z "$top" ] || [ "$(cd "$top" && pwd -P)" != "$(pwd -P)" ]; then
+        [ "$refresh" = true ] || echo "  Hook not installed: this folder is not the top of a Git repository. Run setup again after 'git init'."
+        return 0
+    fi
+    hooks="$(git rev-parse --git-path hooks)"
+    if [ -n "$(git config core.hooksPath 2>/dev/null || true)" ]; then
+        case "$hooks" in
+            "$top"/*) hooks="${hooks#"$top"/}" ;;
+            /*|[A-Za-z]:*|..*|"~"*)
+                [ "$refresh" = true ] || echo "  Hook not installed: core.hooksPath points outside this project ($hooks). After changing AGENTS.md, copy it to CLAUDE.md and .github/copilot-instructions.md."
+                return 0 ;;
+        esac
+        case "$hooks" in */_) hooks="${hooks%/_}" ;; esac  # husky: its generated folder is not the place to edit
+    fi
+    file="$hooks/pre-commit"
+    if [ -f "$file" ]; then
+        text="$(cat "$file")"
+        case "$text" in *"# ACP: auto-sync AGENTS.md"*) ;; *) [ "$refresh" = false ] || return 0 ;; esac
+        first="${text%%$'\n'*}"
+        case "$first" in
+            "#!"*sh|"#!"*sh" "*) ;;
+            "#!"*) echo "  Hook not installed: $file is not a shell script. After changing AGENTS.md, copy it to CLAUDE.md and .github/copilot-instructions.md."; return 0 ;;
+            *) first="" ;;
+        esac
+        # Without ACP's part: the marked one, or the one written up to v6.45.0
+        rest="$(printf '%s\n' "$text" | awk -v shebang="$first" '
+            NR == 1 && shebang != "" { next }
+            /^# ACP: auto-sync AGENTS.md \(begin\)/ { skip = 1 }
+            /^# ACP: auto-sync AGENTS.md →/ { old = 1 }
+            old { if ($0 == "fi") old = 0; next }
+            !skip { print }
+            /^# ACP: auto-sync AGENTS.md \(end\)/ { skip = 0 }
+        ')"
+    else
+        [ "$refresh" = false ] || return 0
+        first="#!/bin/sh"; rest=""
+        mkdir -p "$hooks"
+    fi
+    { [ -z "$first" ] || printf '%s\n' "$first"; _acp_agents_hook_block; [ -z "$rest" ] || printf '%s\n' "$rest"; } > "$file.acp-tmp"
+    if [ -f "$file" ] && cmp -s "$file.acp-tmp" "$file"; then rm -f "$file.acp-tmp"; return 0; fi
+    cat "$file.acp-tmp" > "$file"; rm -f "$file.acp-tmp"
+    chmod +x "$file"
+    echo "  ✓ $file keeps CLAUDE.md and copilot-instructions.md equal to AGENTS.md"
 }
 
 acp_upstream_root() {
@@ -2034,6 +2116,14 @@ _acp_blob_ids() {
         | paste -d ' ' - "$2"
 }
 
+# Some early versions are no longer in ACP's Git history; their fingerprints are in a list.
+_acp_published_early() {
+    local list="$1/scripts/acp-published-early.txt" print
+    [ -f "$list" ] || return 1
+    print="$({ printf '%s\n' "$2"; tr -d '\r' < "$2"; } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-20)"
+    grep -qxF "$print $2" "$list"
+}
+
 # Fill the lists. Run from the project root, before anything is copied.
 acp_detect_customised() {
     local root work line state path f
@@ -2076,6 +2166,7 @@ acp_detect_customised() {
 
     while IFS= read -r line; do
         state="${line%% *}" path="${line#* }"
+        if [ "$state" = own ] && _acp_published_early "$root" "$path"; then state=old; fi
         if [ "$state" = old ]; then
             ACP_OUTDATED="${ACP_OUTDATED:+$ACP_OUTDATED
 }$path"
@@ -2123,6 +2214,13 @@ acp_report_customised() {
         done <<< "$ACP_KEEP"
     fi
     if [ "${ACP_DIFF_ONLY:-false}" != true ]; then
+        # A file that is no longer kept needs no offer beside it. Leave one that somebody edited.
+        if [ -f "$kept" ]; then
+            while IFS=' ' read -r id path; do
+                [ "$id" != "#" ] && [ -f "$path.acp-new" ] && ! _acp_in_list "$path" "$ACP_KEEP" || continue
+                if [ "$(tr -d '\r' < "$path.acp-new" | git hash-object --stdin)" = "$id" ]; then rm -f "$path.acp-new"; fi
+            done < "$kept"
+        fi
         if [ -n "$record" ]; then
             printf '# ACP files this project changed, with the ACP version last offered beside them\n%s' "$record" > "$kept"
         else
@@ -2400,6 +2498,21 @@ _acp_agents_own_lines() {
     rm -rf "$work"
 }
 
+# An instruction file written without ACP has no section that updates keep. Print its text,
+# with headings that fit below "### Rules of this project".
+_acp_foreign_rules() {
+    [ -f "$1" ] || return 0
+    if grep -q '^## Who You Are' "$1" || grep -q '^## Context Loading Protocol' "$1"; then return 0; fi
+    awk '
+        { sub(/\r$/, "") }
+        /^[ >]*(```|~~~)/ { code = !code }
+        !code && /^#+ / { n = match($0, /[^#]/) - 1; $0 = substr("######", 1, n + 3 > 6 ? 6 : n + 3) substr($0, n + 1) }
+        !code && /^---[ \t]*$/ { next }
+        /[^ \t]/ { found = 1 }
+        found { print }
+    ' "$1"
+}
+
 # True when a "Who You Are" text was written for a project.
 _acp_who_is_own() {
     case "$1" in
@@ -2526,7 +2639,9 @@ self-improving correction layer.
         esac
         # Rules a project wrote elsewhere in these files move to the section that updates keep.
         for mirror in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
-            own="$(_acp_agents_own_lines "$target/$mirror" "$who$rules")"
+            own="$(_acp_foreign_rules "$target/$mirror")"
+            case "$rules" in *"$own"*) own="" ;; esac  # the same text in several files
+            [ -n "$own" ] || own="$(_acp_agents_own_lines "$target/$mirror" "$who$rules")"
             [ -z "$own" ] || rules="${rules:+$rules$'\n\n'}$own"
         done
         if [ -n "$rules" ]; then

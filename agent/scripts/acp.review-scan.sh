@@ -833,11 +833,16 @@ scan_path() {
   fi
   if [[ -d "$path" ]]; then
     scan_dir_level_rules "$path"
-    while IFS= read -r f; do
-      scan_path "$f"
-    done < <(find "$path" -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.sh' -o -name '*.md' -o -name '*.yaml' -o -name '*.yml' -o -name 'tsconfig*.json' -o -name 'package.json' \) \
+    local list not_own
+    list="$(find "$path" -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.sh' -o -name '*.md' -o -name '*.yaml' -o -name '*.yml' -o -name 'tsconfig*.json' -o -name 'package.json' \) \
       ! -path '*/node_modules/*' ! -path '*/.git/*' \
-      ! -path '*/.venv/*' ! -path '*/venv/*' ! -path '*/site-packages/*' ! -path '*/Pods/*' 2>/dev/null || true)
+      ! -path '*/.venv/*' ! -path '*/venv/*' ! -path '*/site-packages/*' ! -path '*/Pods/*' 2>/dev/null || true)"
+    # Build output that Git ignores and other worktrees are not the project's own code.
+    not_own=""
+    if command -v python3 >/dev/null 2>&1 && ! git check-ignore -q "$path" 2>/dev/null; then not_own="$(printf '%s\n' "$list" | ig_not_own "$path")" || not_own=""; fi
+    while IFS= read -r f; do
+      [[ -z "$f" ]] || scan_path "$f"
+    done < <(awk 'NR == FNR { skip[$0] = 1; next } !($0 in skip)' <(printf '%s\n' "$not_own") <(printf '%s\n' "$list"))
   fi
 }
 

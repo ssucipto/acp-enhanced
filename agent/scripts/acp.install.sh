@@ -37,6 +37,7 @@ TARGET_DIR="$(pwd)"
 INSTALL_EXPERIMENTAL=false
 GENERATE_PROMPTS=false
 GENERATE_OPENCODE=true
+GENERATE_CLINE=false
 while [ $# -gt 0 ]; do
     case "$1" in
         --target)
@@ -48,9 +49,10 @@ while [ $# -gt 0 ]; do
         --experimental) INSTALL_EXPERIMENTAL=true ;;
         --generate-prompts) GENERATE_PROMPTS=true ;;
         --no-opencode) GENERATE_OPENCODE=false ;;
+        --cline) GENERATE_CLINE=true ;;
         -y|--yes) ;;
         -h|--help)
-            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--no-opencode] [--yes]"
+            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--no-opencode] [--cline] [--yes]"
             { ACP_DONE=true; exit 0; }
             ;;
         *)
@@ -100,8 +102,8 @@ else
     trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.install.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Cloning ACP repository..."
     # The history (without old file contents) shows which files a project changed itself.
-    if ! git clone -c core.autocrlf=false --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
-        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
+    if ! git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
+        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
         echo "${RED}Error: Failed to clone repository${NC}"
         echo "Please check your internet connection and try again."
         exit 1
@@ -440,7 +442,7 @@ acp_install_manifest_acp_core "$TARGET_DIR" "$ACP_VERSION"
 
 echo "Generating IDE command wrappers..."
 if command -v acp_sync_enabled_wrappers >/dev/null 2>&1; then
-    acp_sync_enabled_wrappers "$TARGET_DIR" "$GENERATE_PROMPTS"
+    acp_sync_enabled_wrappers "$TARGET_DIR" "$GENERATE_PROMPTS" false "$GENERATE_CLINE"
 else
     # The upstream helpers predate this installer: run the sync scripts it shipped.
     for _sync in cursor-commands claude-commands; do
@@ -465,6 +467,12 @@ if [ -f "$TARGET_DIR/agent/upstream-delta.yml" ] && [ -f "$TARGET_DIR/agent/scri
         printf '%s\n' "$_guard" | grep -E 'REVERTED|MISSING' || printf '%s\n' "$_guard" | tail -5
         echo "  Look for your versions in agent/.acp-backup/ or in Git, then run: bash agent/scripts/acp.upgrade-guard.sh"
     fi
+fi
+(cd "$TARGET_DIR" && acp_install_agents_hook --refresh) || true
+if [ -f "$TARGET_DIR/agent/scripts/acp.setup-check.sh" ]; then
+    echo ""
+    bash "$TARGET_DIR/agent/scripts/acp.setup-check.sh" --quiet || true
+    echo ""
 fi
 echo "${GREEN}Next steps:${NC}"
 echo "1. Describe your project in agent/core/identity.yml and in AGENTS.md ('Who You Are')"
