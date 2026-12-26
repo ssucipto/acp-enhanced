@@ -158,6 +158,11 @@ assert_contains "$out" "task-93" "with the current milestone's task"
 assert_not_contains "$out" "task-92" "but not tasks nobody started"
 cp "${WORK}/plan" "$P/agent/progress.yaml"
 
+LEDGER="$P/agent/memory/audit-carryovers.md"; mkdir -p "$P/agent/memory"; [ ! -f "$LEDGER" ] || cp "$LEDGER" "${WORK}/ledger"
+printf 'carryovers:\n  - finding_id: F-900\n    note: >\n      status: fixed\n    history:\n      status: closed\n    status: open\n' > "$LEDGER"
+assert_contains "$(rec archive)" "no closed findings" "an open finding whose notes say 'status: fixed' stays"
+if [ -f "${WORK}/ledger" ]; then cp "${WORK}/ledger" "$LEDGER"; else rm -f "$LEDGER"; fi
+
 print_test_header "R5 — an interrupted archive does not duplicate; CRLF survives"
 cp "${WORK}/ledger" "$P/agent/memory/audit-carryovers.md"
 rec archive --apply >/dev/null

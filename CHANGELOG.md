@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rules are labelled as guidance, local block or merge block, so nobody relies on protection that is not there.
 
 ### Fixed
+- **Your own rules in `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` are no longer lost in an update.** They move into `Who You Are`, and the old files are backed up.
+- **A `Who You Are` that an older update replaced with ACP's own text comes back,** from your Git history or else from `identity.yml`. Please check it once after updating.
 - Text that only mentions an `@acp.meta` marker is no longer read as one.
 
 ---

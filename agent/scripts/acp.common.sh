@@ -2338,19 +2338,113 @@ _acp_agents_rest() {
     awk '{ sub(/\r$/, "") } /^> v[0-9]/ { next } /^## Who You Are/ { off = 1 } /^## Context Loading Protocol/ { off = 0 } !off' "$1"
 }
 
+# Write the AGENTS.md of the release that file $1 came from to $2. Fails when that is unknown,
+# or when the file has little in common with it.
+_acp_agents_base() {
+    local root ver
+    root="$(acp_upstream_root)"
+    ver="$(sed -n 's/^> v\([0-9][0-9.]*\).*/\1/p' "$1" | head -1)"
+    [ -n "$ver" ] || return 1
+    if grep -q "^> v$ver " "$root/AGENTS.md"; then
+        cat "$root/AGENTS.md" > "$2"
+    else
+        git -C "$root" show "v$ver:AGENTS.md" > "$2" 2>/dev/null || return 1
+    fi
+    awk '{ sub(/\r$/, "") } NR == FNR { have[$0] = 1; next } /[^ ]/ { all++; if ($0 in have) same++ } END { exit !(all && same * 2 > all) }' "$1" "$2"
+}
+
 # True when a project changed AGENTS.md outside "Who You Are". Also when that cannot be known.
 _acp_agents_rest_changed() {
-    local dest="$1" root ver old rc=0
+    local dest="$1" root old rc=0
     root="$(acp_upstream_root)"
     [ -f "$dest" ] && grep -q '^## Context Loading Protocol' "$dest" || return 1
     [ "$(_acp_agents_rest "$dest")" != "$(_acp_agents_rest "$root/AGENTS.md")" ] || return 1
-    ver="$(sed -n 's/^> v\([0-9][0-9.]*\).*/\1/p' "$dest" | head -1)"
     old="$(mktemp)"
-    if [ -n "$ver" ] && git -C "$root" show "v$ver:AGENTS.md" > "$old" 2>/dev/null; then
+    if _acp_agents_base "$dest" "$old"; then
         [ "$(_acp_agents_rest "$dest")" != "$(_acp_agents_rest "$old")" ] || rc=1
     fi
     rm -f "$old"
     return "$rc"
+}
+
+# Print the lines a project added to file $1 outside "Who You Are", under the heading they
+# were found below. Lines already in the text $2 are left out.
+_acp_agents_own_lines() {
+    local work root
+    root="$(acp_upstream_root)"
+    [ -f "$1" ] && grep -q '^## Context Loading Protocol' "$1" || return 0
+    work="$(mktemp -d)"
+    if _acp_agents_base "$1" "$work/base"; then
+        printf '%s\n' "$2" > "$work/who"
+        _acp_agents_rest "$1" > "$work/rest"
+        awk '
+            function close_group() { if (fenced) print "```"; fenced = 0; group = 0 }
+            { sub(/\r$/, "") }
+            FNR == 1 { file++ }
+            file < 4 { known[$0] = 1; next }
+            /^[ >]*```/ { inside = !inside; opening = $0; if (!inside && fenced) { print "```"; fenced = 0 } next }
+            /^[ >]*$/ || $0 == "---" { gap = 1; next }
+            !inside && /^#+ / && ($0 in known) { close_group(); heading = $0; sub(/^#+ /, "", heading); next }
+            $0 in known { close_group(); gap = 0; next }
+            /^## (Who You Are|Context Loading Protocol)/ { next }
+            {
+                if (!group) { print (any ? "\n" : "") "From \"" (heading ? heading : "the top of the file") "\":\n"; group = any = 1 }
+                else if (gap) print ""
+                gap = 0
+                if (inside && !fenced) { print opening; fenced = 1 }
+                print
+            }
+            END { close_group() }
+        ' "$work/base" "$root/AGENTS.md" "$work/who" "$work/rest"
+    fi
+    rm -rf "$work"
+}
+
+# True when a "Who You Are" text was written for a project.
+_acp_who_is_own() {
+    case "$1" in
+        ""|*"This project is the ACP protocol itself"*|*"TODO: Add 2-3 sentences"*) return 1 ;;
+    esac
+    return 0
+}
+
+# A project's own "Who You Are" that an older update replaced: from the copies of
+# AGENTS.md, else from the project's Git history. Prints the source, then the text.
+_acp_find_own_who() {
+    local target="$1" file commit text
+    for file in CLAUDE.md .github/copilot-instructions.md; do
+        [ -f "$target/$file" ] || continue
+        text="$(_acp_who_section "$target/$file")"
+        if _acp_who_is_own "$text"; then printf '%s\n%s\n' "$file" "$text"; return 0; fi
+    done
+    command -v git >/dev/null 2>&1 || return 1
+    for file in AGENTS.md CLAUDE.md; do
+        for commit in $(git -C "$target" log -n 100 --format=%h -- "$file" 2>/dev/null || true); do
+            text="$(git -C "$target" show "$commit:./$file" 2>/dev/null | _acp_who_section - || true)"
+            if _acp_who_is_own "$text"; then printf 'commit %s\n%s\n' "$commit" "$text"; return 0; fi
+        done
+    done
+    return 1
+}
+
+# One paragraph about the project from its identity.yml; nothing when that is not filled in.
+_acp_identity_text() {
+    [ -f "$1" ] || return 0
+    awk '
+        { sub(/\r$/, "") }
+        /^project:/ { name = $0; sub(/^project:[ \t]*/, "", name); sub(/[ \t]+#.*$/, "", name); gsub(/["\047]/, "", name) }
+        /^[^ #]/ { on = 0 }
+        on && NF { sub(/^[ \t]+/, ""); text = text (text ? "\n" : "") $0 }
+        /^description:/ {
+            on = 1; rest = $0; sub(/^description:[ \t]*/, "", rest)
+            if (rest !~ /^[|>]/) { gsub(/^["\047]|["\047]$/, "", rest); text = rest }
+        }
+        END {
+            if (name == "" || name ~ /^(YOUR_|agent-context-protocol)/) exit
+            if (text ~ /^One or two sentences/) text = ""
+            print "This project is **" name "**." (text ? "\n" text : "")
+        }
+    ' "$1"
 }
 
 # Print the "## Who You Are" section of an AGENTS.md, without its closing rule.
@@ -2385,7 +2479,7 @@ _acp_backup_foreign_doc() {
 # Usage: acp_sync_consumer_agents_md <upstream_dir> <target_dir> [create_mirrors]
 acp_sync_consumer_agents_md() {
     local src="$1/AGENTS.md" target="$2" create_mirrors="${3:-false}"
-    local dest="$2/AGENTS.md" who="" new mirror
+    local dest="$2/AGENTS.md" who="" new mirror found about own rules="" lost=""
 
     if ! grep -q '^## Who You Are' "$src" 2>/dev/null || ! grep -q '^## Context Loading Protocol' "$src"; then
         echo "Warning: ${src} is missing or not an ACP protocol file; AGENTS.md left unchanged" >&2
@@ -2404,8 +2498,12 @@ acp_sync_consumer_agents_md() {
         [ ! -f "$dest" ] || { who="$(_acp_who_section "$dest"; printf x)"; who="${who%x}"; }
         case "$who" in
             ""|*"This project is the ACP protocol itself"*)
-                [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project. If an older update replaced yours, recover it from git (git log -p AGENTS.md)."
-                who="## Who You Are
+                if [ -n "$who" ] && found="$(_acp_find_own_who "$target")"; then
+                    who="${found#*$'\n'}"$'\n\n'
+                    echo "  ↻ restored: 'Who You Are' in AGENTS.md, from ${found%%$'\n'*}. An older update had replaced it with ACP's own; please check it."
+                else
+                    [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project; please check the new text."
+                    who="## Who You Are
 
 You are an AI coding assistant working on this project under the
 Agent Context Protocol (ACP) Enhanced framework. You have structured
@@ -2415,8 +2513,27 @@ self-improving correction layer.
 <!-- TODO: Add 2-3 sentences here describing what this project is -->
 
 "
+                fi
                 ;;
         esac
+        case "$who" in *"<!-- TODO: Add 2-3 sentences"*)
+            about="$(_acp_identity_text "$target/agent/core/identity.yml")"
+            if [ -n "$about" ]; then
+                who="$(printf '%s' "$who" | ABOUT="$about" awk '/^<!-- TODO: Add 2-3 sentences/ { print ENVIRON["ABOUT"]; next } { print }'; printf x)"
+                who="${who%x}"
+                echo "  ↻ filled in: 'Who You Are' in AGENTS.md, from agent/core/identity.yml"
+            fi ;;
+        esac
+        # Rules a project wrote elsewhere in these files move to the section that updates keep.
+        for mirror in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
+            own="$(_acp_agents_own_lines "$target/$mirror" "$who$rules")"
+            [ -z "$own" ] || rules="${rules:+$rules$'\n\n'}$own"
+        done
+        if [ -n "$rules" ]; then
+            case "$who" in *"### Rules of this project"*) ;; *) who="$who### Rules of this project"$'\n\n' ;; esac
+            who="$who$rules"$'\n\n'
+            echo "  ↻ moved: your own rules elsewhere in AGENTS.md or its copies are now in 'Who You Are', under 'Rules of this project'. Please check that they still fit."
+        fi
         {
             awk '/^## Who You Are/ { exit } { print }' "$src"
             printf '%s---\n\n' "$who"
@@ -2425,9 +2542,18 @@ self-improving correction layer.
     fi
 
     _acp_backup_foreign_doc "$dest"
-    if ! acp_is_self_repo "$target" && _acp_agents_rest_changed "$dest"; then
-        (cd "$target" && ACP_BACKUP_DIR="${ACP_BACKUP_DIR:-}" && acp_back_up AGENTS.md)
-        echo "  ⚠ AGENTS.md: text outside 'Who You Are' differed from ACP's and was replaced. Your file is saved in agent/.acp-backup/. Put your own rules inside 'Who You Are', which updates keep."
+    if ! acp_is_self_repo "$target"; then
+        for mirror in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
+            [ -f "$target/$mirror" ] || continue
+            if _acp_agents_rest_changed "$target/$mirror" \
+                || { [ "$mirror" != AGENTS.md ] && [ -f "$dest" ] && grep -q '^## Who You Are' "$target/$mirror" \
+                    && [ "$(_acp_who_section "$target/$mirror")" != "$(_acp_who_section "$dest")" ]; }; then
+                [ -n "${ACP_BACKUP_DIR:-}" ] || ACP_BACKUP_DIR="agent/.acp-backup/$(date +%Y-%m-%d-%H%M%S)"
+                (cd "$target" && acp_back_up "$mirror")
+                lost="$lost $mirror"
+            fi
+        done
+        [ -z "$lost" ] || echo "  ⚠ Changed by this project, so saved in $ACP_BACKUP_DIR/ before the refresh:$lost. Updates keep only 'Who You Are'."
     fi
     cat "$new" > "$dest"
     rm -f "$new"

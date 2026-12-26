@@ -26,7 +26,8 @@ Usage: acp.branch-protection-setup.sh [--yes] [--checks "a,b"] [--approvals N]
 
   (no option)     Show the settings, change nothing (same as --dry-run)
   --yes           Apply them on GitHub
-  --checks LIST   Required check names, comma separated, instead of the detected ones
+  --checks LIST   Required check names, comma separated, instead of the detected ones.
+                  "none" protects a branch without required checks
   --approvals N   Approvals per pull request (default: 1 on production, 0 on the working branch).
                   You cannot approve your own pull request, so use 0 when you work alone.
 U
@@ -104,7 +105,9 @@ protect() {
     false) ;;
     *) echo "  cannot read this branch: does it exist, and may your account see it?" >&2; FAILED=$((FAILED + 1)); return 0 ;;
   esac
-  if [[ -n "$CHECKS" ]]; then
+  if [[ "$CHECKS" == none ]]; then
+    checks=""
+  elif [[ -n "$CHECKS" ]]; then
     checks="$(printf '%s\n' "$CHECKS" | tr ',' '\n' | sed 's/^ *//; s/ *$//; /^$/d')"
   else
     checks="$(detect_checks "$branch")"
@@ -116,7 +119,13 @@ protect() {
     printf '%s\n' "$checks" | sed 's/^/      /'
   else
     echo "  - no required checks: no job was seen passing on a merged pull request into $branch."
-    echo "    A pull request can then be merged with failing tests. Run this again once your tests run on pull requests."
+    echo "    A pull request could then be merged with failing tests."
+    if [[ "$CHECKS" != none ]]; then
+      echo "    Run this again after a pull request with tests was merged, or use --checks none to protect the branch without them."
+      [[ "$APPLY" != true ]] || { echo "  not protected yet." >&2; FAILED=$((FAILED + 1)); }
+      return 0
+    fi
+    echo "    Add your checks later on GitHub: Settings, Branches."
   fi
   [[ "$APPLY" == true ]] || return 0
 

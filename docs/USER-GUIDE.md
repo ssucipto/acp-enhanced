@@ -607,7 +607,7 @@ Your plan, memory, project identity, coding standards and `Who You Are` text are
 
 **If you changed one of ACP's own files,** the update keeps your version and saves the new one beside it as `<file>.acp-new`. Compare them, take over what you want and delete the `.acp-new` file. A few helper scripts must be replaced; your version is then saved in `agent/.acp-backup/`. It is still better not to edit files named `acp.*`: use `/acp-command-create` for your own command and `ci.local.yml` for your own checks.
 
-**Coming from v6.44.0 or older with changed ACP files?** Run the installer above once instead of `/acp-version-update`. The old updater still overwrites them.
+**Coming from v6.44.0 or older with changed ACP files?** Commit your work, then run the installer above once in the project's main folder, instead of `/acp-version-update`. The old updater still overwrites them. The installer also repairs `AGENTS.md`: your own rules move into `Who You Are`, and a project description that an older update replaced comes back from your Git history. Read that section once afterwards.
 
 ### Preferences
 

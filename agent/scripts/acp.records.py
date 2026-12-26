@@ -35,6 +35,7 @@ def read(path):
 
 def write(path, text):
     """Replace a file in one step, so an interruption never leaves half of it."""
+    path = os.path.realpath(path)  # keep a symbolic link a link
     folder = os.path.dirname(path)
     os.makedirs(folder, exist_ok=True)
     fd, temp = tempfile.mkstemp(dir=folder)
@@ -90,8 +91,18 @@ def entries(lines):
 
 
 def field(entry, *names):
-    for line in entry:
-        m = re.match(r"\s*(?:- )?(%s):\s*(.*?)\s*$" % "|".join(names), line.rstrip("\r\n"))
+    # Only the entry's own keys count, not a line of text or a nested key that looks the same.
+    solid = [l for l in entry if l.strip() and not l.lstrip().startswith("#")]
+    if not solid:
+        return ""
+    head = solid[0].lstrip()
+    columns = {len(solid[0]) - len(re.sub(r"^(- +)?", "", head))}
+    if re.match(r"[^\s:]+:\s*(#.*)?$", head) and len(solid) > 1:
+        columns.add(len(solid[1]) - len(solid[1].lstrip()))
+    for line in solid:
+        if len(line) - len(re.sub(r"^(- +)?", "", line.lstrip()) if line is solid[0] else line.lstrip()) not in columns:
+            continue
+        m = re.match(r"\s*(?:- +)?(%s):\s*(.*?)\s*$" % "|".join(names), line.rstrip("\r\n"))
         if m:
             value = m.group(2)
             if value[:1] in "\"'" and value[:1]:

@@ -130,8 +130,35 @@ print_test_header "U7 — AGENTS.md: own rules outside 'Who You Are' are saved"
 P="$(new_project)"
 echo "- Our extra rule at the end" >> "$P/AGENTS.md"
 out="$(update "$P")"
-assert_contains "$out" "Who You Are" "the user is told where own rules belong"
-assert_contains "$(cat "$P"/agent/.acp-backup/*/AGENTS.md)" "Our extra rule" "old file saved"
+assert_contains "$out" "Rules of this project" "the user is told"
+who() { awk '/^## Who You Are/{on=1} /^## Context Loading Protocol/{exit} on' "$1/AGENTS.md"; }
+assert_contains "$(who "$P")" "- Our extra rule at the end" "the rule moved into Who You Are"
+once="$(cat "$P/AGENTS.md")"; update "$P" >/dev/null
+assert_equals "$once" "$(cat "$P/AGENTS.md")" "a second update changes nothing"
+P="$(new_project)"
+awk '{print} /^### Step 1 /{print "> | We changed the app | Run our tests |"} /^## Correction Protocol/{print "\n```bash\nour command\n```"}' "$P/AGENTS.md" > "${WORK}/a"; cp "${WORK}/a" "$P/CLAUDE.md"
+update "$P" >/dev/null
+assert_contains "$(who "$P")" "> | We changed the app | Run our tests |" "also a rule that was only in CLAUDE.md"
+assert_contains "$(who "$P")" "$(printf 'From "Correction Protocol":\n\n```bash\nour command\n```')" "a code block stays complete"
+assert_contains "$(cat "$P"/agent/.acp-backup/*/CLAUDE.md)" "We changed the app" "CLAUDE.md saved too"
+cmp -s "$P/AGENTS.md" "$P/CLAUDE.md"; assert_true "the copies are equal" "$?"
+
+print_test_header "U7b — 'Who You Are' that an older update replaced comes back"
+P="$(new_project)"; (cd "$P" && git init -q 2>/dev/null; git config user.email t@example.com; git config user.name t)
+theirs="$(cat "$P/AGENTS.md")"
+printf '# ACP\n\n> v6.30.0 — old\n\n## Who You Are\n\nYou work on **Acme**.\n\n---\n\n## Context Loading Protocol\n\nold\n' > "$P/AGENTS.md"
+(cd "$P" && git add AGENTS.md && git commit -qm one)
+cp "${PROJECT_ROOT}/AGENTS.md" "$P/AGENTS.md"; cp "$P/AGENTS.md" "$P/CLAUDE.md"; (cd "$P" && git commit -qam two)
+out="$(update "$P")"
+assert_contains "$(who "$P")" "You work on" "restored from Git"
+assert_contains "$out" "from commit" "and said so"
+assert_not_contains "$(cat "$P/AGENTS.md" "$P/CLAUDE.md")" "This project is the ACP protocol itself" "ACP's own text is gone"
+P="$(new_project)"; cp "${PROJECT_ROOT}/AGENTS.md" "$P/AGENTS.md"; rm -f "$P/CLAUDE.md" "$P/.github/copilot-instructions.md"
+printf 'project: acme-billing  # x\ntype: api\ndescription: >\n  Sends invoices\n  to customers.\nteam: small\n' > "$P/agent/core/identity.yml"
+update "$P" >/dev/null
+assert_contains "$(who "$P")" "$(printf 'Sends invoices\nto customers.')" "no history: written from identity.yml"
+assert_contains "$(who "$P")" "acme-billing" "with the project's name"
+assert_not_contains "$(who "$P")" "TODO" "nothing left to fill in"
 
 print_test_header "U8 — a project gets its own standards, not ACP's coding rules"
 P="$(new_project)"

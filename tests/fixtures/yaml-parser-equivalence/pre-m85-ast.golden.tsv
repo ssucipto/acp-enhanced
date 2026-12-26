@@ -3551,7 +3551,7 @@
 1279	scalar	last_verified	"2026-12-26"	1276	
 1280	map			3	1281,1282,1283
 1281	scalar	path	"agent/scripts/acp.branch-protection-setup.sh"	1280	
-1282	scalar	sha256	"30bfacceca1a185ad7d22ca887faa61ff3fafdc11ac1cc86d3eacc04d72ffe50"	1280	
+1282	scalar	sha256	"2ebd799342d6871ca746eb6568753ebdf1310a39b1deb576cc8fac0acd1616d6"	1280	
 1283	scalar	last_verified	"2026-12-26"	1280	
 1284	map			3	1285,1286,1287
 1285	scalar	path	"agent/scripts/acp.ci-steps.sh"	1284	
@@ -3559,7 +3559,7 @@
 1287	scalar	last_verified	"2026-12-26"	1284	
 1288	map			3	1289,1290,1291
 1289	scalar	path	"agent/scripts/acp.ci.sh"	1288	
-1290	scalar	sha256	"3b96d1d4cc48449ccf67b35025eadb0afdda7f27bfc64cfbd12bf8a06f4e95a0"	1288	
+1290	scalar	sha256	"27bce8c3bc824297970b63f7ad73206113df626628f553bb5cfc8ecfe98ae4ca"	1288	
 1291	scalar	last_verified	"2026-12-26"	1288	
 1292	map			3	1293,1294,1295
 1293	scalar	path	"agent/scripts/acp.claude-commands-sync.sh"	1292	
@@ -3571,7 +3571,7 @@
 1299	scalar	last_verified	"2026-12-26"	1296	
 1300	map			3	1301,1302,1303
 1301	scalar	path	"agent/scripts/acp.common.sh"	1300	
-1302	scalar	sha256	"9483e623f03c0e10f49497c869e4c3e30c85fc31241ee031fde9804d7bf8b548"	1300	
+1302	scalar	sha256	"fbfe1e08915342f5b50c7dd4906f9c2cb45685584202d8317d40183fc42685ea"	1300	
 1303	scalar	last_verified	"2026-12-26"	1300	
 1304	map			3	1305,1306,1307
 1305	scalar	path	"agent/scripts/acp.cursor-commands-sync.sh"	1304	
@@ -3787,7 +3787,7 @@
 1515	scalar	last_verified	"2026-12-26"	1512	
 1516	map			3	1517,1518,1519
 1517	scalar	path	"agent/scripts/acp.records.py"	1516	
-1518	scalar	sha256	"43037279937f084ce9d0b29b067c79d59786cddfc7aa65636dbab2c22a1cedb5"	1516	
+1518	scalar	sha256	"3247f467c6db53c8ae761c2705de58b8d22ae8f56bf7a37e551e192ee3505726"	1516	
 1519	scalar	last_verified	"2026-12-26"	1516	
 1520	map			3	1521,1522,1523
 1521	scalar	path	"agent/scripts/acp.records.sh"	1520	

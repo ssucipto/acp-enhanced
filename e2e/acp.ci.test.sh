@@ -227,6 +227,8 @@ while IFS='|' read -r name text want; do
 done <<Y
 unknown tier|tiers:\\n  quick:\\n    - mine\\n${STEP//\\/\\\\}|unknown tier 'quick'
 misspelled setting|steps:\\n  mine:\\n    runs: "true"\\n|line 3: unknown setting 'runs'
+text after the quote|steps:\\n  mine:\\n    run: "true" \\&\\& false\\n|Put the whole command in quotes
+step twice|${STEP//\\/\\}  mine:\\n    run: "false"\\n|defined twice
 tab|steps:\\n\\tmine:\\n|line 2: use spaces
 Y
 assert_contains "$(own_file "${STEP}")" "run only with --only: mine" "a step in no tier is pointed out"

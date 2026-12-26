@@ -115,12 +115,12 @@ def scalar(value, step):
     value = value.strip()
     if value[:1] in ("|", ">"):
         raise SystemExit(f"[acp.ci] ERROR: step '{step}': write run: on one line, or call a script")
-    if value[:1] == "'":
-        m = re.match(r"'((?:[^']|'')*)'", value)
-        return m.group(1).replace("''", "'") if m else value
-    if value[:1] == '"':
-        m = re.match(r'"((?:[^"\\]|\\.)*)"', value)
-        return re.sub(r'\\(["\\])', r"\1", m.group(1)) if m else value
+    if value[:1] in ("'", '"'):
+        single = value[0] == "'"
+        m = re.match(r"'((?:[^']|'')*)'\s*(?:#.*)?$" if single else r'"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$', value)
+        if not m:
+            raise SystemExit(f"[acp.ci] ERROR: step '{step}': text after a closing quote, or no closing quote. Put the whole command in quotes")
+        return m.group(1).replace("''", "'") if single else re.sub(r'\\(["\\])', r"\1", m.group(1))
     return re.sub(r"(^|\s)#.*$", "", value).strip()
 
 def parse_simple(text):
@@ -228,6 +228,7 @@ def parse_local(text, base):
             if indent <= step_indent:
                 if indent < step_indent or value: bad(number, "check the indentation")
                 step = key
+                if step in steps: bad(number, f"step '{step}' is defined twice")
                 steps[step] = dict(base.get(step) or {
                     "description": "", "command": step, "ci_job": "", "cost_rank": 999, "ci_rank": 999,
                     "tools": [], "output_contains": [], "allow_skip": False, "run": ""})
