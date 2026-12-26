@@ -405,7 +405,9 @@ def prove(area, code_changed, changed, is_test, is_fix, start, head):
         lines.append(f"{name}: the tests pass on the new code")
         if not is_fix:
             return PASSED, lines + [f"{name}: not marked as a bug fix, so the old code was not tried (use --fix to do it)"]
-        # The same copy with the old code and the new tests: only the code differs.
+        # The same copy with the old code and the new tests: only the code differs. Files that the
+        # first run made, such as compiled code, must not be used again.
+        git(*quiet, "clean", "-ffdxq", cwd=copy)
         for status, path in changed:
             if is_test(path):
                 continue
@@ -638,6 +640,8 @@ def main():
             answer, lines = args.check(args, config)
     except NotChecked as error:
         answer, lines = UNCHECKED, [str(error)]
+    except Exception as error:  # a fault in the guard says nothing about the change
+        answer, lines = UNCHECKED, [f"the guard failed: {type(error).__name__}: {error}"]
     for line in lines:
         print(f"  {line}")
     code = {PASSED: 0, BLOCKED: 1, UNCHECKED: 2}[answer]

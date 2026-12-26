@@ -71,6 +71,18 @@ print_test_header "7: a linked worktree"
 project main; git worktree add -q ../linked 2>/dev/null; cd ../linked || exit 1; hook
 echo two >> AGENTS.md; git add AGENTS.md; git commit -qm two; same CLAUDE.md; assert_true "works there too" "$?"
 
+print_test_header "7b: symbolic links, ignored copies and committing one file"
+project one; hook; echo other > other.txt; git add other.txt; echo two >> AGENTS.md; git commit -qm two AGENTS.md
+same CLAUDE.md; assert_true "git commit AGENTS.md: the commit is right" "$?"
+assert_equals "A  other.txt" "$(git status --porcelain)" "and nothing unexpected is left staged"
+project ignored; git rm -q CLAUDE.md; echo CLAUDE.md > .gitignore; git add -A; git commit -qm ignore; hook; echo two >> AGENTS.md; git commit -qam two
+assert_equals "" "$(git ls-files CLAUDE.md)" "an ignored CLAUDE.md is not added"
+project link; rm CLAUDE.md; if ln -s AGENTS.md CLAUDE.md 2>/dev/null && [ -L CLAUDE.md ]; then
+  git add -A; git commit -qm link; hook; echo two >> AGENTS.md; git commit -qam two
+  assert_equals "AGENTS.md" "$(readlink CLAUDE.md)" "a symbolic link stays a link"
+  assert_equals "120000" "$(git ls-files -s CLAUDE.md | cut -d' ' -f1)" "also in Git"
+fi
+
 print_test_header "8: setup and update use it"
 mkdir -p "${WORK}/new" && cd "${WORK}/new" && git init -q
 ACP_UPSTREAM_ROOT="${PROJECT_ROOT}" bash "${PROJECT_ROOT}/scripts/acp-bootstrap.sh" </dev/null >/dev/null 2>&1

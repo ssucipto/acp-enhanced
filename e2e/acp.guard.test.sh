@@ -163,6 +163,11 @@ proof --fix; answer 1 "also pass on the old code" "--fix asks for the full proof
 change fix/new-file; printf 'echo $(( $1 + $2 ))\n' > pay/sum.sh; echo 'test "$(bash pay/sum.sh 1 2)" = 3' > tests/sum.sh; commit "fix: add sum"; proof
 answer 0 "the tests fail on the old code" "a file that is new is absent in the old code"
 
+change fix/left; printf 'echo $(( $1 + $2 ))\n' > pay/total.sh; echo '[ -f built ] || cp pay/total.sh built; test "$(bash built 1 2)" = 3' > tests/total.sh; commit "fix: total"; proof
+answer 0 "the tests fail on the old code" "files made by the first run are not used again"
+mkdir bad; printf '#!/bin/sh\ncase "$*" in *" worktree add "*) exit 0 ;; esac\nexec "%s" "$@"\n' "$(command -v git)" > bad/git; chmod +x bad/git; mv bad "${WORK}/bad"
+OUT="$(PATH="${WORK}/bad:${PATH}" bash agent/scripts/acp.guard.sh proof --base "${BASE}" 2>&1)"; RC=$?; answer 2 "NOT CHECKED" "an unexpected error is not an answer"
+
 print_test_header "7: what cannot be checked is not a pass"
 change fix/off; printf 'mode: off\n' > "${CONF}"; echo '#' >> pay/total.sh; commit "fix: sneaky"; proof; answer 1 "no test was added" "a change cannot switch the guards off for itself"
 git checkout -q -B fix/weaken "${BASE}"; sed 's/ - id: payments/ - id: other/; s/pay\/\*\*/none\/**/' "${CONF}" > c && mv c "${CONF}"; echo '#' >> pay/total.sh; commit "fix: weaken"; proof

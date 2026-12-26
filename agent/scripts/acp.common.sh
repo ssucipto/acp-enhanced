@@ -1976,10 +1976,14 @@ _acp_agents_hook_block() {
 # ACP: auto-sync AGENTS.md (begin). Commits the same text as CLAUDE.md and copilot-instructions.md.
 if git diff --cached --name-only --diff-filter=ACMR | grep -qx 'AGENTS.md'; then
   for acp_copy in CLAUDE.md .github/copilot-instructions.md; do
-    [ -d "$(dirname "$acp_copy")" ] || continue
+    if [ ! -d "$(dirname "$acp_copy")" ] || [ -L "$acp_copy" ] || git check-ignore -q "$acp_copy"; then continue; fi
     acp_edited=no
     if [ -f "$acp_copy" ] && ! git diff --quiet -- "$acp_copy"; then acp_edited=yes; fi
     git update-index --add --cacheinfo "100644,$(git rev-parse :AGENTS.md),$acp_copy" || continue
+    # "git commit FILE" uses a temporary index; the index that stays is waiting in index.lock.
+    case "${GIT_INDEX_FILE:-}" in
+      *next-index-*) GIT_INDEX_FILE="$(git rev-parse --git-path index.lock)" git update-index --add --cacheinfo "100644,$(git rev-parse :AGENTS.md),$acp_copy" || true ;;
+    esac
     if [ "$acp_edited" = yes ]; then
       echo "[ACP] $acp_copy: committed the text of AGENTS.md; your unfinished edit stays in the file"
     else
