@@ -35,6 +35,18 @@ answer() { # EXIT TEXT NAME
   assert_equals "$1" "${RC}" "$3: exit $1"; assert_contains "${OUT}" "$2" "$3"
 }
 
+print_test_header "0: programs on Windows"
+found() { # NAME : what would be started on Windows
+  ACP_BASH=/git/bash PATH="${WORK}/w1:${WORK}/w2:/bin:/usr/bin" python3 -I -c 'import importlib.util as u,sys,os
+s=u.spec_from_file_location("g",sys.argv[1]); g=u.module_from_spec(s); s.loader.exec_module(g)
+print(" ".join(os.path.basename(os.path.dirname(p))+"/"+os.path.basename(p) if os.sep in p else p for p in g.program(sys.argv[2],True)))' "${PROJECT_ROOT}/agent/scripts/acp.guard.py" "$1"
+}
+mkdir -p "${WORK}/w1" "${WORK}/w2"; : > "${WORK}/w2/bash.exe"; : > "${WORK}/w2/one.exe"; echo '#!/bin/sh' > "${WORK}/w1/two"; : > "${WORK}/w2/two.exe"; echo text > "${WORK}/w1/one"
+assert_equals "git/bash" "$(found bash)" "the bash that runs the guard, not the first one Windows finds"
+assert_equals "w2/one.exe" "$(found one)" "a program"
+assert_equals "git/bash w1/two" "$(found two)" "a shell script that comes first, as in Git Bash"
+assert_equals "none" "$(found none)" "a program that is not there"
+
 print_test_header "1: open review comments"
 echo '{"number":7,"url":"https://github.com/o/r/pull/7","headRefOid":"0123456789abcdef","state":"OPEN","isDraft":false}' > "${GH_FAKE}/pr"
 threads() { printf '{"data":{"repository":{"pullRequest":{"reviewDecision":%s,"reviewThreads":{"pageInfo":{"hasNextPage":%s,"endCursor":"NEXT"},"nodes":[%s]}}}}}' "$1" "$2" "$3"; }

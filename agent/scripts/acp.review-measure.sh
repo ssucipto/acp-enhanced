@@ -127,7 +127,7 @@ for case in cases:
     if perf_target is None:
         perf_target = target
     proc = subprocess.run(
-        ["bash", str(scan_script), "--json", "--include-tests", str(target)],
+        [os.environ.get("ACP_BASH") or "bash", str(scan_script), "--json", "--include-tests", str(target)],
         capture_output=True,
         text=True,
         check=False,
@@ -211,7 +211,7 @@ else:
     for _ in range(perf_budget_reps):
         start = time.perf_counter()
         subprocess.run(
-            ["bash", str(scan_script), "--json", "--include-tests", str(perf_target)],
+            [os.environ.get("ACP_BASH") or "bash", str(scan_script), "--json", "--include-tests", str(perf_target)],
             capture_output=True,
             text=True,
             check=False,

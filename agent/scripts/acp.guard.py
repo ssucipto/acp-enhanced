@@ -125,9 +125,28 @@ def load_config():
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
 
+def program(name, windows=os.name == "nt"):
+    """The start of a command line. Windows by itself looks in the current folder and in System32
+    first, and does not know programs that are shell scripts; this finds what Git Bash would run."""
+    bash = os.environ.get("ACP_BASH") or "bash"
+    if not windows:
+        return [name]
+    if name == "bash":
+        return [bash]
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        for path in (os.path.join(folder, name + ".exe"), os.path.join(folder, name)):
+            if os.path.isabs(folder) and os.path.isfile(path):
+                if path.endswith(".exe"):
+                    return [path]
+                with open(path, "rb") as handle:
+                    if handle.read(2) == b"#!":
+                        return [bash, path]
+    return [name]
+
+
 def run(*args, timeout=60, cwd=None):
     try:
-        done = subprocess.run(args, capture_output=True, timeout=timeout, cwd=cwd, stdin=subprocess.DEVNULL)
+        done = subprocess.run([*program(args[0]), *args[1:]], capture_output=True, timeout=timeout, cwd=cwd, stdin=subprocess.DEVNULL)
     except FileNotFoundError:
         raise NotChecked(f"{args[0]} is not installed")
     except subprocess.TimeoutExpired:
@@ -311,7 +330,7 @@ def shell(command, cwd, timeout):
     with tempfile.TemporaryFile() as output:
         group = {} if os.name == "nt" else {"start_new_session": True}
         try:
-            process = subprocess.Popen(["bash", "-eo", "pipefail", "-c", command], cwd=cwd, stdout=output,
+            process = subprocess.Popen([*program("bash"), "-eo", "pipefail", "-c", command], cwd=cwd, stdout=output,
                                        stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **group)
         except FileNotFoundError:
             raise NotChecked("bash is not installed")
