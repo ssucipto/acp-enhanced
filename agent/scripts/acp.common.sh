@@ -2116,6 +2116,14 @@ _acp_blob_ids() {
         | paste -d ' ' - "$2"
 }
 
+# Some early versions are no longer in ACP's Git history; their fingerprints are in a list.
+_acp_published_early() {
+    local list="$1/scripts/acp-published-early.txt" print
+    [ -f "$list" ] || return 1
+    print="$({ printf '%s\n' "$2"; tr -d '\r' < "$2"; } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-20)"
+    grep -qxF "$print $2" "$list"
+}
+
 # Fill the lists. Run from the project root, before anything is copied.
 acp_detect_customised() {
     local root work line state path f
@@ -2158,6 +2166,7 @@ acp_detect_customised() {
 
     while IFS= read -r line; do
         state="${line%% *}" path="${line#* }"
+        if [ "$state" = own ] && _acp_published_early "$root" "$path"; then state=old; fi
         if [ "$state" = old ]; then
             ACP_OUTDATED="${ACP_OUTDATED:+$ACP_OUTDATED
 }$path"
@@ -2205,6 +2214,13 @@ acp_report_customised() {
         done <<< "$ACP_KEEP"
     fi
     if [ "${ACP_DIFF_ONLY:-false}" != true ]; then
+        # A file that is no longer kept needs no offer beside it. Leave one that somebody edited.
+        if [ -f "$kept" ]; then
+            while IFS=' ' read -r id path; do
+                [ "$id" != "#" ] && [ -f "$path.acp-new" ] && ! _acp_in_list "$path" "$ACP_KEEP" || continue
+                if [ "$(tr -d '\r' < "$path.acp-new" | git hash-object --stdin)" = "$id" ]; then rm -f "$path.acp-new"; fi
+            done < "$kept"
+        fi
         if [ -n "$record" ]; then
             printf '# ACP files this project changed, with the ACP version last offered beside them\n%s' "$record" > "$kept"
         else

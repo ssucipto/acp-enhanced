@@ -19,6 +19,7 @@ install --cline; assert_true "--cline" "$?"
 assert_contains "$(cat "$W/acp-init.md")" "agent/commands/acp.init.md" "creates a workflow for each command"
 assert_equals "$(find agent/commands -name 'acp.*.md' ! -name '*template*' | wc -l | tr -d ' ')" "$(find "$W" -name 'acp-*.md' ! -name '*template*' | wc -l | tr -d ' ')" "for all of them"
 assert_equals "my own" "$(cat "$W/git-commit.md")" "a workflow of the project stays"
+rm "$W/acp-plan.md"; bash agent/scripts/acp.cline-workflows-sync.sh >/dev/null; assert_file_exists "$W/acp-plan.md" "the sync script works by itself"
 rm "$W/acp-plan.md"; install; assert_file_exists "$W/acp-plan.md" "a later update refreshes them"
 bash agent/scripts/acp.uninstall.sh -y >/dev/null 2>&1
 assert_equals "git-commit.md" "$(ls "$W")" "uninstall removes only ACP's"

@@ -102,8 +102,8 @@ else
     trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.install.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Cloning ACP repository..."
     # The history (without old file contents) shows which files a project changed itself.
-    if ! git clone -c core.autocrlf=false --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
-        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
+    if ! git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
+        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
         echo "${RED}Error: Failed to clone repository${NC}"
         echo "Please check your internet connection and try again."
         exit 1

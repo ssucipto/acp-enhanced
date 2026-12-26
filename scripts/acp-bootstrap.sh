@@ -749,7 +749,7 @@ else
     INSTALL_TMP=$(mktemp)
     INSTALLER="$INSTALL_TMP"
     if command -v curl >/dev/null 2>&1; then
-      curl -fsSL -o "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (curl)"; rm -f "$INSTALL_TMP"; exit 1; }
+      curl -fsSL --connect-timeout 30 --speed-limit 100 --speed-time 60 -o "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (curl)"; rm -f "$INSTALL_TMP"; exit 1; }
     elif command -v wget >/dev/null 2>&1; then
       wget -q -O "$INSTALL_TMP" "$INSTALL_URL" || { echo "ERROR: Failed to download installer (wget)"; rm -f "$INSTALL_TMP"; exit 1; }
     else

@@ -153,7 +153,7 @@ if [ -d "$REPO_URL" ]; then
     # Local directory - copy contents instead of clone
     cp -r "$REPO_URL"/* "$TEMP_DIR/" 2>/dev/null || cp -r "$REPO_URL"/.[!.]* "$TEMP_DIR/" 2>/dev/null || true
     echo "${GREEN}✓${NC} Local directory copied"
-elif ! git clone -c core.autocrlf=false --depth 1 "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+elif ! git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
     echo "${RED}Error: Failed to clone repository${NC}"
     exit 1
 else
