@@ -10,12 +10,8 @@ cd "${PROJECT_ROOT}"
 print_suite_header "ADR-29 gitignore CB-2 (M94)"
 
 print_test_header "S1 — PURGE dummies ignored (local.dummy.md, not local-dummy.md)"
-mkdir -p agent/patterns/typescript
-touch agent/routing/tasks/route-999.md \
-  agent/design/local.dummy.md \
-  agent/patterns/local.dummy.md \
-  agent/patterns/typescript/local.dummy.md
-
+# git check-ignore needs no file. Do not create these here: other suites read the
+# same folders at the same time (an empty route-999.md broke acp.route on Windows).
 git check-ignore -q agent/routing/tasks/route-999.md
 assert_true "route-999.md ignored" $?
 git check-ignore -q agent/design/local.dummy.md
@@ -26,7 +22,6 @@ git check-ignore -q agent/patterns/typescript/local.dummy.md
 assert_true "nested typescript/local.dummy.md ignored" $?
 git check-ignore -q .claude/settings.local.json
 assert_true ".claude/settings.local.json ignored" $?
-touch agent/specs/local.dummy.md agent/index/local.main.yaml
 git check-ignore -q agent/specs/local.dummy.md
 assert_true "specs/local.dummy.md ignored" $?
 git check-ignore -q agent/index/local.main.yaml
@@ -74,7 +69,6 @@ else
 fi
 
 print_test_header "S3 — F-137-03 local-dummy.md must NOT be treated as proof"
-touch agent/design/local-dummy.md
 if git check-ignore -q agent/design/local-dummy.md; then
   # Hyphen form matching ignore would make CB-2 false-green; must stay unignored
   # unless a broader rule hits it. Fail the suite if hyphen form is ignored
@@ -83,12 +77,5 @@ if git check-ignore -q agent/design/local-dummy.md; then
 else
   assert_true "local-dummy.md does not match local.* (F-137-03)" 0
 fi
-
-rm -f agent/routing/tasks/route-999.md \
-  agent/design/local.dummy.md \
-  agent/patterns/local.dummy.md \
-  agent/patterns/typescript/local.dummy.md \
-  agent/design/local-dummy.md \
-  agent/specs/local.dummy.md
 
 print_test_summary

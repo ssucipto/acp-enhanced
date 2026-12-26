@@ -44,10 +44,11 @@ assert_not_contains "${STEPS_SECTION}" "TODO" "No TODO in Steps section"
 assert_not_contains "${STEPS_SECTION}" "TBD" "No TBD in Steps section"
 
 print_test_header "N2 — Route file template has required frontmatter fields"
-TASKS_EXAMPLE=$(ls "${TASKS_DIR}"/route-*.md 2>/dev/null | head -1)
-test -n "${TASKS_EXAMPLE}" && assert_contains "$(head -20 "${TASKS_EXAMPLE}")" "task_type:" "Existing route has task_type field"
-test -n "${TASKS_EXAMPLE}" && assert_contains "$(head -20 "${TASKS_EXAMPLE}")" "executor:" "Existing route has executor field"
-test -n "${TASKS_EXAMPLE}" && assert_contains "$(head -20 "${TASKS_EXAMPLE}")" "milestone:" "Existing route has milestone field"
+TASKS_EXAMPLE="${TASKS_DIR}/route-template.md"
+assert_file_exists "${TASKS_EXAMPLE}" "route-template.md exists"
+assert_contains "$(head -20 "${TASKS_EXAMPLE}")" "task_type:" "Route template has task_type field"
+assert_contains "$(head -20 "${TASKS_EXAMPLE}")" "executor:" "Route template has executor field"
+assert_contains "$(head -20 "${TASKS_EXAMPLE}")" "milestone:" "Route template has milestone field"
 
 DOC_LINES=$(wc -l < "${CMD_FILE}")
 [ "${DOC_LINES}" -gt 20 ]
