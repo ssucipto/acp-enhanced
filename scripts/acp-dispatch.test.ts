@@ -231,6 +231,7 @@ describe("getFilteredLessons", () => {
 describe("getSkillFile", () => {
   it("maps command-doc-write to commands.md", () => {
     expect(getSkillFile("command-doc-write")).toBe("skills/commands.md");
+    expect(getSkillFile("ui-screen")).toBe("skills/project.md");
   });
 
   it("maps bash-script-create to scripts.md", () => {

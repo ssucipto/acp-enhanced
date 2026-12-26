@@ -134,6 +134,18 @@ assert_true "F NDJSON dry-run exit 0" $RC_F
 assert_contains "$OUT_F" "would add 1" "F would add one finding"
 assert_contains "$OUT_F" "severity: medium" "F maps minor→medium"
 
+# ── F2 — findings closed and archived (M103) ─────────────────────────────────
+print_test_header "F2 — an emptied list stays valid; archived findings do not come back"
+printf 'carryovers: []\n' > "$FIX/agent/memory/audit-carryovers.md"
+( cd "$FIX" && bash "$IMP" --input "$FIX/one.ndjson" >/dev/null 2>&1 )
+assert_equals "carryovers:" "$(grep '^carryovers' "$FIX/agent/memory/audit-carryovers.md")" "F2 entries go into the list"
+mkdir -p "$FIX/agent/memory/archive"
+mv "$FIX/agent/memory/audit-carryovers.md" "$FIX/agent/memory/archive/"
+printf 'carryovers: []\n' > "$FIX/agent/memory/audit-carryovers.md"
+OUT_F2="$( cd "$FIX" && bash "$IMP" --input "$FIX/one.ndjson" 2>&1 )"
+assert_contains "$OUT_F2" "nothing to add" "F2 archived finding not imported again"
+rm -rf "$FIX/agent/memory/archive"
+
 # ── G — invalid JSON fails cleanly ───────────────────────────────────────────
 print_test_header "G — invalid JSON → non-zero, no traceback noise"
 echo 'not-json{' > "$FIX/bad.json"

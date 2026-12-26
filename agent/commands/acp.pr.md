@@ -10,7 +10,7 @@
 **Created**: 2026-08-14  
 **Last Updated**: 2026-08-29  
 **Status**: Active  
-**Scripts**: acp.pr.sh, acp.ci.sh, acp.common.sh, acp.yaml-parser.sh  
+**Scripts**: acp.pr.sh, acp.ci.sh, acp.common.sh, acp.yaml-parser.sh, acp.python-compat.sh, acp.branch-protection-setup.sh  
 
 ---
 
@@ -133,6 +133,8 @@ bash agent/scripts/acp.ci.sh --full          # --strict-local or base=mainline
 ```
 
 **FORBIDDEN**: duplicated tsc/lint/test/shellcheck implementations inside `acp.pr.sh`.
+
+**These gates are a local block**: they stop this command, not a merge. To make GitHub refuse a merge, run `bash agent/scripts/acp.branch-protection-setup.sh`. It shows the settings for your branches and your own checks. Add `--yes` only after the user approves them.
 
 ### 5. Push / create PR
 

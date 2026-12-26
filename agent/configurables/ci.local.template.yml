@@ -1,0 +1,32 @@
+# Your project's own checks for /acp-ci and /acp-pr
+#
+# Copy this file to agent/configurables/ci.local.yml and fill in your commands.
+# ACP updates never touch ci.local.yml. Commit it, so the whole team runs the same checks.
+#
+# run:  one line, started from the project root. It passes only when it exits with 0.
+#       An empty run: is reported as "not checked", never as passed.
+# tools: programs the step needs. A missing one stops the run.
+# Lower cost_rank runs earlier. A step with the name of an ACP step replaces it.
+
+tiers:
+  static:
+    - lint
+  fast:
+    - lint
+    - unit-tests
+  full:
+    - lint
+    - unit-tests
+
+steps:
+  lint:
+    description: "Code style"
+    run: ""
+    tools: []
+    cost_rank: 5
+
+  unit-tests:
+    description: "Unit tests"
+    run: ""
+    tools: []
+    cost_rank: 15

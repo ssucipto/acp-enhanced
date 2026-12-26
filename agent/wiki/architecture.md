@@ -216,6 +216,8 @@ LAYER 1 — CORE (always loaded, ~180 tokens, prompt-cached)
   agent/core/routing.yml
 
 LAYER 2 — SKILLS (one per task, ~400 tokens)
+  agent/skills/project.md     ← a project's own coding standards
+  The files below exist only in the ACP Enhanced repository:
   agent/skills/commands.md    ← command doc writing
   agent/skills/scripts.md     ← bash shell scripting
   agent/skills/schemas.md     ← YAML schema design

@@ -495,8 +495,10 @@ cleanup_deprecated_scripts() {
     local removed_count=0
     for script in "${deprecated_scripts[@]}"; do
         if [ -f "agent/scripts/$script" ]; then
+            # These names are common, so the file may be the project's own.
+            acp_back_up "agent/scripts/$script"
             rm "agent/scripts/$script"
-            warn "Removed deprecated script: $script"
+            warn "Removed deprecated script: $script (saved in $ACP_BACKUP_DIR/)"
             removed_count=$((removed_count + 1))
         fi
     done
@@ -1970,6 +1972,184 @@ acp_sha256_file() {
     calculate_checksum "$1"
 }
 
+# ── Customised files ─────────────────────────────────────────────────────────
+# A file that matches no version ACP ever published was changed by the project.
+# ACP's own Git history answers that, so a project needs no list of checksums.
+# The lists hold one path per line. Do not reset them here: the updater loads this file twice.
+: "${ACP_KEEP:=}" "${ACP_REPLACE:=}" "${ACP_OUTDATED:=}" "${ACP_HISTORY:=unknown}"
+
+_acp_in_list() {
+    case "
+$2
+" in *"
+$1
+"*) return 0 ;; esac
+    return 1
+}
+acp_is_kept() { _acp_in_list "$1" "$ACP_KEEP"; }
+
+# Other scripts load these. An old copy would break new scripts, so they are always replaced.
+_acp_is_shared_script() {
+    case "$1" in
+        agent/scripts/acp.common.sh|agent/scripts/acp.yaml-parser.sh|agent/scripts/acp.python-compat.sh) return 0 ;;
+        agent/scripts/acp.integrity-output.sh|agent/scripts/acp.preferences.sh|agent/scripts/acp.driver-yaml.sh) return 0 ;;
+        agent/scripts/acp.version-update.sh|agent/scripts/acp.install.sh) return 0 ;;
+    esac
+    return 1
+}
+
+# B: settings and notes a project is expected to edit. C: everything else ACP ships.
+acp_tier_of() {
+    case "$1" in
+        agent/wiki/integrity-rules.md|agent/wiki/exec-host.md|agent/wiki/cross-agent-handoff.md) echo C ;;
+        agent/wiki/coderabbit-local-thorough-review.md|agent/configurables/acp.configurables.yaml) echo C ;;
+        *.template.*) echo C ;;
+        agent/wiki/*|agent/configurables/*|agent/core/*|agent/routing/*.*) echo B ;;
+        *) echo C ;;
+    esac
+}
+
+# Paths ACP may copy over a project's file. Run in the upstream root.
+_acp_shipped_paths() {
+    local f
+    for f in AGENT.md agent/*.template.* agent/commands/{acp,git}.*.md agent/commands/command.template.md \
+        agent/scripts/*.{sh,py,ps1} agent/skills/*.md agent/schemas/* agent/configurables/*.y*ml agent/templates/* \
+        agent/index/acp.core.yaml agent/index/*.template.yaml agent/wiki/* agent/core/{constraints,routing}.yml \
+        agent/core/*.template.yml agent/routing/{taxonomy.yml,rules.md,config.yml} agent/routing/tasks/route-template.md \
+        agent/preferences/acp.{batch-planning,interactive-planning,rapid-prototyping}.yaml \
+        agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md; do
+        case "$f" in */local.*) continue ;; esac
+        [ ! -f "$f" ] || printf '%s\n' "$f"
+    done
+    [ ! -d agent/benchmarks ] || find agent/benchmarks/runner agent/benchmarks/suite -type f 2>/dev/null || true
+}
+
+# "blob-id path" for the paths in file $2, read in directory $1. Windows line endings do not count.
+# $3 is an empty bare repository: a project's own Git settings (SHA-256, filters, attributes)
+# would give other ids, and every file would look customised.
+_acp_blob_ids() {
+    (cd "$1" && unset GIT_WORK_TREE GIT_INDEX_FILE && export GIT_DIR="$3" GIT_ATTR_NOSYSTEM=1 \
+        && git -c core.autocrlf=input -c core.safecrlf=false -c core.attributesFile=/dev/null \
+            hash-object --stdin-paths < "$2" 2>/dev/null) \
+        | paste -d ' ' - "$2"
+}
+
+# Fill the lists. Run from the project root, before anything is copied.
+acp_detect_customised() {
+    local root work line state path f
+    root="$(acp_upstream_root)"
+    ACP_KEEP="" ACP_REPLACE="" ACP_OUTDATED="" ACP_HISTORY=unknown
+    [ -n "$root" ] || return 0
+    work="$(mktemp -d)"
+    (cd "$root" && _acp_shipped_paths) > "$work/shipped"
+    while IFS= read -r f; do
+        if [ -f "$f" ]; then printf '%s\n' "$f"; fi
+    done < "$work/shipped" > "$work/paths"
+    if [ ! -s "$work/paths" ]; then rm -rf "$work"; ACP_HISTORY=known; return 0; fi
+
+    if ! command -v git >/dev/null 2>&1 \
+        || ! { git init -q --bare --object-format=sha1 "$work/git" >/dev/null 2>&1 || git init -q --bare "$work/git" >/dev/null 2>&1; } \
+        || ! _acp_blob_ids . "$work/paths" "$work/git" > "$work/mine" \
+        || ! _acp_blob_ids "$root" "$work/paths" "$work/git" > "$work/new"; then
+        while IFS= read -r f; do
+            cmp -s "$f" "$root/$f" || printf 'own %s\n' "$f"
+        done < "$work/paths" > "$work/result"
+    else
+        : > "$work/published"
+        if [ -n "${ACP_PUBLISHED_FILE:-}" ]; then
+            cat "$ACP_PUBLISHED_FILE" > "$work/published"
+        elif [ "$(git -C "$root" rev-parse --is-shallow-repository 2>/dev/null)" = false ] \
+            && [ -z "$(git -C "$root" rev-parse --show-prefix 2>/dev/null)" ]; then
+            git -C "$root" log --format= --raw --no-abbrev --no-renames -m HEAD -- agent AGENT.md 2>/dev/null \
+                | awk '/^:/ { print $4, $6 }' > "$work/published" || : > "$work/published"
+        fi
+        [ ! -s "$work/published" ] || ACP_HISTORY=known
+        awk -v pub="$work/published" -v new="$work/new" '
+            FILENAME == pub { published[$0] = 1; next }
+            FILENAME == new { fresh[$0] = 1; next }
+            $0 in fresh { next }
+            { id = $1; path = substr($0, length(id) + 2) }
+            $0 in published { print "old " path; next }
+            { print "own " path }
+        ' "$work/published" "$work/new" "$work/mine" > "$work/result"
+    fi
+
+    while IFS= read -r line; do
+        state="${line%% *}" path="${line#* }"
+        if [ "$state" = old ]; then
+            ACP_OUTDATED="${ACP_OUTDATED:+$ACP_OUTDATED
+}$path"
+        elif [ "${ACP_FORCE:-false}" = true ] || _acp_is_shared_script "$path" \
+            || { [ "$ACP_HISTORY" = unknown ] && [ "$(acp_tier_of "$path")" = C ]; }; then
+            ACP_REPLACE="${ACP_REPLACE:+$ACP_REPLACE
+}$path"
+        else
+            ACP_KEEP="${ACP_KEEP:+$ACP_KEEP
+}$path"
+        fi
+    done < "$work/result"
+    rm -rf "$work"
+
+    [ "${ACP_DIFF_ONLY:-false}" != true ] || return 0
+    [ -z "$ACP_REPLACE" ] || while IFS= read -r path; do acp_back_up "$path"; done <<< "$ACP_REPLACE"
+}
+
+# Save a project's version of a file that is about to be replaced. It stays out of Git.
+acp_back_up() {
+    [ -n "${ACP_BACKUP_DIR:-}" ] || ACP_BACKUP_DIR="agent/.acp-backup/$(date +%Y-%m-%d-%H%M%S)"
+    mkdir -p "$ACP_BACKUP_DIR/$(dirname "$1")"
+    [ -f agent/.acp-backup/.gitignore ] || echo '*' > agent/.acp-backup/.gitignore
+    cp "$1" "$ACP_BACKUP_DIR/$1"
+}
+
+# Say what happened to the project's changes, and put new versions beside kept files.
+acp_report_customised() {
+    local root path id kept=agent/.acp-kept record="" new=0 list=""
+    root="$(acp_upstream_root)"
+    if [ -n "$ACP_KEEP" ]; then
+        while IFS= read -r path; do
+            [ "$(acp_tier_of "$path")" = C ] || continue
+            if ! acp_is_self_repo . && acp_is_self_repo_artifact "$path"; then continue; fi
+            list="$list  - $path
+"
+            [ "${ACP_DIFF_ONLY:-false}" != true ] || continue
+            id="$(tr -d '\r' < "$root/$path" | git hash-object --stdin) $path"
+            record="$record$id
+"
+            # Offered before and since removed by the project: do not offer the same version again.
+            if [ -f "$kept" ] && grep -qxF "$id" "$kept"; then continue; fi
+            cp "$root/$path" "$path.acp-new"
+            new=$((new + 1))
+        done <<< "$ACP_KEEP"
+    fi
+    if [ "${ACP_DIFF_ONLY:-false}" != true ]; then
+        if [ -n "$record" ]; then
+            printf '# ACP files this project changed, with the ACP version last offered beside them\n%s' "$record" > "$kept"
+        else
+            rm -f "$kept"
+        fi
+    fi
+    if [ -n "$list" ]; then
+        echo ""
+        if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+            echo "Your changed ACP files would be kept:"
+        else
+            echo "Your changed ACP files were kept:"
+        fi
+        printf '%s' "$list"
+        [ "$new" -eq 0 ] || echo "  For $new of them ACP has a newer version, saved beside it as <file>.acp-new. Compare, merge what you want, then delete the .acp-new file."
+    fi
+    if [ -n "$ACP_REPLACE" ]; then
+        echo ""
+        if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+            echo "These differ from ACP's version and would be replaced, after a backup:"
+        else
+            echo "Replaced, with your version saved in $ACP_BACKUP_DIR/:"
+        fi
+        printf '%s\n' "$ACP_REPLACE" | sed 's/^/  - /'
+    fi
+}
+
 acp_file_differs_from_upstream() {
     local rel="$1"
     local upstream_root
@@ -2015,6 +2195,8 @@ acp_should_skip_tier_b() {
             fi
             ;;
     esac
+    # Never edited, only from an older release
+    if _acp_in_list "$rel" "$ACP_OUTDATED"; then return 1; fi
     if [ -f "$rel" ] && acp_file_differs_from_upstream "$rel"; then
         return 0
     fi
@@ -2070,7 +2252,7 @@ acp_copy_framework_file() {
             fi
             ;;
         C)
-            if [ ! -f "$src" ]; then
+            if [ ! -f "$src" ] || acp_is_kept "$rel"; then
                 return 0
             fi
             [ -d "$dest_dir" ] || mkdir -p "$dest_dir"
@@ -2107,7 +2289,162 @@ acp_is_self_repo_artifact() {
         acp.m94-purge-paths.sh|acp.m95-name-scan.sh|acp.private-pack.sh) return 0 ;;
         m95-name-deny.b64|command-e2e-coverage.yaml) return 0 ;;
     esac
+    # Coding rules for ACP Enhanced itself; a project has its own in agent/skills/project.md
+    case "$1" in
+        *agent/skills/commands.md|*agent/skills/crosscut.md|*agent/skills/schemas.md|*agent/skills/scripts.md) return 0 ;;
+        *agent/skills/testing.md|*agent/skills/typescript.md|*agent/skills/upstream-sync.md) return 0 ;;
+    esac
     return 1
+}
+
+# Skill files. A project gets a standards template of its own; ACP's rules for itself
+# are not shipped, and a copy from an older release is removed when it was never edited.
+# Run from the project root, after acp_detect_customised.
+acp_sync_skills() {
+    local root rel f self=false
+    root="$(acp_upstream_root)"
+    if acp_is_self_repo .; then self=true; fi
+    for f in "$root"/agent/skills/*.md; do
+        [ -f "$f" ] || continue
+        rel="agent/skills/${f##*/}"
+        case "$rel" in
+            */local.*) [ ! -f "$rel" ] || echo "  ⊘ preserved: ${rel}"; continue ;;
+        esac
+        if [ "$self" = false ] && acp_is_self_repo_artifact "$rel"; then
+            if [ ! -f "$rel" ] || [ "$ACP_HISTORY" = unknown ] || acp_is_kept "$rel" || _acp_in_list "$rel" "$ACP_REPLACE"; then continue; fi
+            if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+                echo "  - would remove: ${rel} (rules for ACP itself, never edited here)"
+            else
+                rm -f "$rel"
+                echo "  - removed: ${rel} (rules for ACP itself, never edited here)"
+            fi
+            continue
+        fi
+        acp_copy_framework_file "$rel" C
+    done
+    if [ "$self" = false ] && [ ! -f agent/skills/project.md ] && [ -f "$root/agent/skills/project.template.md" ]; then
+        if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+            echo "  + would create: agent/skills/project.md"
+        else
+            mkdir -p agent/skills
+            cp "$root/agent/skills/project.template.md" agent/skills/project.md
+            echo "  + created: agent/skills/project.md (your coding standards; /acp-init helps to fill it)"
+        fi
+    fi
+}
+
+# The text of an AGENTS.md outside "Who You Are", without the version line.
+_acp_agents_rest() {
+    awk '{ sub(/\r$/, "") } /^> v[0-9]/ { next } /^## Who You Are/ { off = 1 } /^## Context Loading Protocol/ { off = 0 } !off' "$1"
+}
+
+# Write the AGENTS.md of the release that file $1 came from to $2. Fails when that is unknown,
+# or when the file has little in common with it.
+_acp_agents_base() {
+    local root ver
+    root="$(acp_upstream_root)"
+    ver="$(sed -n 's/^> v\([0-9][0-9.]*\).*/\1/p' "$1" | head -1)"
+    [ -n "$ver" ] || return 1
+    if grep -q "^> v$ver " "$root/AGENTS.md"; then
+        cat "$root/AGENTS.md" > "$2"
+    else
+        git -C "$root" show "v$ver:AGENTS.md" > "$2" 2>/dev/null || return 1
+    fi
+    awk '{ sub(/\r$/, "") } NR == FNR { have[$0] = 1; next } /[^ ]/ { all++; if ($0 in have) same++ } END { exit !(all && same * 2 > all) }' "$1" "$2"
+}
+
+# True when a project changed AGENTS.md outside "Who You Are". Also when that cannot be known.
+_acp_agents_rest_changed() {
+    local dest="$1" root old rc=0
+    root="$(acp_upstream_root)"
+    [ -f "$dest" ] && grep -q '^## Context Loading Protocol' "$dest" || return 1
+    [ "$(_acp_agents_rest "$dest")" != "$(_acp_agents_rest "$root/AGENTS.md")" ] || return 1
+    old="$(mktemp)"
+    if _acp_agents_base "$dest" "$old"; then
+        [ "$(_acp_agents_rest "$dest")" != "$(_acp_agents_rest "$old")" ] || rc=1
+    fi
+    rm -f "$old"
+    return "$rc"
+}
+
+# Print the lines a project added to file $1 outside "Who You Are", under the heading they
+# were found below. Lines already in the text $2 are left out.
+_acp_agents_own_lines() {
+    local work root
+    root="$(acp_upstream_root)"
+    [ -f "$1" ] && grep -q '^## Context Loading Protocol' "$1" || return 0
+    work="$(mktemp -d)"
+    if _acp_agents_base "$1" "$work/base"; then
+        printf '%s\n' "$2" > "$work/who"
+        _acp_agents_rest "$1" > "$work/rest"
+        awk '
+            function close_group() { if (fenced) print "```"; fenced = 0; group = 0 }
+            { sub(/\r$/, "") }
+            FNR == 1 { file++ }
+            file < 4 { known[$0] = 1; next }
+            /^[ >]*```/ { inside = !inside; opening = $0; if (!inside && fenced) { print "```"; fenced = 0 } next }
+            /^[ >]*$/ || $0 == "---" { gap = 1; next }
+            !inside && /^#+ / && ($0 in known) { close_group(); heading = $0; sub(/^#+ /, "", heading); next }
+            $0 in known { close_group(); gap = 0; next }
+            /^## (Who You Are|Context Loading Protocol)/ { next }
+            {
+                if (!group) { print (any ? "\n" : "") "From \"" (heading ? heading : "the top of the file") "\":\n"; group = any = 1 }
+                else if (gap) print ""
+                gap = 0
+                if (inside && !fenced) { print opening; fenced = 1 }
+                print
+            }
+            END { close_group() }
+        ' "$work/base" "$root/AGENTS.md" "$work/who" "$work/rest"
+    fi
+    rm -rf "$work"
+}
+
+# True when a "Who You Are" text was written for a project.
+_acp_who_is_own() {
+    case "$1" in
+        ""|*"This project is the ACP protocol itself"*|*"TODO: Add 2-3 sentences"*) return 1 ;;
+    esac
+    return 0
+}
+
+# A project's own "Who You Are" that an older update replaced: from the copies of
+# AGENTS.md, else from the project's Git history. Prints the source, then the text.
+_acp_find_own_who() {
+    local target="$1" file commit text
+    for file in CLAUDE.md .github/copilot-instructions.md; do
+        [ -f "$target/$file" ] || continue
+        text="$(_acp_who_section "$target/$file")"
+        if _acp_who_is_own "$text"; then printf '%s\n%s\n' "$file" "$text"; return 0; fi
+    done
+    command -v git >/dev/null 2>&1 || return 1
+    for file in AGENTS.md CLAUDE.md; do
+        for commit in $(git -C "$target" log -n 100 --format=%h -- "$file" 2>/dev/null || true); do
+            text="$(git -C "$target" show "$commit:./$file" 2>/dev/null | _acp_who_section - || true)"
+            if _acp_who_is_own "$text"; then printf 'commit %s\n%s\n' "$commit" "$text"; return 0; fi
+        done
+    done
+    return 1
+}
+
+# One paragraph about the project from its identity.yml; nothing when that is not filled in.
+_acp_identity_text() {
+    [ -f "$1" ] || return 0
+    awk '
+        { sub(/\r$/, "") }
+        /^project:/ { name = $0; sub(/^project:[ \t]*/, "", name); sub(/[ \t]+#.*$/, "", name); gsub(/["\047]/, "", name) }
+        /^[^ #]/ { on = 0 }
+        on && NF { sub(/^[ \t]+/, ""); text = text (text ? "\n" : "") $0 }
+        /^description:/ {
+            on = 1; rest = $0; sub(/^description:[ \t]*/, "", rest)
+            if (rest !~ /^[|>]/) { gsub(/^["\047]|["\047]$/, "", rest); text = rest }
+        }
+        END {
+            if (name == "" || name ~ /^(YOUR_|agent-context-protocol)/) exit
+            if (text ~ /^One or two sentences/) text = ""
+            print "This project is **" name "**." (text ? "\n" text : "")
+        }
+    ' "$1"
 }
 
 # Print the "## Who You Are" section of an AGENTS.md, without its closing rule.
@@ -2142,7 +2479,7 @@ _acp_backup_foreign_doc() {
 # Usage: acp_sync_consumer_agents_md <upstream_dir> <target_dir> [create_mirrors]
 acp_sync_consumer_agents_md() {
     local src="$1/AGENTS.md" target="$2" create_mirrors="${3:-false}"
-    local dest="$2/AGENTS.md" who="" new mirror
+    local dest="$2/AGENTS.md" who="" new mirror found about own rules="" lost=""
 
     if ! grep -q '^## Who You Are' "$src" 2>/dev/null || ! grep -q '^## Context Loading Protocol' "$src"; then
         echo "Warning: ${src} is missing or not an ACP protocol file; AGENTS.md left unchanged" >&2
@@ -2161,8 +2498,12 @@ acp_sync_consumer_agents_md() {
         [ ! -f "$dest" ] || { who="$(_acp_who_section "$dest"; printf x)"; who="${who%x}"; }
         case "$who" in
             ""|*"This project is the ACP protocol itself"*)
-                [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project. If an older update replaced yours, recover it from git (git log -p AGENTS.md)."
-                who="## Who You Are
+                if [ -n "$who" ] && found="$(_acp_find_own_who "$target")"; then
+                    who="${found#*$'\n'}"$'\n\n'
+                    echo "  ↻ restored: 'Who You Are' in AGENTS.md, from ${found%%$'\n'*}. An older update had replaced it with ACP's own; please check it."
+                else
+                    [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project; please check the new text."
+                    who="## Who You Are
 
 You are an AI coding assistant working on this project under the
 Agent Context Protocol (ACP) Enhanced framework. You have structured
@@ -2172,8 +2513,27 @@ self-improving correction layer.
 <!-- TODO: Add 2-3 sentences here describing what this project is -->
 
 "
+                fi
                 ;;
         esac
+        case "$who" in *"<!-- TODO: Add 2-3 sentences"*)
+            about="$(_acp_identity_text "$target/agent/core/identity.yml")"
+            if [ -n "$about" ]; then
+                who="$(printf '%s' "$who" | ABOUT="$about" awk '/^<!-- TODO: Add 2-3 sentences/ { print ENVIRON["ABOUT"]; next } { print }'; printf x)"
+                who="${who%x}"
+                echo "  ↻ filled in: 'Who You Are' in AGENTS.md, from agent/core/identity.yml"
+            fi ;;
+        esac
+        # Rules a project wrote elsewhere in these files move to the section that updates keep.
+        for mirror in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
+            own="$(_acp_agents_own_lines "$target/$mirror" "$who$rules")"
+            [ -z "$own" ] || rules="${rules:+$rules$'\n\n'}$own"
+        done
+        if [ -n "$rules" ]; then
+            case "$who" in *"### Rules of this project"*) ;; *) who="$who### Rules of this project"$'\n\n' ;; esac
+            who="$who$rules"$'\n\n'
+            echo "  ↻ moved: your own rules elsewhere in AGENTS.md or its copies are now in 'Who You Are', under 'Rules of this project'. Please check that they still fit."
+        fi
         {
             awk '/^## Who You Are/ { exit } { print }' "$src"
             printf '%s---\n\n' "$who"
@@ -2182,6 +2542,19 @@ self-improving correction layer.
     fi
 
     _acp_backup_foreign_doc "$dest"
+    if ! acp_is_self_repo "$target"; then
+        for mirror in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
+            [ -f "$target/$mirror" ] || continue
+            if _acp_agents_rest_changed "$target/$mirror" \
+                || { [ "$mirror" != AGENTS.md ] && [ -f "$dest" ] && grep -q '^## Who You Are' "$target/$mirror" \
+                    && [ "$(_acp_who_section "$target/$mirror")" != "$(_acp_who_section "$dest")" ]; }; then
+                [ -n "${ACP_BACKUP_DIR:-}" ] || ACP_BACKUP_DIR="agent/.acp-backup/$(date +%Y-%m-%d-%H%M%S)"
+                (cd "$target" && acp_back_up "$mirror")
+                lost="$lost $mirror"
+            fi
+        done
+        [ -z "$lost" ] || echo "  ⚠ Changed by this project, so saved in $ACP_BACKUP_DIR/ before the refresh:$lost. Updates keep only 'Who You Are'."
+    fi
     cat "$new" > "$dest"
     rm -f "$new"
     for mirror in CLAUDE.md .github/copilot-instructions.md; do
@@ -2344,6 +2717,7 @@ acp_copy_all_scripts() {
     for f in "$(acp_upstream_root)"/agent/scripts/*.{sh,py,ps1}; do
         [ -f "$f" ] || continue
         if [ "$self" = false ] && acp_is_self_repo_artifact "$f"; then continue; fi
+        if acp_is_kept "agent/scripts/${f##*/}"; then continue; fi
         files+=("$f")
     done
     [ ${#files[@]} -eq 0 ] || cp "${files[@]}" "$target/agent/scripts/"

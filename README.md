@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.44.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.45.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-95%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Commands](https://img.shields.io/badge/commands-77%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
@@ -99,8 +99,8 @@ Or run the update script directly:
 ./agent/scripts/acp.version-update.sh --diff    # preview only
 ```
 
-**v6.24.0+ behavior**: Tier C framework files refresh (`AGENTS.md`, `agent/commands/acp.*`, scripts).
-Tier B project config is preserved when customized. Tier A data (`agent/memory/`, `agent/progress.yaml`,
+**What an update does**: ACP's own files are refreshed. Files your project changed are kept, and the new
+version is saved beside them as `<file>.acp-new` (v6.45.0+). Tier A data (`agent/memory/`, `agent/progress.yaml`,
 `agent/routing/tasks/`, third-party commands) is never overwritten.
 
 ---
@@ -739,7 +739,7 @@ curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agen
 
 ### Update an Existing Project
 
-> **⚠️ Commit your changes first — the update overwrites framework files.**
+> **⚠️ Commit your changes first.** Files you changed are kept from v6.45.0 on. From an older version with changed ACP files, run the installer above once instead.
 
 Via Copilot chat (recommended):
 

@@ -3,9 +3,9 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-version-update` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.3.0  
+**Version**: 1.4.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-12-23  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Scripts**: acp.version-update.sh, acp.common.sh, acp.upgrade-guard.sh, acp.dupehound.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh  
 
@@ -24,10 +24,10 @@
 | `--diff` | Show what files would change without applying any updates |
 | `--preserve-project-core` | Skip overwriting project-specific core files (identity.yml, domain.yml, taxonomy.yml) |
 | `--experimental` | Also add experimental commands the project does not have yet (those it has are always refreshed) |
-| `--force` | Overwrite customized Tier B files too (never `identity.yml` or `network_whitelist.yml`) |
+| `--force` | Replace files your project changed too, after saving your version in `agent/.acp-backup/` (never `identity.yml`, `network_whitelist.yml` or your own `project.md`) |
 | `--yes` / `-y` | Auto-confirm prompts (CI / agent runs) |
 
-**Default behavior (v6.24.0+)**: Tier-aware safe update — customized Tier B files are **preserved**; framework Tier C files refreshed. Requires `AGENTS.md` or `AGENT.md` at project root.
+**Default behavior (v6.24.0+)**: Tier-aware safe update — files your project changed are **kept**, all others are refreshed (Tier C since v6.45.0). Requires `AGENTS.md` or `AGENT.md` at project root.
 
 ---
 
@@ -36,11 +36,25 @@
 | Tier | Behavior | Examples |
 |------|----------|----------|
 | **A — Never overwrite** | Create-if-absent only | `agent/progress.yaml`, `agent/upstream-delta.yml`, `agent/preferences/acp.default.yaml`, `agent/memory/*`, `agent/routing/tasks/route-*.md`, third-party `agent/commands/{ns}.*.md` (ns ≠ acp, git), `agent/commands/local.*.md`, `agent/wiki/local.*.md` |
-| **B — Preserve if customized** | Skip when local ≠ upstream SHA | `agent/core/identity.yml`, `agent/wiki/domain.yml`, `agent/routing/taxonomy.yml`, `agent/skills/local.*.md`, `agent/configurables/{ci,pr,smoke}.yml` |
-| **C — Always refresh** | Framework artifacts | `agent/commands/acp.*.md`, `agent/scripts/*.sh`, `AGENTS.md`, `agent/schemas/*` — **not** `local.*` commands or wiki |
+| **B — Preserve if customized** | Kept when you edited it; an unedited copy from an older release is refreshed | `agent/core/identity.yml`, `agent/wiki/domain.yml`, `agent/routing/taxonomy.yml`, `agent/skills/local.*.md`, `agent/configurables/{ci,pr,smoke}.yml` |
+| **C — Refresh unless changed** | Kept when you edited it, with the new version beside it as `<file>.acp-new` | `agent/commands/acp.*.md`, `agent/scripts/*.sh`, `AGENTS.md`, `agent/schemas/*` — **not** `local.*` commands or wiki |
 | **D — Merge only** | acp-core block in manifest | `agent/manifest.yaml` — other packages untouched |
 
 **Your project's identity is yours**: in `AGENTS.md` only the protocol text is refreshed; your `## Who You Are` section is kept, and `CLAUDE.md` / `.github/copilot-instructions.md` become identical copies where they exist. `identity.yml` and `network_whitelist.yml` are created from neutral templates when absent and never replaced, not even with `--force`. Older installers copied ACP Enhanced's own identity into projects: an untouched copy is replaced with the template, an edited one is reported.
+
+### Files your project changed (v6.45.0+)
+
+A file counts as changed when it matches no version ACP ever published. The updater reads that from ACP's Git history.
+
+- **Kept:** your file stays. The new version is saved beside it as `<file>.acp-new`, once per new version. Compare the two, merge what you want and delete the `.acp-new` file. Until then that file stays on its old version.
+- **Replaced after a backup:** helper scripts that other scripts load, such as `acp.common.sh`, because an old helper breaks new scripts. Your version is in `agent/.acp-backup/`, which stays out of Git.
+- **Always regenerated:** the short wrapper files for each AI tool, such as `.claude/commands/acp-*.md`. Change the command in `agent/commands/` instead. Wrappers with other names are not touched.
+- **`AGENTS.md` and its copies:** only `## Who You Are` stays where it is. Rules you added elsewhere move there, under `### Rules of this project`, and the old files are backed up. Lines you removed from ACP's text come back.
+- **A wrong `## Who You Are`:** if an older update replaced yours with ACP's own, it is restored from the copies or from your Git history. Without one, it is written from `agent/core/identity.yml`. Check the result once.
+- **No history available** (for example without network access to it): everything that differs is backed up, then replaced.
+- `--diff` lists all of this without changing anything.
+
+> **Updating from v6.44.0 or earlier with changed ACP files**: run the current installer once instead. The updater already in your project does the first update, and it still overwrites changed files.
 
 > **Updating from v6.40.0 or earlier**: run the current installer once instead. The updater already in your project does the first update, and it overwrites `## Who You Are`. On macOS, older installers could also stop partway and still report success; the installer completes such a project.
 >
@@ -130,14 +144,14 @@ Execute tier-aware update (v6.24.0+).
 - Pass `--yes` when running non-interactively (CI / agent)
 - Script behavior:
   - **Tier A** — create-if-absent only (`progress.yaml`, `memory/*`, third-party commands)
-  - **Tier B** — preserve when local SHA ≠ upstream (`identity.yml`, wiki, taxonomy)
-  - **Tier C** — refresh framework (`acp.*`/`git.*` commands, scripts, `AGENTS.md`)
+  - **Tier B** — keep when edited, refresh an unedited older copy (`identity.yml` is never replaced)
+  - **Tier C** — refresh (`acp.*`/`git.*` commands, scripts, `AGENTS.md`), but keep files the project changed
   - **Tier D** — merge `acp-core` block in manifest only
 - `--preserve-project-core` — force-skip all Tier B core/wiki/routing paths
-- `--force` — overwrite Tier B even when customized (use with caution); identity and network whitelist are still kept
+- `--force` — replace changed files too, after a backup; identity and network whitelist are still kept
 - Files come only from `mainline` of `ssucipto/acp-enhanced`, or from `ACP_UPSTREAM_ROOT` when set
 
-**Expected Outcome**: Update script completes; project-owned files preserved by default.
+**Expected Outcome**: Update script completes; project-owned files preserved by default. If the script lists `.acp-new` files, tell the user which ones and offer to compare them. Never delete or merge them without the user's approval.
 
 ### 2b. Upgrade-guard HARD fail (P-UG-1)
 
@@ -204,7 +218,7 @@ Provide recommendations after update.
 
 ## Expected Output
 
-### Files Modified (Tier C — refreshed)
+### Files Modified (Tier C — refreshed unless your project changed them)
 - `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`
 - `agent/commands/acp.*.md`, `agent/commands/git.*.md`
 - `agent/scripts/*.sh`, `agent/schemas/*`
@@ -328,9 +342,9 @@ Review changes: git diff
 
 **Namespace**: acp  
 **Command**: version-update  
-**Version**: 1.3.0  
+**Version**: 1.4.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-12-23  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Compatibility**: ACP Enhanced v6.24.0+  
 **Author**: ACP Project  
