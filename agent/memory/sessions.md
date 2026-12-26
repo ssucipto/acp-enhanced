@@ -1,9 +1,17 @@
 - date: 2026-12-26
   executor: claude-code
+  branch: docs/why-and-when
+  tasks: [task-458, task-459]
+  done: [v6.44.0-released, executive-summary, when-why-example-for-every-workflow, two-test-collisions-fixed, develop-protected]
+  deferred: []
+  key_fact: "Tests must not create files in the repository's own folders; suites run in parallel and read them"
+
+- date: 2026-12-26
+  executor: claude-code
   branch: fix/setup-and-protocol
   tasks: [task-453, task-454, task-455, task-456, task-457, task-458]
   done: [audit-163-findings-fixed, package-file-name-injection-fixed, first-quarterly-deep-scan, v6.44.0-prepared]
-  deferred: [protect-develop-on-github → owner decision, merge-and-release → awaiting approval]
+  deferred: []
   key_fact: "Bash runs a command inside x[$(...)] when a variable name is built from outside text, even without eval"
 - date: 2026-12-26
   executor: claude-code

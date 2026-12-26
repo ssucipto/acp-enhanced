@@ -1,7 +1,7 @@
 # ACP Enhanced Documentation
 
-- [Quick Start](QUICK-START.md), [User Guide](USER-GUIDE.md) and [Templates](TEMPLATES.md)
-- Word versions of all three are in [`word/`](word/). They are built from the Markdown with `python3 scripts/build-user-docs.py`; edit the Markdown, not the Word files.
+- [Executive Summary](EXECUTIVE-SUMMARY.md), [Quick Start](QUICK-START.md), [User Guide](USER-GUIDE.md) and [Templates](TEMPLATES.md)
+- Word versions of all four are in [`word/`](word/). They are built from the Markdown with `python3 scripts/build-user-docs.py`; edit the Markdown, not the Word files.
 
 # ACP Package Browser
 

@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 W="$(mktemp -d)"; W="$(cd "$W" && pwd -P)"
 trap 'rm -rf "$W"' EXIT
 cd "$ROOT" || exit 1
-GUIDES="docs/QUICK-START.md docs/USER-GUIDE.md docs/TEMPLATES.md"
+GUIDES="docs/EXECUTIVE-SUMMARY.md docs/QUICK-START.md docs/USER-GUIDE.md docs/TEMPLATES.md"
 
 # --- commands and options -----------------------------------------------------------
 missing=""
@@ -45,7 +45,7 @@ for p in python3 python; do "$p" -c 'import sys; sys.exit(sys.version_info[0] < 
 cat > "$W/check.py" <<'P'
 import hashlib, os, re, sys, zipfile
 what, files = sys.argv[1], ["README.md", "AGENT.md", "docs/README.md", "docs/USAGE.md", "scripts/QUICKSTART.md",
-                            "docs/QUICK-START.md", "docs/USER-GUIDE.md", "docs/TEMPLATES.md"]
+                            "docs/EXECUTIVE-SUMMARY.md", "docs/QUICK-START.md", "docs/USER-GUIDE.md", "docs/TEMPLATES.md"]
 def read(p):
     with open(p, encoding="utf-8") as f: return f.read()
 def anchors(p):
@@ -61,7 +61,7 @@ if what == "links":
             if not os.path.exists(target): bad.append(f + " -> " + link)
             elif anchor and target.endswith(".md") and anchor not in anchors(target): bad.append(f + " -> " + link)
 elif what == "word":
-    for name in ("QUICK-START", "USER-GUIDE", "TEMPLATES"):
+    for name in ("EXECUTIVE-SUMMARY", "QUICK-START", "USER-GUIDE", "TEMPLATES"):
         with open("docs/%s.md" % name, "rb") as f:
             want = hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
         with zipfile.ZipFile("docs/word/%s.docx" % name) as z:

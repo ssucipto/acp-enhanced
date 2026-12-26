@@ -5,7 +5,7 @@ project:
   status: active
   current_milestone: M102
   description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.44.0.\n\
-    \  M100 — reliable files on every platform.\n\
+    \  M102 — setup, protocol and user guides.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -608,13 +608,13 @@ milestones:
   M102:
     name: Setup and protocol fixes (v6.44.0)
     priority: 5
-    status: in_progress
-    progress: 85
+    status: completed
+    progress: 100
     started: '2026-12-26'
-    completed: null
+    completed: '2026-12-26'
     estimated_weeks: 1
-    tasks_completed: 5
-    tasks_total: 6
+    tasks_completed: 7
+    tasks_total: 7
     file: agent/milestones/milestone-102-setup-and-protocol.md
     notes: ''
   M101:
@@ -5120,10 +5120,20 @@ tasks:
   - id: task-458
     name: "Test and prepare v6.44.0"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-102-setup-and-protocol/task-458-test-and-prepare-v6-44-0.md
     started: '2026-12-26'
-    completed_date: null
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-459
+    name: "Executive summary, and when and why for every workflow"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-102-setup-and-protocol/task-459-executive-summary-and-workflows.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -8643,8 +8653,7 @@ recent_work:
   - '✅ Total: 11 commands implemented and documented'
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
-- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides: merge awaits approval."
-- "M102 (v6.44.0): merge and release await approval. Protecting develop on GitHub (F-163-08) is a decision for the owner."
+- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides and M102 v6.44.0 COMPLETE."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
