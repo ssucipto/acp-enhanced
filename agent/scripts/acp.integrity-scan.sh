@@ -131,20 +131,12 @@ FORMAT="${SCRIPT_DIR}/acp.findings-format.py"
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   python3 "$FORMAT" json "${REPORTS[@]}" \
     | python3 -c 'import json,sys; print("\n".join(sorted({f["file"] for f in json.load(sys.stdin)["findings"] if f["file"]})))' \
-    | sed '/^$/d' | { git check-ignore --stdin 2>/dev/null || true; } > "$WORK/ignored"
-  # Another branch checked out inside this folder (git worktree) is not this project's code.
+    > "$WORK/files"
+  # A path that was named is checked, whatever it is.
   if [[ "$WHOLE_REPO" == "true" ]]; then
-    git worktree list --porcelain 2>/dev/null | tr -d '\r' | sed -n 's/^worktree //p' > "$WORK/worktrees" || true
-    python3 "$FORMAT" json "${REPORTS[@]}" | python3 -c '
-import json, os, sys
-here = os.path.realpath(".")
-trees = [os.path.realpath(t.rstrip("\n")) for t in open(sys.argv[1], encoding="utf-8")]
-trees = [t + os.sep for t in trees if t.startswith(here + os.sep)]
-files = {f["file"] for f in json.load(sys.stdin)["findings"] if f["file"]}
-hits = sorted(f for f in files if (os.path.realpath(f) + os.sep).startswith(tuple(trees)))
-print("".join(f + "\n" for f in hits), end="")
-if trees: print("[ACP] not scanned: %d other worktree(s) inside this folder" % len(trees), file=sys.stderr)
-' "$WORK/worktrees" >> "$WORK/ignored"
+    ig_not_own < "$WORK/files" > "$WORK/ignored"
+  else
+    sed '/^$/d' "$WORK/files" | { git check-ignore --stdin 2>/dev/null || true; } > "$WORK/ignored"
   fi
 fi
 

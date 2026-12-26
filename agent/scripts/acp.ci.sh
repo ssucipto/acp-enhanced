@@ -557,6 +557,8 @@ echo ""
 echo "executed_steps: ${EXECUTED_STEPS}"
 
 if [[ -n "${FAILED_STEP}" ]]; then
+  # An earlier pass of this commit no longer counts.
+  rm -f "$(git rev-parse --git-path acp-ci-passed 2>/dev/null || echo /dev/null/none)" 2>/dev/null || true
   echo "[ACP CI] FAIL | tier ${TIER} | first failing step: ${FAILED_STEP}"
   exit 1
 fi
@@ -577,6 +579,7 @@ fi
 
 # Say what was checked: a push sends commits, and the checks read the files on disk.
 NEXT="safe to /acp-pr"
+[[ "${ONLY_SET}" == "false" ]] || NEXT="only the steps above were checked"
 if COMMIT="$(git rev-parse -q --verify HEAD 2>/dev/null)"; then
   DIRTY_COUNT="$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
   if [[ "${DIRTY_COUNT}" -eq 0 ]]; then

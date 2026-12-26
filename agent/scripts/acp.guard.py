@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 CONFIG = "agent/configurables/guards.local.yml"
 IDENTITY = "agent/core/identity.yml"
@@ -161,7 +162,8 @@ def production_branch():
 
 def plain(text, limit=100):
     """Text written by others, on one line and without control characters."""
-    text = re.sub(r"[^\x20-\x7e\u00a0-\u1fff\u2030-\uffef]+", " ", text).strip()
+    # C: control, invisible and direction-changing characters; Z: every kind of space
+    text = " ".join("".join(" " if unicodedata.category(c)[0] in "CZ" else c for c in text).split())
     return text[:limit] + ("..." if len(text) > limit else "")
 
 
@@ -539,7 +541,7 @@ def classify(words, config, production, on_branch):
 def do_hook():
     """Claude Code runs this before a shell command. No output means: go on as usual."""
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))  # not the code page of Windows
         command = data.get("tool_input", {}).get("command", "")
         config = load_config()
         if config["mode"] == "off" or not command:

@@ -112,7 +112,7 @@ echo "${BOLD}🔍 Step 3: Remote Status${NC}"
 echo ""
 
 echo "Fetching latest from origin..."
-if git fetch origin >/dev/null 2>&1; then
+if git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 fetch origin >/dev/null 2>&1; then
     echo "${GREEN}✓${NC} Fetched latest from origin"
     
     # Check if remote is ahead

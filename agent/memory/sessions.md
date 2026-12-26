@@ -2,7 +2,7 @@
   executor: claude-code
   branch: feature/proof-and-guards
   tasks: [task-478]
-  done: [trial-on-three-consumer-projects, early-files-recognised, integrity-scan-false-alarms-fixed, full-regression, ci-review-integrity]
+  done: [second-review-of-the-whole-change, trial-on-three-consumer-projects, early-files-recognised, integrity-scan-false-alarms-fixed, full-regression, ci-review-integrity]
   deferred: [release-v6.46.0]
   key_fact: "A trial in real project folders found six problems that 116 passing suites did not: old files taken for changes, and scans reporting code that is not the project's"
 

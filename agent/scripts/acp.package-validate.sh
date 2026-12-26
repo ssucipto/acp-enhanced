@@ -702,11 +702,11 @@ check_remote_availability() {
     echo "  Checking: $repo_url"
     
     check
-    if git ls-remote "$repo_url" HEAD >/dev/null 2>&1; then
+    if git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote "$repo_url" HEAD >/dev/null 2>&1; then
         pass "Remote repository accessible"
         
         # Get latest commit
-        local latest_commit=$(git ls-remote "$repo_url" HEAD 2>/dev/null | cut -f1 | cut -c1-8)
+        local latest_commit=$(git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote "$repo_url" HEAD 2>/dev/null | cut -f1 | cut -c1-8)
         if [ -n "$latest_commit" ]; then
             pass "Latest commit: $latest_commit"
         fi

@@ -131,7 +131,7 @@ protect() {
 
   body="$(printf '%s\n' "$checks" | python3 -I -c '
 import json, sys
-names = [line.strip() for line in sys.stdin.read().splitlines() if line.strip()]
+names = [line.strip() for line in sys.stdin.buffer.read().decode("utf-8").splitlines() if line.strip()]
 print(json.dumps({
     "required_status_checks": {"strict": True, "contexts": names} if names else None,
     "enforce_admins": False,

@@ -432,6 +432,39 @@ ig_write_baseline_file() {
   } > "$IG_WRITE_BASELINE_FILE"
 }
 
+# Reads paths on stdin and prints those that are not this project's own code: files that Git
+# ignores, and files of another branch checked out inside this folder (git worktree).
+# Files of a submodule are not in the answer: they are shipped with the project.
+# Usage: ig_not_own [PATH]   PATH: the folder that was named; its own worktree is not left out
+ig_not_own() {
+  python3 -c '
+import os, subprocess, sys
+def git(*args, text=""):
+    try:
+        done = subprocess.run(["git", "-c", "core.quotepath=off", *args], input=text.encode("utf-8", "surrogateescape"), capture_output=True)
+    except OSError:
+        return []
+    return [p for p in done.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
+def below(path, folders):
+    return any((path + os.sep).startswith(f + os.sep) for f in folders)
+paths = [p for p in sys.stdin.buffer.read().decode("utf-8", "surrogateescape").replace("\r", "").split("\n") if p]
+here = os.path.realpath(".")
+trees = [os.path.realpath(line[9:]) for entry in git("worktree", "list", "--porcelain") for line in entry.splitlines() if line.startswith("worktree ")]
+named = os.path.realpath(sys.argv[1])
+trees = [t for t in trees if t.startswith(here + os.sep) and not below(named, [t])]
+modules = [os.path.realpath(e.split("\t", 1)[1]) for e in git("ls-files", "-s", "-z") if e.startswith("160000 ")]
+real = {p: os.path.realpath(p) for p in paths}
+hits = {p for p in paths if below(real[p], trees)}
+# Git stops at the first path in a submodule or outside the repository, so it does not get those.
+ask = [p for p in paths if p not in hits and real[p].startswith(here + os.sep) and not below(real[p], modules)]
+if ask:
+    hits.update(git("check-ignore", "-z", "--stdin", text="\0".join(ask) + "\0"))
+sys.stdout.buffer.write("".join(p + "\n" for p in paths if p in hits).encode("utf-8", "surrogateescape"))
+if trees:
+    print("[ACP] left out: %d other worktree(s) inside this folder" % len(trees), file=sys.stderr)
+' "${1:-.}"
+}
+
 ig_finalize_scan() {
   local scanner_name="${1:-integrity-scanner}"
 

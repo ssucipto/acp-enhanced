@@ -128,6 +128,11 @@ printf 'stop_points: [deploy]\ndeploy_commands:\n  - "npm run ship"\n' > "${CONF
 assert_equals "deploy" "$(stops 'npm run ship -- --fast')" "the project's own deploy command"
 assert_equals "" "$(stops 'gh pr merge 7')" "a point that is switched off"
 printf 'mode: off\n' > "${CONF}"; assert_equals "" "$(stops 'npm run ship')" "mode off"; rm "${CONF}"
+# Python on Windows reads standard input in its own code page: the byte 0x81 has no meaning there
+OUT="$(printf '{"tool_input":{"command":"gh pr merge 5 --subject \303\201rea"}}' | PYTHONIOENCODING=ascii bash agent/scripts/acp.guard.sh hook 2>&1)"
+assert_contains "${OUT}" '"ask"' "a command with special characters is read"
+assert_equals "a b c" "$(python3 -I -c 'import importlib.util as u,sys; s=u.spec_from_file_location("g","agent/scripts/acp.guard.py"); g=u.module_from_spec(s); s.loader.exec_module(g); print(g.plain("a\u2066b\u200b\ufeffc\n"))')" "hidden and direction-changing characters are not passed on"
+grep -q 'json.load(sys.stdin)' agent/scripts/acp.guard.py; assert_false "the hook does not depend on the code page" "$?"
 OUT="$(echo nonsense | bash agent/scripts/acp.guard.sh hook 2>&1)"; RC=$?; answer 1 "NOT CHECKED" "unreadable input does not block the session"
 
 print_test_header "5: installing the hook"

@@ -45,7 +45,7 @@ fi
 # Without git_workflow settings, the remote's default branch is both.
 _remote_default_branch() {
   local name
-  name="$(GIT_TERMINAL_PROMPT=0 git ls-remote --symref origin HEAD 2>/dev/null | awk '$1 == "ref:" { sub("refs/heads/", "", $2); print $2; exit }' || true)"
+  name="$(GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote --symref origin HEAD 2>/dev/null | awk '$1 == "ref:" { sub("refs/heads/", "", $2); print $2; exit }' || true)"
   [[ -n "${name}" ]] || name="$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)"
   echo "${name}"
 }
@@ -128,7 +128,7 @@ fi
 
 # A base that is not on the remote fails only after the tests and the push. 2 means "no such branch".
 base_rc=0
-GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code --heads origin "refs/heads/${BASE_BRANCH}" >/dev/null 2>&1 || base_rc=$?
+GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote --exit-code --heads origin "refs/heads/${BASE_BRANCH}" >/dev/null 2>&1 || base_rc=$?
 if [[ "${base_rc}" -eq 2 ]]; then
   echo "[acp.pr] ERROR: Branch '${BASE_BRANCH}' does not exist on the remote." >&2
   echo "  Correct git_workflow in agent/core/identity.yml, or pass --base BRANCH." >&2

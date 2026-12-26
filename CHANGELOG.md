@@ -32,8 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The hook that copies `AGENTS.md`** commits the same text as `AGENTS.md`, also with unfinished edits. It works with husky, other hook folders, linked worktrees and projects without `.github`, and runs before a project's own hook.
 - **Files from before September that nobody changed are recognised again.** Private project names were removed from ACP's history at that time, so updates took such files for your own changes and kept old versions. Their `.acp-new` copies disappear with this update.
 - The integrity scan reports only your own code: file names in documents are no longer possible secrets (IG-17), ACP's sample projects no longer count as your missing packages (IG-29), placeholders such as `https://...` and `example.com` are no longer unknown hosts (IG-01), and other Git worktrees inside the folder are left out.
-- `/acp-ci` no longer says "safe to /acp-pr" in a repository without a commit.
-- Installing and updating stop after a minute without data instead of waiting forever on a dead connection.
+- The review scan leaves out build output that Git ignores and other worktrees, as the integrity scan does. A submodule no longer switches that off.
+- Node's own modules, path aliases such as `@/lib` and packages of a nested `package.json` are no longer "missing packages" (IG-29).
+- `/acp-ci` no longer says "safe to /acp-pr" in a repository without a commit or after `--only`, and a failed run forgets an earlier pass of the same commit.
+- Installing, updating, package commands and `/acp-pr` stop after a minute without data instead of waiting forever on a dead connection.
 - **Rules in an `AGENTS.md` that was written without ACP** stay active after the installation.
 
 ---
