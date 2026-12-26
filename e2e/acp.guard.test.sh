@@ -36,10 +36,11 @@ answer() { # EXIT TEXT NAME
 }
 
 print_test_header "0: programs on Windows"
-found() { # NAME : what would be started on Windows
-  ACP_BASH=/git/bash PATH="${WORK}/w1:${WORK}/w2:/bin:/usr/bin" python3 -I -c 'import importlib.util as u,sys,os
+found() { # NAME : what would be started on Windows. The folders are arguments, so that Git Bash converts them.
+  python3 -I -c 'import importlib.util as u,sys,os,pathlib
 s=u.spec_from_file_location("g",sys.argv[1]); g=u.module_from_spec(s); s.loader.exec_module(g)
-print(" ".join(os.path.basename(os.path.dirname(p))+"/"+os.path.basename(p) if os.sep in p else p for p in g.program(sys.argv[2],True)))' "${PROJECT_ROOT}/agent/scripts/acp.guard.py" "$1"
+os.environ["PATH"]=os.pathsep.join(sys.argv[3:]); os.environ["ACP_BASH"]=os.path.join("git","bash")
+sys.stdout.write(" ".join("/".join(pathlib.Path(p).parts[-2:]) for p in g.program(sys.argv[2],True)))' "${PROJECT_ROOT}/agent/scripts/acp.guard.py" "$1" "${WORK}/w1" "${WORK}/w2"
 }
 mkdir -p "${WORK}/w1" "${WORK}/w2"; : > "${WORK}/w2/bash.exe"; : > "${WORK}/w2/one.exe"; echo '#!/bin/sh' > "${WORK}/w1/two"; : > "${WORK}/w2/two.exe"; echo text > "${WORK}/w1/one"
 assert_equals "git/bash" "$(found bash)" "the bash that runs the guard, not the first one Windows finds"
