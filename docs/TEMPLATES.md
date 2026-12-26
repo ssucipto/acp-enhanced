@@ -16,6 +16,7 @@ Copy a template, then replace the example text with your own. Lines you do not n
 | [10. Release checklist](#10-release-checklist) | Before users get the change |
 | [11. Handoff message](#11-handoff-message) | Someone else, or another tool, continues the work |
 | [12. Ready-made requests](#12-ready-made-requests) | You know what you want but not how to ask |
+| [13. Definition of done](#13-definition-of-done) | Before you merge any change |
 
 ACP also ships longer templates for designs, specifications, tasks and patterns inside `agent/`. The commands fill those in for you.
 
@@ -237,3 +238,35 @@ Document: attached. Load it with /acp-receive
 | Check only what changed | `/acp-review --diff` |
 | Tell a manager how it is going | `/acp-stakeholder-report` |
 | Find out which commands would help you | `/acp-insights` |
+
+## 13. Definition of done
+
+Copy this into the pull request. ACP does not fill it in or check it for you.
+
+```text
+WHAT CHANGED
+Task: task-___
+In one sentence:
+
+DOES IT WORK?
+[ ] Acceptance criteria met: When I ___, I see ___
+[ ] Our own tests pass
+    Command:
+    Result:
+    Commit:
+[ ] Bug fix: the new test fails without the fix and passes with it
+[ ] I tried it myself on: ___ (device or browser)
+[ ] The old behaviour around it still works. I checked: ___
+
+IS IT SAFE?
+[ ] /acp-review --diff: no critical or high findings left
+[ ] No passwords, keys or customer data in the code or notes
+[ ] High-risk area (money, login, permissions, personal data)?  yes / no
+    If yes, approved by: ___
+[ ] We can undo this by: ___
+
+NOT CHECKED (say so honestly)
+-
+```
+
+If the code changes after you filled this in, run the checks again.

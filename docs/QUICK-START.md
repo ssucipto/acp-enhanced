@@ -60,6 +60,8 @@ curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/scri
 
 **Check it worked:** the last line says `Done. ACP Enhanced is ready.`
 
+**Using another tool, such as Cline?** ACP creates no `/acp-` commands for it, and we have not tested it. If the tool can read your project's files, type the request in full instead: *Read and follow `agent/commands/acp.init.md`.* The same works for every other command.
+
 ## Step 2: Describe your project
 
 The agent reads these files at the start of its work. Fill them in once.
@@ -148,4 +150,6 @@ This records what was done, what was left and what was learned. Without it, the 
 | The agent says you are on the production branch | Run `git switch develop` |
 | `$'\r': command not found` on Windows | See [Windows line endings](USER-GUIDE.md#windows-line-endings) |
 
-That is the whole loop: **plan, build, check, save**. The [User Guide](USER-GUIDE.md) shows how to use it for larger work.
+That is the whole loop: **plan, build, check, save**. It keeps the work organised, but it does not prove that your software works. Before real users get it, read [Making sure the software works](USER-GUIDE.md#making-sure-the-software-works).
+
+The [User Guide](USER-GUIDE.md) shows how to use it for larger work.
