@@ -608,12 +608,12 @@ milestones:
   M103:
     name: Safe for every project (v6.45.0)
     priority: 5
-    status: in_progress
-    progress: 88
+    status: completed
+    progress: 100
     started: '2026-12-26'
-    completed: null
+    completed: '2026-12-26'
     estimated_weeks: 1
-    tasks_completed: 7
+    tasks_completed: 8
     tasks_total: 8
     file: agent/milestones/milestone-103-safe-for-every-project.md
     notes: ''
@@ -5152,10 +5152,10 @@ tasks:
   - id: task-467
     name: "Test and prepare v6.45.0"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-103-safe-for-every-project/task-467-test-and-prepare-v6-45-0.md
     started: '2026-12-26'
-    completed_date: null
+    completed_date: '2026-12-26'
     actual_hours: null
     estimated_hours: 3
     notes: ''
@@ -5625,7 +5625,7 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
-- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides and M102 v6.44.0 COMPLETE."
+- "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides, M102 v6.44.0 and M103 v6.45.0 COMPLETE. Next idea: M104, optional guards that warn first (F-165-01, F-165-07, F-165-08)."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."

@@ -1,5 +1,13 @@
 - date: 2026-12-26
   executor: claude-code
+  branch: chore/close-m103
+  tasks: [task-467]
+  done: [v6.45.0-released, three-more-audit-rounds, agents-md-repaired-by-updates, public-installer-tested-on-v6.40.0-v6.43.6-v6.44.0]
+  deferred: [F-165-01, F-165-07, F-165-08]
+  key_fact: "Passing tests did not find the last nine problems; unusual projects, a real customised project and reading the whole change did"
+
+- date: 2026-12-26
+  executor: claude-code
   branch: feature/safe-for-every-project
   tasks: [task-460, task-461, task-462, task-463, task-464, task-465, task-466, task-467]
   done: [audit-166-before-and-after, updates-keep-changed-files, own-standards-and-own-checks, branch-protection-from-real-checks, records-script-and-archive, v6.45.0-prepared]
