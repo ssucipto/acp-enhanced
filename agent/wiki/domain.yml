@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-26 (v6.44.0; 77 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-26 (v6.45.0; 77 user commands, 4 wrapper surfaces)
 
 commands:
   count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
@@ -417,6 +417,10 @@ scripts:
       implements: "Exfiltration & Persistence Pattern Scanner."
     - script: acp.post-milestone-sweep.sh
       implements: "Post-Milestone Verification Gate."
+    - script: acp.records.py
+      implements: Implementation of acp.records.sh; prints the active plan, checks records against each other and archives finished ones.
+    - script: acp.records.sh
+      implements: Reads, checks and archives a project's plan and findings, so agents load only what is active.
     - script: acp.pref-resolve.py
       implements: "ACP single-pass preference resolver (M85 task-301)."
     - script: acp.recurring-complete.sh

@@ -5,11 +5,11 @@
 > are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document.
 
 **Namespace**: acp  
-**Version**: 2.4.0  
+**Version**: 2.5.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-06-15  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
-**Scripts**: acp.yaml-validate.sh, acp.meta-scan.sh, acp.driver-yaml.sh, acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh  
+**Scripts**: acp.yaml-validate.sh, acp.meta-scan.sh, acp.driver-yaml.sh, acp.preferences.sh, acp.pref-resolve.py, acp.common.sh, acp.yaml-parser.sh, acp.records.sh, acp.records.py, acp.python-compat.sh  
 
 ---
 
@@ -296,6 +296,16 @@ resolves to a real recurring task
 > `validateMemoryDuplicateKeys()` / `findDuplicateEntryKeys()`,
 > `validateProgressYamlParses()`, and `validateHookTaskBindings()`. Unit-tested in
 > `scripts/acp-validate.test.ts`.
+
+### 2h. Check Records Against Each Other
+
+Works in every project and needs only Python 3.
+
+- Run `bash agent/scripts/acp.records.sh check`
+- Report as warnings: tasks whose plan status and file status disagree, duplicated findings, and findings that disappeared since the last commit
+- Report every line that starts with `not checked:` as not checked, never as passed
+
+**Expected Outcome**: The plan, the task files and the findings tell the same story
 
 ### 3. Validate Design Documents
 
@@ -968,9 +978,9 @@ npx tsx scripts/acp-validate.ts --memory  # + memory field lint
 
 **Namespace**: acp  
 **Command**: validate  
-**Version**: 2.4.0  
+**Version**: 2.5.0  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-06-15  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Compatibility**: ACP 2.0.0+  
 **Author**: ACP Project  

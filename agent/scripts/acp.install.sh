@@ -78,9 +78,7 @@ echo "${BLUE}  Tier A — never overwritten:${NC}"
 echo "    • agent/memory/*, agent/design/*, agent/milestones/*, agent/progress.yaml"
 echo "    • agent/preferences/acp.default.yaml"
 echo ""
-echo "  💡 Backup customized files before continuing:"
-echo "    cp AGENTS.md AGENTS.md.bak"
-echo "    cp -r agent/commands agent/commands.bak"
+echo "  Framework files you changed yourself are kept too; shared helper scripts are backed up first."
 echo "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 
@@ -101,7 +99,9 @@ else
     ACP_DONE=false
     trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.install.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Cloning ACP repository..."
-    if ! git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+    # The history (without old file contents) shows which files a project changed itself.
+    if ! git clone -c core.autocrlf=false --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
+        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
         echo "${RED}Error: Failed to clone repository${NC}"
         echo "Please check your internet connection and try again."
         exit 1
@@ -112,12 +112,18 @@ echo ""
 
 export TEMP_DIR
 . "$TEMP_DIR/agent/scripts/acp.common.sh"
-if ! command -v acp_sync_consumer_core >/dev/null 2>&1; then
+if ! command -v acp_sync_skills >/dev/null 2>&1; then
     # The upstream helpers predate this installer: use the ones beside it.
     . "$(dirname "${BASH_SOURCE[0]:-$0}")/acp.common.sh"
 fi
 init_colors
 export ACP_DIFF_ONLY=false ACP_FORCE=false ACP_PRESERVE_PROJECT_CORE=false ACP_YES=true
+
+# Which ACP files did this project change? They are kept.
+_start_dir="$PWD"
+cd "$TARGET_DIR"
+acp_detect_customised
+cd "$_start_dir"
 
 # ── Legacy .agent/ migration ──────────────────────────────────────────────────
 # Detect ACP < 6.x layout and auto-merge user-state files into agent/ before
@@ -220,16 +226,7 @@ mkdir -p "$TARGET_DIR/agent/wiki"
         acp_copy_framework_file "agent/core/${_f}" B
     done
     acp_sync_framework_assets
-    if [ -d "$TEMP_DIR/agent/skills" ]; then
-        for _skill_file in "$TEMP_DIR/agent/skills/"*.md; do
-            [ -e "$_skill_file" ] || continue
-            _skill_basename="${_skill_file##*/}"
-            case "$_skill_basename" in
-                local.*) continue ;;
-            esac
-            acp_copy_framework_file "agent/skills/${_skill_basename}" C
-        done
-    fi
+    acp_sync_skills
     if [ -d "$TEMP_DIR/agent/routing" ]; then
         for _rf in taxonomy.yml rules.md config.yml; do
             acp_copy_framework_file "agent/routing/${_rf}" B
@@ -261,17 +258,28 @@ echo "Installing ACP files..."
 
 # Copy benchmark runner scripts
 if [ -d "$TEMP_DIR/agent/benchmarks/runner" ]; then
-    find "$TEMP_DIR/agent/benchmarks/runner" -maxdepth 1 -type f -exec cp {} "$TARGET_DIR/agent/benchmarks/runner/" \;
+    for _f in "$TEMP_DIR"/agent/benchmarks/runner/*; do
+        [ -f "$_f" ] || continue
+        acp_is_kept "agent/benchmarks/runner/${_f##*/}" || cp "$_f" "$TARGET_DIR/agent/benchmarks/runner/"
+    done
     chmod +x "$TARGET_DIR/agent/benchmarks/runner/"*.sh 2>/dev/null || true
 fi
 
 # Copy benchmark suite scenarios
 if [ -d "$TEMP_DIR/agent/benchmarks/suite" ]; then
-    cp -r "$TEMP_DIR/agent/benchmarks/suite/"* "$TARGET_DIR/agent/benchmarks/suite/" 2>/dev/null || true
+    case "$ACP_KEEP" in
+        *agent/benchmarks/suite/*)
+            (cd "$TEMP_DIR" && find agent/benchmarks/suite -type f) | while IFS= read -r _f; do
+                if acp_is_kept "$_f"; then continue; fi
+                mkdir -p "$TARGET_DIR/${_f%/*}"
+                cp "$TEMP_DIR/$_f" "$TARGET_DIR/$_f"
+            done ;;
+        *) cp -r "$TEMP_DIR/agent/benchmarks/suite/"* "$TARGET_DIR/agent/benchmarks/suite/" 2>/dev/null || true ;;
+    esac
 fi
 
 # Copy command template
-cp "$TEMP_DIR/agent/commands/command.template.md" "$TARGET_DIR/agent/commands/"
+acp_is_kept agent/commands/command.template.md || cp "$TEMP_DIR/agent/commands/command.template.md" "$TARGET_DIR/agent/commands/"
 
 # Tier C: framework commands only — preserve third-party namespaces (P-081-01)
 if [ -d "$TEMP_DIR/agent/commands" ]; then
@@ -279,6 +287,7 @@ if [ -d "$TEMP_DIR/agent/commands" ]; then
     _cmds=()
     for _cmd in "$TEMP_DIR/agent/commands"/acp.*.md "$TEMP_DIR/agent/commands"/git.*.md; do
         [ -e "$_cmd" ] || continue
+        if acp_is_kept "agent/commands/${_cmd##*/}"; then continue; fi
         # An experimental command the project already has is refreshed, not dropped
         if [ "$INSTALL_EXPERIMENTAL" != true ] && [ ! -f "$TARGET_DIR/agent/commands/${_cmd##*/}" ] \
             && acp_is_experimental_command "$TEMP_DIR/package.yaml" "${_cmd##*/}"; then
@@ -310,7 +319,7 @@ fi
 
 # Entry docs — prefer AGENTS.md; keep AGENT.md for legacy consumers
 acp_sync_consumer_agents_md "$TEMP_DIR" "$TARGET_DIR" true
-if [ -f "$TEMP_DIR/AGENT.md" ]; then
+if [ -f "$TEMP_DIR/AGENT.md" ] && ! acp_is_kept AGENT.md; then
     cp "$TEMP_DIR/AGENT.md" "$TARGET_DIR/"
 fi
 
@@ -377,12 +386,21 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
 
         for script in ${REQUIRED_SCRIPTS[@]+"${REQUIRED_SCRIPTS[@]}"}; do
             case "$script" in acp.common.sh|acp.yaml-parser.sh) continue ;; esac  # already copied
+            if acp_is_kept "agent/scripts/$script"; then continue; fi
             if [ ! -f "$TEMP_DIR/agent/scripts/$script" ]; then
                 MISSING_SCRIPTS="$MISSING_SCRIPTS $script"
                 continue
             fi
             _copy+=("$TEMP_DIR/agent/scripts/$script")
             case "$script" in *.sh|*.py) _run+=("$TARGET_DIR/agent/scripts/$script") ;; esac
+        done
+        # Older versions installed more scripts. Those present are refreshed, never left behind.
+        for _f in "$TEMP_DIR"/agent/scripts/*.{sh,py,ps1}; do
+            script="${_f##*/}"
+            [ -f "$_f" ] && [ -f "$TARGET_DIR/agent/scripts/$script" ] || continue
+            case " ${REQUIRED_SCRIPTS[*]-} " in *" $script "*) continue ;; esac
+            if acp_is_self_repo_artifact "$_f" || acp_is_kept "agent/scripts/$script"; then continue; fi
+            _copy+=("$_f")
         done
         [ ${#_copy[@]} -eq 0 ] || cp "${_copy[@]}" "$TARGET_DIR/agent/scripts/"
         [ ${#_run[@]} -eq 0 ] || chmod +x "${_run[@]}"
@@ -439,6 +457,15 @@ echo "${GREEN}What was installed:${NC}"
 echo "  ✓ ACP command docs, scripts, schemas"
 echo "  ✓ ACP Enhanced context layer (agent/core/, agent/skills/, agent/wiki/, agent/routing/)"
 echo ""
+(cd "$TARGET_DIR" && acp_report_customised)
+if [ -f "$TARGET_DIR/agent/upstream-delta.yml" ] && [ -f "$TARGET_DIR/agent/scripts/acp.upgrade-guard.sh" ]; then
+    if ! _guard="$(cd "$TARGET_DIR" && bash agent/scripts/acp.upgrade-guard.sh 2>&1)"; then
+        echo ""
+        echo "${YELLOW}⚠ Some of your changes listed in agent/upstream-delta.yml are no longer there:${NC}"
+        printf '%s\n' "$_guard" | grep -E 'REVERTED|MISSING' || printf '%s\n' "$_guard" | tail -5
+        echo "  Look for your versions in agent/.acp-backup/ or in Git, then run: bash agent/scripts/acp.upgrade-guard.sh"
+    fi
+fi
 echo "${GREEN}Next steps:${NC}"
 echo "1. Describe your project in agent/core/identity.yml and in AGENTS.md ('Who You Are')"
 echo "2. Type /acp-init in your AI tool"

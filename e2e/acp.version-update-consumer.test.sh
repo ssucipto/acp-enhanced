@@ -21,8 +21,12 @@ new_consumer() {
     printf 'packages: {}\nmanifest_version: 1.0.0\nlast_updated: null\n' > "$dir/agent/manifest.yaml"
     echo "$dir"
 }
+# A checkout in CI has no history, so name the older release here: its files said "stale".
+STALE_ID="$(echo stale | git hash-object --stdin)"
+PUBLISHED="${TMPDIR_ROOT}/published"
+printf '%s AGENT.md\n%s agent/commands/acp.sessions.md\n' "$STALE_ID" "$STALE_ID" > "$PUBLISHED"
 update_consumer() {
-    (cd "$1" && shift && ACP_UPSTREAM_ROOT="${PROJECT_ROOT}" bash agent/scripts/acp.version-update.sh --yes "$@" 2>&1)
+    (cd "$1" && shift && ACP_PUBLISHED_FILE="$PUBLISHED" ACP_UPSTREAM_ROOT="${PROJECT_ROOT}" bash agent/scripts/acp.version-update.sh --yes "$@" 2>&1)
 }
 who_of() { awk '/^## Who You Are/{on=1} /^## Context Loading Protocol/{exit} on' "$1"; }
 

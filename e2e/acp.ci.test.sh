@@ -173,4 +173,66 @@ if bash "${CI_SH}" --only smoke >/tmp/acp-ci-only-smoke.out 2>&1; then SMOKEONLY
 assert_true "--only smoke exits non-zero" "$([ "${SMOKEONLY_RC}" -ne 0 ] && echo 0 || echo 1)"
 assert_contains "$(cat /tmp/acp-ci-only-smoke.out)" "unknown step" "smoke is not a ci step id"
 
+print_test_header "O1 — a project's own steps in ci.local.yml (M103)"
+OWN="$(mktemp -d "${TMPDIR:-/tmp}/acp-ci-own.XXXXXX")"
+mkdir -p "${OWN}/agent"
+cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/configurables" "${PROJECT_ROOT}/agent/core" "${OWN}/agent/"
+own_ci() { bash "${OWN}/agent/scripts/acp.ci.sh" "$@" 2>&1; }
+cat > "${OWN}/agent/configurables/ci.local.yml" <<'Y'
+tiers:
+  fast:
+    - good
+    - bad
+    - empty
+steps:
+  good:
+    description: "Passes"
+    run: "echo \"quoted # text\" > own-ran; pwd"   # comment
+    cost_rank: 1
+  bad:
+    description: "Fails in a pipe"
+    run: 'false | cat'
+    cost_rank: 2
+  empty:
+    description: "No command yet"
+    run: ""
+    cost_rank: 3
+Y
+out="$(own_ci --doctor)"
+assert_contains "${out}" "own steps:" "doctor names the project's file"
+assert_contains "${out}" "NO COMMAND (not checked)" "doctor shows a step without command"
+own_ci --only good >/dev/null; assert_equals "0" "$?" "own step passes"
+assert_equals "quoted # text" "$(cat "${OWN}/own-ran" 2>/dev/null)" "the exact command ran in the project root"
+own_ci --only bad >/dev/null; assert_equals "1" "$?" "a failure inside a pipe fails the step"
+out="$(own_ci --only good,empty)"
+assert_contains "${out}" "empty — SKIP (no-command-not-checked)" "an empty command is reported as not checked"
+printf 'tiers:\n  fast:\n    - nowhere\nsteps:\n' > "${OWN}/agent/configurables/ci.local.yml"
+out="$(own_ci --fast)"; rc=$?
+[ "${rc}" -ne 0 ]; assert_true "an undefined step is an error" "$?"
+assert_contains "${out}" "nowhere" "and is named"
+own_file() { printf '%b' "$1" > "${OWN}/agent/configurables/ci.local.yml"; own_ci --doctor; }
+STEP='steps:\n  mine:\n    run: "true"\n'
+while IFS='|' read -r name text; do
+  assert_contains "$(own_file "${text}")" "mine   " "read: ${name}"
+done <<'Y'
+four spaces|tiers:\n    fast:\n        - mine\nsteps:\n    mine:\n        run: "true"\n
+comments|tiers: # a\n  fast: # b\n    - mine # c\nsteps: # d\n  mine: # e\n    run: "true" # f\n
+inline list|tiers:\n  fast: [mine]\nsteps:\n  mine:\n    run: "true"\n
+Windows line endings|tiers:\r\n  fast:\r\n  - mine\r\nsteps:\r\n  mine:\r\n    run: "true"\r\n
+Y
+while IFS='|' read -r name text want; do
+  out="$(own_file "${text}")"; rc=$?
+  [ "${rc}" -ne 0 ]; assert_true "refused: ${name}" "$?"
+  assert_contains "${out}" "${want}" "and explained"
+done <<Y
+unknown tier|tiers:\\n  quick:\\n    - mine\\n${STEP//\\/\\\\}|unknown tier 'quick'
+misspelled setting|steps:\\n  mine:\\n    runs: "true"\\n|line 3: unknown setting 'runs'
+text after the quote|steps:\\n  mine:\\n    run: "true" \\&\\& false\\n|Put the whole command in quotes
+step twice|${STEP//\\/\\}  mine:\\n    run: "false"\\n|defined twice
+tab|steps:\\n\\tmine:\\n|line 2: use spaces
+Y
+assert_contains "$(own_file "${STEP}")" "run only with --only: mine" "a step in no tier is pointed out"
+assert_contains "$(own_file 'tiers:\n  fast:\n    - mine\nsteps:\n  mine:\n    description: x\n')" "NO COMMAND" "a step without run: is not checked"
+rm -rf "${OWN}"
+
 print_suite_summary

@@ -32,6 +32,9 @@ missing=""
 for path in $(cat $GUIDES | grep -oE '(agent|scripts)/[A-Za-z0-9._/*-]+' | sed 's/[.,]*$//' | sort -u); do
   case "$path" in
     agent/progress.yaml | agent/drafts/my-feature.md | *'*'*) continue ;;
+    # created in a project by setup or an update
+    agent/skills/project.md) [ -e agent/skills/project.template.md ] && continue ;;
+    agent/.acp-backup/) grep -q '\.acp-backup' agent/scripts/acp.common.sh && continue ;;
     # created by the first use of a command, and ignored by Git
     agent/reports/ | agent/drafts/ | agent/feedback/ | agent/preferences/) continue ;;
   esac

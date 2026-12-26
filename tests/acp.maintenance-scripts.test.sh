@@ -63,26 +63,7 @@ assert_contains "$(cat "$B/agent/design/local.a.md")" "description: A small thin
 assert_not_contains "$(cat "$B/agent/design/design.template.md")" "acp.meta" "templates are skipped"
 assert_contains "$(bash "$B/agent/scripts/acp.backfill-markers.sh" 2>&1)" "Added=0" "a second run adds nothing"
 
-print_test_header "branch-protection-setup (stand-in gh, no network)"
-cat > "$BIN/gh" <<'GH'
-#!/usr/bin/env bash
-if [ "$1 $2" = "repo view" ]; then echo "owner/repo"; exit 0; fi
-echo "$*" >> "$GH_LOG"
-cat >> "$GH_LOG"
-exit "${GH_RC:-0}"
-GH
-chmod +x "$BIN/gh"; export GH_LOG="$WORK/gh.log"; : > "$GH_LOG"
-OUT="$(PATH="$BIN:$PATH" bash "$S/acp.branch-protection-setup.sh" --dry-run 2>&1)"
-assert_contains "$OUT" "would protect branch mainline on owner/repo" "dry run names the branch"
-assert_equals "" "$(cat "$GH_LOG")" "dry run sends nothing"
-PATH="$BIN:$PATH" bash "$S/acp.branch-protection-setup.sh" >/dev/null 2>&1
-assert_equals "0" "$?" "applies both branches"
-assert_contains "$(cat "$GH_LOG")" "/repos/owner/repo/branches/mainline/protection" "mainline request"
-assert_contains "$(cat "$GH_LOG")" "/repos/owner/repo/branches/develop/protection" "develop request"
-GH_RC=1 PATH="$BIN:$PATH" bash "$S/acp.branch-protection-setup.sh" >/dev/null 2>&1
-assert_equals "1" "$?" "a refused request fails"
-bash "$S/acp.branch-protection-setup.sh" --nope >/dev/null 2>&1
-assert_equals "2" "$?" "unknown option is a usage error"
+# branch-protection-setup: see e2e/acp.branch-protection-setup.test.sh
 
 print_test_header "gitleaks helper"
 G="$WORK/gl"; mkdir -p "$G/agent/preferences"; ( cd "$G" && git init -q )

@@ -11,6 +11,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.45.0] — 2026-12-26
+
+**Updating:** if you changed any of ACP's own files, run the [installer](README.md#manual-install-alternative-to-bootstrap) once instead of `/acp-version-update`. The updater in v6.44.0 and older still overwrites them. Otherwise run `/acp-version-update` twice, because the first run is done by the old updater.
+
+### Added
+- **Updates keep ACP files your project changed.** The new version is saved beside them as `<file>.acp-new`. Helper scripts that other scripts need are replaced after a backup in `agent/.acp-backup/`. `--diff` shows what would happen.
+- **Your own checks in `/acp-ci` and `/acp-pr`**: put them in `agent/configurables/ci.local.yml`, which updates never touch. A step without a command is reported as not checked.
+- **Your own coding standards** in `agent/skills/project.md`, created by setup. `/acp-init` offers to propose rules from your code. New task types for product work use them.
+- **`acp.records.sh`** prints only the active part of the plan (a few KB, also in long-running projects), warns when the plan and task files disagree or a finding disappears, and moves closed findings and old work notes to an archive. `/acp-init`, `/acp-commit`, `/acp-validate` and `/acp-memory-sync` use it.
+- Task and milestone statuses `deferred`, `cancelled` and `superseded`, and `planned` for milestones.
+
+### Changed
+- **`acp.branch-protection-setup.sh`** uses the branches in `identity.yml` and the checks that really ran on your pull requests. It used to require ACP's own check names, which blocked every merge in other projects. It now changes GitHub only with `--yes`, and never touches a branch that is already protected.
+- **ACP's coding rules for itself are no longer installed.** An update removes copies you never edited.
+- Settings you never edited, such as `agent/configurables/pr.yml`, now receive updates.
+- Rules are labelled as guidance, local block or merge block, so nobody relies on protection that is not there.
+
+### Fixed
+- **Your own rules in `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` are no longer lost in an update.** They move into `Who You Are`, and the old files are backed up.
+- **A `Who You Are` that an older update replaced with ACP's own text comes back,** from your Git history or else from `identity.yml`. Please check it once after updating.
+- Text that only mentions an `@acp.meta` marker is no longer read as one.
+
+---
+
 ## [6.44.0] — 2026-12-26
 
 **Updating:** run `/acp-version-update` twice. The updater of older versions does not know the new files; the second run adds them.

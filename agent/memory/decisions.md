@@ -300,3 +300,11 @@
 **Decision:** Option 2, chosen by the maintainer. `git filter-repo` runs on a throwaway clone with a mailmap to the GitHub no-reply address. The upstream author's commit details stay, because they are attribution. The address lists stay outside the repository. The rewrite runs once, after M97 and M98 are merged, and needs this exact phrase: `force-push email clean-up develop mainline tags: yes`. `/acp-proceed --yes` is not consent.
 **Consequences:** All branches and tags change; existing clones must be replaced. Protection of `mainline` is lifted for the push and restored after it. Old pull requests may keep copies that only GitHub Support can remove.
 **DO NOT re-open** unless a personal address reaches a tracked file or commit again.
+
+## ADR-35 | 2026-12-26 | ACP's published history shows which files a project changed
+**Status:** Accepted
+**Context:** Updates overwrote ACP files that projects had customised. Comparing with the newest version cannot tell a change from an older release.
+**Options considered:** (1) Record checksums at installation. (2) Ask projects to list their changes. (3) Compare each file with every version in ACP's own git history.
+**Decision:** Option 3. It works at once for existing projects and needs no file in the project. A file that matches no published version is kept, and the new version is saved beside it as `<file>.acp-new`. Helper scripts that others load are replaced after a backup, because an old helper breaks new scripts. Without history, everything that differs is backed up and then replaced.
+**Consequences:** Installer and updater clone the history without old file contents. A kept file stays on its old version until somebody merges it. Rewriting ACP's history must keep file contents, or unchanged files look customised.
+**DO NOT re-open** unless GitHub stops supporting partial clones.

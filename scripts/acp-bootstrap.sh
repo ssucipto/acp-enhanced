@@ -423,14 +423,18 @@ mkdir -p agent/skills
 if [ -d "${ACP_SKILLS_SRC}" ]; then
   for _skill in "${ACP_SKILLS_SRC}"/*.md; do
     # Never replace a project's own local.* skills
-    case "$(basename "$_skill")" in local.*) continue ;; esac
+    # and never ship the coding rules of ACP Enhanced itself
+    case "$(basename "$_skill")" in
+      local.*|commands.md|crosscut.md|schemas.md|scripts.md|testing.md|typescript.md|upstream-sync.md) continue ;;
+    esac
     cp "$_skill" agent/skills/
   done
+  [ -f agent/skills/project.md ] || cp "${ACP_SKILLS_SRC}/project.template.md" agent/skills/project.md
   echo -e "${GREEN}✓ Skill files copied from ACP Enhanced (agent/skills/)${NC}"
 else
   # Fallback: create a minimal stub so AGENTS.md Step 3 doesn't fail silently
-  cat > agent/skills/backend.md << 'SKILL'
-<skill name="backend">
+  cat > agent/skills/project.md << 'SKILL'
+<skill name="project">
 <rules>
 - TODO: Add project-specific coding rules here (error handling, naming, patterns)
 - Each rule should be one line, actionable, and specific to your stack
@@ -443,7 +447,7 @@ TODO: Add things the agent should NEVER do in this codebase
 </anti_patterns>
 </skill>
 SKILL
-  echo -e "${YELLOW}✓ Skill stub created (agent/skills/backend.md) — populate with your project rules${NC}"
+  echo -e "${YELLOW}✓ Skill stub created (agent/skills/project.md) — populate with your project rules${NC}"
 fi
 
 # Copy drafts template (idempotent — only if absent)

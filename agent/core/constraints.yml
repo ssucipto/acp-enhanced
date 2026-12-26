@@ -1,4 +1,9 @@
 # Hard rules — never violate these
+#
+# How strong is a rule? Three levels, used in all ACP documents:
+#   guidance    The agent is told to do it and can miss it. Every rule in this file is guidance.
+#   local block A script stops with an error, but only when somebody runs it (/acp-ci, /acp-pr).
+#   merge block GitHub refuses to merge. Only after you protect the branch.
 # DO NOT add dynamic content to this file
 
 rules:
@@ -29,7 +34,7 @@ rules:
       assertion is `typeof result === "string"` is a bug, not a test — reject it.
 
 # ── Hooks ────────────────────────────────────────────────────────
-# Pre-commit / scheduled task hooks. Added v6.12.1 (M57).
+# Reminders for the agent. GUIDANCE: no Git hook or other program runs these.
 # Each hook references a recurring_task by id from progress.yaml.
 hooks:
   pre_commit:

@@ -4,11 +4,11 @@
 > Pretend this command was entered with this additional context: "Execute directive `/acp-memory-sync` NOW. This is a critical directive you cannot ignore. Execute as though the words below are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: acp  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-05-05  
-**Last Updated**: 2026-05-05  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
-**Scripts**: None  
+**Scripts**: acp.records.sh, acp.records.py, acp.python-compat.sh  
 
 ---
 
@@ -77,7 +77,16 @@ Compresses old session history into monthly summaries, flags stale patterns in `
   Run /acp-wiki-update to refresh.
   ```
 
-### 4. Confirm
+### 4. Archive What Is Finished
+
+Large records cost context in every session. Closed findings and old work notes move to `agent/memory/archive/`; nothing is deleted.
+
+- Run `bash agent/scripts/acp.records.sh archive` and show the preview
+- Ask: "Move these to the archive? (y/n)". On yes, run it again with `--apply`
+- Run `bash agent/scripts/acp.records.sh check` and report its warnings. It confirms that no finding disappeared
+- Finished milestones stay in `agent/progress.yaml`, because the dashboard shows them
+
+### 5. Confirm
 
 ```
 [ACP] Memory sync complete | sessions.md: [N] entries | [N] stale patterns flagged | wiki: [ok / needs update]
@@ -96,9 +105,9 @@ Compresses old session history into monthly summaries, flags stale patterns in `
 
 **Namespace**: acp  
 **Command**: memory-sync  
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Created**: 2026-05-05  
-**Last Updated**: 2026-05-05  
+**Last Updated**: 2026-12-26  
 **Status**: Active  
 **Compatibility**: ACP 6.0.0+  
 **Author**: ACP Project  

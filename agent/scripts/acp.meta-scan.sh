@@ -85,6 +85,9 @@ printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 awk -v kinds="$kinds" '
     }
 
     BEGIN {
+        # A marker starts its line, after an optional comment sign. Text that only
+        # mentions one is not a marker.
+        LEAD = "^[[:space:]]*(<!--|//|--|#|;;|\\*|\\(\\*)?[[:space:]]*@acp[.]meta[.]"
         if (kinds != "") {
             n = split(kinds, want, ",")
             for (i = 1; i <= n; i++) {
@@ -95,14 +98,14 @@ printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 awk -v kinds="$kinds" '
     }
 
     # End-of-block: emit separator and clear state
-    /@acp\.meta\.end/ {
+    $0 ~ (LEAD "end([[:space:]]|-->|[*]/|$)") {
         if (inblk) printf "---\n"
         inblk = 0
         next
     }
 
     # Start-of-block: extract kind, emit header (if kind allowed)
-    /@acp\.meta\.[a-z]+/ {
+    $0 ~ (LEAD "[a-z]+[[:space:]]*(-->|[*]/)?[[:space:]]*$") {
         line = strip($0)
         sub(/.*@acp\.meta\./, "", line)
         # trim trailing markdown closing fence or block-comment terminator

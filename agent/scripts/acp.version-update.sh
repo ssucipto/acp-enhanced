@@ -84,7 +84,9 @@ else
     ACP_DONE=false
     trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.version-update.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Fetching latest ACP files..."
-    if ! git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; then
+    # The history (without old file contents) shows which files a project changed itself.
+    if ! git clone -c core.autocrlf=false --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
+        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
         echo "${RED}Error: Failed to fetch repository${NC}"
         exit 1
     fi
@@ -92,7 +94,12 @@ else
 fi
 export TEMP_DIR
 
-. "agent/scripts/acp.common.sh"
+# The helpers of the new version decide what is kept, not the project's older copy.
+. "$TEMP_DIR/agent/scripts/acp.common.sh"
+if ! command -v acp_detect_customised >/dev/null 2>&1; then
+    echo "${RED}Error: the ACP source is older than this updater. Nothing was changed.${NC}" >&2
+    exit 1
+fi
 init_colors
 
 if [ "$ACP_DIFF_ONLY" = true ]; then
@@ -139,6 +146,7 @@ fi
 
 echo "Updating ACP files..."
 
+acp_detect_customised
 acp_sync_framework_assets
 acp_copy_framework_file "agent/commands/command.template.md" C
 
@@ -192,17 +200,8 @@ for _f in constraints.yml routing.yml; do
     acp_copy_framework_file "agent/core/${_f}" B
 done
 
-# Tier B/C skills: skip local.* (P-081-02)
-if [ -d "$TEMP_DIR/agent/skills" ]; then
-    for _skill in "$TEMP_DIR/agent/skills/"*.md; do
-        [ -e "$_skill" ] || continue
-        _base="${_skill##*/}"
-        case "$_base" in
-            local.*) echo "  ⊘ preserved: agent/skills/${_base}"; continue ;;
-        esac
-        acp_copy_framework_file "agent/skills/${_base}" C
-    done
-fi
+# Tier C skills: skip local.* (P-081-02)
+acp_sync_skills
 
 # Tier B: routing config
 for _f in taxonomy.yml rules.md config.yml; do
@@ -265,6 +264,9 @@ if [ -f "agent/manifest.yaml" ]; then
     echo ""
 fi
 
+acp_report_customised
+echo ""
+
 if [ "$_CLEANUP_TEMP" = true ]; then
     rm -rf "$TEMP_DIR"
     trap - EXIT
@@ -293,6 +295,7 @@ if [ -f "${_DELTA}" ]; then
   else
     _ug_rc=$?
     echo "${RED}ERROR:${NC} upgrade-guard HARD fail (exit ${_ug_rc})." >&2
+    [ -z "${ACP_BACKUP_DIR:-}" ] || echo "  Your versions of the replaced files are in ${ACP_BACKUP_DIR}/." >&2
     echo "  Restore the missing sentinel, or delete the entry after preferring upstream." >&2
     echo "  Remediation: bash agent/scripts/acp.upgrade-guard.sh --list" >&2
     exit "${_ug_rc}"
@@ -306,7 +309,7 @@ echo "${BLUE}What was updated:${NC}"
 echo "  ✓ Framework commands (acp.*, git.* only)"
 echo "  ✓ Scripts, schemas, templates"
 echo "  ✓ AGENTS.md + sync copies (your 'Who You Are' section kept)"
-echo "  ✓ Unmodified project core/wiki/routing preserved"
+echo "  ✓ Files your project changed are kept (listed above)"
 echo ""
 echo "${BLUE}Next steps:${NC}"
 echo "1. Review changes: git diff"

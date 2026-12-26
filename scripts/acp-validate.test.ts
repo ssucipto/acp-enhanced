@@ -873,10 +873,10 @@ describe("validateTaskStatuses", () => {
     expect(check(tasks("not_started", "in_progress", "completed", "blocked"))).toEqual([]);
   });
   it("names each task with another status", () => {
-    const found = check(tasks("completed", "planned", "deferred"));
+    const found = check(tasks("completed", "planned", "paused"));
     expect(found).toHaveLength(2);
     expect(found[0]).toContain('M1 task-2: status "planned"');
-    expect(found[1]).toContain('M1 task-3: status "deferred"');
+    expect(found[1]).toContain('M1 task-3: status "paused"');
   });
   it("reports a missing status", () => {
     expect(check("tasks:\n  M1:\n  - id: task-1\n")).toHaveLength(1);

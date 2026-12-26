@@ -22,6 +22,9 @@ tiers:
       - agent/wiki/local.*
       - agent/upstream-delta.yml
       - agent/.gitattributes
+      - agent/skills/project.md            # created from project.template.md
+      - agent/configurables/ci.local.yml
+      - agent/memory/archive/**
     notes: >
       Third-party command namespaces (not acp, git) are tier A on update.
       upstream-delta.yml is a project's own list of edits to protect. Ours is not
@@ -44,12 +47,13 @@ tiers:
       - agent/configurables/pr.yml
       - agent/configurables/smoke.yml
     notes: >
-      SHA compare vs upstream; skip when local differs unless --force. Consumers get
+      Kept when the project edited it (matches no published version); an unedited copy
+      from an older release is refreshed. Consumers get
       identity.yml and network_whitelist.yml from their *.template.yml, only when
       absent; --force never replaces them.
 
   C:
-    behavior: always_refresh
+    behavior: refresh_unless_changed   # changed: kept, new version saved as <file>.acp-new
     paths:
       - AGENTS.md   # the project's "Who You Are" section is kept
       - AGENT.md    # only where it already exists
@@ -92,3 +96,4 @@ self_repo_only:
   - agent/scripts/acp.private-pack.sh
   - agent/configurables/m95-name-deny.b64
   - agent/schemas/command-e2e-coverage.yaml
+  - agent/skills/{commands,crosscut,schemas,scripts,testing,typescript,upstream-sync}.md
