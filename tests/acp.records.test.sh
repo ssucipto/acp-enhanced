@@ -114,6 +114,50 @@ sed 's/current_milestone: M2/current_milestone: M7/' "${WORK}/plan" > "$P/agent/
 assert_contains "$(rec current)" "the plan has no milestone M7" "a missing current milestone is named"
 cp "${WORK}/plan" "$P/agent/progress.yaml"
 
+awk '/id: task-2/{skip=4} skip>0{skip--; next} {print} /name: Active one/{print "    tasks_completed: 2\n    tasks_total: 13\n    file: agent/milestones/m2.md"}' "${WORK}/plan" > "$P/agent/progress.yaml"
+assert_contains "$(rec current)" "M2 has 2 of 13 tasks done, but its open tasks are not in this plan. Read agent/milestones/m2.md" "tasks kept elsewhere are not reported as none"
+cp "${WORK}/plan" "$P/agent/progress.yaml"
+python3 -I - "$P/agent/progress.yaml" <<'Y'
+import sys
+old = "".join(f"  OLD{i}:\n    name: Forgotten {i}\n    status: in_progress\n" for i in range(50))
+text = open(sys.argv[1], encoding="utf-8").read().replace("milestones:\n", "milestones:\n" + old, 1)
+text = text.replace("    name: Active one\n", "    name: Active one\n    status: in_progress\n    notes: |\n" + "      long note\n" * 5000, 1)
+open(sys.argv[1], "w", encoding="utf-8", newline="").write(text)
+Y
+out="$(rec current)"
+assert_contains "$out" "Active one" "the current milestone is shown among 50 old ones"
+assert_not_contains "$out" "Forgotten" "old ones are not printed in full"
+assert_contains "$out" "also in progress (50)" "but counted"
+assert_contains "$out" "task-2" "the open task is still shown"
+[ "${#out}" -lt 8000 ]; assert_true "the output stays short (${#out} characters)" "$?"
+cp "${WORK}/plan" "$P/agent/progress.yaml"
+
+cat > "$P/agent/progress.yaml" <<'Y'
+project:
+  current_milestone: M2
+milestones:
+  M1:
+    name: Old
+    status: in_progress
+  M2:
+    name: Now
+    status: in_progress
+tasks:
+  M1:
+    - id: task-91
+      status: in_progress
+    - id: task-92
+      status: not_started
+  M2:
+    - id: task-93
+      status: not_started
+Y
+out="$(rec current)"
+assert_contains "$out" "in progress in other milestones (1): task-91" "work under way elsewhere is named"
+assert_contains "$out" "task-93" "with the current milestone's task"
+assert_not_contains "$out" "task-92" "but not tasks nobody started"
+cp "${WORK}/plan" "$P/agent/progress.yaml"
+
 print_test_header "R5 — an interrupted archive does not duplicate; CRLF survives"
 cp "${WORK}/ledger" "$P/agent/memory/audit-carryovers.md"
 rec archive --apply >/dev/null

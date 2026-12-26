@@ -458,6 +458,14 @@ echo "  ✓ ACP command docs, scripts, schemas"
 echo "  ✓ ACP Enhanced context layer (agent/core/, agent/skills/, agent/wiki/, agent/routing/)"
 echo ""
 (cd "$TARGET_DIR" && acp_report_customised)
+if [ -f "$TARGET_DIR/agent/upstream-delta.yml" ] && [ -f "$TARGET_DIR/agent/scripts/acp.upgrade-guard.sh" ]; then
+    if ! _guard="$(cd "$TARGET_DIR" && bash agent/scripts/acp.upgrade-guard.sh 2>&1)"; then
+        echo ""
+        echo "${YELLOW}⚠ Some of your changes listed in agent/upstream-delta.yml are no longer there:${NC}"
+        printf '%s\n' "$_guard" | grep -E 'REVERTED|MISSING' || printf '%s\n' "$_guard" | tail -5
+        echo "  Look for your versions in agent/.acp-backup/ or in Git, then run: bash agent/scripts/acp.upgrade-guard.sh"
+    fi
+fi
 echo "${GREEN}Next steps:${NC}"
 echo "1. Describe your project in agent/core/identity.yml and in AGENTS.md ('Who You Are')"
 echo "2. Type /acp-init in your AI tool"

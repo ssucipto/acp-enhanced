@@ -170,6 +170,18 @@ out="$(ACP_PUBLISHED_FILE="$PUBLISHED" ACP_UPSTREAM_ROOT="${PROJECT_ROOT}" bash 
 assert_true "installer exits 0" "$?"
 assert_equals "our own ci command" "$(cat "$P/agent/commands/acp.ci.md")" "changed command kept"
 assert_contains "$out" "acp.ci.md" "and reported"
+cat > "$P/agent/upstream-delta.yml" <<'Y'
+acp_core_version: 0.0.0
+collisions:
+  - path: AGENTS.md
+    change: own rule
+    sentinel: "a rule only this project has"
+    upstream_ref: none
+    supersede_when: never
+Y
+out="$(ACP_PUBLISHED_FILE="$PUBLISHED" ACP_UPSTREAM_ROOT="${PROJECT_ROOT}" bash "${PROJECT_ROOT}/agent/scripts/acp.install.sh" --target "$P" --yes </dev/null 2>&1)"
+assert_contains "$out" "listed in agent/upstream-delta.yml are no longer there" "a lost registered change is reported"
+assert_contains "$out" "a rule only this project has" "and named"
 
 print_test_summary "acp.safe-update.test.sh"
 exit $?

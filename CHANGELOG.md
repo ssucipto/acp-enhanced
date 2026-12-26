@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Updates keep ACP files your project changed.** The new version is saved beside them as `<file>.acp-new`. Helper scripts that other scripts need are replaced after a backup in `agent/.acp-backup/`. `--diff` shows what would happen.
 - **Your own checks in `/acp-ci` and `/acp-pr`**: put them in `agent/configurables/ci.local.yml`, which updates never touch. A step without a command is reported as not checked.
 - **Your own coding standards** in `agent/skills/project.md`, created by setup. `/acp-init` offers to propose rules from your code. New task types for product work use them.
-- **`acp.records.sh`** prints only the active part of the plan, warns when the plan and task files disagree or a finding disappears, and moves closed findings and old work notes to an archive. `/acp-init`, `/acp-commit`, `/acp-validate` and `/acp-memory-sync` use it.
+- **`acp.records.sh`** prints only the active part of the plan (a few KB, also in long-running projects), warns when the plan and task files disagree or a finding disappears, and moves closed findings and old work notes to an archive. `/acp-init`, `/acp-commit`, `/acp-validate` and `/acp-memory-sync` use it.
 - Task and milestone statuses `deferred`, `cancelled` and `superseded`, and `planned` for milestones.
 
 ### Changed

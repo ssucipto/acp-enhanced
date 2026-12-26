@@ -140,29 +140,52 @@ def current(_args):
     if span:
         print("project:\n" + "".join(lines[span[0]:span[1]]).rstrip())
     now = field(lines[span[0]:span[1]], "current_milestone") if span else ""
-    active = [m for m in part(text, "milestones") if name_of(m) == now or field(m, "status") == "in_progress"]
-    if now and now not in {name_of(m) for m in active}:
+    stones = part(text, "milestones")
+    started = [m for m in stones if field(m, "status") == "in_progress"]
+    active = [m for m in stones if name_of(m) == now]
+    if now and not active:
         print(f"\nWARN: current_milestone is {now}, but the plan has no milestone {now}")
-    names = {name_of(m) for m in active} | ({now} if now else set())
+    # Long-running plans keep many old milestones "in progress": name those, print only the current one.
+    active = active or started[:3]
+    names = {name_of(m) for m in active}
     if active:
-        print("\nmilestones:   # only the active ones\n" + "".join("".join(m) for m in active).rstrip())
+        print("\nmilestones:   # only the active ones\n" + "".join(clip(m) for m in active).rstrip())
+    others = [name_of(m) for m in started if name_of(m) not in names]
+    if others:
+        print(f"also in progress ({len(others)}): " + ", ".join(others[-10:]) + (", ..." if len(others) > 10 else ""))
     tasks = [(m, t) for m, t in all_tasks(text) if field(t, "status") not in DONE | {"cancelled", "superseded"}]
-    mine = [t for m, t in tasks if m in names or not m or field(t, "status") == "in_progress"]
+    mine = [t for m, t in tasks if m in names or not m]
     print(f"\nopen tasks:   # {len(mine)} in the active milestone(s), {len(tasks) - len(mine)} elsewhere")
-    print("".join("".join(t) for t in mine[:20]).rstrip() or "  none")
-    if len(mine) > 20:
-        print(f"  # and {len(mine) - 20} more")
+    print("".join(clip(t) for t in mine[:10]).rstrip() or "  none")
+    for m in active if not mine else []:
+        done, total = field(m, "tasks_completed") or "0", field(m, "tasks_total")
+        if total.isdigit() and done.isdigit() and int(done) < int(total):
+            print(f"  WARN: {name_of(m)} has {done} of {total} tasks done, but its open tasks are not in this plan. Read {field(m, 'file') or 'its milestone document'}")
+    if len(mine) > 10:
+        print(f"  # and {len(mine) - 10} more: " + ", ".join(name_of(t) for t in mine[10:40]))
+    busy = [name_of(t) for m, t in tasks if m and m not in names and field(t, "status") == "in_progress"]
+    if busy:
+        print(f"  # in progress in other milestones ({len(busy)}): " + ", ".join(busy[-10:]))
     work = part(text, "recent_work")
     if work:
         newest = work[-3:] if oldest_first(work) else work[:3]
-        print(f"\nrecent_work:   # the latest {len(newest)} of {len(work)}\n" + "".join("".join(w) for w in newest).rstrip())
+        print(f"\nrecent_work:   # the latest {len(newest)} of {len(work)}\n" + "".join(clip(w) for w in newest).rstrip())
     for name in ("next_steps", "current_blockers"):
         items = part(text, name)
         if items:
             more = f"   # the first 10 of {len(items)}" if len(items) > 10 else ""
-            print(f"\n{name}:{more}\n" + "".join("".join(i) for i in items[:10]).rstrip())
+            print(f"\n{name}:{more}\n" + "".join(clip(i, 400) for i in items[:10]).rstrip())
     print("\nThe complete plan is in agent/progress.yaml. Read a part of it only when this is not enough.")
     return 0
+
+
+def clip(entry, limit=1500):
+    """An entry as text, shortened when it holds very long notes."""
+    text = "".join(entry)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit("\n", 1)[0]
+    return f"{cut}\n    # shortened; read the rest in {PROGRESS}\n"
 
 
 def oldest_first(work):
