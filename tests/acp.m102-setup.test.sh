@@ -102,11 +102,16 @@ echo '# handoff- files stay local' >> "$W/update/agent/.gitignore"
 assert_equals "" "$(bash -c '. "$1"; acp_create_agent_gitignore "$2"' _ "$ROOT/agent/scripts/acp.common.sh" "$W/update" 2>&1)" "the reminder can be turned off"
 
 # --- names YAML could misread -------------------------------------------------------
-for name in true "2048" "a: b # c" "it's"; do
+for name in true "2048" "a # c" "it's"; do
   mkdir -p "$W/n/$name/agent"
   bash -c '. "$1"; acp_create_progress "$2"' _ "$ROOT/agent/scripts/acp.common.sh" "$W/n/$name" >/dev/null 2>&1
   assert_equals "\"$name\"" "$(sed -n 's/^  name: //p' "$W/n/$name/$P" | head -1)" "project name: $name"
 done
+
+# Windows allows no colon in a folder name, so this one comes from identity.yml.
+mkdir -p "$W/n/colon/agent/core"; echo "project: 'Shop: Berlin'  # ours" > "$W/n/colon/agent/core/identity.yml"
+bash -c '. "$1"; acp_create_progress "$2"' _ "$ROOT/agent/scripts/acp.common.sh" "$W/n/colon" >/dev/null 2>&1
+assert_equals '"Shop: Berlin"' "$(sed -n 's/^  name: //p' "$W/n/colon/$P" | head -1)" "project name from identity.yml"
 
 # --- the default of /acp-review -----------------------------------------------------
 assert_equals yes "$(yes_if grep -q 'app/a.js' "$W/default.log")" "without src/, the project's code is checked"
