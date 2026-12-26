@@ -190,10 +190,65 @@ def parse_simple(text):
                 continue
     return tiers, steps
 
+def parse_local(text, base):
+    """ci.local.yml is written by hand: accept any indentation, and never ignore a line."""
+    tiers, steps = {"static": [], "fast": [], "full": []}, {}
+    section = tier = step = step_indent = None
+    def bad(number, why):
+        raise SystemExit(f"[acp.ci] ERROR: ci.local.yml line {number}: {why}")
+    def items(value, number):
+        m = re.match(r"^\[(.*)\]$", value)
+        if not m: bad(number, "write a list as [one, two]")
+        return [x.strip().strip("\"'") for x in m.group(1).split(",") if x.strip()]
+    for number, raw in enumerate(text.lstrip("\ufeff").splitlines(), 1):
+        line = raw.rstrip()
+        body = line.lstrip()
+        if not body or body.startswith("#") or body == "---":
+            continue
+        indent = len(line) - len(body)
+        if "\t" in line[:indent]: bad(number, "use spaces, not tabs")
+        if body.startswith("- "):
+            name = re.sub(r"\s+#.*$", "", body[2:]).strip().strip("\"'")
+            if section != "tiers" or tier is None: bad(number, "a list item belongs under a tier: static, fast or full")
+            tiers[tier].append(name); continue
+        m = re.match(r"^[\"']?([A-Za-z0-9._-]+)[\"']?:(?:\s+(.*))?$", body)
+        if not m: bad(number, f"not understood: {body}")
+        key, value = m.group(1), (m.group(2) or "").strip()
+        if key != "run" and value[:1] not in "\"'" or not value[:1]:
+            value = re.sub(r"(^|\s+)#.*$", "", value).strip()
+        if indent == 0:
+            if key not in ("tiers", "steps") or value not in ("", "{}"): bad(number, "only tiers: and steps: belong at the start of a line")
+            section, tier, step, step_indent = key, None, None, None
+        elif section == "tiers":
+            if key not in tiers: bad(number, f"unknown tier '{key}'; use static, fast or full")
+            tier = key
+            if value: tiers[tier] += items(value, number)
+        elif section == "steps":
+            if step_indent is None: step_indent = indent
+            if indent <= step_indent:
+                if indent < step_indent or value: bad(number, "check the indentation")
+                step = key
+                steps[step] = dict(base.get(step) or {
+                    "description": "", "command": step, "ci_job": "", "cost_rank": 999, "ci_rank": 999,
+                    "tools": [], "output_contains": [], "allow_skip": False, "run": ""})
+            elif key == "run": steps[step]["run"] = scalar(value, step)
+            elif key == "description": steps[step][key] = scalar(value, step)
+            elif key in ("cost_rank", "ci_rank"):
+                if not value.isdigit(): bad(number, f"{key} is a number")
+                steps[step][key] = int(value)
+            elif key in ("tools", "output_contains"): steps[step][key] = items(value, number)
+            elif key == "allow_skip":
+                if value not in ("true", "false"): bad(number, "allow_skip is true or false")
+                steps[step][key] = value == "true"
+            else: bad(number, f"unknown setting '{key}'")
+        else: bad(number, "start with tiers: or steps:")
+    return tiers, steps
+
 tiers, steps = parse_simple(texts[0])
+own = {}
 for extra in texts[1:]:
-    more_tiers, more_steps = parse_simple(extra)
-    steps.update(more_steps)
+    more_tiers, own = parse_local(extra, steps)
+    steps.update(own)
     for tier, ids in more_tiers.items():
         tiers[tier] += [i for i in ids if i not in tiers[tier]]
 undefined = sorted({i for ids in tiers.values() for i in ids if i not in steps})
@@ -204,6 +259,8 @@ if op == "list-steps":
 elif op == "tier":
     t = sys.argv[3]
     print(" ".join(tiers.get(t, [])))
+elif op == "untiered":
+    print(" ".join(i for i in own if not any(i in ids for ids in tiers.values())))
 elif op == "run":
     # "own" and the command, or nothing for one of ACP's steps
     s = steps[sys.argv[3]]
@@ -309,10 +366,17 @@ _run_step() {
   fi
 }
 
+_note_untiered() {
+  local ids
+  ids="$(_ci_py "${CI_CONFIG}" untiered)"
+  [[ -z "${ids}" ]] || echo "NOTE: in no tier of ci.local.yml, so they run only with --only: ${ids}"
+}
+
 # ── Preflight ────────────────────────────────────────────────────────────
 SKIP_REASON=""
 
 preflight() {
+  _note_untiered
   local missing="" id meta allow tools t
   for id in ${COST_ORDER}; do
     if [[ "$(_own_run "${id}")" == "own" ]]; then
@@ -364,6 +428,7 @@ doctor() {
   echo "=== ACP CI dependency matrix (AE) ==="
   echo "config: ${CI_CONFIG}"
   [[ ! -f "${CI_LOCAL}" ]] || echo "own steps: ${CI_LOCAL}"
+  _note_untiered
   echo "bodies: ${STEPS_LIB}"
   echo ""
   printf "  %-18s %-12s %-8s %s\n" "STEP" "CI_JOB" "TOOLS" "STATUS"

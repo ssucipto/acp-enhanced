@@ -107,6 +107,13 @@ AFTER="$(cat "$P/agent/progress.yaml" "$A/recent-work.yaml" "$A/audit-carryovers
 rec archive --apply >/dev/null
 assert_equals "$AFTER" "$(cat "$P/agent/progress.yaml" "$A/recent-work.yaml" "$A/audit-carryovers.md")" "a second run changes nothing"
 
+printf 'project\n\tname\n' > "${WORK}/broken"; cp "$P/agent/progress.yaml" "${WORK}/plan"; cp "${WORK}/broken" "$P/agent/progress.yaml"
+out="$(rec current)"; assert_equals "1" "$?" "an unreadable plan is an error"
+assert_not_contains "$out" "open tasks" "not an empty plan"
+sed 's/current_milestone: M2/current_milestone: M7/' "${WORK}/plan" > "$P/agent/progress.yaml"
+assert_contains "$(rec current)" "the plan has no milestone M7" "a missing current milestone is named"
+cp "${WORK}/plan" "$P/agent/progress.yaml"
+
 print_test_header "R5 — an interrupted archive does not duplicate; CRLF survives"
 cp "${WORK}/ledger" "$P/agent/memory/audit-carryovers.md"
 rec archive --apply >/dev/null

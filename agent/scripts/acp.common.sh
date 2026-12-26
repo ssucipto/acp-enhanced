@@ -2025,8 +2025,12 @@ _acp_shipped_paths() {
 }
 
 # "blob-id path" for the paths in file $2, read in directory $1. Windows line endings do not count.
+# $3 is an empty bare repository: a project's own Git settings (SHA-256, filters, attributes)
+# would give other ids, and every file would look customised.
 _acp_blob_ids() {
-    (cd "$1" && git -c core.autocrlf=input -c core.safecrlf=false hash-object --stdin-paths < "$2" 2>/dev/null) \
+    (cd "$1" && unset GIT_WORK_TREE GIT_INDEX_FILE && export GIT_DIR="$3" GIT_ATTR_NOSYSTEM=1 \
+        && git -c core.autocrlf=input -c core.safecrlf=false -c core.attributesFile=/dev/null \
+            hash-object --stdin-paths < "$2" 2>/dev/null) \
         | paste -d ' ' - "$2"
 }
 
@@ -2043,8 +2047,10 @@ acp_detect_customised() {
     done < "$work/shipped" > "$work/paths"
     if [ ! -s "$work/paths" ]; then rm -rf "$work"; ACP_HISTORY=known; return 0; fi
 
-    if ! command -v git >/dev/null 2>&1 || ! _acp_blob_ids . "$work/paths" > "$work/mine" \
-        || ! _acp_blob_ids "$root" "$work/paths" > "$work/new"; then
+    if ! command -v git >/dev/null 2>&1 \
+        || ! { git init -q --bare --object-format=sha1 "$work/git" >/dev/null 2>&1 || git init -q --bare "$work/git" >/dev/null 2>&1; } \
+        || ! _acp_blob_ids . "$work/paths" "$work/git" > "$work/mine" \
+        || ! _acp_blob_ids "$root" "$work/paths" "$work/git" > "$work/new"; then
         while IFS= read -r f; do
             cmp -s "$f" "$root/$f" || printf 'own %s\n' "$f"
         done < "$work/paths" > "$work/result"

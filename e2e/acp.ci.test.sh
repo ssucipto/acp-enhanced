@@ -210,6 +210,27 @@ printf 'tiers:\n  fast:\n    - nowhere\nsteps:\n' > "${OWN}/agent/configurables/
 out="$(own_ci --fast)"; rc=$?
 [ "${rc}" -ne 0 ]; assert_true "an undefined step is an error" "$?"
 assert_contains "${out}" "nowhere" "and is named"
+own_file() { printf '%b' "$1" > "${OWN}/agent/configurables/ci.local.yml"; own_ci --doctor; }
+STEP='steps:\n  mine:\n    run: "true"\n'
+while IFS='|' read -r name text; do
+  assert_contains "$(own_file "${text}")" "mine   " "read: ${name}"
+done <<'Y'
+four spaces|tiers:\n    fast:\n        - mine\nsteps:\n    mine:\n        run: "true"\n
+comments|tiers: # a\n  fast: # b\n    - mine # c\nsteps: # d\n  mine: # e\n    run: "true" # f\n
+inline list|tiers:\n  fast: [mine]\nsteps:\n  mine:\n    run: "true"\n
+Windows line endings|tiers:\r\n  fast:\r\n  - mine\r\nsteps:\r\n  mine:\r\n    run: "true"\r\n
+Y
+while IFS='|' read -r name text want; do
+  out="$(own_file "${text}")"; rc=$?
+  [ "${rc}" -ne 0 ]; assert_true "refused: ${name}" "$?"
+  assert_contains "${out}" "${want}" "and explained"
+done <<Y
+unknown tier|tiers:\\n  quick:\\n    - mine\\n${STEP//\\/\\\\}|unknown tier 'quick'
+misspelled setting|steps:\\n  mine:\\n    runs: "true"\\n|line 3: unknown setting 'runs'
+tab|steps:\\n\\tmine:\\n|line 2: use spaces
+Y
+assert_contains "$(own_file "${STEP}")" "run only with --only: mine" "a step in no tier is pointed out"
+assert_contains "$(own_file 'tiers:\n  fast:\n    - mine\nsteps:\n  mine:\n    description: x\n')" "NO COMMAND" "a step without run: is not checked"
 rm -rf "${OWN}"
 
 print_suite_summary

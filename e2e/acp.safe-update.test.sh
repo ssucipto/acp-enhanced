@@ -114,6 +114,18 @@ got="$(cd "$P" && unset ACP_PUBLISHED_FILE && export ACP_UPSTREAM_ROOT="$UP" && 
     && acp_detect_customised && echo "$ACP_HISTORY|$ACP_OUTDATED|$ACP_KEEP")"
 assert_equals "known|agent/commands/acp.a.md|agent/commands/acp.b.md" "$got" "old release and own change told apart"
 
+# A project's own Git settings must not make every file look customised
+found() { (cd "$1" && unset ACP_PUBLISHED_FILE && export ACP_UPSTREAM_ROOT="$UP" && . "${PROJECT_ROOT}/agent/scripts/acp.common.sh" \
+    && acp_detect_customised && echo "$ACP_OUTDATED|$ACP_KEEP"); }
+for kind in sha256 filter no-text; do
+    P="${WORK}/git-$kind"; mkdir -p "$P/agent/commands"
+    if [ "$kind" = sha256 ]; then git -C "$P" init -q --object-format=sha256; else git -C "$P" init -q; fi
+    printf 'one\r\n' > "$P/agent/commands/acp.a.md"; echo mine > "$P/agent/commands/acp.b.md"
+    [ "$kind" != filter ] || { git -C "$P" config filter.x.clean "sed s/o/0/"; echo '*.md filter=x' > "$P/.gitattributes"; }
+    [ "$kind" != no-text ] || echo '* -text' > "$P/.gitattributes"
+    assert_equals "agent/commands/acp.a.md|agent/commands/acp.b.md" "$(found "$P")" "project with $kind: same answer"
+done
+
 print_test_header "U7 — AGENTS.md: own rules outside 'Who You Are' are saved"
 P="$(new_project)"
 echo "- Our extra rule at the end" >> "$P/AGENTS.md"

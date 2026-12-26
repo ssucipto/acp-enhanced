@@ -48,6 +48,7 @@ A file counts as changed when it matches no version ACP ever published. The upda
 
 - **Kept:** your file stays. The new version is saved beside it as `<file>.acp-new`, once per new version. Compare the two, merge what you want and delete the `.acp-new` file. Until then that file stays on its old version.
 - **Replaced after a backup:** helper scripts that other scripts load, such as `acp.common.sh`, because an old helper breaks new scripts. Your version is in `agent/.acp-backup/`, which stays out of Git.
+- **Always regenerated:** the short wrapper files for each AI tool, such as `.claude/commands/acp-*.md`. Change the command in `agent/commands/` instead. Wrappers with other names are not touched.
 - **`AGENTS.md`:** put your own rules inside `## Who You Are`. Text elsewhere is replaced, after a backup.
 - **No history available** (for example without network access to it): everything that differs is backed up, then replaced.
 - `--diff` lists all of this without changing anything.

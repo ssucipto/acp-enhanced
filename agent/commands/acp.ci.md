@@ -99,6 +99,7 @@ steps:
 
 - `run:` is one line, started from the project root with `bash -eo pipefail`. It passes only with exit code 0
 - An empty `run:` is reported as `SKIP (no-command-not-checked)`, never as passed
+- A line that cannot be read stops the run and names the line. A step in no tier is pointed out
 - A step with the same name as an ACP step replaces it
 - The commands run with your own rights, like npm scripts. Review changes to this file as you review code
 

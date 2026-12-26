@@ -133,11 +133,16 @@ def current(_args):
         print(f"No {PROGRESS} yet. /acp-plan creates it.")
         return 0
     lines = text.splitlines(keepends=True)
+    if not any(section(text, name) for name in ("project", "milestones", "tasks")):
+        print(f"[acp.records] ERROR: {PROGRESS} has no project, milestones or tasks section. Compare it with agent/progress.template.yaml.", file=sys.stderr)
+        return 1
     span = section(text, "project")
     if span:
         print("project:\n" + "".join(lines[span[0]:span[1]]).rstrip())
     now = field(lines[span[0]:span[1]], "current_milestone") if span else ""
     active = [m for m in part(text, "milestones") if name_of(m) == now or field(m, "status") == "in_progress"]
+    if now and now not in {name_of(m) for m in active}:
+        print(f"\nWARN: current_milestone is {now}, but the plan has no milestone {now}")
     names = {name_of(m) for m in active} | ({now} if now else set())
     if active:
         print("\nmilestones:   # only the active ones\n" + "".join("".join(m) for m in active).rstrip())
