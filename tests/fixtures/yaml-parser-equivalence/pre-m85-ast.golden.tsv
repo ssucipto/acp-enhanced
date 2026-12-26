@@ -4720,12 +4720,12 @@
 606	map	M103		15	607,608,609,610,611,612,613,614,615,616,617
 607	scalar	name	Safe for every project (v6.45.0)	606	
 608	scalar	priority	5	606	
-609	scalar	status	in_progress	606	
-610	scalar	progress	88	606	
+609	scalar	status	completed	606	
+610	scalar	progress	100	606	
 611	scalar	started	'2026-12-26'	606	
-612	scalar	completed	null	606	
+612	scalar	completed	'2026-12-26'	606	
 613	scalar	estimated_weeks	1	606	
-614	scalar	tasks_completed	7	606	
+614	scalar	tasks_completed	8	606	
 615	scalar	tasks_total	8	606	
 616	scalar	file	agent/milestones/milestone-103-safe-for-every-project.md	606	
 617	scalar	notes	''	606	
@@ -9676,10 +9676,10 @@
 5562	scalar	id	task-467	5561	
 5563	scalar	name	"Test and prepare v6.45.0"	5561	
 5564	scalar	priority	5	5561	
-5565	scalar	status	in_progress	5561	
+5565	scalar	status	completed	5561	
 5566	scalar	file	agent/tasks/milestone-103-safe-for-every-project/task-467-test-and-prepare-v6-45-0.md	5561	
 5567	scalar	started	'2026-12-26'	5561	
-5568	scalar	completed_date	null	5561	
+5568	scalar	completed_date	'2026-12-26'	5561	
 5569	scalar	actual_hours	null	5561	
 5570	scalar	estimated_hours	3	5561	
 5571	scalar	notes	''	5561	
@@ -10204,7 +10204,7 @@
 6090	scalar		"acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"	6089	
 6091	scalar		"No consumer-project paths; not added to /acp-ci --fast"	6089	
 6092	array	next_steps		0	6093,6094,6095,6096,6097
-6093	scalar		"M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides and M102 v6.44.0 COMPLETE."	6092	
+6093	scalar		"M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides, M102 v6.44.0 and M103 v6.45.0 COMPLETE. Next idea: M104, optional guards that warn first (F-165-01, F-165-07, F-165-08)."	6092	
 6094	scalar		"Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."	6092	
 6095	scalar		"M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."	6092	
 6096	scalar		"M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."	6092	
