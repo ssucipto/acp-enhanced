@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-25 (v6.43.6; 77 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-26 (v6.44.0; 77 user commands, 4 wrapper surfaces)
 
 commands:
   count: 77  # 75 acp.* + 2 git.*; command.template.md not counted

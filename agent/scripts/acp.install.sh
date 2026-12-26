@@ -193,42 +193,11 @@ touch "$TARGET_DIR/agent/index/.gitkeep"
 touch "$TARGET_DIR/agent/specs/.gitkeep"
 touch "$TARGET_DIR/agent/artifacts/.gitkeep"
 
-# Create agent/.gitignore to exclude local-only directories from version control
-if [ ! -f "$TARGET_DIR/agent/.gitignore" ]; then
-cat > "$TARGET_DIR/agent/.gitignore" << 'EOF'
-# Agent Context Protocol - Local Files
-# These files are generated locally and should not be committed
-
-clarifications/
-drafts/**
-!drafts/.gitkeep
-!drafts/draft.template.md
-
-# Personal preference overrides stay local; shipped presets are tracked
-preferences/*
-!preferences/acp.batch-planning.yaml
-!preferences/acp.interactive-planning.yaml
-!preferences/acp.rapid-prototyping.yaml
-
-# Report/feedback bodies local; keepers tracked
-reports/**
-!reports/.gitkeep
-!reports/README.md
-feedback/**
-!feedback/.gitkeep
-!feedback/README.md
-
-# Machine-local session state and notes
-sessions/**
-!sessions/.gitkeep
-!sessions/README.md
-progress.local.yaml
-
-# Personal e-mail addresses for the author check (IG-37)
-team.local.yml
-EOF
-elif grep -qxE '(milestones|tasks)/\*\*' "$TARGET_DIR/agent/.gitignore"; then
-    echo "${YELLOW}Note:${NC} agent/.gitignore ignores milestones/ or tasks/. Older installs added this; remove those lines to commit your plans."
+if command -v acp_create_agent_gitignore >/dev/null 2>&1; then
+    acp_create_agent_gitignore "$TARGET_DIR"
+elif [ ! -f "$TARGET_DIR/agent/.gitignore" ]; then
+    # The upstream helpers predate this installer: keep everything private.
+    printf '%s\n' reports/ clarifications/ feedback/ drafts/ sessions/ 'preferences/*' team.local.yml progress.local.yaml > "$TARGET_DIR/agent/.gitignore"
 fi
 
 echo "${GREEN}✓${NC} Directory structure created"
@@ -246,6 +215,7 @@ mkdir -p "$TARGET_DIR/agent/wiki"
 (
     cd "$TARGET_DIR"
     acp_sync_consumer_core
+    if command -v acp_create_progress >/dev/null 2>&1; then acp_create_progress .; fi
     for _f in constraints.yml routing.yml; do
         acp_copy_framework_file "agent/core/${_f}" B
     done
@@ -470,16 +440,11 @@ echo "  ✓ ACP command docs, scripts, schemas"
 echo "  ✓ ACP Enhanced context layer (agent/core/, agent/skills/, agent/wiki/, agent/routing/)"
 echo ""
 echo "${GREEN}Next steps:${NC}"
-echo "1. Create your requirements document:"
-echo "   cp agent/design/requirements.template.md agent/design/requirements.md"
+echo "1. Describe your project in agent/core/identity.yml and in AGENTS.md ('Who You Are')"
+echo "2. Type /acp-init in your AI tool"
+echo "3. Plan the first milestone with /acp-plan"
 echo ""
-echo "2. Define your first milestone:"
-echo "   cp agent/milestones/milestone-1-{title}.template.md agent/milestones/milestone-1-foundation.md"
-echo ""
-echo "3. Initialize progress tracking:"
-echo "   cp agent/progress.template.yaml agent/progress.yaml"
-echo ""
-echo "4. Read AGENTS.md for complete documentation"
+echo "Quick start: https://github.com/ssucipto/acp-enhanced/blob/mainline/docs/QUICK-START.md"
 echo ""
 display_available_commands
 echo ""

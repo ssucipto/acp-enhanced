@@ -47,7 +47,7 @@ context_modes:
       - load_memory         # last 3 sessions + filtered lessons (max 5)
       - load_reference      # wiki section (only if task requires it)
       - confirm             # output budget + executor + mode
-    budget_limit_tokens: 2800
+    budget_limit_tokens: 5000
     confirm_output: "[ACP] full | executor: {executor} | est. ~800 tokens | files: {count} | mode: full"
     recommend_light_for:
       - bug-fix

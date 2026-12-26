@@ -11,6 +11,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.44.0] — 2026-12-26
+
+**Updating:** run `/acp-version-update` twice. The updater of older versions does not know the new files; the second run adds them.
+
+### Security
+- **`/acp-package-install`** no longer runs commands hidden in a package's file names. With Bash 4.1 or later, as on Linux and Windows, a file named like `x[$(command)]` in the `files/` folder of a package ran that command, even with `--list`. The Bash 3.2 that comes with macOS stopped with an error instead. Packages with spaces in file names are now refused before anything is changed; they used to stop halfway.
+
+### Added
+- **Setup creates `agent/progress.yaml`** with the project's name. Commands need this file, and nothing said so. `/acp-version-update` creates it in projects that lack it. An existing plan is never touched.
+- **Running setup again** restores single missing commands and scripts.
+- **Report and design templates** that commands refer to are installed in `agent/templates/`.
+- **User guides**: a [Quick Start](docs/QUICK-START.md), a [User Guide](docs/USER-GUIDE.md) with flowcharts for common scenarios, and [Templates](docs/TEMPLATES.md) to copy. Each is also available for Microsoft Word in `docs/word/`.
+
+### Changed
+- **`/acp-review`** without a path checks `src/`, as documented, or else the project without the files that belong to ACP. It used to check everything and mostly reported ACP's own files. Use `.` for everything.
+- **Handoffs and project preferences** are shared through Git in new projects. Existing projects keep their `agent/.gitignore`, because an update must not publish files you kept private; the User Guide shows the lines to add.
+- **`/acp-init`** reads the current milestone and its next tasks, and lists the other documents instead of reading them all.
+- **One context limit**: 5,000 tokens in `AGENTS.md`, `constraints.yml` and `routing.yml`. Limits a project chose itself stay.
+- `docs/USAGE.md` and `scripts/QUICKSTART.md` point to the new guides. The old quick start used files that a normal installation does not contain.
+
+### Fixed
+- **Setup** lists only the tools it created commands for, and `identity.yml` contains the `git_workflow` block it mentions.
+- **`/acp-dispatch`** and **`/acp-validate`** say when an optional tool is not installed, instead of trying to run it.
+- **`agent/progress.template.yaml`** follows the schema. It used lists where maps are required, and pointed to files that did not exist.
+- **Regular checks** that are daily, quarterly or yearly get their next date; only weekly and monthly ones did.
+- **An update** keeps the blank lines of your "Who You Are" text.
+- **README**: counts, versions, the branch safety example, Windows advice, and how to get the commands in GitHub Copilot.
+
+---
+
 ## [6.43.6] — 2026-12-25
 
 ### Added

@@ -58,6 +58,8 @@ Dispatches a routing task to an external LLM via OpenRouter. The script:
 
 ## Prerequisites
 
+> **Not part of a normal installation.** `scripts/acp-dispatch.ts` exists only in the ACP Enhanced repository. In a project without it, stop at Step 2 and suggest `/acp-route` followed by `/acp-proceed` in the chosen tool. Do not create the script or install its packages.
+
 - [ ] `node` and `npm` installed (v18+ recommended)
 - [ ] `scripts/` directory has been set up: `cd scripts && npm install`
 - [ ] `OPENROUTER_API_KEY` environment variable set
@@ -95,6 +97,7 @@ Resolve the route file path:
 ### Step 2 — Pre-Flight Checks
 
 Verify before dispatching:
+0. `scripts/acp-dispatch.ts` exists. If not, stop and say: `Dispatch is not installed in this project. Use /acp-route to choose a model, then /acp-proceed in that tool.`
 1. Route file exists and has YAML frontmatter with `executor:` field
 2. `agent/core/identity.yml` is present (required for context assembly)
 3. `agent/core/routing.yml` is present

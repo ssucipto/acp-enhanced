@@ -1,3 +1,24 @@
+- date: 2026-12-26
+  executor: claude-code
+  branch: fix/setup-and-protocol
+  tasks: [task-453, task-454, task-455, task-456, task-457, task-458]
+  done: [audit-163-findings-fixed, package-file-name-injection-fixed, first-quarterly-deep-scan, v6.44.0-prepared]
+  deferred: [protect-develop-on-github → owner decision, merge-and-release → awaiting approval]
+  key_fact: "Bash runs a command inside x[$(...)] when a variable name is built from outside text, even without eval"
+- date: 2026-12-26
+  executor: claude-code
+  branch: docs/user-guides
+  tasks: [task-449, task-450, task-451, task-452]
+  done: [audit-163-whole-repository, quick-start-user-guide-and-templates, word-versions-from-markdown, readme-corrected]
+  deferred: [audit-163-setup-and-protocol-findings → owner decision, merge-m101 → awaiting approval]
+  key_fact: "Follow your own quick start in an empty folder: the old one used files that a normal installation does not contain"
+- date: 2026-12-26
+  executor: claude-code
+  branch: chore/close-m100
+  tasks: [task-448]
+  done: [v6-43-6-released, m100-closed]
+  deferred: [macos-required-check → when runners are reliable]
+  key_fact: "grep in Git Bash does not reliably find a carriage return; count with tr instead"
 - date: 2026-12-25
   executor: claude-code
   branch: fix/files-on-every-platform

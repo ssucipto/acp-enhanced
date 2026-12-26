@@ -2120,8 +2120,9 @@ _acp_who_section() {
         END {
             stop = found ? last : first
             end = stop ? stop - 1 : n
-            while (end > 0 && buf[end] ~ /^[[:space:]]*$/) end--
             for (i = 1; i <= end; i++) print buf[i]
+            # A line of text directly above "---" would become a heading.
+            if (end > 0 && buf[end] !~ /^[[:space:]]*$/) print ""
         }
     ' "$1"
 }
@@ -2156,7 +2157,8 @@ acp_sync_consumer_agents_md() {
     if acp_is_self_repo "$target"; then
         cp "$src" "$new"
     else
-        [ ! -f "$dest" ] || who="$(_acp_who_section "$dest")"
+        # The x keeps the blank lines at the end, so an update changes nothing here.
+        [ ! -f "$dest" ] || { who="$(_acp_who_section "$dest"; printf x)"; who="${who%x}"; }
         case "$who" in
             ""|*"This project is the ACP protocol itself"*)
                 [ -z "$who" ] || echo "  ⚠ AGENTS.md: 'Who You Are' described ACP Enhanced, not this project. If an older update replaced yours, recover it from git (git log -p AGENTS.md)."
@@ -2167,12 +2169,14 @@ Agent Context Protocol (ACP) Enhanced framework. You have structured
 access to persistent project memory, a task routing system, and a
 self-improving correction layer.
 
-<!-- TODO: Add 2-3 sentences here describing what this project is -->"
+<!-- TODO: Add 2-3 sentences here describing what this project is -->
+
+"
                 ;;
         esac
         {
             awk '/^## Who You Are/ { exit } { print }' "$src"
-            printf '%s\n\n---\n\n' "$who"
+            printf '%s---\n\n' "$who"
             awk '/^## Context Loading Protocol/ { on = 1 } on' "$src"
         } > "$new"
     fi
@@ -2220,6 +2224,21 @@ acp_sync_consumer_core() {
         fi
     fi
 
+    # Setup before v6.44.0 wrote smaller limits than AGENTS.md names. Values that a
+    # project chose itself stay.
+    rel=agent/core/constraints.yml
+    if [ -f "$rel" ] && [ "$(tr -d ' \r' < "$rel" | grep -cxE 'layer1_max_tokens:300|layer2_max_tokens:500|layer3_max_tokens:2000|total_max_tokens:2800')" = 4 ]; then
+        if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+            echo "  ↻ would update: context limits in ${rel}"
+        else
+            tmpl="$(mktemp)"
+            sed -e 's/layer1_max_tokens: 300/layer1_max_tokens: 500/' -e 's/layer2_max_tokens: 500/layer2_max_tokens: 1000/' \
+                -e 's/layer3_max_tokens: 2000/layer3_max_tokens: 3500/' -e 's/total_max_tokens: 2800/total_max_tokens: 5000/' "$rel" > "$tmpl"
+            cat "$tmpl" > "$rel"; rm -f "$tmpl"
+            echo "  ↻ updated: context limits in ${rel}, now as in AGENTS.md"
+        fi
+    fi
+
     for rel in "$identity" agent/core/network_whitelist.yml; do
         tmpl="${rel%.yml}.template.yml"
         if [ -f "$rel" ]; then
@@ -2234,6 +2253,88 @@ acp_sync_consumer_core() {
             echo "  + created: ${rel} (from template)"
         fi
     done
+}
+
+# Create agent/progress.yaml from the template, with the project's name and today's date.
+# An existing file is never touched. Usage: acp_create_progress [target_dir]
+acp_create_progress() {
+    local target="${1:-.}" name="" tmpl
+    local file="$target/agent/progress.yaml"
+    tmpl="$(acp_upstream_root)/agent/progress.template.yaml"
+    [ -f "$tmpl" ] || tmpl="$target/agent/progress.template.yaml"
+    if [ -e "$file" ] || [ ! -f "$tmpl" ]; then return 0; fi
+    if [ "${ACP_DIFF_ONLY:-false}" = true ]; then
+        echo "  + would create: agent/progress.yaml"
+        return 0
+    fi
+    name="$(sed -n 's/^project:[[:space:]]*\([^#]*\).*/\1/p' "$target/agent/core/identity.yml" 2>/dev/null | tr -d "\r\"'" | sed 's/[[:space:]]*$//' | head -1 || true)"
+    case "$name" in ""|YOUR_*) name="$(basename "$(cd "$target" && pwd)")" ;; esac
+    name="$(printf '%s' "$name" | sed 's/[\"]//g')"
+    # Quote only what YAML could read as something other than text.
+    if [[ ! "$name" =~ ^[A-Za-z][A-Za-z0-9._\ -]*$ || "$name" =~ ^([Tt]rue|[Ff]alse|[Yy]es|[Nn]o|[Oo]n|[Oo]ff|[Nn]ull)$ ]]; then
+        name="\"$name\""
+    fi
+    ACP_NAME="$name" ACP_DAY="$(date +%Y-%m-%d)" awk '
+        /^  name: project-name/ { print "  name: " ENVIRON["ACP_NAME"]; next }
+        /^  started: YYYY-MM-DD/ { print "  started: " ENVIRON["ACP_DAY"]; next }
+        { print }
+    ' "$tmpl" > "$file"
+    echo "  + created: agent/progress.yaml (your plan; /acp-plan fills it)"
+}
+
+# Create agent/.gitignore. An existing one is only commented on: files a project kept
+# private must not become part of its Git history because of an update.
+# Usage: acp_create_agent_gitignore [target_dir]
+acp_create_agent_gitignore() {
+    local file="${1:-.}/agent/.gitignore"
+    if [ -f "$file" ]; then
+        if grep -qxE '(milestones|tasks)/\*\*' "$file" && ! acp_is_self_repo "${1:-.}"; then
+            echo "Note: agent/.gitignore ignores milestones/ or tasks/. Older installs added this; remove those lines to commit your plans."
+        fi
+        if ! grep -q 'handoff-' "$file" && ! acp_is_self_repo "${1:-.}"; then
+            echo "Note: handoffs and project preferences are not shared through Git in this project."
+            echo "  To share them, see 'What your team shares' in the User Guide:"
+            echo "  https://github.com/ssucipto/acp-enhanced/blob/mainline/docs/USER-GUIDE.md#what-your-team-shares"
+        fi
+        return 0
+    fi
+    [ "${ACP_DIFF_ONLY:-false}" != true ] || return 0
+    cat > "$file" << 'EOF'
+# Agent Context Protocol - Local Files
+# These files stay on your computer. Everything else in agent/ is shared through Git.
+
+clarifications/
+drafts/**
+!drafts/.gitkeep
+!drafts/draft.template.md
+
+# Settings: the project's own defaults and the presets are shared
+preferences/*
+!preferences/*.default.yaml
+!preferences/acp.batch-planning.yaml
+!preferences/acp.interactive-planning.yaml
+!preferences/acp.rapid-prototyping.yaml
+
+# Reports stay local; handoffs are shared, so a colleague can continue the work
+reports/**
+!reports/.gitkeep
+!reports/README.md
+!reports/handoff-*.md
+reports/HANDOFF-LATEST.md
+feedback/**
+!feedback/.gitkeep
+!feedback/README.md
+
+# Machine-local session state and notes
+sessions/**
+!sessions/.gitkeep
+!sessions/README.md
+progress.local.yaml
+
+# Personal e-mail addresses for the author check (IG-37)
+team.local.yml
+EOF
+    echo "  + created: agent/.gitignore"
 }
 
 # Copy every upstream script, except self-repo tools for a consumer.
@@ -2263,6 +2364,7 @@ acp_sync_framework_assets() {
         "$root"/agent/core/*.template.yml "$root"/agent/upstream-delta.template.yml \
         "$root"/agent/index/acp.core.yaml "$root"/agent/index/*.template.yaml \
         "$root"/agent/preferences/acp.{batch-planning,interactive-planning,rapid-prototyping}.yaml \
+        "$root"/agent/templates/*.template* \
         "$root"/agent/schemas/* "$root"/agent/configurables/*.y*ml "$root"/agent/wiki/*; do
         [ -f "$f" ] || continue
         rel="${f#"$root"/}"

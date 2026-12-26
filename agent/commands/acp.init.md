@@ -180,18 +180,18 @@ After registering the session and before loading key files, check for concurrent
 
 **Skip item**: `docs`  
 
-Load complete context from the agent/ directory.
+Load what the current work needs, and know what else there is. This follows the context limits in `AGENTS.md`.
 
 **Actions**:
 - Read `agent/progress.yaml` for current status
-- Read `agent/design/requirements.md` for project goals
-- Read all design documents in `agent/design/`
-- Read current milestone document
-- Read all task documents (focus on current/upcoming)
-- Read relevant pattern documents in `agent/patterns/`
+  - If it does not exist, create it: `cp agent/progress.template.yaml agent/progress.yaml`, then set the project name and today's date
+- Read `agent/design/requirements.md` for project goals, if it exists
+- Read the document of the current milestone, and those of its unfinished tasks. With more than five unfinished tasks, read the next five and list the others
+- Read a design document only when one of those tasks refers to it
+- List the names of the other design documents and milestones, without reading them
 - Note any missing or incomplete documentation
 
-**Expected Outcome**: Complete documentation context loaded  
+**Expected Outcome**: Current milestone and tasks loaded, other documents known by name  
 
 ### 2.3. List ACP Projects (Optional)
 
@@ -657,7 +657,7 @@ Ready to proceed with task-2 completion.
 
 **Cause**: Progress tracking not initialized yet  
 
-**Solution**: Create progress.yaml from template: `cp agent/progress.template.yaml agent/progress.yaml`, then run `/acp-init` again  
+**Solution**: Setup creates it since v6.44.0. In an older project, create it from the template: `cp agent/progress.template.yaml agent/progress.yaml`, then run `/acp-init` again  
 
 ---
 
