@@ -6567,9 +6567,9 @@ carryovers:
     file: docs/USAGE.md
     finding: "The checklist said develop is protected on GitHub and mainline needs an approval; neither is true"
     fix_target: "checklist corrected; protecting develop is a repository setting for the owner"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-09
