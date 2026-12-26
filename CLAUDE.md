@@ -201,7 +201,7 @@ When developer runs /acp-commit:
 2. Auto-stamp `completed:` on routing task files listed in the session `tasks:` field (skip if already set; never overwrite).
 3. Check: did this session produce a reusable pattern? If yes, append to `agent/memory/patterns.md`
 4. Check: did you make an architectural decision? If yes, prompt: "An architectural decision was made: [decision]. Create ADR? (y/n)"
-5. Count entries in sessions.md. If > 15, auto-compact oldest 10 entries into a weekly summary block
+5. Count entries in sessions.md. If more than 15, run `bash agent/scripts/acp.records.sh archive --only sessions --apply`
 6. Confirm: "[ACP] Session committed. [N] entries in sessions.md."
 
 ---

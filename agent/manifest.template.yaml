@@ -13,6 +13,7 @@ scaffold:
   team_size: small            # solo | small | team
   generate_prompts: false     # .github/prompts/ wrappers (opt-in)
   generate_opencode: true     # .opencode/commands/ slash commands
+  generate_cline: false       # .clinerules/workflows/ for Cline (opt-in)
 
 # Manifest format version (for future compatibility)
 manifest_version: 1.0.0

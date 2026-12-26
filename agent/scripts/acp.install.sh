@@ -37,6 +37,7 @@ TARGET_DIR="$(pwd)"
 INSTALL_EXPERIMENTAL=false
 GENERATE_PROMPTS=false
 GENERATE_OPENCODE=true
+GENERATE_CLINE=false
 while [ $# -gt 0 ]; do
     case "$1" in
         --target)
@@ -48,9 +49,10 @@ while [ $# -gt 0 ]; do
         --experimental) INSTALL_EXPERIMENTAL=true ;;
         --generate-prompts) GENERATE_PROMPTS=true ;;
         --no-opencode) GENERATE_OPENCODE=false ;;
+        --cline) GENERATE_CLINE=true ;;
         -y|--yes) ;;
         -h|--help)
-            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--no-opencode] [--yes]"
+            echo "Usage: acp.install.sh [--target DIR] [--experimental] [--generate-prompts] [--no-opencode] [--cline] [--yes]"
             { ACP_DONE=true; exit 0; }
             ;;
         *)
@@ -440,7 +442,7 @@ acp_install_manifest_acp_core "$TARGET_DIR" "$ACP_VERSION"
 
 echo "Generating IDE command wrappers..."
 if command -v acp_sync_enabled_wrappers >/dev/null 2>&1; then
-    acp_sync_enabled_wrappers "$TARGET_DIR" "$GENERATE_PROMPTS"
+    acp_sync_enabled_wrappers "$TARGET_DIR" "$GENERATE_PROMPTS" false "$GENERATE_CLINE"
 else
     # The upstream helpers predate this installer: run the sync scripts it shipped.
     for _sync in cursor-commands claude-commands; do

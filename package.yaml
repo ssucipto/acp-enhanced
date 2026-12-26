@@ -173,6 +173,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.cline-workflows-sync.sh
         - acp.python-compat.sh
     
     # Entity Creation Commands (LLM-based, no scripts)
@@ -265,6 +266,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.cline-workflows-sync.sh
 
     - name: acp.spec.md
       description: Generate a specification document from a clarification, design, draft, requirements doc, or interactive input
@@ -441,6 +443,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.cline-workflows-sync.sh
 
     # Preferences Commands
     - name: acp.preferences-create.md
@@ -713,6 +716,10 @@ contents:
 
     - name: acp.opencode-commands-sync.sh
       description: Generate .opencode/commands wrappers from agent/commands (M96)
+      type: utility
+
+    - name: acp.cline-workflows-sync.sh
+      description: Generate .clinerules/workflows from agent/commands, on request (M104)
       type: utility
 
     - name: acp.pref-resolve.py

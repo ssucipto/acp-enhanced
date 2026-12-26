@@ -3,7 +3,9 @@
 
   current            print only what is active in agent/progress.yaml
   check              warn about records that contradict each other or went missing
-  archive [--apply]  move closed findings and old work notes to agent/memory/archive/
+  archive [--apply]  move closed findings, old work notes and old session entries to
+                     agent/memory/archive/
+  resolve [--apply]  join both sides of a Git conflict in the notes, entry by entry
 
 Works on lines of text, not on a parsed document, so comments and unknown fields survive
 and no YAML package is needed.
@@ -19,6 +21,9 @@ PROGRESS = "agent/progress.yaml"
 LEDGER = "agent/memory/audit-carryovers.md"
 LEDGER_ARCHIVE = "agent/memory/archive/audit-carryovers.md"
 WORK_ARCHIVE = "agent/memory/archive/recent-work.yaml"
+SESSIONS = "agent/memory/sessions.md"
+SESSION_ARCHIVE = "agent/memory/archive/sessions.md"
+MERGEABLE = [SESSIONS, "agent/memory/lessons.md", LEDGER, LEDGER_ARCHIVE, WORK_ARCHIVE, SESSION_ARCHIVE]
 
 CLOSED = re.compile(r"^(fixed|closed.*|resolved|superseded|accepted|verified|wont[ _-]?fix)$")
 DONE = {"completed", "complete", "done"}
@@ -300,6 +305,139 @@ def plan_move(path, name, archive, header, moves, keep_order):
     return len(moved), new_text, new_archive
 
 
+def blocks(text):
+    """The text cut into pieces: (is an entry, piece). An entry is a list item with its lines."""
+    result, column = [], None
+    for line in text.splitlines(keepends=True):
+        body = line.strip()
+        depth = len(line) - len(line.lstrip())
+        starts = re.match(r"- +[A-Za-z_]+:", body) and (column is None or depth == column)
+        if starts:
+            column = depth
+            result.append([True, line])
+        elif result and (not body or body.startswith("#") or depth > (column or 0) or column is None):
+            result[-1][1] += line
+        else:
+            result.append([False, line])
+    return [(entry, piece) for entry, piece in result]
+
+
+def padded(text):
+    """blocks(), with the last entry ending like the others, so another can follow it."""
+    pieces = blocks(text)
+    if pieces:
+        gap = "\n\n" if any(p.endswith("\n\n") for _, p in pieces[:-1]) else "\n"
+        entry, last = pieces[-1]
+        if not last.endswith(gap):
+            pieces[-1] = (entry, last.rstrip("\n") + gap)
+    return pieces
+
+
+def join(pieces, like):
+    """The pieces as one text that ends the way `like` ends."""
+    return "".join(p for _, p in pieces).rstrip("\n") + like[len(like.rstrip("\n")):]
+
+
+def merge_entries(base, ours, theirs):
+    """Three versions of a file to one. Raises ValueError when a person has to decide."""
+    cut = [padded(t) for t in (base, ours, theirs)]
+    keys = [[p.strip() for _, p in c] for c in cut]
+    other = [[p.strip() for e, p in c if not e] for c in cut]
+    if other[1] == other[2] or other[2] == other[0]:
+        frame = 1
+    elif other[1] == other[0]:
+        frame = 2
+    else:
+        raise ValueError("text outside the entries was changed on both sides")
+    if len(set(other[frame])) != len(other[frame]):
+        raise ValueError("the file has repeated text between its entries")
+    first, second = (1, 2) if frame == 1 else (2, 1)
+    result = [b for b in cut[first] if not b[0] or b[1].strip() not in keys[0] or b[1].strip() in keys[second]]
+    place = len(result)
+    for entry, piece in reversed(cut[second]):
+        have = [p.strip() for _, p in result]
+        key = piece.strip()
+        if key in have:
+            place = have.index(key)
+        elif entry and key not in keys[0]:
+            result.insert(place, (True, piece))
+    kept = {p.strip() for _, p in result}
+    for side in (1, 2):
+        lost = [k for (entry, _), k in zip(cut[side], keys[side]) if entry and k not in keys[0] and k not in kept]
+        if lost:
+            raise ValueError("an entry would be lost")
+    names = [(field(p.splitlines(keepends=True), "audit_id"), n) for entry, p in result if entry
+             for n in [field(p.splitlines(keepends=True), "finding_id")] if n]
+    double = sorted({n for a, n in names if names.count((a, n)) > 1})
+    if double:
+        raise ValueError("both sides changed the same finding: " + ", ".join(double))
+    return join(result, ours), sum(1 for e, _ in result if e)
+
+
+def resolve(args):
+    shown = subprocess.run(["git", "ls-files", "-u", "-z", "--"] + MERGEABLE + [PROGRESS], capture_output=True)
+    if shown.returncode:
+        print("[acp.records] ERROR: Git cannot list the conflicts here", file=sys.stderr)
+        return 1
+    stages = {}
+    for line in shown.stdout.decode("utf-8", "replace").split("\0"):
+        if line:
+            info, path = line.split("\t", 1)
+            stages.setdefault(path, {})[info.split()[2]] = info.split()[1]
+    if not stages:
+        print("No conflicts in the notes.")
+        return 0
+    left = 0
+    for path, versions in sorted(stages.items()):
+        try:
+            if path not in MERGEABLE:
+                raise ValueError("this file is a plan, not a list of notes")
+            if "2" not in versions or "3" not in versions:
+                raise ValueError("one side deleted it")
+            texts = [subprocess.run(["git", "cat-file", "blob", versions[s]], capture_output=True, check=True).stdout.decode("utf-8")
+                     if s in versions else "" for s in ("1", "2", "3")]
+            text, count = merge_entries(*[t.replace("\r\n", "\n") for t in texts])
+        except (ValueError, subprocess.CalledProcessError) as error:
+            print(f"{path}: left for you, {error}")
+            left += 1
+            continue
+        print(f"{path}: {'joined' if args.apply else 'can be joined'}, {count} entries, nothing left out")
+        if args.apply:
+            write(path, text.replace("\n", "\r\n") if "\r\n" in texts[1] else text)
+    if not args.apply:
+        print("Nothing was changed. Run again with --apply to do it.")
+    elif left < len(stages):
+        print("Look at the result, then: git add <file>")
+    return 1 if left else 0
+
+
+def archive_sessions(args):
+    text = read(SESSIONS)
+    whole = (text or "").replace("\r\n", "\n")
+    pieces = padded(whole)
+    items = [i for i, (entry, _) in enumerate(pieces) if entry]
+    if len(items) <= 15:
+        print(f"{SESSIONS}: {len(items)} entries, nothing to archive (more than 15 are archived down to 10)")
+        return 0
+    dates = [d for d in (field(pieces[i][1].splitlines(keepends=True), "date") for i in items) if d]
+    old_first = len(dates) > 1 and dates[0] < dates[-1]
+    chosen = set(items[:-10] if old_first else items[10:])
+    moved = [pieces[i] for i in sorted(chosen)]
+    # Comments below an entry can be the heading of what follows: they stay with their entry.
+    rest = join([p for i, p in enumerate(pieces) if i not in chosen], whole)
+    old = (read(SESSION_ARCHIVE) or "# Older session entries, moved here unchanged from agent/memory/sessions.md.\n\n").replace("\r\n", "\n")
+    new = padded(old)
+    have = {p.strip() for _, p in new}
+    add = [(e, p) for e, p in moved if p.strip() not in have]
+    at = len(new) if old_first else next((i for i, (e, _) in enumerate(new) if e), len(new))
+    print(f"{SESSIONS}: {'moved' if args.apply else 'would move'} {len(moved)} entries to {SESSION_ARCHIVE}, 10 stay")
+    if args.apply:
+        eol = "\r\n" if "\r\n" in text else "\n"
+        write(SESSION_ARCHIVE, join(new[:at] + add + new[at:], whole).replace("\n", eol))
+        write(SESSIONS, rest.replace("\n", eol))
+    return len(moved)
+
+
 def archive(args):
     def closed(items):
         return [bool(CLOSED.match(field(e, "status").lower())) for e in items]
@@ -314,7 +452,9 @@ def archive(args):
         (LEDGER, "carryovers", LEDGER_ARCHIVE, "# Closed audit findings, moved here by acp.records.sh archive.\n# /acp-carryover-query searches this file too.\n\n", closed, "closed findings"),
         (PROGRESS, "recent_work", WORK_ARCHIVE, "# Older work notes from agent/progress.yaml, moved here by acp.records.sh archive.\n\n", old_work, "work notes"),
     ]
-    total = 0
+    if args.only:
+        jobs = [j for j in jobs if j[5].split()[-1] == {"findings": "findings", "work": "notes"}.get(args.only)]
+    total = archive_sessions(args) if args.only in (None, "sessions") else 0
     for path, name, target, header, choose, label in jobs:
         before = len(part(read(path) or "", name)) + len(part(read(target) or "", name))
         moved, text, kept = plan_move(path, name, target, header, choose, True)
@@ -347,10 +487,14 @@ def main():
     one.add_argument("--since", default="HEAD", help="commit to compare the findings with (default: HEAD)")
     one.add_argument("--strict", action="store_true", help="exit 1 on a warning, or when something could not be checked")
     one.set_defaults(run=check)
-    one = sub.add_parser("archive", help="move closed findings and old work notes out of the way")
+    one = sub.add_parser("archive", help="move closed findings, old work notes and old session entries out of the way")
     one.add_argument("--apply", action="store_true", help="do it; without this, only show what would move")
     one.add_argument("--keep", type=int, default=20, help="work notes to keep in the plan (default: 20)")
+    one.add_argument("--only", choices=("findings", "work", "sessions"), help="only this kind")
     one.set_defaults(run=archive)
+    one = sub.add_parser("resolve", help="join both sides of a Git conflict in the notes")
+    one.add_argument("--apply", action="store_true", help="do it; without this, only show what would happen")
+    one.set_defaults(run=resolve)
     args = parser.parse_args()
     if getattr(args, "keep", 0) < 0 or str(getattr(args, "since", "")).startswith("-"):
         parser.error("invalid value")

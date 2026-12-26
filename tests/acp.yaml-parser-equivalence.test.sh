@@ -71,7 +71,9 @@ LARGE_FILE_LINES=200
 # same node index than what was on disk when the golden fixture was built).
 # Content-snapshot comparison assumes a stable file; this one deliberately
 # isn't, so it's excluded rather than chased with more golden-refreshes.
-NONDETERMINISTIC_FILES=("agent/integrity-manifest.yaml")
+# agent/progress.yaml is this project's own plan and changes with every task, so a snapshot
+# of it says nothing about the parser; scripts/yaml-roundtrip.test.ts covers such files.
+NONDETERMINISTIC_FILES=("agent/integrity-manifest.yaml" "agent/progress.yaml")
 
 _is_nondeterministic_file() {
     local target="$1" f
@@ -314,7 +316,9 @@ fi
 
 if [ "${1:-}" = "--refresh" ]; then
     shift
-    YAML_FILES=("$@")
+    YAML_FILES=()
+    for _f in "$@"; do _is_nondeterministic_file "$_f" || YAML_FILES[${#YAML_FILES[@]}]="$_f"; done
+    [ "${#YAML_FILES[@]}" -gt 0 ] || { echo "Nothing to refresh"; exit 0; }
     WORKDIR="$(mktemp -d)"
     trap 'rm -rf "$WORKDIR"' EXIT
     dump_parser "$WORKDIR/new" || exit 1

@@ -25,8 +25,8 @@ assert_contains "${CMD_CONTENT}" "Namespace" "Namespace metadata present"
 print_test_header "S3 — Sessions file exists"
 assert_file_exists "${SESSIONS_FILE}" "sessions.md exists"
 
-print_test_header "S4 — Compaction trigger documented"
-assert_contains "${CMD_CONTENT}" "compact" "Compaction logic documented"
+print_test_header "S4 — Session archive documented"
+assert_contains "${CMD_CONTENT}" "acp.records.sh archive --only sessions" "Archiving old sessions documented"
 
 print_test_header "B1 — Sessions entry format documented (YAML)"
 assert_contains "${CMD_CONTENT}" "yaml" "YAML format referenced"

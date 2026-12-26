@@ -81,6 +81,7 @@ tiers:
       - .claude/commands/{acp,git}-*.md
       - .github/prompts/{acp,git}-*.prompt.md
       - .opencode/commands/{acp,git}-*.md
+      - .clinerules/workflows/{acp,git}-*.md
       - agent/schemas/**
       - agent/routing/tasks/route-template.md
 

@@ -1939,7 +1939,7 @@ acp_scaffold_flag_is() {
 }
 
 # Regenerate the IDE wrapper surfaces a project has enabled, from its command docs.
-# Usage: acp_sync_enabled_wrappers <target_dir> [force_prompts] [force_opencode]
+# Usage: acp_sync_enabled_wrappers <target_dir> [force_prompts] [force_opencode] [force_cline]
 acp_sync_enabled_wrappers() {
     local target="$1" force_prompts="${2:-false}" force_opencode="${3:-false}"
     local manifest="$1/agent/manifest.yaml"
@@ -1952,6 +1952,11 @@ acp_sync_enabled_wrappers() {
     if [ "$force_prompts" = true ] || [ -d "$target/.github/prompts" ] \
         || acp_scaffold_flag_is "$manifest" generate_prompts true; then
         surfaces="$surfaces github-prompts"
+    fi
+
+    if [ "${4:-false}" = true ] || [ -f "$target/.clinerules/workflows/acp-init.md" ] \
+        || acp_scaffold_flag_is "$manifest" generate_cline true; then
+        surfaces="$surfaces cline-workflows"
     fi
 
     for surface in $surfaces; do

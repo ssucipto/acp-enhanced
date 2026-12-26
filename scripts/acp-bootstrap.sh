@@ -320,9 +320,7 @@ When developer runs /acp-commit:
    `agent/memory/patterns.md`
 3. Check: did you make an architectural decision? If yes, prompt:
    "An architectural decision was made: [decision]. Create ADR? (y/n)"
-4. Count entries in sessions.md. If > 15, auto-compact oldest 10 entries:
-   - Extract all key_facts → check if any belong in patterns.md
-   - Replace the 10 entries with a single weekly summary block
+4. Count entries in sessions.md. If more than 15, run `bash agent/scripts/acp.records.sh archive --only sessions --apply`
 5. Confirm: "[ACP] Session committed. [N] entries in sessions.md."
 MD
     echo -e "${GREEN}✓ AGENTS.md created from embedded template${NC}"
@@ -463,7 +461,7 @@ echo -e "${YELLOW}[4/8] Creating memory and wiki stubs...${NC}"
 
 [ -f agent/memory/sessions.md ] || cat > agent/memory/sessions.md << 'MD'
 # Session Memory
-# Format: YAML blocks, last 3 loaded per session, auto-compacted at 15 entries
+# Format: YAML blocks, last 3 loaded per session, archived at 15 entries
 # DO NOT edit manually — updated by /acp-commit
 
 MD
