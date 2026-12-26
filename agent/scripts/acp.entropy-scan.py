@@ -42,6 +42,19 @@ legacy_runtime = re.compile(r"(?:0x[0-9a-fA-F]{16,}|[A-Za-z0-9+/]{40,}={0,2})")
 token_like = re.compile(r"^[A-Za-z0-9+/=_.~-]{20,}$")
 
 
+# A file name or path: it has a folder or a file ending, and every part is a word or a number.
+# Parts of a random token mix letters, digits and case, so they do not match.
+name_part = re.compile(r"(?:[A-Z]?[a-z]+|[A-Z]+|(?:[A-Z][a-z]+)+|[vV]?[0-9]{1,8})")
+file_ending = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,4}$")
+
+
+def is_path(value: str) -> bool:
+    stem = file_ending.sub("", value)
+    if stem == value and "/" not in value:
+        return False
+    return all(name_part.fullmatch(part) for part in re.split(r"[/_.~-]+", stem) if part)
+
+
 def mixed(value: str) -> bool:
     return bool(re.search(r"[a-z]", value) and re.search(r"[A-Z]", value) and re.search(r"[0-9]", value))
 
@@ -70,7 +83,7 @@ def scan(filepath: str) -> None:
             if review_mode:
                 if secret_context.search(line):
                     emit_review(filepath, line_num, entropy)
-            elif token_like.match(string_literal[1:-1]) and mixed(string_literal):
+            elif token_like.match(string_literal[1:-1]) and mixed(string_literal) and not is_path(string_literal[1:-1]):
                 emit_integrity(
                     filepath,
                     line_num,

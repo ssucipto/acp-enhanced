@@ -42,6 +42,8 @@ check
 assert_contains "${OUT}" "names the branch 'mainline', but the remote has no such branch" "names the wrong branch"
 assert_not_contains "${OUT}" "branch 'develop'" "not the right one"
 assert_contains "${OUT}" "1 ACP file(s)" "counts the versions to compare"
+git add -A; git commit -qm offers; rm agent/commands/acp.ci.md.acp-new; check
+assert_not_contains "${OUT}" "ACP file(s)" "a deleted one no longer counts"
 git remote remove origin
 check
 assert_not_contains "${OUT}" "no such branch" "without a remote it does not guess"

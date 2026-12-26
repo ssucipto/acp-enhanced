@@ -72,7 +72,7 @@ if [[ -f AGENTS.md ]]; then
   esac
 fi
 
-waiting="$(git ls-files -co --exclude-standard -- '*.acp-new' 2>/dev/null || true)"
+waiting="$(git ls-files -co --exclude-standard -- '*.acp-new' 2>/dev/null | while IFS= read -r f; do if [[ -f "$f" ]]; then echo "$f"; fi; done || true)"
 if [[ -n "$waiting" ]]; then
   item "$(printf '%s\n' "$waiting" | wc -l | tr -d ' ') ACP file(s) that you changed have a newer version beside them, called <file>.acp-new." \
     "Compare them when it suits you, take over what you want, and delete the .acp-new file. Your files work until then." \
