@@ -466,6 +466,7 @@ if [ -f "$TARGET_DIR/agent/upstream-delta.yml" ] && [ -f "$TARGET_DIR/agent/scri
         echo "  Look for your versions in agent/.acp-backup/ or in Git, then run: bash agent/scripts/acp.upgrade-guard.sh"
     fi
 fi
+(cd "$TARGET_DIR" && acp_install_agents_hook --refresh) || true
 if [ -f "$TARGET_DIR/agent/scripts/acp.setup-check.sh" ]; then
     echo ""
     bash "$TARGET_DIR/agent/scripts/acp.setup-check.sh" --quiet || true

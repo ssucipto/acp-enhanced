@@ -3571,7 +3571,7 @@
 1299	scalar	last_verified	"2026-12-26"	1296	
 1300	map			3	1301,1302,1303
 1301	scalar	path	"agent/scripts/acp.common.sh"	1300	
-1302	scalar	sha256	"bf4bcefc66cb0efb3051cc36c29dd8437abf5405530ff7842ff88c04f849d8d4"	1300	
+1302	scalar	sha256	"27f79440c4653b0532a657d692a9b78c84aac7280f583aed44eb1a6c43618526"	1300	
 1303	scalar	last_verified	"2026-12-26"	1300	
 1304	map			3	1305,1306,1307
 1305	scalar	path	"agent/scripts/acp.cursor-commands-sync.sh"	1304	
@@ -3643,7 +3643,7 @@
 1371	scalar	last_verified	"2026-12-26"	1368	
 1372	map			3	1373,1374,1375
 1373	scalar	path	"agent/scripts/acp.install.sh"	1372	
-1374	scalar	sha256	"0086a48699b7296e8355c63292e299db003890596e0e15b837c8a2ae8a41a319"	1372	
+1374	scalar	sha256	"9cd1800e67b5f130e20b7d4b877b998e4813e578c4ba5c398da87d2d2c4dd8f0"	1372	
 1375	scalar	last_verified	"2026-12-26"	1372	
 1376	map			3	1377,1378,1379
 1377	scalar	path	"agent/scripts/acp.integrity-output.sh"	1376	
@@ -3863,7 +3863,7 @@
 1591	scalar	last_verified	"2026-12-26"	1588	
 1592	map			3	1593,1594,1595
 1593	scalar	path	"agent/scripts/acp.version-update.sh"	1592	
-1594	scalar	sha256	"7c710fd4ccb2f121c41c9cdedf080b7e2e55785f688ccbb88211fe3b435e7268"	1592	
+1594	scalar	sha256	"b48bce6cc732eafcd396a09130236770459e6453a73b019d42765b3eb8690ca1"	1592	
 1595	scalar	last_verified	"2026-12-26"	1592	
 1596	map			3	1597,1598,1599
 1597	scalar	path	"agent/scripts/acp.workflow-scan.py"	1596	

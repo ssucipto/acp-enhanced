@@ -1964,6 +1964,79 @@ acp_sync_enabled_wrappers() {
     done
 }
 
+# ── Pre-commit hook ──────────────────────────────────────────────────────────
+# Plain sh that never exits: it goes first in a project's own hook, which may end with exit.
+_acp_agents_hook_block() {
+    cat <<'HOOK'
+# ACP: auto-sync AGENTS.md (begin). Commits the same text as CLAUDE.md and copilot-instructions.md.
+if git diff --cached --name-only --diff-filter=ACMR | grep -qx 'AGENTS.md'; then
+  for acp_copy in CLAUDE.md .github/copilot-instructions.md; do
+    [ -d "$(dirname "$acp_copy")" ] || continue
+    acp_edited=no
+    if [ -f "$acp_copy" ] && ! git diff --quiet -- "$acp_copy"; then acp_edited=yes; fi
+    git update-index --add --cacheinfo "100644,$(git rev-parse :AGENTS.md),$acp_copy" || continue
+    if [ "$acp_edited" = yes ]; then
+      echo "[ACP] $acp_copy: committed the text of AGENTS.md; your unfinished edit stays in the file"
+    else
+      git checkout-index -f -- "$acp_copy"
+    fi
+  done
+  echo "[ACP] CLAUDE.md and copilot-instructions.md synced from AGENTS.md"
+fi
+# ACP: auto-sync AGENTS.md (end)
+HOOK
+}
+
+# Install the hook in the current folder, or with --refresh only replace ACP's own older one.
+acp_install_agents_hook() {
+    local refresh=false top hooks file text rest first
+    [ "${1:-}" != --refresh ] || refresh=true
+    top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+    if [ -z "$top" ] || [ "$(cd "$top" && pwd -P)" != "$(pwd -P)" ]; then
+        [ "$refresh" = true ] || echo "  Hook not installed: this folder is not the top of a Git repository. Run setup again after 'git init'."
+        return 0
+    fi
+    hooks="$(git rev-parse --git-path hooks)"
+    if [ -n "$(git config core.hooksPath 2>/dev/null || true)" ]; then
+        case "$hooks" in
+            "$top"/*) hooks="${hooks#"$top"/}" ;;
+            /*|[A-Za-z]:*|..*|"~"*)
+                [ "$refresh" = true ] || echo "  Hook not installed: core.hooksPath points outside this project ($hooks). After changing AGENTS.md, copy it to CLAUDE.md and .github/copilot-instructions.md."
+                return 0 ;;
+        esac
+        case "$hooks" in */_) hooks="${hooks%/_}" ;; esac  # husky: its generated folder is not the place to edit
+    fi
+    file="$hooks/pre-commit"
+    if [ -f "$file" ]; then
+        text="$(cat "$file")"
+        case "$text" in *"# ACP: auto-sync AGENTS.md"*) ;; *) [ "$refresh" = false ] || return 0 ;; esac
+        first="${text%%$'\n'*}"
+        case "$first" in
+            "#!"*sh|"#!"*sh" "*) ;;
+            "#!"*) echo "  Hook not installed: $file is not a shell script. After changing AGENTS.md, copy it to CLAUDE.md and .github/copilot-instructions.md."; return 0 ;;
+            *) first="" ;;
+        esac
+        # Without ACP's part: the marked one, or the one written up to v6.45.0
+        rest="$(printf '%s\n' "$text" | awk -v shebang="$first" '
+            NR == 1 && shebang != "" { next }
+            /^# ACP: auto-sync AGENTS.md \(begin\)/ { skip = 1 }
+            /^# ACP: auto-sync AGENTS.md →/ { old = 1 }
+            old { if ($0 == "fi") old = 0; next }
+            !skip { print }
+            /^# ACP: auto-sync AGENTS.md \(end\)/ { skip = 0 }
+        ')"
+    else
+        [ "$refresh" = false ] || return 0
+        first="#!/bin/sh"; rest=""
+        mkdir -p "$hooks"
+    fi
+    { [ -z "$first" ] || printf '%s\n' "$first"; _acp_agents_hook_block; [ -z "$rest" ] || printf '%s\n' "$rest"; } > "$file.acp-tmp"
+    if [ -f "$file" ] && cmp -s "$file.acp-tmp" "$file"; then rm -f "$file.acp-tmp"; return 0; fi
+    cat "$file.acp-tmp" > "$file"; rm -f "$file.acp-tmp"
+    chmod +x "$file"
+    echo "  ✓ $file keeps CLAUDE.md and copilot-instructions.md equal to AGENTS.md"
+}
+
 acp_upstream_root() {
     echo "${TEMP_DIR:-${ACP_UPSTREAM_ROOT:-}}"
 }

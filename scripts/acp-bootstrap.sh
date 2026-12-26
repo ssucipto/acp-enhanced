@@ -769,38 +769,10 @@ echo ""
 # --- 8. Install pre-commit hook for AGENTS.md sync ---
 echo -e "${YELLOW}[8/8] Installing AGENTS.md sync pre-commit hook...${NC}"
 
-ACP_HOOK_MARKER="# ACP: auto-sync AGENTS.md"
-HOOK_FILE=".git/hooks/pre-commit"
-
-ACP_HOOK_BLOCK='#!/bin/bash
-# ACP: auto-sync AGENTS.md → CLAUDE.md + .github/copilot-instructions.md
-if git diff --cached --name-only | grep -q "^AGENTS\.md$"; then
-  cp AGENTS.md CLAUDE.md
-  cp AGENTS.md .github/copilot-instructions.md
-  git add CLAUDE.md .github/copilot-instructions.md
-  echo "[ACP] CLAUDE.md and copilot-instructions.md synced from AGENTS.md"
-fi'
-
-if [ -d ".git" ]; then
-  if [ -f "$HOOK_FILE" ]; then
-    # Hook exists — check if ACP block already present
-    if grep -q "$ACP_HOOK_MARKER" "$HOOK_FILE" 2>/dev/null; then
-      echo -e "${GREEN}✓ pre-commit hook already has ACP sync block — skipped${NC}"
-    else
-      # Append ACP block to existing hook
-      printf '\n%s\n' "$ACP_HOOK_BLOCK" >> "$HOOK_FILE"
-      chmod +x "$HOOK_FILE"
-      echo -e "${GREEN}✓ ACP sync block appended to existing pre-commit hook${NC}"
-    fi
-  else
-    # No hook yet — create new
-    printf '%s\n' "$ACP_HOOK_BLOCK" > "$HOOK_FILE"
-    chmod +x "$HOOK_FILE"
-    echo -e "${GREEN}✓ pre-commit hook installed (.git/hooks/pre-commit)${NC}"
-  fi
-  echo -e "${YELLOW}  Hook auto-syncs CLAUDE.md + copilot-instructions.md whenever AGENTS.md is committed${NC}"
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  (. agent/scripts/acp.common.sh && acp_install_agents_hook) || echo -e "${YELLOW}  Hook not installed; everything else works without it${NC}"
 else
-  echo -e "${YELLOW}  No .git directory found — pre-commit hook not installed (run after git init)${NC}"
+  echo -e "${YELLOW}  This folder is not a Git repository yet — hook not installed (run setup again after git init)${NC}"
 fi
 echo ""
 

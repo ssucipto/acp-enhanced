@@ -315,6 +315,7 @@ echo "${BLUE}Next steps:${NC}"
 echo "1. Review changes: git diff"
 echo "2. Revert if needed: git checkout <file>"
 echo ""
+! command -v acp_install_agents_hook >/dev/null 2>&1 || acp_install_agents_hook --refresh || true
 if [ -f agent/scripts/acp.setup-check.sh ]; then
     bash agent/scripts/acp.setup-check.sh --quiet || true
     echo ""
