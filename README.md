@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.43.6-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.44.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-95%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Commands](https://img.shields.io/badge/commands-77%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
@@ -72,7 +72,7 @@ This runs in eight steps:
 7. **Commands + scripts** — downloads and installs `agent/commands/`, `agent/scripts/`, `agent/schemas/`
 8. **Pre-commit hook** — installs a git hook that auto-syncs `AGENTS.md` → `CLAUDE.md` + `.github/copilot-instructions.md` on every commit
 
-After it completes, **customize** `agent/core/identity.yml` for your project (name, stack, team, repo URL), and create `agent/progress.yaml` from the [template](docs/TEMPLATES.md#2-progress-file).
+After it completes, **customize** `agent/core/identity.yml` for your project (name, stack, team, repo URL). Your plan is kept in `agent/progress.yaml`, which setup creates.
 
 > If you've cloned this repo locally, you can also run:
 > ```bash

@@ -614,6 +614,8 @@ If `agent/driver.yaml` exists:
 
 Run the TypeScript validator to check structural health outside the document layer.
 
+**Only when `scripts/acp-validate.ts` exists.** It is part of the ACP Enhanced repository, not of a normal installation. Without it, skip this step, report `TypeScript checks: skipped (not installed)`, and make the checks of steps 1 to 11 yourself. Do not create the script or install its packages.
+
 **Prerequisites**: `npm install` at repo root (one-time, installs tsx + js-yaml)
 
 **Command**: `npx tsx scripts/acp-validate.ts` — **from repo root** (ROOT-anchored since v6.27.0; wrong relative invocations no longer vacuous-pass)

@@ -168,6 +168,14 @@ if [ ! -d "$TEMP_DIR/agent" ]; then
     exit 1
 fi
 
+# File lists are split at spaces below; stop before anything is changed.
+_spaced="$(cd "$TEMP_DIR/agent" && find patterns commands design scripts files index -name '*[[:space:]]*' 2>/dev/null | head -5 || true)"
+if [ -n "$_spaced" ]; then
+    echo "${RED}Error: this package has file names with spaces, which cannot be installed:${NC}" >&2
+    printf '%s\n' "$_spaced" >&2
+    exit 1
+fi
+
 # Determine installation directory and manifest
 if [ "$GLOBAL_INSTALL" = true ]; then
     INSTALL_BASE_DIR="$HOME/.acp/agent"
@@ -212,19 +220,22 @@ INSTALL_DIRS=()
 [ "$INSTALL_INDICES" = true ] && INSTALL_DIRS+=("index")
 
 # ── bash 3.2 compatible "associative array" helpers ──────────────────────────
-# Keys are encoded: / → __S__, . → __D__, - → __H__
-_aenc() { printf '%s' "$1" | sed 's|/|__S__|g; s|\.|__D__|g; s|-|__H__|g'; }
+# Keys hold file names from a package, so every character except letters and digits
+# becomes _XX (hex). Bash would run a command inside x[$(...)] in a variable name.
+_aenc() {
+    local LC_ALL=C s="$1" out="" c i
+    for ((i = 0; i < ${#s}; i++)); do
+        c="${s:i:1}"
+        case "$c" in
+            [a-zA-Z0-9]) out+="$c" ;;
+            *) printf -v c '%d' "'$c"; printf -v c '_%02X' $((c & 255)); out+="$c" ;;
+        esac
+    done
+    printf '%s' "$out"
+}
 _aset() { local _e; _e="$(_aenc "$2")"; printf -v "_A_${1}__${_e}" '%s' "$3"; }
 _aget() { local _e _n; _e="$(_aenc "$2")"; _n="_A_${1}__${_e}"; printf '%s' "${!_n:-${3:-}}"; }
-_ahas() { local _e _n; _e="$(_aenc "$2")"; _n="_A_${1}__${_e}"; eval "[ \"\${${_n}+x}\" = x ]"; }
-_akeys() {
-    local _pfx="_A_${1}__" _v _k
-    for _v in $(compgen -v "_A_${1}__"); do
-        _k="${_v#$_pfx}"
-        _k="$(printf '%s' "$_k" | sed 's|__S__|/|g; s|__D__|.|g; s|__H__|-|g')"
-        printf '%s\n' "$_k"
-    done
-}
+_ahas() { local _e _n; _e="$(_aenc "$2")"; _n="_A_${1}__${_e}"; [ "${!_n+x}" = x ]; }
 # Static mapping: dir name → manifest YAML key
 get_manifest_key() {
     case "$1" in

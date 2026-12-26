@@ -121,9 +121,9 @@ Next step: edit agent/core/identity.yml with your project details
 
   Next steps:
     1. Edit agent/core/identity.yml (project name, repo, team)
-    2. Run /acp-init to load context
-    3. Run /acp-status to see current task state
-    4. (Persona B/C only) cd scripts && npm install — set up dispatch
+    2. Describe the project in AGENTS.md under "Who You Are"
+    3. Run /acp-init to load context
+    4. Run /acp-plan to plan the first milestone in agent/progress.yaml
 ```
 
 ---

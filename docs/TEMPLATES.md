@@ -53,7 +53,7 @@ With the last block, the agent refuses to start work while you are on the produc
 
 ## 2. Progress file
 
-File: `agent/progress.yaml`. Create it once; after that, the commands update it.
+File: `agent/progress.yaml`. Setup creates it, and the commands update it. Use this text only if the file is missing or damaged.
 
 ```yaml
 project:

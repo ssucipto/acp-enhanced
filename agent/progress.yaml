@@ -1,10 +1,10 @@
 project:
   name: agent-context-protocol
-  version: 6.43.6
+  version: 6.44.0
   started: 2026-02-16
   status: active
-  current_milestone: M101
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.43.6.\n\
+  current_milestone: M102
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.44.0.\n\
     \  M100 — reliable files on every platform.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
@@ -605,15 +605,27 @@ milestones:
     tasks_total: 4
     file: agent/milestones/milestone-99-maintenance.md
     notes: ''
-  M101:
-    name: User guides in Markdown and Word
+  M102:
+    name: Setup and protocol fixes (v6.44.0)
     priority: 5
     status: in_progress
-    progress: 75
+    progress: 85
     started: '2026-12-26'
     completed: null
     estimated_weeks: 1
-    tasks_completed: 3
+    tasks_completed: 5
+    tasks_total: 6
+    file: agent/milestones/milestone-102-setup-and-protocol.md
+    notes: ''
+  M101:
+    name: User guides in Markdown and Word
+    priority: 5
+    status: completed
+    progress: 100
+    started: '2026-12-26'
+    completed: '2026-12-26'
+    estimated_weeks: 1
+    tasks_completed: 4
     tasks_total: 4
     file: agent/milestones/milestone-101-user-guides.md
     notes: ''
@@ -5054,6 +5066,67 @@ tasks:
     actual_hours: null
     estimated_hours: 2
     notes: ''
+  M102:
+  - id: task-453
+    name: "A new project is ready to use"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-102-setup-and-protocol/task-453-a-new-project-is-ready-to-use.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-454
+    name: "The review default checks the project"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-102-setup-and-protocol/task-454-the-review-default-checks-the-project.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-455
+    name: "Commands match what is installed"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-102-setup-and-protocol/task-455-commands-match-what-is-installed.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-456
+    name: "Handoffs and project preferences are shared"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-102-setup-and-protocol/task-456-handoffs-and-project-preferences-are-shared.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-457
+    name: "Quarterly deep scan"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-102-setup-and-protocol/task-457-quarterly-deep-scan.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-458
+    name: "Test and prepare v6.44.0"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-102-setup-and-protocol/task-458-test-and-prepare-v6-44-0.md
+    started: '2026-12-26'
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
   M101:
   - id: task-449
     name: "Write the quick start, user guide and templates"
@@ -5088,10 +5161,10 @@ tasks:
   - id: task-452
     name: "Audit 163 report, full tests and pull request"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-101-user-guides/task-452-audit-163-report-full-tests-and-pull-request.md
     started: '2026-12-26'
-    completed_date: null
+    completed_date: '2026-12-26'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -5339,6 +5412,12 @@ tasks:
     estimated_hours: 2
     notes: ''
 recent_work:
+- date: 2026-12-26
+  description: "Setup and protocol fixes (v6.44.0, audits 163 and 164)"
+  items:
+  - "Setup creates the plan file and restores missing files; the review checks the project, not ACP"
+  - "Package file names can no longer run commands"
+  - "First quarterly deep scan"
 - date: 2026-12-26
   description: "User guides with flowcharts, in Markdown and Word (audit 163)"
   items:
@@ -8565,7 +8644,7 @@ recent_work:
   - 🎊 ACP Commands v1.1.0 fully complete!
 next_steps:
 - "M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides: merge awaits approval."
-- "Audit 163: eleven findings about setup and protocol wait for a decision (all but F-163-09)."
+- "M102 (v6.44.0): merge and release await approval. Protecting develop on GitHub (F-163-08) is a decision for the owner."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."
 - "M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."
@@ -8647,11 +8726,11 @@ recurring_tasks:
     command: /acp-integrity --rules taint-flow,memory --report
     frequency: quarterly
     executor: claude-sonnet
-    last_run: null
-    next_due: null
-    status: blocked
-    description: 'Quarterly deep semantic integrity scan (Phase 2 — taint-flow + memory
-      via /acp-integrity v2.0). BLOCKED: awaits v2.0 quarterly-path validation in E2E.'
+    last_run: '2026-12-26'
+    next_due: '2027-03-27'
+    status: current
+    description: Quarterly deep semantic integrity scan (Phase 2, taint flow and memory)
+    last_findings_count: 1
 observability:
   this_week:
     sessions: 1

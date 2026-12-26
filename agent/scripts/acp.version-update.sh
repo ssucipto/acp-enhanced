@@ -134,21 +134,7 @@ fi
 
 if [ "$ACP_DIFF_ONLY" = false ]; then
     mkdir -p "agent/reports"
-    if [ ! -f "agent/.gitignore" ]; then
-        cat > "agent/.gitignore" << 'EOF'
-# Agent Context Protocol - Local Files
-reports/
-clarifications/
-feedback/
-drafts/
-team.local.yml
-preferences/*
-!preferences/acp.batch-planning.yaml
-!preferences/acp.interactive-planning.yaml
-!preferences/acp.rapid-prototyping.yaml
-EOF
-        echo "${GREEN}✓${NC} Created agent/.gitignore"
-    fi
+    if command -v acp_create_agent_gitignore >/dev/null 2>&1; then acp_create_agent_gitignore .; fi
 fi
 
 echo "Updating ACP files..."
@@ -201,6 +187,7 @@ mkdir -p agent/core agent/memory agent/routing/tasks agent/skills agent/wiki age
 
 # Tier B: core (identity and network whitelist come from neutral templates)
 acp_sync_consumer_core
+if command -v acp_create_progress >/dev/null 2>&1; then acp_create_progress .; fi
 for _f in constraints.yml routing.yml; do
     acp_copy_framework_file "agent/core/${_f}" B
 done

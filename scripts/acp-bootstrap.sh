@@ -51,12 +51,35 @@ trap 'echo "Bootstrap failed at line $LINENO — check output above for details,
 # curl-pipe-bash mode: stdin is consumed by curl, so interactive prompts don't
 # work. Instead, we validate the environment and abort with a clear message.
 
+# Commands whose wrapper is there but whose document is gone, and scripts that an
+# installed command names but that are gone.
+_acp_missing_files() {
+    local f name
+    for f in .claude/commands/*.md .cursor/commands/*.md .opencode/commands/*.md; do
+        grep -q 'Canonical source.*agent/commands/' "$f" 2>/dev/null || continue
+        name="$(basename "$f" .md)"
+        f="agent/commands/${name%%-*}.${name#*-}.md"
+        [ -f "$f" ] || echo "$f"
+    done
+    { grep -hE '^\*\*Scripts\*\*:' agent/commands/acp.*.md 2>/dev/null || true; } \
+        | { grep -oE '(^|[^/a-z])acp\.[a-z0-9-]+\.(sh|py)' || true; } | sed 's/^[^a]//' | while read -r name; do
+        [ -f "agent/scripts/$name" ] || echo "agent/scripts/$name"
+    done
+}
+REPAIR=false
+
 # Check 1: Already installed?
 if [ -f "agent/core/identity.yml" ] && [ -f "AGENTS.md" ]; then
     CMD_COUNT=$(find agent/commands -maxdepth 1 -name "acp.*.md" 2>/dev/null | wc -l | tr -d ' ')
     SCRIPT_COUNT=$(find agent/scripts -maxdepth 1 -name "*.sh" 2>/dev/null | wc -l | tr -d ' ')
     
-    if [ "$CMD_COUNT" -ge 40 ] && [ "$SCRIPT_COUNT" -ge 18 ]; then
+    MISSING="$(_acp_missing_files | sort -u)"
+    if [ "$CMD_COUNT" -ge 40 ] && [ "$SCRIPT_COUNT" -ge 18 ] && [ -n "$MISSING" ]; then
+        REPAIR=true
+        echo "ACP Enhanced is installed, but these files are missing:"
+        printf '%s\n' "$MISSING" | sed 's/^/  /'
+        echo "Installing the current version to restore them. Your plan, memory and settings are kept."
+    elif [ "$CMD_COUNT" -ge 40 ] && [ "$SCRIPT_COUNT" -ge 18 ]; then
         echo "ACP Enhanced is already installed ($CMD_COUNT commands, $SCRIPT_COUNT scripts)."
         echo "To reinstall, remove AGENTS.md and agent/ first."
         echo "To update, use:"
@@ -71,7 +94,7 @@ if [ -f "agent/core/identity.yml" ] && [ -f "AGENTS.md" ]; then
 fi
 
 # Check for partial installation (one exists but not the other)
-if [ -f "agent/core/identity.yml" ] || [ -f "AGENTS.md" ]; then
+if [ "$REPAIR" = false ] && { [ -f "agent/core/identity.yml" ] || [ -f "AGENTS.md" ]; }; then
     echo ""
     echo "⚠️  Partial ACP installation detected in: $(pwd)"
     echo "   Some ACP files exist but installation is incomplete."
@@ -259,10 +282,10 @@ Then proceed with the task.
 ## Context Budget Hard Limits
 
 Enforce these limits. If exceeded, drop lower-tier content first:
-- Layer 1 (core): max 300 tokens
-- Layer 2 (skills): max 500 tokens
-- Layer 3 (memory + wiki): max 2,000 tokens
-- Total session context: max 2,800 tokens (before task content)
+- Layer 1 (core): max 500 tokens
+- Layer 2 (skills): max 1,000 tokens
+- Layer 3 (memory + wiki): max 3,500 tokens
+- Total session context: max 5,000 tokens (before task content)
 
 ---
 
@@ -348,6 +371,12 @@ priorities:
   - maintainability
 
 repo: github.com/YOUR_USERNAME/YOUR_REPO
+
+# Branch protection: remove the "# " to make the agent refuse work on the production branch
+# git_workflow:
+#   default_working_branch: develop
+#   production_branch: main
+#   branch_model: gitflow-lite
 YAML
 
 [ -f agent/core/constraints.yml ] || cat > agent/core/constraints.yml << 'YAML'
@@ -363,10 +392,10 @@ rules:
   - never_reopen_closed_adrs: respect DO NOT re-open flags
 
 context_budget:
-  layer1_max_tokens: 300
-  layer2_max_tokens: 500
-  layer3_max_tokens: 2000
-  total_max_tokens: 2800
+  layer1_max_tokens: 500
+  layer2_max_tokens: 1000
+  layer3_max_tokens: 3500
+  total_max_tokens: 5000
   warning_threshold: 0.80
 
 # Add project-specific coding rules here, for example:
@@ -697,9 +726,9 @@ echo -e "${YELLOW}[7/8] Installing ACP commands, scripts and schemas (agent/ dir
 
 _CMD_COUNT=$(find agent/commands -maxdepth 1 -name "acp.*.md" 2>/dev/null | wc -l | tr -d ' ')
 _SCRIPT_COUNT=$(find agent/scripts -maxdepth 1 -name "*.sh" 2>/dev/null | wc -l | tr -d ' ')
-if [ "$_CMD_COUNT" -ge 40 ] && [ "$_SCRIPT_COUNT" -ge 18 ]; then
+if [ "$REPAIR" = false ] && [ "$_CMD_COUNT" -ge 40 ] && [ "$_SCRIPT_COUNT" -ge 18 ]; then
   echo -e "${GREEN}✓ agent/commands + agent/scripts already present (${_CMD_COUNT} commands, ${_SCRIPT_COUNT} scripts) — skipping download${NC}"
-  (. agent/scripts/acp.common.sh && acp_sync_enabled_wrappers "$(pwd)" "$GENERATE_PROMPTS")
+  (. agent/scripts/acp.common.sh && acp_sync_enabled_wrappers "$(pwd)" "$GENERATE_PROMPTS"; ACP_UPSTREAM_ROOT="$(pwd)" acp_create_progress .)
 else
   if [ "$_CMD_COUNT" -gt 0 ] || [ "$_SCRIPT_COUNT" -gt 0 ]; then
     echo -e "${YELLOW}⚠️  Partial install detected (${_CMD_COUNT} commands, ${_SCRIPT_COUNT} scripts) — downloading full set${NC}"
@@ -776,25 +805,22 @@ echo ""
 echo -e "${BLUE}=== Bootstrap Complete ===${NC}"
 echo ""
 echo "Next steps:"
-echo "  1. Edit AGENTS.md — fill in the 'Who You Are' section with your project description"
-echo "  2. Edit agent/core/identity.yml — fill in project name, stack, repo URL"
-echo "  2b. Optional: uncomment git_workflow: in identity.yml to enable branch safety checks"
-echo "  3. Run /acp-init in Copilot chat to extract domain knowledge from your source files"
-echo "  4. Write 3 ADRs: /acp-decide for your top architectural decisions"
-echo "  5. Edit agent/routing/taxonomy.yml — replace generic task types with your project's domains"
-echo "  6. Run first task: /acp-route \"[your first task description]\""
+echo "  1. agent/core/identity.yml: fill in your project's name, type and tools"
+echo "     Optional: remove the # from the git_workflow block to protect your production branch"
+echo "  2. AGENTS.md: describe your project under 'Who You Are'"
+echo "  3. Save everything in Git"
+echo "  4. Open your AI tool in this folder and type /acp-init, then /acp-plan"
 echo ""
-echo "Copilot slash commands available:"
-echo "  /acp-init        Bootstrap domain knowledge"
-echo "  /acp-route       Create and route a new task"
-echo "  /acp-commit      End-of-session memory commit"
-echo "  /acp-decide      Create architecture decision record"
-echo "  /acp-cost-report Weekly spend report"
-echo "  /acp-memory-sync Monthly compaction"
-echo "  /acp-wiki-update Update wiki after changes"
+echo "Your plan is kept in agent/progress.yaml."
+echo "Quick start: https://github.com/ssucipto/acp-enhanced/blob/mainline/docs/QUICK-START.md"
 echo ""
-echo "opencode slash commands: same /acp-* set (via .opencode/commands/)"
-echo "Claude Code slash commands: same /acp-* set (via .claude/commands/)"
+echo "Slash commands (/acp-init, /acp-plan, /acp-proceed, ...) were created for:"
+for _tool in "Claude Code:.claude/commands" "Cursor:.cursor/commands" "opencode:.opencode/commands" "GitHub Copilot:.github/prompts"; do
+  if [ -n "$(find "${_tool#*:}" -maxdepth 1 -name 'acp*.md' 2>/dev/null | head -1)" ]; then echo "  ${_tool%%:*}"; fi
+done
+if [ -z "$(find .github/prompts -maxdepth 1 -name 'acp*.md' 2>/dev/null | head -1)" ]; then
+  echo "For GitHub Copilot, run: bash agent/scripts/acp.install.sh --yes --generate-prompts"
+fi
 echo ""
 
 # Post-install verification

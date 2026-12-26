@@ -20,3 +20,9 @@ priorities:
   - maintainability
 
 repo: github.com/YOUR_USERNAME/YOUR_REPO
+
+# Branch protection: remove the "# " to make the agent refuse work on the production branch
+# git_workflow:
+#   default_working_branch: develop
+#   production_branch: main
+#   branch_model: gitflow-lite

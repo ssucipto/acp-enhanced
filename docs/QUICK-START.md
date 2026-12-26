@@ -62,11 +62,12 @@ curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/scri
 
 ## Step 2: Describe your project
 
-The agent reads three files at the start of its work. Fill them in once.
+The agent reads these files at the start of its work. Fill them in once.
 
 1. **`agent/core/identity.yml`**: replace every `YOUR_...` value with your project's name, type and tools. See the [filled-in example](TEMPLATES.md#1-project-identity).
 2. **`AGENTS.md`**: find `## Who You Are` and replace the `TODO` line with two or three sentences about your project.
-3. **`agent/progress.yaml`**: this file does not exist yet. Create it with the [starter text in Templates](TEMPLATES.md#2-progress-file). It is where all plans and progress are kept.
+
+Setup has also created `agent/progress.yaml`, where all plans and progress are kept. You do not need to edit it; the commands do that.
 
 ## Step 3: Save the setup in Git
 
@@ -142,7 +143,7 @@ This records what was done, what was left and what was learned. Without it, the 
 
 | Problem | What to do |
 |---|---|
-| The install stopped halfway | Run the same install command again. If it says ACP is already installed but a command is missing, run `bash agent/scripts/acp.install.sh --yes` |
+| The install stopped halfway, or a command is missing | Run the same install command again. It restores missing files and keeps your plan, memory and settings |
 | `/acp-` commands do not appear | Restart the tool. For Copilot, check that `.github/prompts/` exists; if not, use the Copilot version of step 1 in the User Guide's [troubleshooting](USER-GUIDE.md#12-troubleshooting) |
 | The agent says you are on the production branch | Run `git switch develop` |
 | `$'\r': command not found` on Windows | See [Windows line endings](USER-GUIDE.md#windows-line-endings) |

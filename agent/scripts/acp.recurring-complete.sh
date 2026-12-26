@@ -83,7 +83,7 @@ if item is None:
 
 first, indent, end = item
 frequency = next((v for v in (value(l, "frequency") for l in lines[first:end]) if v), "").lower()
-days = {"weekly": 7, "monthly": 30}.get(frequency)
+days = {"daily": 1, "weekly": 7, "biweekly": 14, "monthly": 30, "quarterly": 91, "annually": 365}.get(frequency)
 changes = {"last_run": f"'{run_date_s}'"}
 if days:
     changes["next_due"] = f"'{(run_date + timedelta(days=days)).isoformat()}'"

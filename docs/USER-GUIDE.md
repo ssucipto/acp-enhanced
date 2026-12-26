@@ -225,7 +225,7 @@ Once a month, run `/acp-memory-sync`. It shortens old notes and points out ones 
 | How does this part work, and what are its weak points? | `/acp-audit <subject>` |
 | Will the automatic checks pass? | `/acp-ci` |
 
-- **Always name your code folder**, as in `/acp-review src/`. Otherwise the check can also cover ACP's own files, and the list becomes long and unhelpful.
+- **Name your code folder** if it is not called `src/`, as in `/acp-review app/`. Without a name, the review takes `src/`, or else your whole project without ACP's own files.
 - `/acp-review --diff` looks only at files changed since the last commit. Use it often; do the full review before a release.
 - **Part of each check is done by scripts, part by the agent.** The script part gives the same answer every time. Treat the agent's part as advice from a careful colleague.
 - `/acp-ci` in your own project runs ACP's security and quality scans and skips the steps that only exist in the ACP repository. It does not run your project's own tests; run those separately.
@@ -268,7 +268,7 @@ flowchart TD
     C --> D["/acp-handoff --mode executor --to human"]
     D --> E{{"Same computer?"}}
     E -- Yes --> F["Other tool: /acp-receive"]
-    E -- No --> G[Send the handoff file<br/>from agent/reports/]
+    E -- No --> G[Commit and push<br/>the handoff file]
     G --> H[Colleague pulls the branch]
     H --> I["/acp-receive path/to/file"]
     F --> J[It checks the branch and<br/>shows the checklist]
@@ -284,11 +284,25 @@ flowchart TD
 
 | Shared through Git | Stays on your computer |
 |---|---|
-| The plan, tasks, milestones and designs | Reports and handoffs: `agent/reports/` |
+| The plan, tasks, milestones and designs | Reports and feedback |
 | Memory: sessions, lessons, decisions | Drafts and clarifications |
-| ACP itself, so everyone has the same version | Preferences: `agent/preferences/` |
+| Handoffs: `agent/reports/handoff-*.md` | Your notes about running chats |
+| Project preferences: `agent/preferences/*.default.yaml` | Your own preferences, set with `--user` |
+| ACP itself, so everyone has the same version | |
 
-Send files from the right-hand column yourself when a colleague needs them. To share a whole folder through Git, change `agent/.gitignore`, and check that file again after updating ACP.
+Handoffs become part of the project's history, so never put passwords, keys or customer data in them.
+
+**Projects set up before v6.44.0** keep handoffs and project preferences local, because an update must not publish files you kept private. To share them, look through the existing files first. Then make sure `agent/.gitignore` contains these lines, in this order:
+
+```text
+preferences/*
+!preferences/*.default.yaml
+reports/**
+!reports/handoff-*.md
+reports/HANDOFF-LATEST.md
+```
+
+If it has a line `reports/`, replace that line. To keep everything local instead, add the comment `# handoff- files stay local`, and updates stop reminding you.
 
 ### Two chats at once
 
@@ -344,7 +358,7 @@ An update replaces ACP's own commands and scripts. Your plan, memory, project id
 /acp-preferences-show acp
 ```
 
-With `--user`, the setting applies to all your projects. Without it, it applies to this project on your computer.
+With `--user`, the setting applies to all your projects, for you only. Without it, it applies to this project and is shared with your team through Git.
 
 ### Usage advice
 
@@ -372,7 +386,7 @@ Eight commands for managing several projects and chats are not installed by defa
 |---|---|---|
 | `/acp-` commands do not appear | The tool has not reloaded | Restart it or start a new chat |
 | Copilot shows no commands | They are not created by default | Run the command below this table |
-| "`progress.yaml` not found" | It is not created by the installer | Create it from the [template](TEMPLATES.md#2-progress-file) |
+| "`progress.yaml` not found" | The project was set up before v6.44.0 | `/acp-version-update` creates it, or copy the [template](TEMPLATES.md#2-progress-file) |
 | The agent stops: "production branch" | Branch protection is working | `git switch develop` |
 | The agent ignores the steps of a command | The chat is long and crowded | `/acp-commit`, then a new chat |
 | It repeats an old mistake | The correction was not logged | Correct it again and say "log this" |

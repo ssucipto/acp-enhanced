@@ -6497,9 +6497,9 @@ carryovers:
     file: scripts/acp-bootstrap.sh
     finding: "A new project has no agent/progress.yaml; nothing in the setup says so, and the shipped template uses a list layout with example milestones and a file that does not exist, while the schema wants a map"
     fix_target: "create it from the project name at install; ship a minimal map template"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-02
@@ -6507,9 +6507,9 @@ carryovers:
     file: agent/scripts/acp.review-scan.sh
     finding: "Without a path the script scans everything, even when src/ exists: 353 findings, 1 critical, all in files ACP installed; the command document promises src/"
     fix_target: "default to src/, otherwise the project without the files ACP installed"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-03
@@ -6517,9 +6517,9 @@ carryovers:
     file: agent/commands/acp.dispatch.md
     finding: "acp-dispatch.ts and acp-validate.ts are not installed, but /acp-dispatch and /acp-validate tell the agent to run them"
     fix_target: "say so in both commands and stop with a clear message, or install them on request"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-04
@@ -6527,9 +6527,9 @@ carryovers:
     file: scripts/acp-bootstrap.sh
     finding: "The closing message lists Copilot commands that were not created, and says to uncomment a git_workflow block that is not in the file"
     fix_target: "print only what was created; add the commented block to the identity template"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-05
@@ -6537,9 +6537,9 @@ carryovers:
     file: agent/.gitignore
     finding: "Handoffs, reports and project preferences are ignored by Git in every project, although handoff to another person and shared project settings are documented features"
     fix_target: "track handoffs and project preferences in consumer projects; keep them local in this repository"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-06
@@ -6547,9 +6547,9 @@ carryovers:
     file: AGENTS.md
     finding: "Two context budgets: 5,000 tokens in AGENTS.md, 2,800 in its own note and in the constraints file bootstrap writes"
     fix_target: "one set of numbers everywhere"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-07
@@ -6557,9 +6557,9 @@ carryovers:
     file: agent/commands/acp.init.md
     finding: "Step 2 reads all designs and tasks; the protocol says to load only what the task needs"
     fix_target: "read the current milestone and tasks, and list the rest"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-08
@@ -6567,7 +6567,7 @@ carryovers:
     file: docs/USAGE.md
     finding: "The checklist said develop is protected on GitHub and mainline needs an approval; neither is true"
     fix_target: "checklist corrected; protecting develop is a repository setting for the owner"
-    status: in-progress
+    status: pending
     fix_applied_date: null
     verified_in_audit: null
     escalated_to: null
@@ -6587,9 +6587,9 @@ carryovers:
     file: scripts/acp-bootstrap.sh
     finding: "Running it again reports \"already installed\" when single commands are missing"
     fix_target: "compare with the package list; the guide names the installer as the remedy"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-11
@@ -6597,9 +6597,9 @@ carryovers:
     file: agent/scripts/acp.common.sh
     finding: "Each project loses one blank line in AGENTS.md at its first update, which shows as a change"
     fix_target: "keep the section byte for byte"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null
   - audit_id: 163
     finding_id: F-163-12
@@ -6607,7 +6607,57 @@ carryovers:
     file: agent/progress.yaml
     finding: "The quarterly deep scan has been blocked since its test was written; no reason to wait remains recorded"
     fix_target: "run it once, or remove it"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
+    escalated_to: null
+  - audit_id: 164
+    finding_id: F-164-01
+    severity: high
+    file: agent/scripts/acp.package-install.sh
+    finding: "A file name in a package, such as x[$(command)] in files/, ran the command while the package was being read (Bash 4.1 or later, confirmed with 5.2), because names became Bash variable names"
+    fix_target: "encode every character except letters and digits"
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
+    escalated_to: null
+  - audit_id: 164
+    finding_id: F-164-02
+    severity: medium
+    file: agent/scripts/acp.package-install.sh
+    finding: "A file name with a space stopped the installation halfway, after the manifest was changed"
+    fix_target: "refuse such a package before anything is changed"
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
+    escalated_to: null
+  - audit_id: 164
+    finding_id: F-164-03
+    severity: medium
+    file: agent/scripts/acp.common.sh
+    finding: "Templates that /acp-stakeholder-report and /acp-design-spec refer to were not installed"
+    fix_target: "install agent/templates"
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
+    escalated_to: null
+  - audit_id: 164
+    finding_id: F-164-04
+    severity: low
+    file: agent/core/constraints.yml
+    finding: "Projects set up earlier keep the old context limits when they update"
+    fix_target: "replace the four old default values only"
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
+    escalated_to: null
+  - audit_id: 164
+    finding_id: F-164-05
+    severity: low
+    file: agent/scripts/acp.recurring-complete.sh
+    finding: "Only weekly and monthly checks got a next date, so a quarterly check never came due again"
+    fix_target: "support every frequency the schema allows, except hourly"
+    status: fixed
+    fix_applied_date: 2026-12-26
+    verified_in_audit: 164
     escalated_to: null

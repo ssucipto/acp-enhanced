@@ -719,3 +719,10 @@
   mistake: "Used mkdir as a lock and blamed a short timeout when a session was lost, before the failure had been observed"
   correction: "Lock with noclobber (set -C; echo $$ > lockfile), not mkdir; for a race, log who holds the lock and save the file after each writer before changing code"
   priority: high
+
+- date: 2026-12-26
+  task_type: bash-scripting
+  trigger: bash-scripting
+  mistake: "Package file names were turned into Bash variable names after replacing only three characters"
+  correction: "Encode every character except letters and digits before using outside text in printf -v or an indirect expansion; both can run commands inside square brackets. Prove such a bug with a current Bash too: the 3.2 of macOS hides it"
+  priority: high
