@@ -827,6 +827,7 @@ When `--dry-run` is specified (alone or with `--complete`):
 | Blocker requiring user decision | HALT. Present the blocker and ask for guidance. |
 | Agent cannot make a decision | HALT. Ask user for input. |
 | Git commit fails | HALT. Seek user intervention. |
+| Next step merges, releases, force-pushes or deploys | HALT. Ask the user, also with `--yes`: that flag covers the tasks, not these steps. |
 
 **On HALT**:
 1. Stop the autonomous loop

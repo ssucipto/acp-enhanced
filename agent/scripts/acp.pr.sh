@@ -352,6 +352,17 @@ if [[ "${SKIP_LOCAL}" == "false" && ${#PR_LOCAL_GATES[@]} -gt 0 ]]; then
   echo ""
 fi
 
+# --- Proof for high-risk areas, only when the project has set up guards ---
+if [[ "${SKIP_LOCAL}" == "false" && -f agent/configurables/guards.local.yml && -f agent/scripts/acp.guard.sh ]]; then
+  echo ">>> guard: proof for high-risk areas"
+  if [[ "${DRY_RUN}" == "true" ]]; then
+    echo "  (dry-run)"
+  else
+    bash agent/scripts/acp.guard.sh proof --base "origin/${BASE_BRANCH}" || { echo "[acp.pr] ERROR: stopped by the guard above (agent/configurables/guards.local.yml)" >&2; exit 1; }
+  fi
+  echo ""
+fi
+
 # --- The commit that is pushed must be the one that was tested ---
 if [[ "${DRY_RUN}" == "false" && "${SKIP_PUSH}" == "false" && "${ALLOW_DIRTY}" == "false" ]] && ! git diff --quiet HEAD --; then
   echo "[acp.pr] ERROR: The checks changed files, so the commit is not what was tested. Look at them, commit, and run again:" >&2

@@ -114,4 +114,19 @@ assert_contains "${OUT}" "1 uncommitted file" "says that uncommitted files were 
 if [[ "${OUT}" == *"safe to /acp-pr"* ]]; then R=1; else R=0; fi
 assert_true "and does not call it safe to push" "${R}"
 
+print_test_header "8: the project's own guard"
+new_project guarded main
+cp "${PROJECT_ROOT}"/agent/scripts/acp.guard.{sh,py} agent/scripts/; mkdir pay
+printf 'mode: block\nareas:\n  - id: payments\n    paths: ["pay/**"]\n    test: "true"\n' > agent/configurables/guards.local.yml
+git add -A; git commit -qm guards; git push -q origin main 2>/dev/null
+git switch -q -c feature/pay; echo x > pay/a.sh; git add -A; git commit -qm "feat: pay"
+pr
+assert_equals 1 "${RC}" "a change in a high-risk area without a test stops"
+assert_contains "${OUT}" "no test was added" "says why"
+assert_false "and is not pushed" "$(remote_has feature/pay && echo 0 || echo 1)"
+echo true > pay/a.test.sh; git add -A; git commit -qm "test: pay"
+pr
+assert_equals 0 "${RC}" "with a test it goes on"
+assert_true "and is pushed" "$(remote_has feature/pay && echo 0 || echo 1)"
+
 print_suite_summary

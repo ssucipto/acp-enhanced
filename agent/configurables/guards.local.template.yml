@@ -1,0 +1,28 @@
+# Your project's guards: checks before the steps that are expensive to get wrong
+#
+# Copy this file to agent/configurables/guards.local.yml and change what you need.
+# ACP updates never touch guards.local.yml. Commit it, so the whole team has the same guards.
+# Try it: bash agent/scripts/acp.guard.sh --help
+
+# off:   no guards
+# warn:  print the answer, never stop anything (a good start)
+# block: a guard that is blocked or could not check ends with an error
+mode: warn
+
+# With the Claude Code hook installed (acp.guard.sh install-hook), an agent needs your yes for these.
+stop_points: [merge, release, force-push, deploy]
+
+# Commands that deploy your product. Common ones, such as "firebase deploy", are known already.
+deploy_commands: []
+
+# Parts where a mistake is expensive: money, login, permissions, personal data, database changes.
+# A change there needs a test. For a bug fix, the test must fail on the old code.
+# The tests run in a clean copy of the project; setup: installs what they need.
+areas: []
+# areas:
+#   - id: payments
+#     paths: ["src/payments/**", "src/checkout/**"]
+#     tests: ["**/*.test.ts"]
+#     setup: "npm ci"
+#     test: "npx vitest run {tests}"
+#     timeout: 900

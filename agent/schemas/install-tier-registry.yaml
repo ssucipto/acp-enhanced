@@ -24,6 +24,7 @@ tiers:
       - agent/.gitattributes
       - agent/skills/project.md            # created from project.template.md
       - agent/configurables/ci.local.yml
+      - agent/configurables/guards.local.yml
       - agent/memory/archive/**
     notes: >
       Third-party command namespaces (not acp, git) are tier A on update.
