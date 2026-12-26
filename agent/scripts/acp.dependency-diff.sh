@@ -128,11 +128,16 @@ try:
 except Exception: pass
 imports=set()
 pat=re.compile(r\"(?:import|require)\\s*\\(?['\\\"]([^./][^'\\\"]*)['\\\"]\")
+# Folders that are a checkout of their own: worktrees, submodules, nested clones
+own={g.parent for g in root.rglob('.git') if g.parent != root}
 for base in [root/'src', root/'scripts', root]:
     if not base.is_dir(): continue
     for f in base.rglob('*'):
         if f.suffix not in {'.ts','.tsx','.js','.jsx'}: continue
         if 'node_modules' in f.parts: continue
+        # ACP's own sample projects have their own package.json
+        if f.relative_to(root).parts[:2] == ('agent', 'benchmarks'): continue
+        if own and any(p in own for p in f.parents): continue
         try: text=f.read_text(encoding='utf-8',errors='ignore')
         except OSError: continue
         for m in pat.finditer(text):

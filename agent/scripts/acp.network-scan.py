@@ -9,6 +9,8 @@ from pathlib import Path
 
 SKIP = {"node_modules", ".git"}
 EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+# Reserved for documentation (RFC 2606); nobody can own them.
+RESERVED = {"example.com", "example.net", "example.org", "www.example.com"}
 # Text before "@" is a user name, not the host: https://github.com@evil.example
 URL = re.compile(r"https?://(?:[^/\s\"'`@]*@)?([A-Za-z0-9.-]+)", re.I)
 IPV4 = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
@@ -50,7 +52,10 @@ def scan(path: Path, hosts: list) -> None:
     previous = ""
     for i, line in enumerate(lines, 1):
         for match in URL.finditer(line):
-            domain = match.group(1).lower()
+            domain = match.group(1).lower().strip(".")
+            # "https://..." and "https://www.${name}" name no host that could be checked
+            if domain in ("", "www") or domain in RESERVED:
+                continue
             if IPV4.match(domain):
                 print(f"{path.as_posix()}:{i}:IG-02:raw IP address: {match.group(0)}")
             elif not approved(domain, hosts):

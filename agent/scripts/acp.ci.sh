@@ -589,6 +589,9 @@ if COMMIT="$(git rev-parse -q --verify HEAD 2>/dev/null)"; then
     echo "checked: $(git rev-parse --short HEAD) with ${DIRTY_COUNT} uncommitted file(s)"
     NEXT="commit, then check again before you push"
   fi
+elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "checked: files on disk; this repository has no commit yet"
+  NEXT="commit, then check again before you push"
 fi
 
 if [[ "${SKIPPED_ANY}" == "true" ]]; then

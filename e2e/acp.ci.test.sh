@@ -173,6 +173,13 @@ if bash "${CI_SH}" --only smoke >/tmp/acp-ci-only-smoke.out 2>&1; then SMOKEONLY
 assert_true "--only smoke exits non-zero" "$([ "${SMOKEONLY_RC}" -ne 0 ] && echo 0 || echo 1)"
 assert_contains "$(cat /tmp/acp-ci-only-smoke.out)" "unknown step" "smoke is not a ci step id"
 
+print_test_header "B10 — a repository without a commit is not safe to push"
+NC="$(mktemp -d)"; mkdir -p "$NC/agent"; cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/configurables" "$NC/agent/"
+OUT="$(cd "$NC" && git init -q && bash agent/scripts/acp.ci.sh --only workflow-scan 2>&1)"
+assert_contains "$OUT" "has no commit yet" "the result says there is no commit"
+assert_not_contains "$OUT" "safe to /acp-pr" "and does not call it safe"
+rm -rf "$NC"
+
 print_test_header "O1 — a project's own steps in ci.local.yml (M103)"
 OWN="$(mktemp -d "${TMPDIR:-/tmp}/acp-ci-own.XXXXXX")"
 mkdir -p "${OWN}/agent"
