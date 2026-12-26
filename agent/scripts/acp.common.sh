@@ -2400,6 +2400,21 @@ _acp_agents_own_lines() {
     rm -rf "$work"
 }
 
+# An instruction file written without ACP has no section that updates keep. Print its text,
+# with headings that fit below "### Rules of this project".
+_acp_foreign_rules() {
+    [ -f "$1" ] || return 0
+    if grep -q '^## Who You Are' "$1" || grep -q '^## Context Loading Protocol' "$1"; then return 0; fi
+    awk '
+        { sub(/\r$/, "") }
+        /^[ >]*(```|~~~)/ { code = !code }
+        !code && /^#+ / { n = match($0, /[^#]/) - 1; $0 = substr("######", 1, n + 3 > 6 ? 6 : n + 3) substr($0, n + 1) }
+        !code && /^---[ \t]*$/ { next }
+        /[^ \t]/ { found = 1 }
+        found { print }
+    ' "$1"
+}
+
 # True when a "Who You Are" text was written for a project.
 _acp_who_is_own() {
     case "$1" in
@@ -2526,7 +2541,9 @@ self-improving correction layer.
         esac
         # Rules a project wrote elsewhere in these files move to the section that updates keep.
         for mirror in AGENTS.md CLAUDE.md .github/copilot-instructions.md; do
-            own="$(_acp_agents_own_lines "$target/$mirror" "$who$rules")"
+            own="$(_acp_foreign_rules "$target/$mirror")"
+            case "$rules" in *"$own"*) own="" ;; esac  # the same text in several files
+            [ -n "$own" ] || own="$(_acp_agents_own_lines "$target/$mirror" "$who$rules")"
             [ -z "$own" ] || rules="${rules:+$rules$'\n\n'}$own"
         done
         if [ -n "$rules" ]; then

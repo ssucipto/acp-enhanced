@@ -575,8 +575,24 @@ if [[ "${EXECUTED_STEPS}" -eq 0 ]]; then
   exit 2
 fi
 
+# Say what was checked: a push sends commits, and the checks read the files on disk.
+NEXT="safe to /acp-pr"
+if COMMIT="$(git rev-parse -q --verify HEAD 2>/dev/null)"; then
+  DIRTY_COUNT="$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  if [[ "${DIRTY_COUNT}" -eq 0 ]]; then
+    echo "checked commit: $(git rev-parse --short HEAD)"
+    PASSED_FILE="$(git rev-parse --git-path acp-ci-passed)"
+    if [[ "${ONLY_SET}" == "false" && "${SKIPPED_ANY}" == "false" ]]; then
+      echo "${COMMIT} ${TIER}" > "${PASSED_FILE}" 2>/dev/null || true
+    fi
+  else
+    echo "checked: $(git rev-parse --short HEAD) with ${DIRTY_COUNT} uncommitted file(s)"
+    NEXT="commit, then check again before you push"
+  fi
+fi
+
 if [[ "${SKIPPED_ANY}" == "true" ]]; then
   echo "[ACP CI] PASS (with SKIPs) | tier ${TIER} — not full CI parity; see SKIP rows above"
 else
-  echo "[ACP CI] PASS | tier ${TIER} | safe to /acp-pr"
+  echo "[ACP CI] PASS | tier ${TIER} | ${NEXT}"
 fi

@@ -30,7 +30,8 @@
 | `--strict-local` | | Run **full** CI tier locally instead of `fast` |
 | `--auto` | | Derive title/body from commits since base |
 | `--skip-push` | | Local gates only |
-| `--base BRANCH` | | PR base (default: `identity.yml → git_workflow.default_working_branch`) |
+| `--allow-dirty` | | Push although uncommitted files were part of the test (default: stop) |
+| `--base BRANCH` | | PR base (default: `identity.yml → git_workflow.default_working_branch`, else the remote's default branch) |
 | `--branch NAME` | | Feature branch (required if on default branch with unpushed commits) |
 | `--title TEXT` | | PR title |
 | `--body TEXT` | | PR body |
@@ -45,7 +46,7 @@
 
 ### Argument Parsing
 
-Default base = `develop` (AE gitflow-lite). Production branch = `mainline`. Never invent CodeRabbit wave ids or fixtures (M81 / ADR-22).
+Branches come from `git_workflow` in `agent/core/identity.yml`. Without it, the remote's default branch is both base and production, so work on a `feature/…` branch. The script stops when the base does not exist on the remote. Never invent CodeRabbit wave ids or fixtures (M81 / ADR-22).
 
 ---
 
@@ -59,7 +60,9 @@ Default base = `develop` (AE gitflow-lite). Production branch = `mainline`. Neve
 |------|------------|
 | default | `acp.ci.sh --fast` |
 | `--strict-local` | `acp.ci.sh --full` |
-| PR base = `production_branch` (`mainline`) | `acp.ci.sh --full` |
+| PR base = `production_branch`, when the project also has a separate working branch | `acp.ci.sh --full` |
+
+**Tested = pushed**: checks read the files on disk, but a push sends commits. The script stops when there are uncommitted files, or when a check changed a file.
 
 `/acp-ci --fast` beforehand is feedback; this step is enforcement.
 
