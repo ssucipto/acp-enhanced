@@ -315,6 +315,10 @@ echo "${BLUE}Next steps:${NC}"
 echo "1. Review changes: git diff"
 echo "2. Revert if needed: git checkout <file>"
 echo ""
+if [ -f agent/scripts/acp.setup-check.sh ]; then
+    bash agent/scripts/acp.setup-check.sh --quiet || true
+    echo ""
+fi
 display_available_commands
 echo ""
 echo "${BLUE}For AI agents:${NC}"

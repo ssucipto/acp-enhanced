@@ -466,6 +466,11 @@ if [ -f "$TARGET_DIR/agent/upstream-delta.yml" ] && [ -f "$TARGET_DIR/agent/scri
         echo "  Look for your versions in agent/.acp-backup/ or in Git, then run: bash agent/scripts/acp.upgrade-guard.sh"
     fi
 fi
+if [ -f "$TARGET_DIR/agent/scripts/acp.setup-check.sh" ]; then
+    echo ""
+    bash "$TARGET_DIR/agent/scripts/acp.setup-check.sh" --quiet || true
+    echo ""
+fi
 echo "${GREEN}Next steps:${NC}"
 echo "1. Describe your project in agent/core/identity.yml and in AGENTS.md ('Who You Are')"
 echo "2. Type /acp-init in your AI tool"

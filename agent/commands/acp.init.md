@@ -7,7 +7,7 @@
 **Created**: 2026-02-16  
 **Last Updated**: 2026-12-26  
 **Status**: Active  
-**Scripts**: acp.insights.sh, acp.records.sh, acp.records.py, acp.python-compat.sh  
+**Scripts**: acp.setup-check.sh, acp.insights.sh, acp.records.sh, acp.records.py, acp.python-compat.sh  
 
 ---
 
@@ -191,6 +191,7 @@ Load what the current work needs, and know what else there is. This follows the 
 - Read a design document only when one of those tasks refers to it
 - List the names of the other design documents and milestones, without reading them
 - Note any missing or incomplete documentation
+- If `agent/scripts/acp.setup-check.sh` exists, run `bash agent/scripts/acp.setup-check.sh --quiet` and show its list to the user as it is. Do not make those changes unless the user asks: they are the project's decisions
 
 **Expected Outcome**: Current milestone and tasks loaded, other documents known by name  
 

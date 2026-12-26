@@ -163,6 +163,7 @@ contents:
     - name: acp.version-update.md
       description: Update ACP to latest version
       scripts:
+        - acp.setup-check.sh
         - acp.version-update.sh
         - acp.common.sh
         - acp.upgrade-guard.sh
@@ -273,6 +274,7 @@ contents:
     - name: acp.init.md
       description: Initialize agent context
       scripts:
+        - acp.setup-check.sh
         - acp.records.sh
         - acp.records.py
         - acp.python-compat.sh
@@ -832,6 +834,10 @@ contents:
     - name: acp.m95-name-scan.sh
       description: Encoded deny-list scanner for public-remote field-feedback names (ADR-30)
       type: utility
+
+    - name: acp.setup-check.sh
+      description: List what a project should decide after an update, without changing anything
+      type: internal
 
     - name: acp.upgrade-guard.sh
       description: Assert upstream-delta sentinels survived version-update (P-UG-1)
