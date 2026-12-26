@@ -52,3 +52,6 @@ package-lock.json
 
 # ADR-28 — field-feedback notes local
 docs/acp-enhanced-dev-team-feedback-consolidated.md
+
+# Lock files of open Word documents; they contain the name of the user
+~$*

@@ -294,6 +294,8 @@ agent/drafts/**
 agent/reports/**
 !agent/reports/.gitkeep
 !agent/reports/README.md
+!agent/reports/handoff-*.md
+agent/reports/HANDOFF-LATEST.md
 agent/feedback/**
 !agent/feedback/.gitkeep
 !agent/feedback/README.md
@@ -301,6 +303,7 @@ agent/sessions/**
 !agent/sessions/.gitkeep
 !agent/sessions/README.md
 agent/preferences/*
+!agent/preferences/*.default.yaml
 !agent/preferences/acp.batch-planning.yaml
 !agent/preferences/acp.interactive-planning.yaml
 !agent/preferences/acp.rapid-prototyping.yaml

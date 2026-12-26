@@ -157,12 +157,23 @@ if [[ "$SELF_MODE" == "true" ]]; then
   done
 fi
 
+SKIP_ACP_FILES=false
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
   if [[ "$SELF_MODE" == "true" ]]; then
     # All --self paths missing — nothing to scan; clean exit
     ig_finalize_scan "review-scan"
   fi
-  TARGETS=(".")
+  # No path: the project's own code. Name "." to check every file.
+  if [[ -d src ]]; then
+    TARGETS=("src")
+    echo "[ACP] No path given: checking src/. Name a path, or . for the whole project." >&2
+  else
+    TARGETS=(".")
+    if [[ -f agent/commands/acp.init.md ]] && ! (source "${SCRIPT_DIR}/acp.common.sh" && acp_is_self_repo .); then
+      SKIP_ACP_FILES=true
+      echo "[ACP] No path given: checking the project without the files that belong to ACP. Name . to include them." >&2
+    fi
+  fi
 fi
 
 for _t in "${TARGETS[@]}"; do
@@ -629,6 +640,19 @@ scan_dir_level_rules() {
 
 should_skip_path() {
   local path="$1"
+  if [[ "$SKIP_ACP_FILES" == "true" ]]; then
+    case "${path#./}" in
+      agent/*.md|agent/*.yaml|AGENTS.md|AGENT.md|CLAUDE.md|.github/copilot-instructions.md|\
+      .github/prompts/*|.claude/commands/*|.cursor/commands/*|.opencode/commands/*)
+        return 0
+        ;;
+      agent/artifacts/*|agent/benchmarks/*|agent/clarifications/*|agent/configurables/*|agent/core/*|\
+      agent/feedback/*|agent/index/*|agent/memory/*|agent/preferences/*|agent/reports/*|agent/routing/*|\
+      agent/schemas/*|agent/scripts/*|agent/sessions/*|agent/skills/*|agent/templates/*|agent/wiki/*)
+        return 0
+        ;;
+    esac
+  fi
   case "$path" in
     node_modules/*|*/node_modules/*|.git/*|*/.git/*)
       return 0

@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-> v6.43.6 — Context Loading Protocol (light + full modes)
+> v6.44.0 — Context Loading Protocol (light + full modes)
 >
 > This file is auto-loaded by GitHub Copilot, Cursor, and Claude Code.
 > Do NOT add project content here. This file contains ONLY the context
@@ -154,7 +154,7 @@ The agent MUST proactively write memory entries WITHOUT waiting for the develope
 
 ## Context Budget Hard Limits
 
-> The 2,800-token budget is a **discipline practice, not a technical limit** — reproducibility, focus, and cost at scale. Exceed deliberately when needed; note it.
+> The 5,000-token budget is a **discipline practice, not a technical limit** — reproducibility, focus, and cost at scale. Exceed deliberately when needed; note it.
 
 Enforce these limits. If exceeded, drop lower-tier content first:
 - Layer 1 (core): max 500 tokens

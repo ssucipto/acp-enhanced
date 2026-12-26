@@ -1,16 +1,26 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.43.6-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.44.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
-[![Milestones](https://img.shields.io/badge/milestones-92%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
-[![Commands](https://img.shields.io/badge/commands-74%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
-[![Visualizer](https://img.shields.io/badge/visualizer-v1.5.0-6e47ff)](https://github.com/ssucipto/ACPEnhanced-Visual)
+[![Milestones](https://img.shields.io/badge/milestones-95%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
+[![Commands](https://img.shields.io/badge/commands-77%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
+[![Visualizer](https://img.shields.io/badge/visualizer-v1.5.5-6e47ff)](https://github.com/ssucipto/ACPEnhanced-Visual)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![Fork](https://img.shields.io/badge/fork%20of-prmichaelsen%2Facp-orange)](https://github.com/prmichaelsen/agent-context-protocol)
 
 > **This is a fork of [Agent Context Protocol](https://github.com/prmichaelsen/agent-context-protocol) by [@prmichaelsen](https://github.com/prmichaelsen).**
 > ACP Enhanced adds a structured context management layer (`agent/` framework) on top of the original ACP command and script system.
 > The original ACP content — commands, scripts, schemas, and workflow — is preserved in full.
+
+---
+
+## User Guides
+
+| Guide | Read it when | Word version |
+|---|---|---|
+| [Quick Start](docs/QUICK-START.md) | You are new: from install to a first finished task | [QUICK-START.docx](docs/word/QUICK-START.docx) |
+| [User Guide](docs/USER-GUIDE.md) | You use ACP every day: scenarios with flowcharts, checks, teams, updates, troubleshooting | [USER-GUIDE.docx](docs/word/USER-GUIDE.docx) |
+| [Templates](docs/TEMPLATES.md) | You want a text to copy: project setup, feature brief, checklists, requests | [TEMPLATES.docx](docs/word/TEMPLATES.docx) |
 
 ---
 
@@ -35,13 +45,13 @@ The framework layer solves a specific problem: as your project grows, the AI age
 | `agent/commands/` | 77 self-documenting slash commands (`/acp-help`, `/acp-init`, `/acp-ci`, `/acp-pr`, `/acp-smoke`, `/acp-review`, `/acp-integrity`, `/acp-audit`, etc.) |
 | `agent/scripts/` | 67 bash scripts + TypeScript tooling for dispatch and validation |
 
-> 🖥️ **Companion Tool**: [**ACP Enhanced Visualizer**](https://github.com/ssucipto/ACPEnhanced-Visual) (v1.5.0) — a full-featured local web dashboard that brings your `agent/progress.yaml` to life. Monitors milestones, tasks, sessions, ADRs, lessons, patterns, packages, and audit reports — all from a single interactive UI. **Multi-project tab support, GitHub remote read, and a command-line launcher.** [See full feature list below →](#visualize-your-project)
+> 🖥️ **Companion Tool**: [**ACP Enhanced Visualizer**](https://github.com/ssucipto/ACPEnhanced-Visual) (v1.5.5) — a full-featured local web dashboard that brings your `agent/progress.yaml` to life. Monitors milestones, tasks, sessions, ADRs, lessons, patterns, packages, and audit reports — all from a single interactive UI. **Multi-project tab support, GitHub remote read, and a command-line launcher.** [See full feature list below →](#visualize-your-project)
 
 ---
 
 ## Install ACP Enhanced in a New Project
 
-> **New user?** See [scripts/QUICKSTART.md](scripts/QUICKSTART.md) for the full setup guide — covers Persona selection, identity configuration, dispatch setup, and first task in 3–4 hours.
+> **New user?** Follow the [Quick Start](docs/QUICK-START.md): it takes you from install to a first finished task.
 
 ### One command — installs everything
 
@@ -58,11 +68,11 @@ This runs in eight steps:
 3. **Core layer + skills** — creates `agent/core/` YAML files (`identity.yml`, `constraints.yml`, `routing.yml`) and copies skill files into `agent/skills/`
 4. **Memory + wiki stubs** — creates `agent/memory/` and `agent/wiki/` with empty starter files
 5. **Routing layer** — installs `agent/routing/taxonomy.yml`, `rules.md`, and routing task template
-6. **Prompt files + opencode commands** — generates `.github/prompts/*.prompt.md` for VS Code Copilot and mirrors them to `.opencode/commands/*.md` for opencode TUI
+6. **Slash commands**: generates the commands for Claude Code, Cursor and opencode. For VS Code Copilot, add `--generate-prompts` (see the [Quick Start](docs/QUICK-START.md#step-1-install))
 7. **Commands + scripts** — downloads and installs `agent/commands/`, `agent/scripts/`, `agent/schemas/`
 8. **Pre-commit hook** — installs a git hook that auto-syncs `AGENTS.md` → `CLAUDE.md` + `.github/copilot-instructions.md` on every commit
 
-After it completes, **customize** `agent/core/identity.yml` for your project (name, stack, team, repo URL).
+After it completes, **customize** `agent/core/identity.yml` for your project (name, stack, team, repo URL). Your plan is kept in `agent/progress.yaml`, which setup creates.
 
 > If you've cloned this repo locally, you can also run:
 > ```bash
@@ -98,13 +108,13 @@ Tier B project config is preserved when customized. Tier A data (`agent/memory/`
 
 ACP Enhanced includes a built-in guard that **warns if your AI agent is working on the wrong git branch** — preventing accidental commits to `main` or other production branches.
 
-Configure in `agent/core/identity.yml` (uncomment the block):
+Add this block to `agent/core/identity.yml`:
 
 ```yaml
 git_workflow:
-  default_working_branch: mainline   # branch you commit to daily
+  default_working_branch: develop    # branch you commit to daily
   production_branch: main            # branch that deploys to prod
-  branch_model: trunk                # trunk | gitflow-lite | github-flow
+  branch_model: gitflow-lite         # trunk | gitflow-lite | github-flow
 ```
 
 When configured:
@@ -128,7 +138,7 @@ ACP Enhanced registers **77 slash commands** across four tools — available aft
 | opencode | `/acp-*` — autocomplete in opencode TUI | `.opencode/commands/*.md` |
 | Cursor | `/acp-*` — autocomplete in chat | `.cursor/commands/*.md` |
 | Claude Code | `/acp-*` | `.claude/commands/*.md` |
-| Any other agent | Tell your agent: *"Read and execute `agent/commands/acp.init.md`"* | `agent/commands/*.md` (74 acp.* and 2 git.* commands) |
+| Any other agent | Tell your agent: *"Read and execute `agent/commands/acp.init.md`"* | `agent/commands/*.md` (75 acp.* and 2 git.* commands) |
 
 ```text
 /acp-init          /acp-proceed       /acp-plan          /acp-status
@@ -138,9 +148,9 @@ ACP Enhanced registers **77 slash commands** across four tools — available aft
 /acp-clarification-* /acp-design-*    /acp-artifact-*    /git-commit        /git-init
 ```
 
-> VS Code Copilot requires agent/chat mode enabled. The `.github/prompts/` directory is created by `acp-bootstrap.sh` automatically.  
+> VS Code Copilot requires agent/chat mode enabled, and the `.github/prompts/` directory. Bootstrap creates it only with `--generate-prompts`.  
 > opencode requires the `.opencode/commands/` directory, also created by `acp-bootstrap.sh` automatically.  
-> **Note**: All 74 `acp.*` commands (plus 2 `git.*`) are available in `agent/commands/*.md`, `.github/prompts/*.prompt.md`, and `.opencode/commands/*.md`. Framework-layer commands (`/acp-route`, `/acp-commit`, `/acp-decide`, `/acp-cost-report`, `/acp-memory-sync`, `/acp-wiki-update`, `/acp-review`, `/acp-integrity`, `/acp-ci`, `/acp-pr`, `/acp-smoke`) are fully documented command files — invoke them via VS Code Copilot, opencode, or by asking any agent to read the corresponding `agent/commands/acp.*.md` file.  
+> **Note**: All 75 `acp.*` commands (plus 2 `git.*`) are available in `agent/commands/*.md`, `.github/prompts/*.prompt.md`, and `.opencode/commands/*.md`. Framework-layer commands (`/acp-route`, `/acp-commit`, `/acp-decide`, `/acp-cost-report`, `/acp-memory-sync`, `/acp-wiki-update`, `/acp-review`, `/acp-integrity`, `/acp-ci`, `/acp-pr`, `/acp-smoke`) are fully documented command files — invoke them via VS Code Copilot, opencode, or by asking any agent to read the corresponding `agent/commands/acp.*.md` file.  
 > **Cross-agent handoff**: See [`agent/wiki/cross-agent-handoff.md`](agent/wiki/cross-agent-handoff.md) for executor vs cross-repo modes, `/acp-receive`, and git drift checks.  
 > **CodeRabbit (optional)**: See [`agent/wiki/coderabbit-integration.md`](agent/wiki/coderabbit-integration.md) — off by default; ACP is fully functional without it. **M81 (ADR-22)** ships findings-import (`bash agent/scripts/acp.findings-import.sh --input …`) + starter `.coderabbit.yaml` template. Aikido / M76 / M77 remain gated (ADR-19).  
 > **Local CI / PR (M86)**: `/acp-ci` predicts GitHub Actions locally; `/acp-pr` opens PRs only after those gates. Optional `/acp-smoke` is device preflight (`--host`; unconfigured exits 2) — not a CI step. Fork upgrades: `agent/upstream-delta.yml` + upgrade-guard HARD-fail on version-update.
@@ -197,6 +207,8 @@ npx ts-node scripts/acp-dispatch.ts agent/routing/tasks/route-042.md
 No model-switching needed — dispatch handles it automatically.
 
 ### Setting Up OpenRouter + acp-dispatch.ts (Persona B/C)
+
+> **Advanced.** `scripts/acp-dispatch.ts` is part of this repository; a normal installation does not include it. Run these steps in a clone of ACP Enhanced.
 
 **Prerequisites**: Node.js 18+, an [OpenRouter](https://openrouter.ai) account with credits loaded for DeepSeek models.
 
@@ -419,7 +431,7 @@ Solved the "context overflow kills memory" problem. Previously, `/acp-commit` wa
 Prevents accidental commits to production branches. Configurable via `identity.yml`:
 
 ```yaml
-# agent/core/identity.yml — uncomment to enable
+# agent/core/identity.yml — add this block to enable
 git_workflow:
   default_working_branch: develop
   production_branch: main
@@ -475,7 +487,7 @@ Patch release closing three findings from audit-016 and audit-017. No new featur
 
 **Is ACP Enhanced worth it without the routing/dispatch system?** Yes — the memory layer is the primary value. Without memory, every AI session starts cold and you re-explain context every time. With ACP Enhanced, sessions compound: corrections are remembered by task type, architectural decisions never get re-debated, and session summaries load automatically. Routing is additive on top of that.
 
-> **Detailed breakdown — what's automatic vs what requires your action**: [`docs/USAGE.md` → "ACP Enhanced vs Original ACP — The Memory Layer Explained"](docs/USAGE.md#acp-enhanced-vs-original-acp--the-memory-layer-explained)
+> **What is automatic and what needs your action**: see [Memory: teaching the agent](docs/USER-GUIDE.md#7-memory-teaching-the-agent) in the User Guide.
 
 ---
 
@@ -687,16 +699,14 @@ many reasons I recommend Claude over any other agent provider).
 
 ## Quick Start
 
-> **Using ACP Enhanced?** See the [Install ACP Enhanced in a New Project](#install-acp-enhanced-in-a-new-project) section above, or jump straight to [scripts/QUICKSTART.md](scripts/QUICKSTART.md) for the full onboarding guide.
-
-The steps below describe the original ACP bootstrap from the upstream repository.
+> Setting up a project? Use the [Quick Start guide](docs/QUICK-START.md). This section lists the requirements and the other ways to install.
 
 ### Requirements
 
 - **OS**: Linux or macOS
 - **Shell**: Bash 3.2+ (macOS system bash works; Bash 4+ recommended for best compatibility)
 - **Git**: 2.x+
-- **Windows**: Shell scripts require Bash 4+. Use WSL2 (Ubuntu 22.04 recommended). TypeScript tooling (`acp-dispatch.ts`, `acp-validate.ts`) runs natively on Windows — no WSL required.
+- **Windows**: Git Bash (tested on every release) or WSL2. See [Windows (Git Bash)](#windows-git-bash).
 
 #### Windows (WSL2) Setup
 
@@ -746,7 +756,7 @@ Or run the update script directly:
 
 ## Visualize Your Project
 
-> **[ACP Enhanced Visualizer](https://github.com/ssucipto/ACPEnhanced-Visual)** (v1.5.0) — the companion dashboard for ACP Enhanced projects. 9 milestones, 43 tests, fully open-source (MIT).
+> **[ACP Enhanced Visualizer](https://github.com/ssucipto/ACPEnhanced-Visual)** (v1.5.5) — the companion dashboard for ACP Enhanced projects. fully open-source (MIT).
 
 ### Quick Start
 
@@ -946,7 +956,7 @@ See [AGENT.md](./AGENT.md) for complete command documentation and methodology.
    cp $TEMP/acp-temp/agent/scripts/*.sh agent/scripts/
    rm -rf $TEMP/acp-temp
    ```
-4. Verify: `ls agent/commands/` should show 69+ files, `ls agent/scripts/` should show 36+ files
+4. Verify: `bash agent/scripts/acp.version-check.sh` shows the version, and `ls agent/commands/` lists `acp.init.md`
 5. If scripts fail with `$'\r': command not found`, the project was cloned with Windows line endings.
    Commit an `agent/.gitattributes` with the line `* text=auto eol=lf` (ACP v6.43.6 and later include it), then clone again.
 
@@ -1113,10 +1123,10 @@ See these repositories for real-world examples of ACP in action:
 ```
 project-root/
 ├── AGENT.md                        # ACP Enhanced protocol (loaded by all IDEs)
-├── CLAUDE.md                       # Symlink → AGENT.md (Claude Code)
+├── CLAUDE.md                       # Copy of AGENTS.md (Claude Code)
 ├── .github/
-│   ├── copilot-instructions.md     # Symlink → AGENT.md (GitHub Copilot)
-│   └── prompts/                    # 77 slash command prompts (*.prompt.md)
+│   ├── copilot-instructions.md     # Copy of AGENTS.md (GitHub Copilot)
+│   └── prompts/                    # 77 slash command prompts (*.prompt.md; optional)
 ├── .opencode/commands/             # 77 slash commands for opencode TUI
 ├── .cursor/commands/               # 77 slash commands for Cursor Agent (auto-generated)
 ├── .claude/commands/               # 77 slash commands for Claude Code (auto-generated)
@@ -1152,7 +1162,7 @@ project-root/
 │   │   ├── ledger.md               # Cost + token tracking
 │   │   └── tasks/                  # Generated route files
 │   ├── commands/                   # 77 command docs (75 acp.* + 2 git.*)
-│   ├── scripts/                    # 59 bash scripts + TypeScript tools
+│   ├── scripts/                    # 67 bash scripts
 │   ├── design/                     # Design documents
 │   ├── milestones/                 # Keepers + template (instance bodies local, ADR-28)
 │   ├── tasks/                      # Keepers + template (instance bodies local, ADR-28)
@@ -1258,7 +1268,7 @@ Each template includes section headers with descriptions, example content, and b
 
 ## Documentation
 
-For complete documentation, see [`AGENT.md`](./AGENT.md), which includes:
+Start with the [User Guides](#user-guides). For the full protocol reference, see [`AGENT.md`](./AGENT.md), which includes:
 
 - Detailed explanation of each component
 - Step-by-step usage instructions

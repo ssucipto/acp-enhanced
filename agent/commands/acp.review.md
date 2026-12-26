@@ -147,7 +147,7 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 
 | Flag | Purpose |
 |------|---------|
-| `[path]` | File or directory; defaults to `src/` when present, else project root |
+| `[path]` | File or directory. Without it: `src/` when present, else the project without the files that belong to ACP. `.` checks everything |
 | `--self` | ACP Enhanced self-review: `scripts/`, `agent/scripts/`, `agent/commands/`, `e2e/` |
 | `--include-tests` | Include default-excluded paths matching `*test*`, `*spec*`, `*fixture*`, `*__mocks__*`, `*.generated.*`, `*.min.js` |
 | `--rules <category>` | Limit to one category: `error-handling`, `typescript`, `naming`, `api`, `code-health`, `security`, `mobile` |

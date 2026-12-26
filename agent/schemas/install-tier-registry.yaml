@@ -2,13 +2,13 @@
 # Source: agent/design/safe-install-update-policy.md
 
 schema_version: 1.0.0
-updated: 2026-12-23
+updated: 2026-12-26
 
 tiers:
   A:
     behavior: never_overwrite
     paths:
-      - agent/progress.yaml
+      - agent/progress.yaml   # created from the template when absent
       - agent/memory/**
       - agent/design/**
       - agent/milestones/**
@@ -17,6 +17,7 @@ tiers:
       - agent/commands/local.*.md
       - .cursor/commands/{third-party}-*.md
       - agent/preferences/acp.default.yaml
+      - agent/.gitignore
       - agent/preferences/local.*.yaml
       - agent/wiki/local.*
       - agent/upstream-delta.yml
@@ -62,6 +63,7 @@ tiers:
       - agent/{design,milestones,patterns,tasks,specs,clarifications,artifacts,drafts}/*.template.md
       - agent/{progress,manifest,package,driver}.template.yaml
       - agent/core/*.template.yml
+      - agent/templates/*.template*
       - agent/upstream-delta.template.yml
       - agent/index/acp.core.yaml
       - agent/index/local.main.template.yaml

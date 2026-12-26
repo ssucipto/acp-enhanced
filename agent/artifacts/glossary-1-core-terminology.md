@@ -28,7 +28,7 @@ This glossary defines all ACP Enhanced-specific terms to ensure consistent under
 | **ACP** | Agent Context Protocol — a documentation-first development methodology where markdown command files act as agent directives. Agents treat command files as executable scripts (supporting branching, loops, arguments, and subroutines). |
 | **ACP Enhanced** | A fork of the original `prmichaelsen/agent-context-protocol` that adds a structured context management layer (`agent/` framework) with tiered memory, task routing, skill files, and 58 slash commands. |
 | **Context Loading Protocol** | The 6-step deterministic protocol defined in `AGENTS.md`/`CLAUDE.md` that every session must follow: identity → taxonomy → skill → memory → reference → confirm. Produces reproducible, token-budgeted context on every session start. |
-| **Token Budget** | The disciplined cap on how many tokens are loaded into context per session (default: 2,800 tokens for the structured layers, max 5,000 before task content). Exists for reproducibility and cost discipline, not technical necessity. |
+| **Token Budget** | The disciplined cap on how many tokens are loaded into context per session (at most 5,000 tokens before task content). Exists for reproducibility and cost discipline, not technical necessity. |
 | **Context Window** | The total text an AI model can process in one call. ACP Enhanced loads ~1,700–2,230 tokens per task vs. 10,000–18,000 for unstructured usage. |
 | **Layer 1 (Core)** | The always-loaded context: `agent/core/identity.yml`, `constraints.yml`, `routing.yml`. ~180 tokens. Prompt-cached after first call. |
 | **Layer 2 (Skills)** | One skill file loaded per session based on task type. ~240–350 tokens. Semi-static. |

@@ -253,6 +253,8 @@ Maintain a stable discoverability copy.
 - Copy the new handoff file contents to `agent/reports/HANDOFF-LATEST.md` (overwrite)
 - `HANDOFF-LATEST.md` is a **copy**, not a symlink — receiving agents may `@agent/reports/HANDOFF-LATEST.md` without knowing the dated filename
 
+- In projects set up with v6.44.0 or later, Git tracks the dated handoff file but not `HANDOFF-LATEST.md`. When the receiver works on another computer, commit and push the dated file, after checking that it holds no secrets or personal data. If `git check-ignore` shows it is ignored, tell the user to send the file, or to share handoffs as described in the User Guide
+
 **Expected Outcome**: `HANDOFF-LATEST.md` matches the new handoff  
 
 ### 3g. Superseded Marking (When Applicable)
