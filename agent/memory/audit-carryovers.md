@@ -24,34 +24,4 @@
 #   verified_in_audit: null           # audit ID that confirmed fix worked
 #   escalated_to: null                # e.g. "011-C4" if re-discovered in next audit
 
-carryovers:
-  - audit_id: 165
-    finding_id: F-165-01
-    severity: high
-    file: scripts/acp-bootstrap.sh
-    finding: "Installed projects get no blocking enforcement; the only git hook copies AGENTS.md"
-    fix_target: "one guard script called from agent hooks, git hooks and CI"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
-    escalated_to: null
-  - audit_id: 165
-    finding_id: F-165-07
-    severity: medium
-    file: agent/progress.yaml
-    finding: "Shared record files change in most commits and will conflict in a team"
-    fix_target: "one file per session, and generated summaries"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
-    escalated_to: null
-  - audit_id: 165
-    finding_id: F-165-08
-    severity: medium
-    file: agent/commands/acp.help.md
-    finding: "All 77 commands are shown at the same level"
-    fix_target: "show 12 core commands first and the rest as advanced"
-    status: pending
-    fix_applied_date: null
-    verified_in_audit: null
-    escalated_to: null
+carryovers: []

@@ -1683,7 +1683,7 @@
 29	scalar	test_coverage	every command must have an E2E test file	28	
 30	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
 31	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-32	scalar	version	6.45.0	0	
+32	scalar	version	6.46.0	0	
 33	map	git_workflow		0	34,35,36
 34	scalar	default_working_branch	develop	33	
 35	scalar	production_branch	mainline	33	
@@ -5907,9 +5907,9 @@
 905	scalar	precedence	"command-line override > --preset > project > workspace > user > built-in default"	902	
 @@COUNT 906
 @@FILE package.yaml
-0	map		root	-1	1,2,3,4,5,6,7,8,12,14,867,869
+0	map		root	-1	1,2,3,4,5,6,7,8,12,14,874,876
 1	scalar	name	acp-enhanced	0	
-2	scalar	version	6.45.0	0	
+2	scalar	version	6.46.0	0	
 3	scalar	description	ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)	0	
 4	scalar	author	Suryo Sucipto	0	
 5	scalar	license	MIT	0	
@@ -5921,8 +5921,8 @@
 11	scalar	source	https://github.com/prmichaelsen/agent-context-protocol	8	
 12	map	release		0	13
 13	scalar	branch	mainline	12	
-14	map	contents		0	15,541,863
-15	array	commands		14	16,24,31,38,45,52,60,66,73,81,89,97,105,113,121,129,137,142,153,168,172,176,180,184,201,229,233,237,246,258,262,270,279,283,287,291,300,304,310,314,328,336,348,357,364,368,372,376,380,384,388,392,396,400,407,411,415,421,433,442,451,460,469,478,482,486,490,494,498,505,509,513,517,521,525,533,537
+14	map	contents		0	15,544,870
+15	array	commands		14	16,24,31,38,45,52,60,66,73,81,89,97,105,113,121,129,137,142,153,169,173,177,181,185,202,230,234,238,247,260,264,272,281,285,289,293,302,306,312,316,330,338,350,359,366,370,374,378,382,386,390,394,398,402,409,413,417,423,436,445,454,463,472,481,485,489,493,497,501,508,512,516,520,524,528,536,540
 16	map			15	17,18,19
 17	scalar	name	acp.package-create.md	16	
 18	scalar	description	Create new ACP packages	16	
@@ -6063,7 +6063,7 @@
 153	map			15	154,155,156
 154	scalar	name	acp.version-update.md	153	
 155	scalar	description	Update ACP to latest version	153	
-156	array	scripts		153	157,158,159,160,161,162,163,164,165,166,167
+156	array	scripts		153	157,158,159,160,161,162,163,164,165,166,167,168
 157	scalar		acp.setup-check.sh	156	
 158	scalar		acp.version-update.sh	156	
 159	scalar		acp.common.sh	156	
@@ -6074,717 +6074,724 @@
 164	scalar		acp.claude-commands-sync.sh	156	
 165	scalar		acp.github-prompts-sync.sh	156	
 166	scalar		acp.opencode-commands-sync.sh	156	
-167	scalar		acp.python-compat.sh	156	
-168	map			15	169,170,171
-169	scalar	name	acp.command-create.md	168	
-170	scalar	description	Create new commands	168	
-171	array	scripts		168	
-172	map			15	173,174,175
-173	scalar	name	acp.design-create.md	172	
-174	scalar	description	Create design documents	172	
-175	array	scripts		172	
-176	map			15	177,178,179
-177	scalar	name	acp.design-spec.md	176	
-178	scalar	description	Generate Application Interface & Data-Flow Design Specifications	176	
-179	array	scripts		176	
-180	map			15	181,182,183
-181	scalar	name	acp.stakeholder-report.md	180	
-182	scalar	description	Generate weekly/monthly stakeholder progress summary with RAG health	180	
-183	array	scripts		180	
-184	map			15	185,186,187
-185	scalar	name	acp.review.md	184	
-186	scalar	description	Standards enforcement for code quality, security, and consistency — OWASP, TypeScript, API convention rules	184	
-187	array	scripts		184	188,189,190,191,192,193,194,195,196,197,198,199,200
-188	scalar		acp.review-scan.sh	187	
-189	scalar		acp.review-measure.sh	187	
-190	scalar		acp.entropy-scan.sh	187	
-191	scalar		acp.gitleaks.sh	187	
-192	scalar		acp.dupehound.sh	187	
-193	scalar		acp.review-scan-ts.py	187	
-194	scalar		acp.review-rule-overrides.py	187	
-195	scalar		acp.coderabbit.sh	187	
-196	scalar		acp.findings-import.sh	187	
-197	scalar		acp.common.sh	187	
-198	scalar		acp.review-shell-dup.py	187	
-199	scalar		acp.python-compat.sh	187	
-200	scalar		acp.entropy-scan.py	187	
-201	map			15	202,203,204
-202	scalar	name	acp.integrity.md	201	
-203	scalar	description	AI code integrity & trustworthiness — hidden Unicode, exfiltration, supply chain, CI injection detection	201	
-204	array	scripts		201	205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228
-205	scalar		acp.unicode-scan.sh	204	
-206	scalar		acp.entropy-scan.sh	204	
-207	scalar		acp.manifest-hash.sh	204	
-208	scalar		acp.network-whitelist-validate.sh	204	
-209	scalar		acp.git-provenance.sh	204	
-210	scalar		acp.dependency-diff.sh	204	
-211	scalar		acp.pattern-scan.sh	204	
-212	scalar		acp.pattern-scan.py	204	
-213	scalar		acp.integrity-output.sh	204	
-214	scalar		acp.review-rule-overrides.py	204	
-215	scalar		acp.taint-scan.sh	204	
-216	scalar		acp.taint-scan.py	204	
-217	scalar		acp.memory-scan.sh	204	
-218	scalar		acp.unicode-scan.py	204	
-219	scalar		acp.entropy-scan.py	204	
-220	scalar		acp.network-scan.py	204	
-221	scalar		acp.python-compat.sh	204	
-222	scalar		acp.findings-format.py	204	
-223	scalar		acp.integrity-scan.sh	204	
-224	scalar		acp.workflow-scan.sh	204	
-225	scalar		acp.workflow-scan.py	204	
-226	scalar		acp.preferences.sh	204	
-227	scalar		acp.pref-resolve.py	204	
-228	scalar		acp.yaml-parser.sh	204	
-229	map			15	230,231,232
-230	scalar	name	acp.design-reference.md	229	
-231	scalar	description	Generate design reference documents from existing designs	229	
-232	array	scripts		229	
-233	map			15	234,235,236
-234	scalar	name	acp.pattern-create.md	233	
-235	scalar	description	Create pattern documents	233	
-236	array	scripts		233	
-237	map			15	238,239,240
-238	scalar	name	acp.task-create.md	237	
-239	scalar	description	Create task documents	237	
-240	array	scripts		237	241,242,243,244,245
-241	scalar		acp.preferences.sh	240	
-242	scalar		acp.pref-resolve.py	240	
-243	scalar		acp.common.sh	240	
-244	scalar		acp.yaml-parser.sh	240	
-245	scalar		acp.python-compat.sh	240	
-246	map			15	247,248,249
-247	scalar	name	acp.project-create.md	246	
-248	scalar	description	Create new ACP projects	246	
-249	array	scripts		246	250,251,252,253,254,255,256,257
-250	scalar		acp.install.sh	249	
-251	scalar		acp.common.sh	249	
-252	scalar		acp.yaml-parser.sh	249	
-253	scalar		acp.atomic-write.sh	249	
-254	scalar		acp.cursor-commands-sync.sh	249	
-255	scalar		acp.claude-commands-sync.sh	249	
-256	scalar		acp.github-prompts-sync.sh	249	
-257	scalar		acp.opencode-commands-sync.sh	249	
-258	map			15	259,260,261
-259	scalar	name	acp.spec.md	258	
-260	scalar	description	Generate a specification document from a clarification, design, draft, requirements doc, or interactive input	258	
-261	array	scripts		258	
-262	map			15	263,264,265
-263	scalar	name	acp.init.md	262	
-264	scalar	description	Initialize agent context	262	
-265	array	scripts		262	266,267,268,269
-266	scalar		acp.setup-check.sh	265	
-267	scalar		acp.records.sh	265	
-268	scalar		acp.records.py	265	
-269	scalar		acp.python-compat.sh	265	
-270	map			15	271,272,273
-271	scalar	name	acp.proceed.md	270	
-272	scalar	description	Proceed with current task	270	
-273	array	scripts		270	274,275,276,277,278
-274	scalar		acp.preferences.sh	273	
-275	scalar		acp.pref-resolve.py	273	
-276	scalar		acp.common.sh	273	
-277	scalar		acp.yaml-parser.sh	273	
-278	scalar		acp.python-compat.sh	273	
-279	map			15	280,281,282
-280	scalar	name	acp.resume.md	279	
-281	scalar	description	Resume work on project	279	
-282	array	scripts		279	
-283	map			15	284,285,286
-284	scalar	name	acp.status.md	283	
-285	scalar	description	Display project status	283	
-286	array	scripts		283	
-287	map			15	288,289,290
-288	scalar	name	acp.audit.md	287	
-289	scalar	description	Deep-dive investigation of a subject with structured report output	287	
-290	array	scripts		287	
-291	map			15	292,293,294
-292	scalar	name	acp.plan.md	291	
-293	scalar	description	Create project plans	291	
-294	array	scripts		291	295,296,297,298,299
-295	scalar		acp.preferences.sh	294	
-296	scalar		acp.pref-resolve.py	294	
-297	scalar		acp.common.sh	294	
-298	scalar		acp.yaml-parser.sh	294	
-299	scalar		acp.python-compat.sh	294	
-300	map			15	301,302,303
-301	scalar	name	acp.report.md	300	
-302	scalar	description	Generate session reports	300	
-303	array	scripts		300	
-304	map			15	305,306,307
-305	scalar	name	acp.sync.md	304	
-306	scalar	description	Sync documentation with code	304	
-307	array	scripts		304	308,309
-308	scalar		acp.meta-scan.sh	307	
-309	scalar		acp.driver-yaml.sh	307	
-310	map			15	311,312,313
-311	scalar	name	acp.update.md	310	
-312	scalar	description	Update progress tracking	310	
-313	array	scripts		310	
-314	map			15	315,316,317
-315	scalar	name	acp.validate.md	314	
-316	scalar	description	Validate ACP structure	314	
-317	array	scripts		314	318,319,320,321,322,323,324,325,326,327
-318	scalar		acp.yaml-validate.sh	317	
-319	scalar		acp.meta-scan.sh	317	
-320	scalar		acp.driver-yaml.sh	317	
-321	scalar		acp.preferences.sh	317	
-322	scalar		acp.pref-resolve.py	317	
-323	scalar		acp.common.sh	317	
-324	scalar		acp.yaml-parser.sh	317	
-325	scalar		acp.python-compat.sh	317	
-326	scalar		acp.records.sh	317	
-327	scalar		acp.records.py	317	
-328	map			15	329,330,331
-329	scalar	name	acp.ci.md	328	
-330	scalar	description	Local CI parity predictor (tiers static/fast/full)	328	
-331	array	scripts		328	332,333,334,335
-332	scalar		acp.ci.sh	331	
-333	scalar		acp.ci-steps.sh	331	
-334	scalar		acp.common.sh	331	
-335	scalar		acp.python-compat.sh	331	
-336	map			15	337,338,339
-337	scalar	name	acp.pr.md	336	
-338	scalar	description	Feature PR prep with gates delegated to /acp-ci	336	
-339	array	scripts		336	340,341,342,343,344,345,346,347
-340	scalar		acp.guard.sh	339	
-341	scalar		acp.guard.py	339	
-342	scalar		acp.pr.sh	339	
-343	scalar		acp.ci.sh	339	
-344	scalar		acp.common.sh	339	
-345	scalar		acp.yaml-parser.sh	339	
-346	scalar		acp.python-compat.sh	339	
-347	scalar		acp.branch-protection-setup.sh	339	
-348	map			15	349,350,351
-349	scalar	name	acp.smoke.md	348	
-350	scalar	description	Optional device preflight; unconfigured exits 2	348	
-351	array	scripts		348	352,353,354,355,356
-352	scalar		acp.smoke.sh	351	
-353	scalar		acp.exec-host-ssh.sh	351	
-354	scalar		acp.exec-host.windows.ps1	351	
-355	scalar		acp.exec-host.windows-install.ps1	351	
-356	scalar		acp.exec-host.windows-prepare.ps1	351	
-357	map			15	358,359,360
-358	scalar	name	acp.commit.md	357	
-359	scalar	description	End-of-session memory commit and route stamping	357	
-360	array	scripts		357	361,362,363
-361	scalar		acp.records.sh	360	
-362	scalar		acp.records.py	360	
-363	scalar		acp.python-compat.sh	360	
-364	map			15	365,366,367
-365	scalar	name	acp.decide.md	364	
-366	scalar	description	Create architecture decision records	364	
-367	array	scripts		364	
-368	map			15	369,370,371
-369	scalar	name	acp.dispatch.md	368	
-370	scalar	description	Dispatch routed tasks to OpenRouter models	368	
-371	array	scripts		368	
-372	map			15	373,374,375
-373	scalar	name	acp.route.md	372	
-374	scalar	description	Classify tasks and create routing files	372	
-375	array	scripts		372	
-376	map			15	377,378,379
-377	scalar	name	acp.task.md	376	
-378	scalar	description	Create routing task files	376	
-379	array	scripts		376	
-380	map			15	381,382,383
-381	scalar	name	acp.feedback.md	380	
-382	scalar	description	Capture and process user feedback	380	
-383	array	scripts		380	
-384	map			15	385,386,387
-385	scalar	name	acp.visualize.md	384	
-386	scalar	description	Launch ACP Enhanced Visualizer dashboard	384	
-387	array	scripts		384	
-388	map			15	389,390,391
-389	scalar	name	acp.wiki-update.md	388	
-390	scalar	description	Update wiki reference files by section	388	
-391	array	scripts		388	
-392	map			15	393,394,395
-393	scalar	name	acp.carryover-query.md	392	
-394	scalar	description	Search audit carryovers registry	392	
-395	array	scripts		392	
-396	map			15	397,398,399
-397	scalar	name	acp.cost-report.md	396	
-398	scalar	description	Weekly AI token spend and routing report	396	
-399	array	scripts		396	
-400	map			15	401,402,403
-401	scalar	name	acp.memory-sync.md	400	
-402	scalar	description	Compact and sync memory registries to documents	400	
-403	array	scripts		400	404,405,406
-404	scalar		acp.records.sh	403	
-405	scalar		acp.records.py	403	
-406	scalar		acp.python-compat.sh	403	
-407	map			15	408,409,410
-408	scalar	name	acp.pattern-sync.md	407	
-409	scalar	description	Sync patterns registry to pattern documents	407	
-410	array	scripts		407	
-411	map			15	412,413,414
-412	scalar	name	acp.session-sync.md	411	
-413	scalar	description	Sync sessions registry to session documents	411	
-414	array	scripts		411	
-415	map			15	416,417,418
-416	scalar	name	acp.rule-file-audit.md	415	
-417	scalar	description	Fast pre-commit integrity scan alias for ACP rule files	415	
-418	array	scripts		415	419,420
-419	scalar		acp.unicode-scan.sh	418	
-420	scalar		acp.unicode-scan.py	418	
-421	map			15	422,423,424
-422	scalar	name	acp.install.md	421	
-423	scalar	description	Install ACP commands and scripts into a project	421	
-424	array	scripts		421	425,426,427,428,429,430,431,432
-425	scalar		acp.install.sh	424	
-426	scalar		acp.common.sh	424	
-427	scalar		acp.yaml-parser.sh	424	
-428	scalar		acp.atomic-write.sh	424	
-429	scalar		acp.cursor-commands-sync.sh	424	
-430	scalar		acp.claude-commands-sync.sh	424	
-431	scalar		acp.github-prompts-sync.sh	424	
-432	scalar		acp.opencode-commands-sync.sh	424	
-433	map			15	434,435,436
-434	scalar	name	acp.preferences-create.md	433	
-435	scalar	description	Create a preference file at user/workspace/project level	433	
-436	array	scripts		433	437,438,439,440,441
-437	scalar		acp.preferences.sh	436	
-438	scalar		acp.common.sh	436	
-439	scalar		acp.yaml-parser.sh	436	
-440	scalar		acp.pref-resolve.py	436	
-441	scalar		acp.python-compat.sh	436	
-442	map			15	443,444,445
-443	scalar	name	acp.preferences-get.md	442	
-444	scalar	description	Resolve and generate the effective preference set for a namespace	442	
-445	array	scripts		442	446,447,448,449,450
-446	scalar		acp.preferences.sh	445	
-447	scalar		acp.common.sh	445	
-448	scalar		acp.yaml-parser.sh	445	
-449	scalar		acp.pref-resolve.py	445	
-450	scalar		acp.python-compat.sh	445	
-451	map			15	452,453,454
-452	scalar	name	acp.preferences-set.md	451	
-453	scalar	description	Set a preference value at a specified level with validation	451	
-454	array	scripts		451	455,456,457,458,459
-455	scalar		acp.preferences.sh	454	
-456	scalar		acp.common.sh	454	
-457	scalar		acp.yaml-parser.sh	454	
-458	scalar		acp.pref-resolve.py	454	
-459	scalar		acp.python-compat.sh	454	
-460	map			15	461,462,463
-461	scalar	name	acp.preferences-show.md	460	
-462	scalar	description	Display effective preferences with source attribution	460	
-463	array	scripts		460	464,465,466,467,468
-464	scalar		acp.preferences.sh	463	
-465	scalar		acp.common.sh	463	
-466	scalar		acp.yaml-parser.sh	463	
-467	scalar		acp.pref-resolve.py	463	
-468	scalar		acp.python-compat.sh	463	
-469	map			15	470,471,472
-470	scalar	name	acp.preferences-validate.md	469	
-471	scalar	description	Validate all preference files against configurables schemas	469	
-472	array	scripts		469	473,474,475,476,477
-473	scalar		acp.preferences.sh	472	
-474	scalar		acp.common.sh	472	
-475	scalar		acp.yaml-parser.sh	472	
-476	scalar		acp.pref-resolve.py	472	
-477	scalar		acp.python-compat.sh	472	
-478	map			15	479,480,481
-479	scalar	name	acp.handoff.md	478	
-480	scalar	description	Generate cross-context task handoff reports (v2 dual mode — executor + cross-repo)	478	
-481	array	scripts		478	
-482	map			15	483,484,485
-483	scalar	name	acp.receive.md	482	
-484	scalar	description	Load and verify incoming handoff before starting work (git drift, session gap, assignment checklist)	482	
-485	array	scripts		482	
-486	map			15	487,488,489
-487	scalar	name	acp.clarification-address.md	486	
-488	scalar	description	Address clarification responses with research, tradeoffs, and recommendations (supports --deep and --shallow modes)	486	
-489	array	scripts		486	
-490	map			15	491,492,493
-491	scalar	name	acp.clarification-capture.md	490	
-492	scalar	description	Capture and record clarification responses from stakeholders	490	
-493	array	scripts		490	
-494	map			15	495,496,497
-495	scalar	name	acp.clarification-create.md	494	
-496	scalar	description	Create structured clarification documents for ambiguous requirements	494	
-497	array	scripts		494	
-498	map			15	499,500,501
-499	scalar	name	acp.insights.md	498	
-500	scalar	description	Show how commands are used and suggest better workflows, with permission	498	
-501	array	scripts		498	502,503,504
-502	scalar		acp.insights.sh	501	
-503	scalar		acp.insights.py	501	
-504	scalar		acp.python-compat.sh	501	
-505	map			15	506,507,508
-506	scalar	name	acp.help.md	505	
-507	scalar	description	List commands by category, or summarize one command	505	
-508	array	scripts		505	
-509	map			15	510,511,512
-510	scalar	name	acp.index.md	509	
-511	scalar	description	Manage the key file index	509	
-512	array	scripts		509	
-513	map			15	514,515,516
-514	scalar	name	acp.artifact-research.md	513	
-515	scalar	description	Create long-lived research artifacts via systematic investigation	513	
-516	array	scripts		513	
-517	map			15	518,519,520
-518	scalar	name	acp.artifact-glossary.md	517	
-519	scalar	description	Create and maintain project glossaries through auto-extraction	517	
-520	array	scripts		517	
-521	map			15	522,523,524
-522	scalar	name	acp.artifact-reference.md	521	
-523	scalar	description	Create reference guides for passive information (command-first principle check)	521	
-524	array	scripts		521	
-525	map			15	526,527,528,529
-526	scalar	name	acp.sessions.md	525	
-527	scalar	description	Manage and view active agent sessions	525	
-528	scalar	experimental	true	525	
-529	array	scripts		525	530,531,532
-530	scalar		acp.sessions.sh	529	
-531	scalar		acp.common.sh	529	
-532	scalar		acp.yaml-parser.sh	529	
-533	map			15	534,535,536
-534	scalar	name	git.commit.md	533	
-535	scalar	description	Intelligent version-aware commits	533	
-536	array	scripts		533	
-537	map			15	538,539,540
-538	scalar	name	git.init.md	537	
-539	scalar	description	Initialize git repository	537	
-540	array	scripts		537	
-541	array	scripts		14	542,545,548,551,554,557,560,563,566,569,573,577,581,585,589,593,597,600,603,606,610,613,617,621,625,629,632,635,639,642,646,650,654,658,662,666,670,674,678,682,686,690,694,698,702,706,710,714,718,722,726,730,734,738,741,744,747,750,753,756,759,762,765,768,771,775,779,783,787,791,795,799,803,807,811,815,819,823,827,831,835,839,843,847,851,855,859
-542	map			541	543,544
-543	scalar	name	acp.package-create.sh	542	
-544	scalar	description	Package creation script	542	
-545	map			541	546,547
-546	scalar	name	acp.package-info.sh	545	
-547	scalar	description	Package info display script	545	
-548	map			541	549,550
-549	scalar	name	acp.package-install.sh	548	
-550	scalar	description	Package installation script	548	
-551	map			541	552,553
-552	scalar	name	acp.package-list.sh	551	
-553	scalar	description	Package listing script	551	
-554	map			541	555,556
-555	scalar	name	acp.package-publish.sh	554	
-556	scalar	description	Package publishing script	554	
-557	map			541	558,559
-558	scalar	name	acp.package-remove.sh	557	
-559	scalar	description	Package removal script	557	
-560	map			541	561,562
-561	scalar	name	acp.package-search.sh	560	
-562	scalar	description	Package search script	560	
-563	map			541	564,565
-564	scalar	name	acp.package-update.sh	563	
-565	scalar	description	Package update script	563	
-566	map			541	567,568
-567	scalar	name	acp.package-validate.sh	566	
-568	scalar	description	Package validation script	566	
-569	map			541	570,571,572
-570	scalar	name	acp.project-list.sh	569	
-571	scalar	description	Project listing script	569	
-572	scalar	experimental	true	569	
-573	map			541	574,575,576
-574	scalar	name	acp.project-set.sh	573	
-575	scalar	description	Context switching script	573	
-576	scalar	experimental	true	573	
-577	map			541	578,579,580
-578	scalar	name	acp.project-info.sh	577	
-579	scalar	description	Project info display script	577	
-580	scalar	experimental	true	577	
-581	map			541	582,583,584
-582	scalar	name	acp.project-remove.sh	581	
-583	scalar	description	Project removal script	581	
-584	scalar	experimental	true	581	
-585	map			541	586,587,588
-586	scalar	name	acp.project-update.sh	585	
-587	scalar	description	Project metadata update script	585	
-588	scalar	experimental	true	585	
-589	map			541	590,591,592
-590	scalar	name	acp.projects-restore.sh	589	
-591	scalar	description	Project registry restore script	589	
-592	scalar	experimental	true	589	
-593	map			541	594,595,596
-594	scalar	name	acp.projects-sync.sh	593	
-595	scalar	description	Project registry sync script	593	
-596	scalar	experimental	true	593	
-597	map			541	598,599
-598	scalar	name	acp.version-check.sh	597	
-599	scalar	description	Version check script	597	
-600	map			541	601,602
-601	scalar	name	acp.version-check-for-updates.sh	600	
-602	scalar	description	Update check script	600	
-603	map			541	604,605
-604	scalar	name	acp.version-update.sh	603	
-605	scalar	description	Version update script	603	
-606	map			541	607,608,609
-607	scalar	name	acp.sessions.sh	606	
-608	scalar	description	Session tracking and management script	606	
-609	scalar	experimental	true	606	
-610	map			541	611,612
-611	scalar	name	acp.preferences.sh	610	
-612	scalar	description	Unified preferences utilities (get, set, validate, generate, presets)	610	
-613	map			541	614,615,616
-614	scalar	name	acp.coderabbit.sh	613	
-615	scalar	description	Optional CodeRabbit detection helpers — coderabbit_available/active (M78, ADR-21)	613	
-616	scalar	type	utility	613	
-617	map			541	618,619,620
-618	scalar	name	acp.findings-import.sh	617	
-619	scalar	description	Import CodeRabbit findings JSON into audit-carryovers when coderabbit_active (M81, ADR-22)	617	
-620	scalar	type	utility	617	
-621	map			541	622,623,624
-622	scalar	name	acp.gitleaks.sh	621	
-623	scalar	description	Optional gitleaks detection helpers for review-scan SC-01	621	
-624	scalar	type	utility	621	
-625	map			541	626,627,628
-626	scalar	name	acp.dupehound.sh	625	
-627	scalar	description	Optional dupehound detection helpers and assisted install for CH-05	625	
-628	scalar	type	utility	625	
-629	map			541	630,631
-630	scalar	name	acp.install.sh	629	
-631	scalar	description	ACP installation script	629	
-632	map			541	633,634
-633	scalar	name	acp.uninstall.sh	632	
-634	scalar	description	ACP uninstallation script	632	
-635	map			541	636,637,638
-636	scalar	name	acp.meta-scan.sh	635	
-637	scalar	description	Meta-scanning utility for spec/task/code cross-reference	635	
-638	scalar	type	internal	635	
-639	map			541	640,641
-640	scalar	name	acp.package-install-optimized.sh	639	
-641	scalar	description	Optimized package installation with parallel fetch support	639	
-642	map			541	643,644,645
-643	scalar	name	acp.common.sh	642	
-644	scalar	description	Shared utility functions	642	
-645	scalar	type	utility	642	
-646	map			541	647,648,649
-647	scalar	name	acp.yaml-parser.sh	646	
-648	scalar	description	YAML parsing utilities	646	
-649	scalar	type	utility	646	
-650	map			541	651,652,653
-651	scalar	name	acp.yaml-validate.sh	650	
-652	scalar	description	YAML schema validation	650	
-653	scalar	type	utility	650	
-654	map			541	655,656,657
-655	scalar	name	acp.atomic-write.sh	654	
-656	scalar	description	Atomic file write via temp-file and rename (M70 GAP-041-08)	654	
-657	scalar	type	utility	654	
-658	map			541	659,660,661
-659	scalar	name	acp.branch-protection-setup.sh	658	
-660	scalar	description	Shows and sets GitHub branch protection from the project's own branches and checks	658	
-661	scalar	type	utility	658	
-662	map			541	663,664,665
-663	scalar	name	acp.guard.sh	662	
-664	scalar	description	Checks before a merge, release or deploy, and proof for high-risk areas	662	
-665	scalar	type	utility	662	
-666	map			541	667,668,669
-667	scalar	name	acp.guard.py	666	
-668	scalar	description	Implementation of acp.guard.sh	666	
-669	scalar	type	utility	666	
-670	map			541	671,672,673
-671	scalar	name	acp.records.sh	670	
-672	scalar	description	Prints the active plan, checks records and archives finished ones	670	
-673	scalar	type	utility	670	
-674	map			541	675,676,677
-675	scalar	name	acp.records.py	674	
-676	scalar	description	Implementation of acp.records.sh	674	
-677	scalar	type	utility	674	
-678	map			541	679,680,681
-679	scalar	name	acp.cursor-commands-sync.sh	678	
-680	scalar	description	Generate .cursor/commands wrappers from agent/commands (ADR-17)	678	
-681	scalar	type	utility	678	
-682	map			541	683,684,685
-683	scalar	name	acp.claude-commands-sync.sh	682	
-684	scalar	description	Generate .claude/commands wrappers from agent/commands (ADR-18)	682	
-685	scalar	type	utility	682	
-686	map			541	687,688,689
-687	scalar	name	acp.github-prompts-sync.sh	686	
-688	scalar	description	Generate .github/prompts wrappers from agent/commands (M96)	686	
-689	scalar	type	utility	686	
-690	map			541	691,692,693
-691	scalar	name	acp.opencode-commands-sync.sh	690	
-692	scalar	description	Generate .opencode/commands wrappers from agent/commands (M96)	690	
-693	scalar	type	utility	690	
-694	map			541	695,696,697
-695	scalar	name	acp.pref-resolve.py	694	
-696	scalar	description	Stdlib preference resolver used by acp.preferences.sh	694	
-697	scalar	type	internal	694	
-698	map			541	699,700,701
-699	scalar	name	acp.review-scan-ts.py	698	
-700	scalar	description	TypeScript rule back-end for acp.review-scan.sh	698	
-701	scalar	type	internal	698	
-702	map			541	703,704,705
-703	scalar	name	acp.exec-host.windows.ps1	702	
-704	scalar	description	Windows exec-host runner	702	
-705	scalar	type	internal	702	
-706	map			541	707,708,709
-707	scalar	name	acp.exec-host.windows-install.ps1	706	
-708	scalar	description	Windows exec-host installer	706	
-709	scalar	type	internal	706	
-710	map			541	711,712,713
-711	scalar	name	acp.exec-host.windows-prepare.ps1	710	
-712	scalar	description	Windows exec-host preparation	710	
-713	scalar	type	internal	710	
-714	map			541	715,716,717
-715	scalar	name	acp.post-milestone-sweep.sh	714	
-716	scalar	description	Post-milestone deliverables audit sweep (M71)	714	
-717	scalar	type	utility	714	
-718	map			541	719,720,721
-719	scalar	name	acp.backfill-markers.sh	718	
-720	scalar	description	Backfill ACP meta markers in command documents	718	
-721	scalar	type	internal	718	
-722	map			541	723,724,725
-723	scalar	name	acp.dependency-diff.sh	722	
-724	scalar	description	Compare declared vs installed dependency versions	722	
-725	scalar	type	internal	722	
-726	map			541	727,728,729
-727	scalar	name	acp.driver-yaml.sh	726	
-728	scalar	description	Driver YAML query helpers for delegated tooling	726	
-729	scalar	type	utility	726	
-730	map			541	731,732,733
-731	scalar	name	acp.entropy-scan.sh	730	
-732	scalar	description	Entropy scan for integrity command	730	
-733	scalar	type	internal	730	
-734	map			541	735,736,737
-735	scalar	name	acp.git-provenance.sh	734	
-736	scalar	description	Git provenance metadata for integrity scans	734	
-737	scalar	type	internal	734	
-738	map			541	739,740
-739	scalar	name	acp.python-compat.sh	738	
-740	scalar	description	"Makes python3 output usable by Bash on Windows; sourced by other scripts"	738	
-741	map			541	742,743
-742	scalar	name	acp.insights.sh	741	
-743	scalar	description	"Counts command use from local Claude Code history, after consent; no network, saves no report"	741	
-744	map			541	745,746
-745	scalar	name	acp.insights.py	744	
-746	scalar	description	"Counter behind acp.insights.sh; prints only command names, flags, counts and dates"	744	
-747	map			541	748,749
-748	scalar	name	acp.integrity-scan.sh	747	
-749	scalar	description	"Runs every scripted /acp-integrity check and merges the results"	747	
-750	map			541	751,752
-751	scalar	name	acp.workflow-scan.sh	750	
-752	scalar	description	"GitHub Actions scanner (IG-44, 64, 66, 68, 71); adds zizmor and actionlint when installed"	750	
-753	map			541	754,755
-754	scalar	name	acp.workflow-scan.py	753	
-755	scalar	description	"Python back-end for acp.workflow-scan.sh"	753	
-756	map			541	757,758
-757	scalar	name	acp.findings-format.py	756	
-758	scalar	description	"Merges scanner reports and prints text, JSON, SARIF or a baseline"	756	
-759	map			541	760,761
-760	scalar	name	acp.unicode-scan.py	759	
-761	scalar	description	"Python back-end for acp.unicode-scan.sh"	759	
-762	map			541	763,764
-763	scalar	name	acp.entropy-scan.py	762	
-764	scalar	description	"Python back-end for acp.entropy-scan.sh"	762	
-765	map			541	766,767
-766	scalar	name	acp.network-scan.py	765	
-767	scalar	description	"Python back-end for acp.network-whitelist-validate.sh"	765	
-768	map			541	769,770
-769	scalar	name	acp.review-shell-dup.py	768	
-770	scalar	description	"Finds shell blocks copied between scripts (CH-05)"	768	
-771	map			541	772,773,774
-772	scalar	name	acp.integrity-output.sh	771	
-773	scalar	description	Shared integrity scan output formatting	771	
-774	scalar	type	utility	771	
-775	map			541	776,777,778
-776	scalar	name	acp.manifest-hash.sh	775	
-777	scalar	description	Generate and verify integrity manifest hashes	775	
-778	scalar	type	utility	775	
-779	map			541	780,781,782
-780	scalar	name	acp.memory-scan.sh	779	
-781	scalar	description	Memory registry scan for integrity command	779	
-782	scalar	type	internal	779	
-783	map			541	784,785,786
-784	scalar	name	acp.network-whitelist-validate.sh	783	
-785	scalar	description	Validate network whitelist configuration	783	
-786	scalar	type	internal	783	
-787	map			541	788,789,790
-788	scalar	name	acp.pattern-scan.sh	787	
-789	scalar	description	Pattern registry scan for integrity command	787	
-790	scalar	type	internal	787	
-791	map			541	792,793,794
-792	scalar	name	acp.pattern-scan.py	791	
-793	scalar	description	Python back-end for acp.pattern-scan.sh	791	
-794	scalar	type	internal	791	
-795	map			541	796,797,798
-796	scalar	name	acp.review-scan.sh	795	
-797	scalar	description	Review scan utilities for /acp-review command	795	
-798	scalar	type	internal	795	
-799	map			541	800,801,802
-800	scalar	name	acp.review-measure.sh	799	
-801	scalar	description	Review scan corpus precision/recall measurement	799	
-802	scalar	type	internal	799	
-803	map			541	804,805,806
-804	scalar	name	acp.ci.sh	803	
-805	scalar	description	Local CI parity orchestrator for /acp-ci	803	
-806	scalar	type	internal	803	
-807	map			541	808,809,810
-808	scalar	name	acp.ci-steps.sh	807	
-809	scalar	description	AE CI step bodies sourced by acp.ci.sh (P-PATH-1)	807	
-810	scalar	type	internal	807	
-811	map			541	812,813,814
-812	scalar	name	acp.pr.sh	811	
-813	scalar	description	PR prep with gates delegated to acp.ci.sh	811	
-814	scalar	type	internal	811	
-815	map			541	816,817,818
-816	scalar	name	acp.smoke.sh	815	
-817	scalar	description	Device preflight dispatcher for /acp-smoke (fail-closed)	815	
-818	scalar	type	internal	815	
-819	map			541	820,821,822
-820	scalar	name	acp.exec-host-ssh.sh	819	
-821	scalar	description	Portable exec-host orchestrator (git bundle + scp, ACP_* env)	819	
-822	scalar	type	internal	819	
-823	map			541	824,825,826
-824	scalar	name	acp.private-pack.sh	823	
-825	scalar	description	Pack/unpack gitignored ACP dirs for machine transport (ADR-27)	823	
-826	scalar	type	utility	823	
-827	map			541	828,829,830
-828	scalar	name	acp.m94-purge-paths.sh	827	
-829	scalar	description	Fail-closed KEEP/PURGE path list for M94/ADR-29 filter-repo	827	
-830	scalar	type	utility	827	
-831	map			541	832,833,834
-832	scalar	name	acp.m95-name-scan.sh	831	
-833	scalar	description	Encoded deny-list scanner for public-remote field-feedback names (ADR-30)	831	
-834	scalar	type	utility	831	
-835	map			541	836,837,838
-836	scalar	name	acp.setup-check.sh	835	
-837	scalar	description	List what a project should decide after an update, without changing anything	835	
-838	scalar	type	internal	835	
-839	map			541	840,841,842
-840	scalar	name	acp.upgrade-guard.sh	839	
-841	scalar	description	Assert upstream-delta sentinels survived version-update (P-UG-1)	839	
-842	scalar	type	internal	839	
-843	map			541	844,845,846
-844	scalar	name	acp.review-rule-overrides.py	843	
-845	scalar	description	Load review.rule_overrides preferences for scanner emitters	843	
-846	scalar	type	internal	843	
-847	map			541	848,849,850
-848	scalar	name	acp.taint-scan.sh	847	
-849	scalar	description	Taint analysis scan for integrity command	847	
-850	scalar	type	internal	847	
-851	map			541	852,853,854
-852	scalar	name	acp.taint-scan.py	851	
-853	scalar	description	Python back-end for acp.taint-scan.sh	851	
-854	scalar	type	internal	851	
-855	map			541	856,857,858
-856	scalar	name	acp.unicode-scan.sh	855	
-857	scalar	description	Unicode normalization scan for integrity command	855	
-858	scalar	type	internal	855	
-859	map			541	860,861,862
-860	scalar	name	acp.recurring-complete.sh	859	
-861	scalar	description	Advance recurring_tasks next_due after scheduled scans	859	
-862	scalar	type	utility	859	
-863	array	indices		14	864
-864	map			863	865,866
-865	scalar	name	acp.core.yaml	864	
-866	scalar	description	Key file index for core ACP command directives	864	
-867	map	requires		0	868
-868	scalar	acp	">=3.13.0"	867	
-869	array	tags		0	870,871,872,873,874,875,876
-870	scalar		acp-package	869	
-871	scalar		acp	869	
-872	scalar		core	869	
-873	scalar		commands	869	
-874	scalar		agent	869	
-875	scalar		ai	869	
-876	scalar		documentation	869	
-@@COUNT 877
+167	scalar		acp.cline-workflows-sync.sh	156	
+168	scalar		acp.python-compat.sh	156	
+169	map			15	170,171,172
+170	scalar	name	acp.command-create.md	169	
+171	scalar	description	Create new commands	169	
+172	array	scripts		169	
+173	map			15	174,175,176
+174	scalar	name	acp.design-create.md	173	
+175	scalar	description	Create design documents	173	
+176	array	scripts		173	
+177	map			15	178,179,180
+178	scalar	name	acp.design-spec.md	177	
+179	scalar	description	Generate Application Interface & Data-Flow Design Specifications	177	
+180	array	scripts		177	
+181	map			15	182,183,184
+182	scalar	name	acp.stakeholder-report.md	181	
+183	scalar	description	Generate weekly/monthly stakeholder progress summary with RAG health	181	
+184	array	scripts		181	
+185	map			15	186,187,188
+186	scalar	name	acp.review.md	185	
+187	scalar	description	Standards enforcement for code quality, security, and consistency — OWASP, TypeScript, API convention rules	185	
+188	array	scripts		185	189,190,191,192,193,194,195,196,197,198,199,200,201
+189	scalar		acp.review-scan.sh	188	
+190	scalar		acp.review-measure.sh	188	
+191	scalar		acp.entropy-scan.sh	188	
+192	scalar		acp.gitleaks.sh	188	
+193	scalar		acp.dupehound.sh	188	
+194	scalar		acp.review-scan-ts.py	188	
+195	scalar		acp.review-rule-overrides.py	188	
+196	scalar		acp.coderabbit.sh	188	
+197	scalar		acp.findings-import.sh	188	
+198	scalar		acp.common.sh	188	
+199	scalar		acp.review-shell-dup.py	188	
+200	scalar		acp.python-compat.sh	188	
+201	scalar		acp.entropy-scan.py	188	
+202	map			15	203,204,205
+203	scalar	name	acp.integrity.md	202	
+204	scalar	description	AI code integrity & trustworthiness — hidden Unicode, exfiltration, supply chain, CI injection detection	202	
+205	array	scripts		202	206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229
+206	scalar		acp.unicode-scan.sh	205	
+207	scalar		acp.entropy-scan.sh	205	
+208	scalar		acp.manifest-hash.sh	205	
+209	scalar		acp.network-whitelist-validate.sh	205	
+210	scalar		acp.git-provenance.sh	205	
+211	scalar		acp.dependency-diff.sh	205	
+212	scalar		acp.pattern-scan.sh	205	
+213	scalar		acp.pattern-scan.py	205	
+214	scalar		acp.integrity-output.sh	205	
+215	scalar		acp.review-rule-overrides.py	205	
+216	scalar		acp.taint-scan.sh	205	
+217	scalar		acp.taint-scan.py	205	
+218	scalar		acp.memory-scan.sh	205	
+219	scalar		acp.unicode-scan.py	205	
+220	scalar		acp.entropy-scan.py	205	
+221	scalar		acp.network-scan.py	205	
+222	scalar		acp.python-compat.sh	205	
+223	scalar		acp.findings-format.py	205	
+224	scalar		acp.integrity-scan.sh	205	
+225	scalar		acp.workflow-scan.sh	205	
+226	scalar		acp.workflow-scan.py	205	
+227	scalar		acp.preferences.sh	205	
+228	scalar		acp.pref-resolve.py	205	
+229	scalar		acp.yaml-parser.sh	205	
+230	map			15	231,232,233
+231	scalar	name	acp.design-reference.md	230	
+232	scalar	description	Generate design reference documents from existing designs	230	
+233	array	scripts		230	
+234	map			15	235,236,237
+235	scalar	name	acp.pattern-create.md	234	
+236	scalar	description	Create pattern documents	234	
+237	array	scripts		234	
+238	map			15	239,240,241
+239	scalar	name	acp.task-create.md	238	
+240	scalar	description	Create task documents	238	
+241	array	scripts		238	242,243,244,245,246
+242	scalar		acp.preferences.sh	241	
+243	scalar		acp.pref-resolve.py	241	
+244	scalar		acp.common.sh	241	
+245	scalar		acp.yaml-parser.sh	241	
+246	scalar		acp.python-compat.sh	241	
+247	map			15	248,249,250
+248	scalar	name	acp.project-create.md	247	
+249	scalar	description	Create new ACP projects	247	
+250	array	scripts		247	251,252,253,254,255,256,257,258,259
+251	scalar		acp.install.sh	250	
+252	scalar		acp.common.sh	250	
+253	scalar		acp.yaml-parser.sh	250	
+254	scalar		acp.atomic-write.sh	250	
+255	scalar		acp.cursor-commands-sync.sh	250	
+256	scalar		acp.claude-commands-sync.sh	250	
+257	scalar		acp.github-prompts-sync.sh	250	
+258	scalar		acp.opencode-commands-sync.sh	250	
+259	scalar		acp.cline-workflows-sync.sh	250	
+260	map			15	261,262,263
+261	scalar	name	acp.spec.md	260	
+262	scalar	description	Generate a specification document from a clarification, design, draft, requirements doc, or interactive input	260	
+263	array	scripts		260	
+264	map			15	265,266,267
+265	scalar	name	acp.init.md	264	
+266	scalar	description	Initialize agent context	264	
+267	array	scripts		264	268,269,270,271
+268	scalar		acp.setup-check.sh	267	
+269	scalar		acp.records.sh	267	
+270	scalar		acp.records.py	267	
+271	scalar		acp.python-compat.sh	267	
+272	map			15	273,274,275
+273	scalar	name	acp.proceed.md	272	
+274	scalar	description	Proceed with current task	272	
+275	array	scripts		272	276,277,278,279,280
+276	scalar		acp.preferences.sh	275	
+277	scalar		acp.pref-resolve.py	275	
+278	scalar		acp.common.sh	275	
+279	scalar		acp.yaml-parser.sh	275	
+280	scalar		acp.python-compat.sh	275	
+281	map			15	282,283,284
+282	scalar	name	acp.resume.md	281	
+283	scalar	description	Resume work on project	281	
+284	array	scripts		281	
+285	map			15	286,287,288
+286	scalar	name	acp.status.md	285	
+287	scalar	description	Display project status	285	
+288	array	scripts		285	
+289	map			15	290,291,292
+290	scalar	name	acp.audit.md	289	
+291	scalar	description	Deep-dive investigation of a subject with structured report output	289	
+292	array	scripts		289	
+293	map			15	294,295,296
+294	scalar	name	acp.plan.md	293	
+295	scalar	description	Create project plans	293	
+296	array	scripts		293	297,298,299,300,301
+297	scalar		acp.preferences.sh	296	
+298	scalar		acp.pref-resolve.py	296	
+299	scalar		acp.common.sh	296	
+300	scalar		acp.yaml-parser.sh	296	
+301	scalar		acp.python-compat.sh	296	
+302	map			15	303,304,305
+303	scalar	name	acp.report.md	302	
+304	scalar	description	Generate session reports	302	
+305	array	scripts		302	
+306	map			15	307,308,309
+307	scalar	name	acp.sync.md	306	
+308	scalar	description	Sync documentation with code	306	
+309	array	scripts		306	310,311
+310	scalar		acp.meta-scan.sh	309	
+311	scalar		acp.driver-yaml.sh	309	
+312	map			15	313,314,315
+313	scalar	name	acp.update.md	312	
+314	scalar	description	Update progress tracking	312	
+315	array	scripts		312	
+316	map			15	317,318,319
+317	scalar	name	acp.validate.md	316	
+318	scalar	description	Validate ACP structure	316	
+319	array	scripts		316	320,321,322,323,324,325,326,327,328,329
+320	scalar		acp.yaml-validate.sh	319	
+321	scalar		acp.meta-scan.sh	319	
+322	scalar		acp.driver-yaml.sh	319	
+323	scalar		acp.preferences.sh	319	
+324	scalar		acp.pref-resolve.py	319	
+325	scalar		acp.common.sh	319	
+326	scalar		acp.yaml-parser.sh	319	
+327	scalar		acp.python-compat.sh	319	
+328	scalar		acp.records.sh	319	
+329	scalar		acp.records.py	319	
+330	map			15	331,332,333
+331	scalar	name	acp.ci.md	330	
+332	scalar	description	Local CI parity predictor (tiers static/fast/full)	330	
+333	array	scripts		330	334,335,336,337
+334	scalar		acp.ci.sh	333	
+335	scalar		acp.ci-steps.sh	333	
+336	scalar		acp.common.sh	333	
+337	scalar		acp.python-compat.sh	333	
+338	map			15	339,340,341
+339	scalar	name	acp.pr.md	338	
+340	scalar	description	Feature PR prep with gates delegated to /acp-ci	338	
+341	array	scripts		338	342,343,344,345,346,347,348,349
+342	scalar		acp.guard.sh	341	
+343	scalar		acp.guard.py	341	
+344	scalar		acp.pr.sh	341	
+345	scalar		acp.ci.sh	341	
+346	scalar		acp.common.sh	341	
+347	scalar		acp.yaml-parser.sh	341	
+348	scalar		acp.python-compat.sh	341	
+349	scalar		acp.branch-protection-setup.sh	341	
+350	map			15	351,352,353
+351	scalar	name	acp.smoke.md	350	
+352	scalar	description	Optional device preflight; unconfigured exits 2	350	
+353	array	scripts		350	354,355,356,357,358
+354	scalar		acp.smoke.sh	353	
+355	scalar		acp.exec-host-ssh.sh	353	
+356	scalar		acp.exec-host.windows.ps1	353	
+357	scalar		acp.exec-host.windows-install.ps1	353	
+358	scalar		acp.exec-host.windows-prepare.ps1	353	
+359	map			15	360,361,362
+360	scalar	name	acp.commit.md	359	
+361	scalar	description	End-of-session memory commit and route stamping	359	
+362	array	scripts		359	363,364,365
+363	scalar		acp.records.sh	362	
+364	scalar		acp.records.py	362	
+365	scalar		acp.python-compat.sh	362	
+366	map			15	367,368,369
+367	scalar	name	acp.decide.md	366	
+368	scalar	description	Create architecture decision records	366	
+369	array	scripts		366	
+370	map			15	371,372,373
+371	scalar	name	acp.dispatch.md	370	
+372	scalar	description	Dispatch routed tasks to OpenRouter models	370	
+373	array	scripts		370	
+374	map			15	375,376,377
+375	scalar	name	acp.route.md	374	
+376	scalar	description	Classify tasks and create routing files	374	
+377	array	scripts		374	
+378	map			15	379,380,381
+379	scalar	name	acp.task.md	378	
+380	scalar	description	Create routing task files	378	
+381	array	scripts		378	
+382	map			15	383,384,385
+383	scalar	name	acp.feedback.md	382	
+384	scalar	description	Capture and process user feedback	382	
+385	array	scripts		382	
+386	map			15	387,388,389
+387	scalar	name	acp.visualize.md	386	
+388	scalar	description	Launch ACP Enhanced Visualizer dashboard	386	
+389	array	scripts		386	
+390	map			15	391,392,393
+391	scalar	name	acp.wiki-update.md	390	
+392	scalar	description	Update wiki reference files by section	390	
+393	array	scripts		390	
+394	map			15	395,396,397
+395	scalar	name	acp.carryover-query.md	394	
+396	scalar	description	Search audit carryovers registry	394	
+397	array	scripts		394	
+398	map			15	399,400,401
+399	scalar	name	acp.cost-report.md	398	
+400	scalar	description	Weekly AI token spend and routing report	398	
+401	array	scripts		398	
+402	map			15	403,404,405
+403	scalar	name	acp.memory-sync.md	402	
+404	scalar	description	Compact and sync memory registries to documents	402	
+405	array	scripts		402	406,407,408
+406	scalar		acp.records.sh	405	
+407	scalar		acp.records.py	405	
+408	scalar		acp.python-compat.sh	405	
+409	map			15	410,411,412
+410	scalar	name	acp.pattern-sync.md	409	
+411	scalar	description	Sync patterns registry to pattern documents	409	
+412	array	scripts		409	
+413	map			15	414,415,416
+414	scalar	name	acp.session-sync.md	413	
+415	scalar	description	Sync sessions registry to session documents	413	
+416	array	scripts		413	
+417	map			15	418,419,420
+418	scalar	name	acp.rule-file-audit.md	417	
+419	scalar	description	Fast pre-commit integrity scan alias for ACP rule files	417	
+420	array	scripts		417	421,422
+421	scalar		acp.unicode-scan.sh	420	
+422	scalar		acp.unicode-scan.py	420	
+423	map			15	424,425,426
+424	scalar	name	acp.install.md	423	
+425	scalar	description	Install ACP commands and scripts into a project	423	
+426	array	scripts		423	427,428,429,430,431,432,433,434,435
+427	scalar		acp.install.sh	426	
+428	scalar		acp.common.sh	426	
+429	scalar		acp.yaml-parser.sh	426	
+430	scalar		acp.atomic-write.sh	426	
+431	scalar		acp.cursor-commands-sync.sh	426	
+432	scalar		acp.claude-commands-sync.sh	426	
+433	scalar		acp.github-prompts-sync.sh	426	
+434	scalar		acp.opencode-commands-sync.sh	426	
+435	scalar		acp.cline-workflows-sync.sh	426	
+436	map			15	437,438,439
+437	scalar	name	acp.preferences-create.md	436	
+438	scalar	description	Create a preference file at user/workspace/project level	436	
+439	array	scripts		436	440,441,442,443,444
+440	scalar		acp.preferences.sh	439	
+441	scalar		acp.common.sh	439	
+442	scalar		acp.yaml-parser.sh	439	
+443	scalar		acp.pref-resolve.py	439	
+444	scalar		acp.python-compat.sh	439	
+445	map			15	446,447,448
+446	scalar	name	acp.preferences-get.md	445	
+447	scalar	description	Resolve and generate the effective preference set for a namespace	445	
+448	array	scripts		445	449,450,451,452,453
+449	scalar		acp.preferences.sh	448	
+450	scalar		acp.common.sh	448	
+451	scalar		acp.yaml-parser.sh	448	
+452	scalar		acp.pref-resolve.py	448	
+453	scalar		acp.python-compat.sh	448	
+454	map			15	455,456,457
+455	scalar	name	acp.preferences-set.md	454	
+456	scalar	description	Set a preference value at a specified level with validation	454	
+457	array	scripts		454	458,459,460,461,462
+458	scalar		acp.preferences.sh	457	
+459	scalar		acp.common.sh	457	
+460	scalar		acp.yaml-parser.sh	457	
+461	scalar		acp.pref-resolve.py	457	
+462	scalar		acp.python-compat.sh	457	
+463	map			15	464,465,466
+464	scalar	name	acp.preferences-show.md	463	
+465	scalar	description	Display effective preferences with source attribution	463	
+466	array	scripts		463	467,468,469,470,471
+467	scalar		acp.preferences.sh	466	
+468	scalar		acp.common.sh	466	
+469	scalar		acp.yaml-parser.sh	466	
+470	scalar		acp.pref-resolve.py	466	
+471	scalar		acp.python-compat.sh	466	
+472	map			15	473,474,475
+473	scalar	name	acp.preferences-validate.md	472	
+474	scalar	description	Validate all preference files against configurables schemas	472	
+475	array	scripts		472	476,477,478,479,480
+476	scalar		acp.preferences.sh	475	
+477	scalar		acp.common.sh	475	
+478	scalar		acp.yaml-parser.sh	475	
+479	scalar		acp.pref-resolve.py	475	
+480	scalar		acp.python-compat.sh	475	
+481	map			15	482,483,484
+482	scalar	name	acp.handoff.md	481	
+483	scalar	description	Generate cross-context task handoff reports (v2 dual mode — executor + cross-repo)	481	
+484	array	scripts		481	
+485	map			15	486,487,488
+486	scalar	name	acp.receive.md	485	
+487	scalar	description	Load and verify incoming handoff before starting work (git drift, session gap, assignment checklist)	485	
+488	array	scripts		485	
+489	map			15	490,491,492
+490	scalar	name	acp.clarification-address.md	489	
+491	scalar	description	Address clarification responses with research, tradeoffs, and recommendations (supports --deep and --shallow modes)	489	
+492	array	scripts		489	
+493	map			15	494,495,496
+494	scalar	name	acp.clarification-capture.md	493	
+495	scalar	description	Capture and record clarification responses from stakeholders	493	
+496	array	scripts		493	
+497	map			15	498,499,500
+498	scalar	name	acp.clarification-create.md	497	
+499	scalar	description	Create structured clarification documents for ambiguous requirements	497	
+500	array	scripts		497	
+501	map			15	502,503,504
+502	scalar	name	acp.insights.md	501	
+503	scalar	description	Show how commands are used and suggest better workflows, with permission	501	
+504	array	scripts		501	505,506,507
+505	scalar		acp.insights.sh	504	
+506	scalar		acp.insights.py	504	
+507	scalar		acp.python-compat.sh	504	
+508	map			15	509,510,511
+509	scalar	name	acp.help.md	508	
+510	scalar	description	List commands by category, or summarize one command	508	
+511	array	scripts		508	
+512	map			15	513,514,515
+513	scalar	name	acp.index.md	512	
+514	scalar	description	Manage the key file index	512	
+515	array	scripts		512	
+516	map			15	517,518,519
+517	scalar	name	acp.artifact-research.md	516	
+518	scalar	description	Create long-lived research artifacts via systematic investigation	516	
+519	array	scripts		516	
+520	map			15	521,522,523
+521	scalar	name	acp.artifact-glossary.md	520	
+522	scalar	description	Create and maintain project glossaries through auto-extraction	520	
+523	array	scripts		520	
+524	map			15	525,526,527
+525	scalar	name	acp.artifact-reference.md	524	
+526	scalar	description	Create reference guides for passive information (command-first principle check)	524	
+527	array	scripts		524	
+528	map			15	529,530,531,532
+529	scalar	name	acp.sessions.md	528	
+530	scalar	description	Manage and view active agent sessions	528	
+531	scalar	experimental	true	528	
+532	array	scripts		528	533,534,535
+533	scalar		acp.sessions.sh	532	
+534	scalar		acp.common.sh	532	
+535	scalar		acp.yaml-parser.sh	532	
+536	map			15	537,538,539
+537	scalar	name	git.commit.md	536	
+538	scalar	description	Intelligent version-aware commits	536	
+539	array	scripts		536	
+540	map			15	541,542,543
+541	scalar	name	git.init.md	540	
+542	scalar	description	Initialize git repository	540	
+543	array	scripts		540	
+544	array	scripts		14	545,548,551,554,557,560,563,566,569,572,576,580,584,588,592,596,600,603,606,609,613,616,620,624,628,632,635,638,642,645,649,653,657,661,665,669,673,677,681,685,689,693,697,701,705,709,713,717,721,725,729,733,737,741,745,748,751,754,757,760,763,766,769,772,775,778,782,786,790,794,798,802,806,810,814,818,822,826,830,834,838,842,846,850,854,858,862,866
+545	map			544	546,547
+546	scalar	name	acp.package-create.sh	545	
+547	scalar	description	Package creation script	545	
+548	map			544	549,550
+549	scalar	name	acp.package-info.sh	548	
+550	scalar	description	Package info display script	548	
+551	map			544	552,553
+552	scalar	name	acp.package-install.sh	551	
+553	scalar	description	Package installation script	551	
+554	map			544	555,556
+555	scalar	name	acp.package-list.sh	554	
+556	scalar	description	Package listing script	554	
+557	map			544	558,559
+558	scalar	name	acp.package-publish.sh	557	
+559	scalar	description	Package publishing script	557	
+560	map			544	561,562
+561	scalar	name	acp.package-remove.sh	560	
+562	scalar	description	Package removal script	560	
+563	map			544	564,565
+564	scalar	name	acp.package-search.sh	563	
+565	scalar	description	Package search script	563	
+566	map			544	567,568
+567	scalar	name	acp.package-update.sh	566	
+568	scalar	description	Package update script	566	
+569	map			544	570,571
+570	scalar	name	acp.package-validate.sh	569	
+571	scalar	description	Package validation script	569	
+572	map			544	573,574,575
+573	scalar	name	acp.project-list.sh	572	
+574	scalar	description	Project listing script	572	
+575	scalar	experimental	true	572	
+576	map			544	577,578,579
+577	scalar	name	acp.project-set.sh	576	
+578	scalar	description	Context switching script	576	
+579	scalar	experimental	true	576	
+580	map			544	581,582,583
+581	scalar	name	acp.project-info.sh	580	
+582	scalar	description	Project info display script	580	
+583	scalar	experimental	true	580	
+584	map			544	585,586,587
+585	scalar	name	acp.project-remove.sh	584	
+586	scalar	description	Project removal script	584	
+587	scalar	experimental	true	584	
+588	map			544	589,590,591
+589	scalar	name	acp.project-update.sh	588	
+590	scalar	description	Project metadata update script	588	
+591	scalar	experimental	true	588	
+592	map			544	593,594,595
+593	scalar	name	acp.projects-restore.sh	592	
+594	scalar	description	Project registry restore script	592	
+595	scalar	experimental	true	592	
+596	map			544	597,598,599
+597	scalar	name	acp.projects-sync.sh	596	
+598	scalar	description	Project registry sync script	596	
+599	scalar	experimental	true	596	
+600	map			544	601,602
+601	scalar	name	acp.version-check.sh	600	
+602	scalar	description	Version check script	600	
+603	map			544	604,605
+604	scalar	name	acp.version-check-for-updates.sh	603	
+605	scalar	description	Update check script	603	
+606	map			544	607,608
+607	scalar	name	acp.version-update.sh	606	
+608	scalar	description	Version update script	606	
+609	map			544	610,611,612
+610	scalar	name	acp.sessions.sh	609	
+611	scalar	description	Session tracking and management script	609	
+612	scalar	experimental	true	609	
+613	map			544	614,615
+614	scalar	name	acp.preferences.sh	613	
+615	scalar	description	Unified preferences utilities (get, set, validate, generate, presets)	613	
+616	map			544	617,618,619
+617	scalar	name	acp.coderabbit.sh	616	
+618	scalar	description	Optional CodeRabbit detection helpers — coderabbit_available/active (M78, ADR-21)	616	
+619	scalar	type	utility	616	
+620	map			544	621,622,623
+621	scalar	name	acp.findings-import.sh	620	
+622	scalar	description	Import CodeRabbit findings JSON into audit-carryovers when coderabbit_active (M81, ADR-22)	620	
+623	scalar	type	utility	620	
+624	map			544	625,626,627
+625	scalar	name	acp.gitleaks.sh	624	
+626	scalar	description	Optional gitleaks detection helpers for review-scan SC-01	624	
+627	scalar	type	utility	624	
+628	map			544	629,630,631
+629	scalar	name	acp.dupehound.sh	628	
+630	scalar	description	Optional dupehound detection helpers and assisted install for CH-05	628	
+631	scalar	type	utility	628	
+632	map			544	633,634
+633	scalar	name	acp.install.sh	632	
+634	scalar	description	ACP installation script	632	
+635	map			544	636,637
+636	scalar	name	acp.uninstall.sh	635	
+637	scalar	description	ACP uninstallation script	635	
+638	map			544	639,640,641
+639	scalar	name	acp.meta-scan.sh	638	
+640	scalar	description	Meta-scanning utility for spec/task/code cross-reference	638	
+641	scalar	type	internal	638	
+642	map			544	643,644
+643	scalar	name	acp.package-install-optimized.sh	642	
+644	scalar	description	Optimized package installation with parallel fetch support	642	
+645	map			544	646,647,648
+646	scalar	name	acp.common.sh	645	
+647	scalar	description	Shared utility functions	645	
+648	scalar	type	utility	645	
+649	map			544	650,651,652
+650	scalar	name	acp.yaml-parser.sh	649	
+651	scalar	description	YAML parsing utilities	649	
+652	scalar	type	utility	649	
+653	map			544	654,655,656
+654	scalar	name	acp.yaml-validate.sh	653	
+655	scalar	description	YAML schema validation	653	
+656	scalar	type	utility	653	
+657	map			544	658,659,660
+658	scalar	name	acp.atomic-write.sh	657	
+659	scalar	description	Atomic file write via temp-file and rename (M70 GAP-041-08)	657	
+660	scalar	type	utility	657	
+661	map			544	662,663,664
+662	scalar	name	acp.branch-protection-setup.sh	661	
+663	scalar	description	Shows and sets GitHub branch protection from the project's own branches and checks	661	
+664	scalar	type	utility	661	
+665	map			544	666,667,668
+666	scalar	name	acp.guard.sh	665	
+667	scalar	description	Checks before a merge, release or deploy, and proof for high-risk areas	665	
+668	scalar	type	utility	665	
+669	map			544	670,671,672
+670	scalar	name	acp.guard.py	669	
+671	scalar	description	Implementation of acp.guard.sh	669	
+672	scalar	type	utility	669	
+673	map			544	674,675,676
+674	scalar	name	acp.records.sh	673	
+675	scalar	description	Prints the active plan, checks records and archives finished ones	673	
+676	scalar	type	utility	673	
+677	map			544	678,679,680
+678	scalar	name	acp.records.py	677	
+679	scalar	description	Implementation of acp.records.sh	677	
+680	scalar	type	utility	677	
+681	map			544	682,683,684
+682	scalar	name	acp.cursor-commands-sync.sh	681	
+683	scalar	description	Generate .cursor/commands wrappers from agent/commands (ADR-17)	681	
+684	scalar	type	utility	681	
+685	map			544	686,687,688
+686	scalar	name	acp.claude-commands-sync.sh	685	
+687	scalar	description	Generate .claude/commands wrappers from agent/commands (ADR-18)	685	
+688	scalar	type	utility	685	
+689	map			544	690,691,692
+690	scalar	name	acp.github-prompts-sync.sh	689	
+691	scalar	description	Generate .github/prompts wrappers from agent/commands (M96)	689	
+692	scalar	type	utility	689	
+693	map			544	694,695,696
+694	scalar	name	acp.opencode-commands-sync.sh	693	
+695	scalar	description	Generate .opencode/commands wrappers from agent/commands (M96)	693	
+696	scalar	type	utility	693	
+697	map			544	698,699,700
+698	scalar	name	acp.cline-workflows-sync.sh	697	
+699	scalar	description	Generate .clinerules/workflows from agent/commands, on request (M104)	697	
+700	scalar	type	utility	697	
+701	map			544	702,703,704
+702	scalar	name	acp.pref-resolve.py	701	
+703	scalar	description	Stdlib preference resolver used by acp.preferences.sh	701	
+704	scalar	type	internal	701	
+705	map			544	706,707,708
+706	scalar	name	acp.review-scan-ts.py	705	
+707	scalar	description	TypeScript rule back-end for acp.review-scan.sh	705	
+708	scalar	type	internal	705	
+709	map			544	710,711,712
+710	scalar	name	acp.exec-host.windows.ps1	709	
+711	scalar	description	Windows exec-host runner	709	
+712	scalar	type	internal	709	
+713	map			544	714,715,716
+714	scalar	name	acp.exec-host.windows-install.ps1	713	
+715	scalar	description	Windows exec-host installer	713	
+716	scalar	type	internal	713	
+717	map			544	718,719,720
+718	scalar	name	acp.exec-host.windows-prepare.ps1	717	
+719	scalar	description	Windows exec-host preparation	717	
+720	scalar	type	internal	717	
+721	map			544	722,723,724
+722	scalar	name	acp.post-milestone-sweep.sh	721	
+723	scalar	description	Post-milestone deliverables audit sweep (M71)	721	
+724	scalar	type	utility	721	
+725	map			544	726,727,728
+726	scalar	name	acp.backfill-markers.sh	725	
+727	scalar	description	Backfill ACP meta markers in command documents	725	
+728	scalar	type	internal	725	
+729	map			544	730,731,732
+730	scalar	name	acp.dependency-diff.sh	729	
+731	scalar	description	Compare declared vs installed dependency versions	729	
+732	scalar	type	internal	729	
+733	map			544	734,735,736
+734	scalar	name	acp.driver-yaml.sh	733	
+735	scalar	description	Driver YAML query helpers for delegated tooling	733	
+736	scalar	type	utility	733	
+737	map			544	738,739,740
+738	scalar	name	acp.entropy-scan.sh	737	
+739	scalar	description	Entropy scan for integrity command	737	
+740	scalar	type	internal	737	
+741	map			544	742,743,744
+742	scalar	name	acp.git-provenance.sh	741	
+743	scalar	description	Git provenance metadata for integrity scans	741	
+744	scalar	type	internal	741	
+745	map			544	746,747
+746	scalar	name	acp.python-compat.sh	745	
+747	scalar	description	"Makes python3 output usable by Bash on Windows; sourced by other scripts"	745	
+748	map			544	749,750
+749	scalar	name	acp.insights.sh	748	
+750	scalar	description	"Counts command use from local Claude Code history, after consent; no network, saves no report"	748	
+751	map			544	752,753
+752	scalar	name	acp.insights.py	751	
+753	scalar	description	"Counter behind acp.insights.sh; prints only command names, flags, counts and dates"	751	
+754	map			544	755,756
+755	scalar	name	acp.integrity-scan.sh	754	
+756	scalar	description	"Runs every scripted /acp-integrity check and merges the results"	754	
+757	map			544	758,759
+758	scalar	name	acp.workflow-scan.sh	757	
+759	scalar	description	"GitHub Actions scanner (IG-44, 64, 66, 68, 71); adds zizmor and actionlint when installed"	757	
+760	map			544	761,762
+761	scalar	name	acp.workflow-scan.py	760	
+762	scalar	description	"Python back-end for acp.workflow-scan.sh"	760	
+763	map			544	764,765
+764	scalar	name	acp.findings-format.py	763	
+765	scalar	description	"Merges scanner reports and prints text, JSON, SARIF or a baseline"	763	
+766	map			544	767,768
+767	scalar	name	acp.unicode-scan.py	766	
+768	scalar	description	"Python back-end for acp.unicode-scan.sh"	766	
+769	map			544	770,771
+770	scalar	name	acp.entropy-scan.py	769	
+771	scalar	description	"Python back-end for acp.entropy-scan.sh"	769	
+772	map			544	773,774
+773	scalar	name	acp.network-scan.py	772	
+774	scalar	description	"Python back-end for acp.network-whitelist-validate.sh"	772	
+775	map			544	776,777
+776	scalar	name	acp.review-shell-dup.py	775	
+777	scalar	description	"Finds shell blocks copied between scripts (CH-05)"	775	
+778	map			544	779,780,781
+779	scalar	name	acp.integrity-output.sh	778	
+780	scalar	description	Shared integrity scan output formatting	778	
+781	scalar	type	utility	778	
+782	map			544	783,784,785
+783	scalar	name	acp.manifest-hash.sh	782	
+784	scalar	description	Generate and verify integrity manifest hashes	782	
+785	scalar	type	utility	782	
+786	map			544	787,788,789
+787	scalar	name	acp.memory-scan.sh	786	
+788	scalar	description	Memory registry scan for integrity command	786	
+789	scalar	type	internal	786	
+790	map			544	791,792,793
+791	scalar	name	acp.network-whitelist-validate.sh	790	
+792	scalar	description	Validate network whitelist configuration	790	
+793	scalar	type	internal	790	
+794	map			544	795,796,797
+795	scalar	name	acp.pattern-scan.sh	794	
+796	scalar	description	Pattern registry scan for integrity command	794	
+797	scalar	type	internal	794	
+798	map			544	799,800,801
+799	scalar	name	acp.pattern-scan.py	798	
+800	scalar	description	Python back-end for acp.pattern-scan.sh	798	
+801	scalar	type	internal	798	
+802	map			544	803,804,805
+803	scalar	name	acp.review-scan.sh	802	
+804	scalar	description	Review scan utilities for /acp-review command	802	
+805	scalar	type	internal	802	
+806	map			544	807,808,809
+807	scalar	name	acp.review-measure.sh	806	
+808	scalar	description	Review scan corpus precision/recall measurement	806	
+809	scalar	type	internal	806	
+810	map			544	811,812,813
+811	scalar	name	acp.ci.sh	810	
+812	scalar	description	Local CI parity orchestrator for /acp-ci	810	
+813	scalar	type	internal	810	
+814	map			544	815,816,817
+815	scalar	name	acp.ci-steps.sh	814	
+816	scalar	description	AE CI step bodies sourced by acp.ci.sh (P-PATH-1)	814	
+817	scalar	type	internal	814	
+818	map			544	819,820,821
+819	scalar	name	acp.pr.sh	818	
+820	scalar	description	PR prep with gates delegated to acp.ci.sh	818	
+821	scalar	type	internal	818	
+822	map			544	823,824,825
+823	scalar	name	acp.smoke.sh	822	
+824	scalar	description	Device preflight dispatcher for /acp-smoke (fail-closed)	822	
+825	scalar	type	internal	822	
+826	map			544	827,828,829
+827	scalar	name	acp.exec-host-ssh.sh	826	
+828	scalar	description	Portable exec-host orchestrator (git bundle + scp, ACP_* env)	826	
+829	scalar	type	internal	826	
+830	map			544	831,832,833
+831	scalar	name	acp.private-pack.sh	830	
+832	scalar	description	Pack/unpack gitignored ACP dirs for machine transport (ADR-27)	830	
+833	scalar	type	utility	830	
+834	map			544	835,836,837
+835	scalar	name	acp.m94-purge-paths.sh	834	
+836	scalar	description	Fail-closed KEEP/PURGE path list for M94/ADR-29 filter-repo	834	
+837	scalar	type	utility	834	
+838	map			544	839,840,841
+839	scalar	name	acp.m95-name-scan.sh	838	
+840	scalar	description	Encoded deny-list scanner for public-remote field-feedback names (ADR-30)	838	
+841	scalar	type	utility	838	
+842	map			544	843,844,845
+843	scalar	name	acp.setup-check.sh	842	
+844	scalar	description	List what a project should decide after an update, without changing anything	842	
+845	scalar	type	internal	842	
+846	map			544	847,848,849
+847	scalar	name	acp.upgrade-guard.sh	846	
+848	scalar	description	Assert upstream-delta sentinels survived version-update (P-UG-1)	846	
+849	scalar	type	internal	846	
+850	map			544	851,852,853
+851	scalar	name	acp.review-rule-overrides.py	850	
+852	scalar	description	Load review.rule_overrides preferences for scanner emitters	850	
+853	scalar	type	internal	850	
+854	map			544	855,856,857
+855	scalar	name	acp.taint-scan.sh	854	
+856	scalar	description	Taint analysis scan for integrity command	854	
+857	scalar	type	internal	854	
+858	map			544	859,860,861
+859	scalar	name	acp.taint-scan.py	858	
+860	scalar	description	Python back-end for acp.taint-scan.sh	858	
+861	scalar	type	internal	858	
+862	map			544	863,864,865
+863	scalar	name	acp.unicode-scan.sh	862	
+864	scalar	description	Unicode normalization scan for integrity command	862	
+865	scalar	type	internal	862	
+866	map			544	867,868,869
+867	scalar	name	acp.recurring-complete.sh	866	
+868	scalar	description	Advance recurring_tasks next_due after scheduled scans	866	
+869	scalar	type	utility	866	
+870	array	indices		14	871
+871	map			870	872,873
+872	scalar	name	acp.core.yaml	871	
+873	scalar	description	Key file index for core ACP command directives	871	
+874	map	requires		0	875
+875	scalar	acp	">=3.13.0"	874	
+876	array	tags		0	877,878,879,880,881,882,883
+877	scalar		acp-package	876	
+878	scalar		acp	876	
+879	scalar		core	876	
+880	scalar		commands	876	
+881	scalar		agent	876	
+882	scalar		ai	876	
+883	scalar		documentation	876	
+@@COUNT 884
 @@FILE scripts/fixtures/command-e2e-coverage-ci-no-steps.yaml
 0	map		root	-1	1
 1	map	commands		0	2

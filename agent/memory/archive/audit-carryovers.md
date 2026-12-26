@@ -6698,3 +6698,123 @@ carryovers:
     fix_applied_date: 2026-12-26
     verified_in_audit: 166
     escalated_to: null
+  - audit_id: 165
+    finding_id: F-165-01
+    severity: high
+    file: scripts/acp-bootstrap.sh
+    finding: "Installed projects get no blocking enforcement; the only git hook copies AGENTS.md"
+    fix_target: "one guard script called from agent hooks, git hooks and CI"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 165
+    finding_id: F-165-07
+    severity: medium
+    file: agent/progress.yaml
+    finding: "Shared record files change in most commits and will conflict in a team"
+    fix_target: "one file per session, and generated summaries"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 165
+    finding_id: F-165-08
+    severity: medium
+    file: agent/commands/acp.help.md
+    finding: "All 77 commands are shown at the same level"
+    fix_target: "show 12 core commands first and the rest as advanced"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-01
+    severity: high
+    file: agent/scripts/acp.pr.sh
+    finding: "/acp-pr assumed a develop branch and ran on the production branch"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-02
+    severity: high
+    file: agent/scripts/acp.ci.sh
+    finding: "Checks could pass on uncommitted files while an older commit was pushed"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-03
+    severity: medium
+    file: scripts/acp-bootstrap.sh
+    finding: "The AGENTS.md hook copied the file on disk, not the committed text"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-04
+    severity: medium
+    file: scripts/acp-bootstrap.sh
+    finding: "The hook did nothing with core.hooksPath and failed without .github"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-05
+    severity: medium
+    file: agent/memory/sessions.md
+    finding: "Two people adding session notes always got a merge conflict"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-06
+    severity: medium
+    file: agent/commands/acp.pr.md
+    finding: "Nothing checked for open review comments before a merge"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-07
+    severity: low
+    file: agent/scripts/acp.records.py
+    finding: "Session entries were not covered by the archive"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-08
+    severity: low
+    file: tests/acp.yaml-parser-equivalence.test.sh
+    finding: "The parser snapshot contained the live plan and manifest"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null
+  - audit_id: 167
+    finding_id: F-167-09
+    severity: high
+    file: agent/scripts/acp.common.sh
+    finding: "Rules in an AGENTS.md written without ACP became inactive"
+    fix_target: "M104"
+    status: fixed
+    fix_applied_date: "2026-12-26"
+    verified_in_audit: null
+    escalated_to: null

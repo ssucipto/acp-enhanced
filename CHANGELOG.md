@@ -11,6 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.46.0] — 2026-12-26
+
+**Updating:** run `/acp-version-update` twice from v6.45.0; the first run is done by the old updater, which does not know the new files. From v6.44.0 or older with changed ACP files, run the [installer](README.md#manual-install-alternative-to-bootstrap) once instead. Then read the list "For you to decide".
+
+### Added
+- **"For you to decide" after an update.** The installer, `/acp-version-update` and `/acp-init` list missing or wrong branch names, a missing project name or description, and new versions waiting beside files you changed. ACP changes none of it.
+- **Guards for the steps that are expensive to get wrong**, `acp.guard.sh`: open review comments and failed checks before a merge, and a test for changes in high-risk areas, which for a bug fix must fail on the old code. The answer is passed, blocked or not checked. They only warn until you choose `mode: block`. Settings: `agent/configurables/guards.local.yml`.
+- **A question before a merge, release, force-push or deployment** in Claude Code, with `acp.guard.sh install-hook`. Nothing is installed without `--apply`.
+- **`acp.records.sh resolve`** joins the notes of two people after a Git conflict and keeps every entry.
+- **Twelve core commands** come first in `/acp-help` and the User Guide.
+- **Commands for Cline** with `acp.install.sh --cline`. Not yet tested in Cline itself.
+
+### Changed
+- **`/acp-pr` pushes only what was tested.** It stops on uncommitted files (`--allow-dirty` goes on), and `/acp-ci` names the commit it checked.
+- **`/acp-commit` archives old session entries word for word** instead of summarising them by hand.
+
+### Fixed
+- **`/acp-pr` no longer assumes a `develop` branch.** Without `git_workflow` it uses the default branch of the remote, and it refuses to run on the production branch.
+- **The hook that copies `AGENTS.md`** commits the same text as `AGENTS.md`, also with unfinished edits. It works with husky, other hook folders, linked worktrees and projects without `.github`, and runs before a project's own hook.
+- **Rules in an `AGENTS.md` that was written without ACP** stay active after the installation.
+
+---
+
 ## [6.45.0] — 2026-12-26
 
 **Updating:** if you changed any of ACP's own files, run the [installer](README.md#manual-install-alternative-to-bootstrap) once instead of `/acp-version-update`. The updater in v6.44.0 and older still overwrites them. Otherwise run `/acp-version-update` twice, because the first run is done by the old updater.

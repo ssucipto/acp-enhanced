@@ -101,6 +101,22 @@ flowchart TD
     class A1,A2,B1,B2,C1,C2,D1,D2,D3 cmd
 ```
 
+**Twelve commands cover almost all daily work.** Learn these first and leave the rest for later:
+
+| When | Command |
+|---|---|
+| Start of a session | `/acp-init` |
+| Plan a milestone and its tasks | `/acp-plan` |
+| Build the next task | `/acp-proceed` |
+| See where you are | `/acp-status` |
+| Check the quality of a change | `/acp-review --diff` |
+| Run the scans and your own tests | `/acp-ci` |
+| Open a pull request | `/acp-pr` |
+| Investigate a problem in depth | `/acp-audit` |
+| Record an important decision | `/acp-decide` |
+| End of a session | `/acp-commit` |
+| Pass work on, and take it over | `/acp-handoff`, `/acp-receive` |
+
 Not sure? `/acp-help` lists every command, and `/acp-help plan` explains one of them.
 
 ## 3. Your working day
@@ -463,9 +479,31 @@ flowchart TD
 | Plan first, one task at a time, log corrections, end with `/acp-commit` | **Guidance.** The agent is told to; it can miss it |
 | Do not work on the production branch | **Guidance.** `/acp-pr` refuses to open a pull request from it, but nothing stops a commit |
 | Scans and your own tests pass before a pull request | **Local block.** `/acp-pr` and `/acp-ci` stop with an error, but only when somebody runs them |
+| Ask before a merge, release, force-push or deployment | **Local block, if you install it.** In Claude Code, a [guard](#guards-for-the-expensive-steps) asks you first. It recognises the usual commands, not every way to do it |
 | No merge without a pull request, passing tests and an approval | **Merge block.** GitHub enforces it, but only after you turn it on for the branch |
 
 To turn it on, run `bash agent/scripts/acp.branch-protection-setup.sh`. It shows settings based on your own branches and checks, and applies them only with `--yes`. Or by hand: on GitHub, open **Settings → Branches**, add a rule for the production and the working branch, and require a pull request, your own checks and one approval. Leave out checks that your project does not have, because a merge would wait for them forever.
+
+### Guards for the expensive steps
+
+*From v6.46.0.* Some steps are hard to undo: a merge, a release, a change to payments. Guards check them. They start as warnings, so you can try them without stopping anyone.
+
+| Guard | What it answers |
+|---|---|
+| `bash agent/scripts/acp.guard.sh merge 12` | Did GitHub's checks pass on pull request 12, and is any review comment still open? |
+| `bash agent/scripts/acp.guard.sh proof` | Does a change in a high-risk area have a test, and does the test of a bug fix fail on the old code? |
+| `bash agent/scripts/acp.guard.sh tested` | Did `/acp-ci` pass on exactly this commit? |
+
+Every guard gives one of three answers: **PASSED**, **BLOCKED** or **NOT CHECKED**. "Not checked" never counts as passed.
+
+To set them up:
+
+1. Copy `agent/configurables/guards.local.template.yml` to `guards.local.yml` in the same folder. List your high-risk areas and the command that tests them. Updates never touch your file.
+2. In Claude Code, run `bash agent/scripts/acp.guard.sh install-hook`. It shows what it would add; `--apply` adds it. From then on the agent needs your yes before a merge, release, force-push or deployment.
+3. After a week without false alarms, change `mode: warn` to `mode: block`.
+4. To let GitHub run the proof too, copy `agent/templates/guards-workflow.yml.template` to `.github/workflows/acp-guards.yml` and make `acp-guards` a required check.
+
+A guard is a safety net, not a lock. It cannot tell whether a test checks the right thing, and somebody who wants to avoid it can. A person still approves.
 
 ## 10. Scenario: releasing
 
@@ -496,7 +534,7 @@ flowchart TD
     class B,C,F,G,J cmd
 ```
 
-`/acp-pr` opens a pull request into your working branch after running the local checks. It needs the GitHub command line tool, `gh`. It uses the branch names from `git_workflow` in `agent/core/identity.yml`, and assumes the working branch is `develop` if you left that out. It never merges: that stays your decision.
+`/acp-pr` opens a pull request into your working branch after running the local checks. It needs the GitHub command line tool, `gh`. It uses the branch names from `git_workflow` in `agent/core/identity.yml`, and the default branch on GitHub if you left that out. It pushes only what the checks tested, so commit first. It never merges: that stays your decision.
 
 The [release checklist](TEMPLATES.md#10-release-checklist) covers the rest.
 
@@ -555,6 +593,8 @@ reports/HANDOFF-LATEST.md
 
 If it has a line `reports/`, replace that line. To keep everything local instead, add the comment `# handoff- files stay local`, and updates stop reminding you.
 
+**If two people add notes at the same time,** Git reports a conflict in `agent/memory/`. Run `bash agent/scripts/acp.records.sh resolve` to see whether both sides can be joined, and add `--apply` to do it. It keeps every entry of both sides, and leaves the file to you when the same finding was changed twice. A conflict in `agent/progress.yaml` is always yours to solve, because that is the plan.
+
 ### Two chats at once
 
 **When:** two pieces of work do not touch the same files. **Why be careful:** two agents that change the same file overwrite each other's work without noticing.
@@ -602,6 +642,8 @@ The second run is needed because the first one is still done by the old updater,
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ssucipto/acp-enhanced/mainline/agent/scripts/acp.install.sh | bash
 ```
+
+**After the update, read "For you to decide".** From v6.46.0, the update and `/acp-init` list what only your project can know: missing or wrong branch names, a missing project name or description, and new versions waiting beside files you changed. ACP changes none of it.
 
 Your plan, memory, project identity, coding standards and `Who You Are` text are never replaced. ACP's own commands and scripts are refreshed.
 
@@ -658,6 +700,8 @@ Eight commands for managing several projects and chats are not installed by defa
 | The plan shows the wrong status | Work was done outside ACP | `/acp-update`, then `/acp-validate` |
 | The chat ended before `/acp-commit` | The chat was full or closed | New chat: "Read the last commits and write the missing session entry", then `/acp-commit` |
 | The dashboard leaves out a milestone | An entry is missing `priority` or has an unknown status | The dashboard names the entry; compare it with the [template](TEMPLATES.md#2-progress-file) |
+
+**Create the commands for Cline** (from v6.46.0, not yet tested in Cline itself): run `bash agent/scripts/acp.install.sh --yes --cline`, then type `/acp-init.md` in Cline.
 
 **Create the Copilot commands** in a project that already has ACP:
 
