@@ -8,7 +8,7 @@ AI coding agents are fast, but they forget everything when a chat ends, and they
 
 - **What it is:** a set of instructions, commands and checking scripts that work with Claude Code, Cursor, opencode and GitHub Copilot. It is free, under the MIT licence.
 - **What it changes:** people decide *what* is built and approve it. The agent does the work in small steps that can be checked and undone.
-- **What it is not:** another AI, or a guarantee. The agent can still make mistakes, and a person still has to review the result.
+- **What it is not:** another AI, or proof that the software works. Your own tests, a person trying the result and an approval are still needed.
 
 **Recommendation:** use it for software that will be maintained for months, or that more than one person or AI tool works on. Try it on one real project for two weeks before deciding for the whole team.
 
@@ -88,12 +88,44 @@ flowchart TD
     class B,C,D ask
 ```
 
+## What ACP does not do: prove that the software works
+
+ACP answers two questions: *are we following the plan, and will we remember it?* It does not answer a third: *does the software do what users need?* An agent can finish its task, save its notes, pass the scans, and still deliver a button that does nothing.
+
+| ACP Enhanced gives you | You still have to provide |
+|---|---|
+| One way to plan, build, check and hand over | Clear requirements, and someone who decides what is right |
+| Shared memory of decisions and lessons | Your own coding standards, written down |
+| Scans for known quality and security problems | Automated tests of what your software must do |
+| Tasks and commits that can be traced | Tests that run by themselves for every pull request |
+| A reminder that a person should approve | A person who tries the result and approves it |
+| A release checklist | A way to go back, and someone watching after a release |
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([A change is finished]) --> B{{"Did we follow the plan?<br/>ACP helps here"}}
+    B -- Yes --> C{{"Do your own tests pass?<br/>Your team provides them"}}
+    C -- Yes --> D{{"Did a person try it?<br/>Your team does this"}}
+    D -- Yes --> E{{"Did someone else approve?<br/>GitHub can require this"}}
+    E -- Yes --> F([Ready for users])
+    B -- No --> G[Back to the task]
+    C -- No --> G
+    D -- No --> G
+    E -- No --> G
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class B,C,D,E ask
+```
+
+All four answers must be yes. The User Guide describes [what your team needs](USER-GUIDE.md#making-sure-the-software-works).
+
 ## What it costs, and its limits
 
 - **Time to start:** about 30 minutes for the [Quick Start](QUICK-START.md), and a few days to form the habit.
 - **A little time each day:** reading plans and ending chats properly. For very small changes the full method is too much, and the guide says when to skip it.
 - **AI usage:** the agent reads the plan and notes at the start of a chat, which uses some of its capacity.
-- **It guides; it does not enforce.** The agent is told the rules, but it can still miss one. For rules that must never be broken, such as "no release without approval", also turn on branch protection in GitHub.
+- **It guides; it does not enforce.** The agent is told the rules, but it can still miss or skip a step. For rules that must never be broken, such as "no release without approval", also turn on branch protection in GitHub.
+- **The benefit is not measured yet.** Shared plans and notes make the way of working consistent. We have no figures that show how much better the finished software becomes, which is why we recommend a trial.
 - **Checks are not proof.** The scripted checks find known problems. The agent's own judgement can differ from one run to the next.
 - **Notes are shared.** Plans and memory become part of the project, so passwords and customer data must never go in them.
 

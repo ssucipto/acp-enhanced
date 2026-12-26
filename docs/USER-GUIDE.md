@@ -41,7 +41,7 @@ flowchart LR
     classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
 ```
 
-**What ACP does not do.** The agent is still an AI: it can misread an instruction or make a mistake. ACP makes its work visible and repeatable; it does not replace your review.
+**What ACP does not do.** The agent is still an AI: it can misread an instruction or make a mistake. ACP makes its work visible and repeatable. It does not replace your review, and it does not prove that the software works: see [Making sure the software works](#making-sure-the-software-works).
 
 ### The files worth knowing
 
@@ -405,6 +405,65 @@ flowchart TD
 - `/acp-review --diff` looks only at files changed since the last commit. Use it often; do the full review before a release.
 - **Part of each check is done by scripts, part by the agent.** The script part gives the same answer every time. Treat the agent's part as advice from a careful colleague.
 - `/acp-ci` in your own project runs ACP's security and quality scans and skips the steps that only exist in the ACP repository. It does not run your project's own tests; run those separately.
+
+### Making sure the software works
+
+ACP standardises *how* you work. Whether the software *works* is a separate question that your project has to answer. A finished task, saved notes and clean scans do not show that a button does what it should.
+
+**What your project needs besides ACP**
+
+| You need | Why | Start with |
+|---|---|---|
+| Acceptance criteria | Nobody can check "it should work well" | One sentence for each task: "When I do X, I see Y" |
+| Automated tests | People forget to check old features | The three things that would hurt most if they broke |
+| Tests on every pull request | Tests that nobody runs protect nothing | A GitHub workflow that runs your test command |
+| A person who tries it | Tests check what you thought of; people notice the rest | The main path, on a real device or browser |
+| Approval by someone else | The maker overlooks their own mistakes | GitHub branch protection with one approval |
+| A list of high-risk areas | Not every change needs the same care | Money, login, permissions, personal data |
+| A way back, and a watchful eye | Some problems only appear with real users | A tested backup, error reports, the steps to undo a release |
+
+**When is a change done?**
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([The agent says it is done]) --> B["/acp-review --diff"]
+    B --> C{{"Is it a bug fix?"}}
+    C -- Yes --> D[Show that the new test fails<br/>without the fix]
+    C -- No --> E
+    D --> E[Run your own tests]
+    E --> F[Try it yourself]
+    F --> G{{"Does it meet the<br/>acceptance criteria?"}}
+    G -- No --> H["Back to /acp-proceed"]
+    H --> B
+    G -- Yes --> I["/acp-pr"]
+    I --> J{{"High-risk area?"}}
+    J -- Yes --> K[Approval by a person who<br/>knows that area]
+    J -- No --> L[Approval by a colleague]
+    K --> M([Merge])
+    L --> M
+    classDef cmd fill:#e3f2fd,stroke:#1565c0,color:#0d2b45
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class C,G,J ask
+    class B,H,I cmd
+```
+
+- **Ask for evidence, not for a promise.** "All tests pass" is a claim. The command, its result and the commit it was run on are evidence. The [definition of done](TEMPLATES.md#13-definition-of-done) has a place for them.
+- **Evidence goes out of date.** If the code changes afterwards, run the checks again.
+- **Let GitHub run the tests too.** An agent can misreport what happened on your computer. A required check on GitHub runs by itself.
+- **For high-risk areas, use a second pair of eyes.** Another AI model can help to find mistakes, but it does not replace approval by a person.
+
+**Example.** An agent adds a discount code to a shop. Its task is finished, the notes are saved and the scans are clean. A colleague tries it and uses the same code twice. No acceptance criterion said "once per customer", so nothing in the process could notice.
+
+### What is really enforced?
+
+| Rule | How strong it is |
+|---|---|
+| Plan first, one task at a time, log corrections, end with `/acp-commit` | **Guidance.** The agent is told to; it can miss it |
+| Do not work on the production branch | **Guidance.** `/acp-pr` refuses to open a pull request from it, but nothing stops a commit |
+| No merge without a pull request, passing tests and an approval | **Enforced by GitHub,** but only after you turn it on for the branch |
+
+To turn it on: on GitHub, open **Settings → Branches**, add a rule for the production and the working branch, and require a pull request, your own checks and one approval. Leave out checks that your project does not have, because a merge would wait for them forever.
 
 ## 10. Scenario: releasing
 
