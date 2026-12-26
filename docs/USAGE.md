@@ -1,9 +1,10 @@
 # ACP Enhanced: Usage
 
-The usage guide has been replaced by three shorter, tested documents:
+The usage guide has been replaced by four shorter, tested documents:
 
 | Guide | What it covers |
 |---|---|
+| [Executive Summary](EXECUTIVE-SUMMARY.md) | Why and when to use it, costs and limits |
 | [Quick Start](QUICK-START.md) | From install to a first finished task |
 | [User Guide](USER-GUIDE.md) | Everyday work, scenarios with flowcharts, checks, teams, updates, troubleshooting |
 | [Templates](TEMPLATES.md) | Texts to copy |

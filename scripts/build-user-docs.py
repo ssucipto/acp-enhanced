@@ -29,7 +29,7 @@ from docx.shared import Cm, Pt, RGBColor
 from docx.text.paragraph import Paragraph
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUIDES = ["QUICK-START", "USER-GUIDE", "TEMPLATES"]
+GUIDES = ["EXECUTIVE-SUMMARY", "QUICK-START", "USER-GUIDE", "TEMPLATES"]
 FONT, MONO = "Arial", "Courier New"
 BLUE, GREY = RGBColor(0x15, 0x4A, 0x7D), RGBColor(0x55, 0x55, 0x55)
 TEXT_WIDTH, MAX_HEIGHT = 17.0, 19.0  # cm, on A4 with 2 cm margins

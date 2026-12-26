@@ -144,7 +144,7 @@ This records what was done, what was left and what was learned. Without it, the 
 | Problem | What to do |
 |---|---|
 | The install stopped halfway, or a command is missing | Run the same install command again. It restores missing files and keeps your plan, memory and settings |
-| `/acp-` commands do not appear | Restart the tool. For Copilot, check that `.github/prompts/` exists; if not, use the Copilot version of step 1 in the User Guide's [troubleshooting](USER-GUIDE.md#12-troubleshooting) |
+| `/acp-` commands do not appear | Restart the tool. For Copilot, check that `.github/prompts/` exists; if not, use the Copilot version of step 1 in the User Guide's [troubleshooting](USER-GUIDE.md#13-troubleshooting) |
 | The agent says you are on the production branch | Run `git switch develop` |
 | `$'\r': command not found` on Windows | See [Windows line endings](USER-GUIDE.md#windows-line-endings) |
 
