@@ -1,24 +1,25 @@
 # ACP Enhanced: User Guide
 
-How to get the most from ACP Enhanced in everyday work. New here? Do the [Quick Start](QUICK-START.md) first. Texts you can copy are in [Templates](TEMPLATES.md).
+How to get the most from ACP Enhanced in everyday work. New here? Do the [Quick Start](QUICK-START.md) first. Deciding whether to use it at all? Read the [Executive Summary](EXECUTIVE-SUMMARY.md). Texts you can copy are in [Templates](TEMPLATES.md).
 
-In the flowcharts, blue boxes are commands you type and yellow boxes are your decisions.
+Each workflow starts with when to use it, why, and an example, followed by its flowchart. In the flowcharts, blue boxes are commands you type and yellow boxes are your decisions.
 
 **In this guide**
 
 1. [How it works](#1-how-it-works)
 2. [Which command do I need?](#2-which-command-do-i-need)
 3. [Your working day](#3-your-working-day)
-4. [Scenario: a new feature](#4-scenario-a-new-feature)
-5. [Scenario: a bug](#5-scenario-a-bug)
-6. [Letting the agent work alone](#6-letting-the-agent-work-alone)
-7. [Memory: teaching the agent](#7-memory-teaching-the-agent)
-8. [Checking quality and safety](#8-checking-quality-and-safety)
-9. [Scenario: releasing](#9-scenario-releasing)
-10. [Working with others](#10-working-with-others)
-11. [Updating and adjusting ACP](#11-updating-and-adjusting-acp)
-12. [Troubleshooting](#12-troubleshooting)
-13. [Command reference](#13-command-reference)
+4. [Scenario: a project that already has code](#4-scenario-a-project-that-already-has-code)
+5. [Scenario: a new feature](#5-scenario-a-new-feature)
+6. [Scenario: a bug](#6-scenario-a-bug)
+7. [Letting the agent work alone](#7-letting-the-agent-work-alone)
+8. [Memory: teaching the agent](#8-memory-teaching-the-agent)
+9. [Checking quality and safety](#9-checking-quality-and-safety)
+10. [Scenario: releasing](#10-scenario-releasing)
+11. [Working with others](#11-working-with-others)
+12. [Updating and adjusting ACP](#12-updating-and-adjusting-acp)
+13. [Troubleshooting](#13-troubleshooting)
+14. [Command reference](#14-command-reference)
 
 ## 1. How it works
 
@@ -59,6 +60,22 @@ flowchart LR
 
 ## 2. Which command do I need?
 
+Start from your situation:
+
+| Your situation | Workflow | Why not just ask the agent? |
+|---|---|---|
+| You sit down to work | [Your working day](#3-your-working-day) | It would start without knowing what was done before |
+| You add ACP to existing code | [A project that already has code](#4-scenario-a-project-that-already-has-code) | It would guess at choices you made long ago |
+| You want something new | [A new feature](#5-scenario-a-new-feature) | It would build its own idea of what you meant |
+| Something is broken | [A bug](#6-scenario-a-bug) | It may hide the symptom and leave the cause |
+| The plan is good and long | [Letting the agent work alone](#7-letting-the-agent-work-alone) | Without tasks and commits you cannot undo one step |
+| It repeats a mistake | [Memory](#8-memory-teaching-the-agent) | A correction in a chat ends with that chat |
+| You want to trust the result | [Checking quality and safety](#9-checking-quality-and-safety) | "Is this good?" gives a different answer each time |
+| Users will get it | [Releasing](#10-scenario-releasing) | One missed check reaches everyone |
+| Someone else continues | [Working with others](#11-working-with-others) | They cannot see your chat |
+
+**Very small changes need none of this.** To correct a typing error, just ask, check the result and commit.
+
 You can do most work with seven commands: `/acp-init`, `/acp-plan`, `/acp-proceed`, `/git-commit`, `/acp-status`, `/acp-review` and `/acp-commit`.
 
 ```mermaid
@@ -87,6 +104,13 @@ flowchart TD
 Not sure? `/acp-help` lists every command, and `/acp-help plan` explains one of them.
 
 ## 3. Your working day
+
+| About this workflow | |
+|---|---|
+| **When** | Every time you open a chat to work on the project |
+| **Why** | The agent starts with what was done, decided and learned, and you end with that saved for next time |
+| **Example** | On Friday you stop halfway through a feature. On Monday `/acp-resume` finds the next task, and you explain nothing again |
+| **Skip it when** | You only have a quick question about the code |
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
@@ -120,7 +144,46 @@ flowchart TD
 
 `/acp-init --quick` starts faster by skipping the check for updates, the code review and the documentation check. Use it when you were working on the project earlier the same day.
 
-## 4. Scenario: a new feature
+## 4. Scenario: a project that already has code
+
+| About this workflow | |
+|---|---|
+| **When** | You add ACP to a project that has been running for a while, or you take over code you do not know |
+| **Why** | The agent cannot see which choices were made on purpose. Without that knowledge it adds a second way of doing something that already works |
+| **Example** | Your shop stores prices in cents. Nobody wrote that down, so the agent adds a discount in euros and the totals are wrong. One recorded decision prevents it |
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([Existing project]) --> B[Install ACP and describe<br/>the project]
+    B --> C["/acp-init"]
+    C --> D{{"Did it understand the project?"}}
+    D -- No --> E[Correct the description<br/>in identity.yml and AGENTS.md]
+    E --> C
+    D -- Yes --> F["/acp-audit how the main parts<br/>work together"]
+    F --> G["/acp-decide<br/>record the choices that must stay"]
+    G --> H["/acp-index add<br/>the files it must always read"]
+    H --> I[Do one small, safe task first]
+    I --> J([Continue as on a normal day])
+    classDef cmd fill:#e3f2fd,stroke:#1565c0,color:#0d2b45
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class D ask
+    class C,F,G,H cmd
+```
+
+1. **Install and describe** the project, as in the [Quick Start](QUICK-START.md). Your own code is not changed.
+2. **Let it study before it builds.** `/acp-audit` writes a report about how a part works. Read it: mistakes in the report would have become mistakes in the code.
+3. **Record three to five decisions** with `/acp-decide`. Choose the ones a newcomer would get wrong.
+4. **Begin with a small task** that is easy to check. It shows whether the agent has understood the project.
+
+## 5. Scenario: a new feature
+
+| About this workflow | |
+|---|---|
+| **When** | You want something new that takes more than an hour or two |
+| **Why** | A plan can be changed in minutes. Finished code that solves the wrong problem has to be built again |
+| **Example** | You ask for "a weekly meal planner". The questions show that you meant families who share one list, not single users. That changes the design, and nothing has been built yet |
+| **Skip it when** | The change is small and obvious, such as a new label on a button |
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
@@ -155,7 +218,14 @@ flowchart TD
 4. **For large or risky work,** run `/acp-audit --pre-impl` with the milestone's number. It compares the plan with the real code before anything is built.
 5. **Build with `/acp-proceed`,** one task at a time.
 
-## 5. Scenario: a bug
+## 6. Scenario: a bug
+
+| About this workflow | |
+|---|---|
+| **When** | Something worked before, or does not do what it should |
+| **Why** | A quick repair often hides the symptom. Finding the cause first, and proving the fix with a test, stops the bug from coming back |
+| **Example** | The total is sometimes one cent wrong. Rounding the display hides it. The audit finds that tax is rounded twice, and a test now guards it |
+| **Skip it when** | The cause is plain to see, such as a typing error |
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
@@ -185,7 +255,59 @@ flowchart TD
 
 Small fixes do not need a plan. Use the [bug report template](TEMPLATES.md#5-bug-report), and always ask for a test that fails without the fix. That is the best protection against the bug coming back.
 
-## 6. Letting the agent work alone
+### When it is urgent
+
+Use this when users cannot work and waiting for the next release is not an option. The aim is the smallest safe change, and not losing it afterwards.
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([Users cannot work]) --> B{{"Can you go back to<br/>the last good version?"}}
+    B -- Yes --> C[Go back first, then<br/>repair it calmly]
+    B -- No --> D[New branch from the<br/>production branch]
+    D --> E[Ask for the smallest fix<br/>and a test]
+    E --> F["/acp-review --diff"]
+    F --> G[Pull request into production,<br/>approved by a person]
+    G --> H[Release, and bring the fix<br/>into the working branch too]
+    H --> I[Say: log this lesson]
+    classDef cmd fill:#e3f2fd,stroke:#1565c0,color:#0d2b45
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class B ask
+    class F cmd
+```
+
+`/acp-pr` opens pull requests into your working branch, so open this one yourself on GitHub. Forgetting to bring the fix into the working branch is the usual mistake: the next release then contains the bug again.
+
+## 7. Letting the agent work alone
+
+| About this workflow | |
+|---|---|
+| **When** | The plan is approved, the tasks are clear, and what remains is routine work |
+| **Why** | Your time goes to the two moments that matter: approving the plan and judging the result |
+| **Example** | Eight tasks add the same kind of form to eight pages. You check the first one, then let the agent finish the milestone and read eight small commits |
+| **Skip it when** | The plan is new to you, there are no tests, or a task needs a payment, a password or an approval |
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([Plan approved]) --> B["/acp-proceed<br/>do the first task"]
+    B --> C{{"Good result?"}}
+    C -- No --> D[Correct the plan or say<br/>'log this']
+    D --> B
+    C -- Yes --> E{{"Tests, a working branch,<br/>nothing needs approval?"}}
+    E -- No --> B
+    E -- Yes --> F["/acp-proceed --dry-run<br/>see what it would do"]
+    F --> G["/acp-proceed --complete"]
+    G --> H[Read the commits,<br/>one for each task]
+    H --> I{{"All good?"}}
+    I -- No --> J[Undo or correct<br/>that one commit]
+    J --> H
+    I -- Yes --> K([Ready for the release checks])
+    classDef cmd fill:#e3f2fd,stroke:#1565c0,color:#0d2b45
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class C,E,I ask
+    class B,F,G cmd
+```
 
 | Command | What happens |
 |---|---|
@@ -198,7 +320,35 @@ Work up to `--complete` in that order. It suits a milestone when you have review
 
 **Stay in control:** because every task has its own commit, you can undo one without losing the rest. Read the commits before you merge them.
 
-## 7. Memory: teaching the agent
+## 8. Memory: teaching the agent
+
+| About this workflow | |
+|---|---|
+| **When** | You correct the agent, make a choice that must stay, or find a solution worth repeating |
+| **Why** | What you say in a chat is gone when the chat ends. What is written down is read again |
+| **Example** | You say "dates are day first here" three weeks in a row. After "log this" it is a lesson, and later chats start with it |
+| **Skip it when** | It only matters today |
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([Something worth remembering]) --> B{{"What is it?"}}
+    B -- "The agent did it wrong" --> C[Correct it and say 'log this']
+    B -- "A choice that must stay" --> D["/acp-decide"]
+    B -- "A solution to repeat" --> E["/acp-pattern-create"]
+    B -- "A file to always read" --> F["/acp-index add"]
+    B -- "Today's work" --> G["/acp-commit"]
+    C --> H[Commit and push, so the<br/>whole team has it]
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+    H --> I["Once a month: /acp-memory-sync"]
+    classDef cmd fill:#e3f2fd,stroke:#1565c0,color:#0d2b45
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class B ask
+    class D,E,F,G,I cmd
+```
 
 | What you want it to remember | What to do | Where it goes |
 |---|---|---|
@@ -214,7 +364,33 @@ Once a month, run `/acp-memory-sync`. It shortens old notes and points out ones 
 
 **Do not store secrets.** These files are part of your project and end up in Git. Never put passwords, keys or customer data in them.
 
-## 8. Checking quality and safety
+## 9. Checking quality and safety
+
+| About this workflow | |
+|---|---|
+| **When** | After each larger task, before every release, and before you use code from someone else |
+| **Why** | Each check answers a different question. Good code can still be unsafe, and safe code can still differ from the plan |
+| **Example** | You add a package you found online. `/acp-review` looks at how well it is written; `/acp-integrity` looks for hidden characters and suspicious downloads. You need both answers |
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
+flowchart TD
+    A([What do you want to know?]) --> B{{"About the code?"}}
+    B -- "Is it well made?" --> C["/acp-review"]
+    B -- "Can I trust it?" --> D["/acp-integrity"]
+    B -- "How does it work?" --> E["/acp-audit"]
+    A --> F{{"About plan and documents?"}}
+    F -- "Do they agree?" --> G["/acp-validate"]
+    F -- "Do they match the code?" --> H["/acp-sync"]
+    C --> I{{"Critical or high findings?"}}
+    D --> I
+    I -- Yes --> J[Fix them and check again]
+    I -- No --> K["/acp-ci<br/>the automatic checks"]
+    classDef cmd fill:#e3f2fd,stroke:#1565c0,color:#0d2b45
+    classDef ask fill:#fff8e1,stroke:#b26a00,color:#3d2600
+    class B,F,I ask
+    class C,D,E,G,H,K cmd
+```
 
 | Question | Command |
 |---|---|
@@ -230,7 +406,14 @@ Once a month, run `/acp-memory-sync`. It shortens old notes and points out ones 
 - **Part of each check is done by scripts, part by the agent.** The script part gives the same answer every time. Treat the agent's part as advice from a careful colleague.
 - `/acp-ci` in your own project runs ACP's security and quality scans and skips the steps that only exist in the ACP repository. It does not run your project's own tests; run those separately.
 
-## 9. Scenario: releasing
+## 10. Scenario: releasing
+
+| About this workflow | |
+|---|---|
+| **When** | A milestone is finished and users should get it |
+| **Why** | Several small checks and one person's approval stand between a mistake and your users |
+| **Example** | All tasks are done and the tests pass, but `/acp-sync` finds that the manual still shows the old menu. You correct it before the first question arrives |
+| **Skip it when** | You publish nothing: then `/git-commit` is enough |
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
@@ -256,9 +439,16 @@ flowchart TD
 
 The [release checklist](TEMPLATES.md#10-release-checklist) covers the rest.
 
-## 10. Working with others
+## 11. Working with others
 
 ### Handing work to a person or another AI tool
+
+| About this workflow | |
+|---|---|
+| **When** | Someone else continues, you change AI tool, or you will be away |
+| **Why** | The other person cannot see your chat. A written handover holds the goal, what is done, what is left and what to watch out for |
+| **Example** | You plan in Claude Code and a colleague builds in Cursor. `/acp-receive` shows them the open tasks and warns if they are on the wrong branch |
+| **Skip it when** | The task is finished: the plan and commits already say enough |
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
@@ -306,15 +496,23 @@ If it has a line `reports/`, replace that line. To keep everything local instead
 
 ### Two chats at once
 
+**When:** two pieces of work do not touch the same files. **Why be careful:** two agents that change the same file overwrite each other's work without noticing.
+
 Give each chat its own branch and its own task. If you often do this, install the optional `/acp-sessions` command (see [optional commands](#optional-commands)); it shows what each chat is working on.
 
 ### Reports for people outside the team
 
 `/acp-stakeholder-report` writes one page in plain language: progress, risks and decisions needed. `/acp-report` is the detailed version for the team.
 
-## 11. Updating and adjusting ACP
+## 12. Updating and adjusting ACP
 
 ### Updating
+
+| About this workflow | |
+|---|---|
+| **When** | `/acp-version-check-for-updates` finds a new version, or you need a fix from the [change log](../CHANGELOG.md) |
+| **Why** | Updates bring corrections, including security ones. Committing first means you can always go back |
+| **Example** | On Linux and Windows, v6.44.0 stops a harmful package from running a command during installation. Older versions stay open to it until you update |
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 26, "wrappingWidth": 330, "padding": 8}} }%%
@@ -324,7 +522,7 @@ flowchart TD
     C -- "v6.40.0 or older" --> D[Run the installer once]
     C -- "v6.41.0 or newer" --> E["Preview: /acp-version-update --diff"]
     E --> F["/acp-version-update"]
-    F --> G{{"From v6.43.5 or older?"}}
+    F --> G{{"From v6.43.6 or older?"}}
     G -- Yes --> H[Run it a second time]
     G -- No --> I
     H --> I[Look at the changes: git diff]
@@ -335,6 +533,8 @@ flowchart TD
     class C,G ask
     class E,F cmd
 ```
+
+The second run is needed because the first one is still done by the old updater, which does not know the new files.
 
 `/acp-version-check` shows your version. The installer is:
 
@@ -380,14 +580,14 @@ Eight commands for managing several projects and chats are not installed by defa
 
 `/acp-route "task"` suggests which kind of AI model suits a task, using the rules in `agent/routing/taxonomy.yml`. You then pick the model in your tool. Sending tasks to models automatically (`/acp-dispatch`) is an advanced feature: it needs extra tools from the ACP Enhanced repository that the normal installation does not include.
 
-## 12. Troubleshooting
+## 13. Troubleshooting
 
 | Problem | Cause | What to do |
 |---|---|---|
 | `/acp-` commands do not appear | The tool has not reloaded | Restart it or start a new chat |
 | Copilot shows no commands | They are not created by default | Run the command below this table |
-| "`progress.yaml` not found" | The project was set up before v6.44.0 | `/acp-version-update` creates it, or copy the [template](TEMPLATES.md#2-progress-file) |
-| The agent stops: "production branch" | Branch protection is working | `git switch develop` |
+| "`progress.yaml` not found" | The project was set up before v6.44.0 | Run `/acp-version-update` twice, or copy the [template](TEMPLATES.md#2-progress-file) |
+| The agent stops: "production branch" | You are on the branch that users get, and the agent was told not to work there. Only GitHub's own branch protection can really block it | `git switch develop` |
 | The agent ignores the steps of a command | The chat is long and crowded | `/acp-commit`, then a new chat |
 | It repeats an old mistake | The correction was not logged | Correct it again and say "log this" |
 | The plan shows the wrong status | Work was done outside ACP | `/acp-update`, then `/acp-validate` |
@@ -408,7 +608,7 @@ The message `$'\r': command not found` means Git changed the line endings when t
 
 `/acp-feedback` writes a clear problem report to `agent/feedback/`. Attach it to a [new issue](https://github.com/ssucipto/acp-enhanced/issues), after checking that it contains nothing private.
 
-## 13. Command reference
+## 14. Command reference
 
 The commands you are most likely to use. `/acp-help` shows them all.
 

@@ -18,6 +18,7 @@
 
 | Guide | Read it when | Word version |
 |---|---|---|
+| [Executive Summary](docs/EXECUTIVE-SUMMARY.md) | You decide whether to use it: why, when, costs and limits | [EXECUTIVE-SUMMARY.docx](docs/word/EXECUTIVE-SUMMARY.docx) |
 | [Quick Start](docs/QUICK-START.md) | You are new: from install to a first finished task | [QUICK-START.docx](docs/word/QUICK-START.docx) |
 | [User Guide](docs/USER-GUIDE.md) | You use ACP every day: scenarios with flowcharts, checks, teams, updates, troubleshooting | [USER-GUIDE.docx](docs/word/USER-GUIDE.docx) |
 | [Templates](docs/TEMPLATES.md) | You want a text to copy: project setup, feature brief, checklists, requests | [TEMPLATES.docx](docs/word/TEMPLATES.docx) |
@@ -487,7 +488,7 @@ Patch release closing three findings from audit-016 and audit-017. No new featur
 
 **Is ACP Enhanced worth it without the routing/dispatch system?** Yes — the memory layer is the primary value. Without memory, every AI session starts cold and you re-explain context every time. With ACP Enhanced, sessions compound: corrections are remembered by task type, architectural decisions never get re-debated, and session summaries load automatically. Routing is additive on top of that.
 
-> **What is automatic and what needs your action**: see [Memory: teaching the agent](docs/USER-GUIDE.md#7-memory-teaching-the-agent) in the User Guide.
+> **What is automatic and what needs your action**: see [Memory: teaching the agent](docs/USER-GUIDE.md#8-memory-teaching-the-agent) in the User Guide.
 
 ---
 

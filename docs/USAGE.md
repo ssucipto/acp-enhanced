@@ -1,9 +1,10 @@
 # ACP Enhanced: Usage
 
-The usage guide has been replaced by three shorter, tested documents:
+The usage guide has been replaced by four shorter, tested documents:
 
 | Guide | What it covers |
 |---|---|
+| [Executive Summary](EXECUTIVE-SUMMARY.md) | Why and when to use it, costs and limits |
 | [Quick Start](QUICK-START.md) | From install to a first finished task |
 | [User Guide](USER-GUIDE.md) | Everyday work, scenarios with flowcharts, checks, teams, updates, troubleshooting |
 | [Templates](TEMPLATES.md) | Texts to copy |
@@ -23,7 +24,7 @@ ACP Enhanced uses `develop` as the daily working branch and `mainline` as produc
 | Branch | Rules |
 |--------|--------|
 | `mainline` | Require PR before merge · ≥1 approval once there is a second maintainer · require status checks (`validate`, `shellcheck`, `supply-chain`, `e2e-smoke`, `e2e (ubuntu-latest)`, `e2e (windows-latest)`) · require branches up to date · block force pushes and deletions |
-| `develop` | Require PR before merge (optional self-review) · require status checks (`validate`, `shellcheck`, `e2e-smoke`) · block force pushes |
+| `develop` | Require PR before merge · the same status checks as `mainline` · block force pushes and deletions |
 
 ### Verify
 
@@ -36,7 +37,7 @@ Document and verify branch protection (M70 / route-162 / CRIT-065-002):
 
 - [x] `mainline` requires PR and the six status checks above
 - [ ] `mainline` requires ≥1 approval (set to 0: a single maintainer cannot approve their own PR)
-- [ ] `develop` requires PR and status checks (not enabled as of 2026-12-26; PRs into it are a working rule, not enforced by GitHub)
+- [x] `develop` requires a PR and the same six status checks (since 2026-12-26)
 - [x] Force push and branch deletion blocked on `mainline`
 - [x] Policy documented in this section
 
