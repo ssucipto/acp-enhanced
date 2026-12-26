@@ -12,7 +12,7 @@
 
 ---
 
-**Purpose**: End-of-session memory commit — write session summary, stamp completed tasks, compact memory if needed, auto-sync session and pattern documents  
+**Purpose**: End-of-session memory commit — write session summary, stamp completed tasks, archive old entries if needed, auto-sync session and pattern documents  
 **Category**: Memory  
 **Frequency**: At every phase boundary AND at session end — required, never skip  
 
@@ -24,7 +24,7 @@ None required. Context is inferred from the current conversation.
 
 | Flag | Description |
 |------|-------------|
-| `--no-sync` | Skip auto-sync of session and pattern documents (steps 2b, 3b, 6b). Use for debugging only — document directories may drift from registries |
+| `--no-sync` | Skip auto-sync of session and pattern documents (steps 2b, 3b). Use for debugging only — document directories may drift from registries |
 | `--validate` | Run `/acp-validate` before committing. Catches version drift, YAML errors, and parity gaps before they're committed (v6.9.2+) |
 
 ---
@@ -220,41 +220,14 @@ the corresponding markdown document in `agent/patterns/`:
   - If `agent/routing/tasks/route-[NNN].md` exists on disk, set blank `completed:` to today; never overwrite
   - If file does not exist → skip silently
 
-### 6. Compact Sessions (if needed)
+### 6. Archive Old Sessions (if needed)
 
-- Count entries in `agent/memory/sessions.md`
-- If count > 15 → compact oldest 10 entries:
-  1. Extract all `key_fact` values → check if any belong in `patterns.md` or `decisions.md`
-  2. Replace the 10 entries with a single weekly summary block:
+If `agent/memory/sessions.md` has more than 15 entries:
 
-     > **YAML quoting for compaction**: Each item in `key_facts` list must be
-     > quoted if it contains `:`. Bad: `- M_KDF: react-native-quick-crypto...`
-     > Good: `- "M_KDF: react-native-quick-crypto..."`
+1. Read the `key_fact` values of the oldest ones. Add those that still matter to `patterns.md` or `decisions.md`
+2. Run `bash agent/scripts/acp.records.sh archive --only sessions --apply`. It moves the oldest entries word for word to `agent/memory/archive/sessions.md` and keeps the newest 10. Nothing is summarised or lost
 
-     ```yaml
-     - type: weekly-summary
-       week: [date range]
-       key_facts: [extracted list]
-       tasks: [count]
-     ```
-
-### 6b. Re-Sync After Compaction (NEW — v1.3.0)
-
-> **Skip this step if `--no-sync` was passed.**
-
-After compaction replaces 10 individual entries with a weekly-summary block,
-the corresponding `agent/sessions/{date}-{slug}.md` files for the compacted
-entries are now orphaned. Clean them up:
-
-1. **Identify compacted entries**: Track which individual entries were replaced
-   by the weekly-summary block (the oldest 10 that were compacted).
-2. **Remove orphaned session documents**: For each compacted entry, if an
-   `agent/sessions/{date}-{slug}.md` file exists, remove it. These entries
-   are now represented by the weekly-summary block only.
-3. **Generate weekly-summary document** (optional): Create a
-   `agent/sessions/weekly-{start-date}-to-{end-date}.md` file summarizing the
-   compacted period.
-4. **Confirmation**: Report how many documents were removed after compaction.
+If Git reports a conflict in the notes because a colleague added entries too, run `bash agent/scripts/acp.records.sh resolve`, and with `--apply` when the user agrees. It keeps the entries of both sides.
 
 ### 6c. Check the Records
 
@@ -263,7 +236,7 @@ If `agent/scripts/acp.records.sh` exists, run `bash agent/scripts/acp.records.sh
 ### 7. Confirm
 
 ```
-[ACP] Session committed | [N] entries in sessions.md | sessions: [X] created, [Y] updated | patterns: [X] created, [Y] updated | compacted: [y/n]
+[ACP] Session committed | [N] entries in sessions.md | sessions: [X] created, [Y] updated | patterns: [X] created, [Y] updated | archived: [y/n]
 ```
 
 > **Sync counts**: `sessions: X created, Y updated` and `patterns: X created, Y updated`
@@ -272,7 +245,7 @@ If `agent/scripts/acp.records.sh` exists, run `bash agent/scripts/acp.records.sh
 
 **Post-confirm hints (D-002-03 / D-002-07)**:
 - Mention `/acp-feedback` when the session touched user/consumer-project feedback or review notes — keeps discoverability alive outside the command palette.
-- If Step 6 compacted (`compacted: y`) **or** `sessions.md` entry count is ≥ 15, prompt:
+- If Step 6 archived entries (`archived: y`) **or** `sessions.md` entry count is ≥ 15, prompt:
   `💡 Session registry is large — run /acp-memory-sync to promote durable lessons/patterns.`
 
 ---
@@ -284,7 +257,7 @@ If `agent/scripts/acp.records.sh` exists, run `bash agent/scripts/acp.records.sh
 - [ ] Re-running commit without registry changes does not rewrite session documents (idempotent)
 - [ ] `--no-sync` skips step 2b and shows `sync: skipped` in confirmation
 - [ ] All route files from `tasks:` list are stamped with `completed:` date
-- [ ] If sessions.md has > 15 entries, oldest 10 were compacted
+- [ ] If sessions.md had more than 15 entries, the oldest were archived and 10 stay
 - [ ] No session data was lost (key_facts preserved in patterns.md if applicable)
 
 ---

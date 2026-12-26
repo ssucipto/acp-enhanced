@@ -57,7 +57,7 @@ if [[ -f "$PACKAGE_JSON" ]]; then
   if grep -q '"postinstall"' "$PACKAGE_JSON" 2>/dev/null || grep -q '"preinstall"' "$PACKAGE_JSON" 2>/dev/null; then
     postinstall_content=$(ACP_PACKAGE_JSON="$PACKAGE_JSON" python3 -c "
 import json, os
-with open(os.environ['ACP_PACKAGE_JSON']) as f:
+with open(os.environ['ACP_PACKAGE_JSON'], encoding='utf-8-sig') as f:
     data = json.load(f)
 for key in ['postinstall', 'preinstall']:
     if key in data.get('scripts', {}):
@@ -106,7 +106,7 @@ import json, re, os
 pj=os.environ['ACP_PACKAGE_JSON']
 deps=set()
 try:
-    with open(pj) as f: data=json.load(f)
+    with open(pj, encoding='utf-8-sig') as f: data=json.load(f)
     for sec in ['dependencies','devDependencies']:
         deps.update((data.get(sec) or {}).keys())
 except Exception: pass
@@ -116,29 +116,45 @@ print('\\n'.join(sorted(deps)))
     # IG-29: shadow dependencies — import in src not in package.json
     if [[ -d "${PROJECT_ROOT}/src" || -d "${PROJECT_ROOT}/scripts" ]]; then
       shadow=$(ACP_ROOT="$PROJECT_ROOT" python3 -c "
-import json, os, re
+import json, os, re, subprocess
 from pathlib import Path
 root=Path(os.environ['ACP_ROOT'])
 pj=root/'package.json'
 lock_names=set()
 try:
-    data=json.loads(pj.read_text())
-    for sec in ['dependencies','devDependencies']:
+    data=json.loads(pj.read_text(encoding='utf-8-sig'))
+    for sec in ['dependencies','devDependencies','peerDependencies','optionalDependencies']:
         lock_names.update((data.get(sec) or {}).keys())
 except Exception: pass
 imports=set()
 pat=re.compile(r\"(?:import|require)\\s*\\(?['\\\"]([^./][^'\\\"]*)['\\\"]\")
-for base in [root/'src', root/'scripts', root]:
-    if not base.is_dir(): continue
-    for f in base.rglob('*'):
-        if f.suffix not in {'.ts','.tsx','.js','.jsx'}: continue
-        if 'node_modules' in f.parts: continue
+# The project's own files: not what Git ignores, not other checkouts inside the folder
+try:
+    done=subprocess.run(['git','-C',str(root),'ls-files','-co','--exclude-standard','-z'],capture_output=True)
+    names=done.stdout.decode('utf-8','surrogateescape').split('\\0') if done.returncode==0 else None
+except OSError: names=None
+if names is None: names=[f.relative_to(root).as_posix() for f in root.rglob('*')]
+names=[n for n in names if n and 'node_modules' not in n.split('/')]
+# A folder with its own package.json declares its own packages. ACP ships sample projects.
+inner=tuple(n[:-len('package.json')] for n in names if n.endswith('/package.json'))+('agent/benchmarks/',)
+paths=False
+for c in ('tsconfig.json','jsconfig.json'):
+    try: paths=paths or bool(re.search('(baseUrl|paths)[^:]?:',(root/c).read_text(encoding='utf-8',errors='ignore')))
+    except OSError: pass
+builtin=set('assert async_hooks buffer child_process cluster console constants crypto dgram diagnostics_channel dns domain events fs http http2 https inspector module net os path perf_hooks process punycode querystring readline repl stream string_decoder sys timers tls trace_events tty url util v8 vm wasi worker_threads zlib'.split())
+def known(pkg):
+    if pkg in lock_names or pkg in builtin or pkg.startswith(('node:','bun:','@/','~','#','/')): return True
+    # With baseUrl or paths, a first part that is a folder here is not a package
+    return paths and ((root/pkg).exists() or (root/'src'/pkg).exists())
+for n in sorted(set(names)):
+        f=root/n
+        if f.suffix not in {'.ts','.tsx','.js','.jsx'} or n.startswith(inner): continue
         try: text=f.read_text(encoding='utf-8',errors='ignore')
         except OSError: continue
         for m in pat.finditer(text):
             pkg=m.group(1).split('/')[0]
             if pkg.startswith('@'): pkg='/'.join(m.group(1).split('/')[:2])
-            if pkg not in lock_names and not pkg.startswith('.'):
+            if not known(pkg) and not pkg.startswith('.'):
                 imports.add(pkg)
 for s in sorted(imports):
     print(s)

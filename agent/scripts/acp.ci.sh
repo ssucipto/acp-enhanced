@@ -557,6 +557,8 @@ echo ""
 echo "executed_steps: ${EXECUTED_STEPS}"
 
 if [[ -n "${FAILED_STEP}" ]]; then
+  # An earlier pass of this commit no longer counts.
+  rm -f "$(git rev-parse --git-path acp-ci-passed 2>/dev/null || echo /dev/null/none)" 2>/dev/null || true
   echo "[ACP CI] FAIL | tier ${TIER} | first failing step: ${FAILED_STEP}"
   exit 1
 fi
@@ -575,8 +577,28 @@ if [[ "${EXECUTED_STEPS}" -eq 0 ]]; then
   exit 2
 fi
 
+# Say what was checked: a push sends commits, and the checks read the files on disk.
+NEXT="safe to /acp-pr"
+[[ "${ONLY_SET}" == "false" ]] || NEXT="only the steps above were checked"
+if COMMIT="$(git rev-parse -q --verify HEAD 2>/dev/null)"; then
+  DIRTY_COUNT="$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  if [[ "${DIRTY_COUNT}" -eq 0 ]]; then
+    echo "checked commit: $(git rev-parse --short HEAD)"
+    PASSED_FILE="$(git rev-parse --git-path acp-ci-passed)"
+    if [[ "${ONLY_SET}" == "false" && "${SKIPPED_ANY}" == "false" ]]; then
+      echo "${COMMIT} ${TIER}" > "${PASSED_FILE}" 2>/dev/null || true
+    fi
+  else
+    echo "checked: $(git rev-parse --short HEAD) with ${DIRTY_COUNT} uncommitted file(s)"
+    NEXT="commit, then check again before you push"
+  fi
+elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "checked: files on disk; this repository has no commit yet"
+  NEXT="commit, then check again before you push"
+fi
+
 if [[ "${SKIPPED_ANY}" == "true" ]]; then
   echo "[ACP CI] PASS (with SKIPs) | tier ${TIER} — not full CI parity; see SKIP rows above"
 else
-  echo "[ACP CI] PASS | tier ${TIER} | safe to /acp-pr"
+  echo "[ACP CI] PASS | tier ${TIER} | ${NEXT}"
 fi

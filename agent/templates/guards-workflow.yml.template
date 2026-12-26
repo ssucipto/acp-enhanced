@@ -1,0 +1,24 @@
+# Runs ACP's proof for high-risk areas on every pull request.
+# Copy to .github/workflows/acp-guards.yml, after filling in agent/configurables/guards.local.yml.
+# It counts only when mode is "block" there, and when "acp-guards" is a required check on GitHub.
+# A pull request can still change this workflow or the guard script itself: let a person review those.
+name: ACP guards
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  acp-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      # Add the setup of your language here, for example actions/setup-node.
+      - name: Proof for high-risk areas
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash agent/scripts/acp.guard.sh proof --base "$BASE_SHA"

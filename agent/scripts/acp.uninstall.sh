@@ -74,6 +74,7 @@ for doc in agent/commands/acp.*.md agent/commands/git.*.md; do
     name=${name/./-}
     rm -f ".cursor/commands/${name}.md" ".claude/commands/${name}.md" \
         ".opencode/commands/${name}.md" ".github/prompts/${name}.prompt.md"
+    if grep -qsF "**Canonical source**: \`${doc}\`" ".clinerules/workflows/${name}.md"; then rm -f ".clinerules/workflows/${name}.md"; fi
 done
 echo "${GREEN}✓${NC} Removed ACP command wrappers"
 

@@ -124,6 +124,23 @@ assert_contains "$(bash "$S/acp.network-whitelist-validate.sh" "$WORK/userinfo.j
 expect_clean entropy-scan lock
 expect_clean entropy-scan text.ts
 expect_rule entropy-scan key.ts IG-17
+# File names and paths in documents are not secrets; tokens with the same characters are
+_paths="$(mktemp -d)"
+cat > "$_paths/names.md" <<'E'
+`07_Guidelines/Example-Company-Handbook-v1_1.docx`
+`/srv/someone/Project/ExampleApp/agent/packages/sample-option-a-2026-12-04/`
+[`EXAMPLE-Store-Graphics-Requirements-2026-11-21.pdf`](x)
+E
+# "|" is removed first, so that this file holds no such token itself
+tr -d '|' > "$_paths/tokens.md" <<'E'
+`aB3xK9/mQ7p|Lz2Vw8Rt5/Yc4Nf6Hj1Ds0Ge`
+`Xk29fLq8Zp|3Wm7Rt5Vb1Nc6.md`
+`eyJhbGciOiJ9.|eyJzdWIiOiIxMjM0NTY3.SflKxwRJSMeKKF2QT4`
+`Quick-Brown-Fox-|Jumps-Over-Lazy-Dog-2024-Vex`
+E
+assert_equals "0" "$(bash "${PROJECT_ROOT}/agent/scripts/acp.entropy-scan.sh" "$_paths/names.md" 2>&1 | grep -c IG-17)" "file names and paths are not secrets"
+assert_equals "4" "$(bash "${PROJECT_ROOT}/agent/scripts/acp.entropy-scan.sh" "$_paths/tokens.md" 2>&1 | grep -c IG-17)" "tokens with slashes, dots or a file ending still are"
+rm -r "$_paths"
 
 print_test_header "One very long line does not stall a scanner"
 SLOW="$(python3 -I - "$S" "$WORK" <<'PY'

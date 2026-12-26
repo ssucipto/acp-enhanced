@@ -31,16 +31,24 @@ SKIP_PUSH=false
 CREATE_PR=false
 STRICT_LOCAL=false
 AUTO=false
+ALLOW_DIRTY=false
 
 IDENTITY="${REPO_ROOT}/agent/core/identity.yml"
-PRODUCTION_BRANCH="mainline"
-DEFAULT_WORKING="develop"
+PRODUCTION_BRANCH=""
+DEFAULT_WORKING=""
 
 if [[ -f "${IDENTITY}" ]]; then
-  PRODUCTION_BRANCH="$(yaml_plain "$(yaml_get "${IDENTITY}" "git_workflow.production_branch" 2>/dev/null || echo mainline)")"
-  DEFAULT_WORKING="$(yaml_plain "$(yaml_get "${IDENTITY}" "git_workflow.default_working_branch" 2>/dev/null || echo develop)")"
+  PRODUCTION_BRANCH="$(yaml_plain "$(yaml_get "${IDENTITY}" "git_workflow.production_branch" 2>/dev/null || true)")"
+  DEFAULT_WORKING="$(yaml_plain "$(yaml_get "${IDENTITY}" "git_workflow.default_working_branch" 2>/dev/null || true)")"
 fi
-BASE_BRANCH="${DEFAULT_WORKING}"
+
+# Without git_workflow settings, the remote's default branch is both.
+_remote_default_branch() {
+  local name
+  name="$(GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote --symref origin HEAD 2>/dev/null | awk '$1 == "ref:" { sub("refs/heads/", "", $2); print $2; exit }' || true)"
+  [[ -n "${name}" ]] || name="$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)"
+  echo "${name}"
+}
 
 usage() {
   cat <<EOF
@@ -49,7 +57,8 @@ Usage: $(basename "$0") [options]
 Prepare and/or push a feature PR targeting the default working branch.
 
 Options:
-  --base BRANCH         PR base (default: identity.yml default_working_branch)
+  --base BRANCH         PR base (default: identity.yml default_working_branch,
+                        else the default branch of the remote)
   --branch NAME         Feature branch name
   --title TEXT          PR title (for gh pr create)
   --body TEXT           PR body
@@ -58,6 +67,7 @@ Options:
   --skip-local          Skip local gates (delegated to acp.ci.sh)
   --strict-local        Run the full CI tier locally instead of fast
   --skip-push           Run local gates only; do not push
+  --allow-dirty         Push even though uncommitted files were part of the test
   --auto                Derive title/body from commits since base
   --create-pr           After push, run gh pr create (needs --title)
   --yes                 Non-interactive where possible
@@ -68,7 +78,7 @@ Agent command: /acp-pr — see agent/commands/acp.pr.md
 Gate delegation:
   default            → acp.ci.sh --fast
   --strict-local     → acp.ci.sh --full
-  base=production    → acp.ci.sh --full
+  base=production    → acp.ci.sh --full (when there is a separate working branch)
 EOF
 }
 
@@ -84,6 +94,7 @@ while [[ $# -gt 0 ]]; do
     --strict-local) STRICT_LOCAL=true; shift ;;
     --auto) AUTO=true; shift ;;
     --skip-push) SKIP_PUSH=true; shift ;;
+    --allow-dirty) ALLOW_DIRTY=true; shift ;;
     --create-pr) CREATE_PR=true; shift ;;
     --yes|-y) YES=true; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -93,10 +104,46 @@ done
 
 CURRENT_BRANCH="$(git branch --show-current)"
 
+if [[ -z "${DEFAULT_WORKING}" || -z "${PRODUCTION_BRANCH}" ]]; then
+  REMOTE_DEFAULT="$(_remote_default_branch)"
+  : "${PRODUCTION_BRANCH:=${REMOTE_DEFAULT}}"
+  : "${DEFAULT_WORKING:=${PRODUCTION_BRANCH}}"
+fi
+: "${BASE_BRANCH:=${DEFAULT_WORKING}}"
+if [[ -z "${BASE_BRANCH}" ]]; then
+  echo "[acp.pr] ERROR: Cannot tell which branch the pull request goes into." >&2
+  echo "  Fill in git_workflow in agent/core/identity.yml, or pass --base BRANCH." >&2
+  exit 1
+fi
+
 if [[ "${CURRENT_BRANCH}" == "${PRODUCTION_BRANCH}" ]]; then
   echo "[acp.pr] ERROR: Refusing to open PR from production branch '${PRODUCTION_BRANCH}'." >&2
-  echo "  git checkout ${DEFAULT_WORKING}" >&2
+  if [[ "${DEFAULT_WORKING}" == "${PRODUCTION_BRANCH}" ]]; then
+    echo "  Your commits come along to a new branch: git switch -c feature/<name>" >&2
+  else
+    echo "  git checkout ${DEFAULT_WORKING}" >&2
+  fi
   exit 1
+fi
+
+# A base that is not on the remote fails only after the tests and the push. 2 means "no such branch".
+base_rc=0
+GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote --exit-code --heads origin "refs/heads/${BASE_BRANCH}" >/dev/null 2>&1 || base_rc=$?
+if [[ "${base_rc}" -eq 2 ]]; then
+  echo "[acp.pr] ERROR: Branch '${BASE_BRANCH}' does not exist on the remote." >&2
+  echo "  Correct git_workflow in agent/core/identity.yml, or pass --base BRANCH." >&2
+  exit 1
+fi
+
+# Tests read the files on disk; a push sends the commits.
+DIRTY="$(git status --porcelain 2>/dev/null || true)"
+if [[ -n "${DIRTY}" ]]; then
+  echo "[acp.pr] WARN: uncommitted files. The tests see them, but a push does not send them:" >&2
+  printf '%s\n' "${DIRTY}" | awk 'NR <= 10 { print "  " $0 } END { if (NR > 10) print "  and " NR - 10 " more" }' >&2
+  if [[ "${DRY_RUN}" == "false" && "${SKIP_PUSH}" == "false" && "${ALLOW_DIRTY}" == "false" ]]; then
+    echo "[acp.pr] ERROR: Commit them, put them aside with 'git stash -u', or pass --allow-dirty." >&2
+    exit 1
+  fi
 fi
 
 AHEAD_COUNT=0
@@ -162,13 +209,32 @@ if [[ "${AUTO}" == "true" ]]; then
     {
       echo "## Summary"
       echo ""
-      git log --oneline "${BASE_BRANCH}..HEAD" 2>/dev/null || true
+      git log --oneline "origin/${BASE_BRANCH}..HEAD" 2>/dev/null || git log --oneline "${BASE_BRANCH}..HEAD" 2>/dev/null || true
       echo ""
       echo "## Test plan"
       echo "- [ ] \`bash agent/scripts/acp.ci.sh --fast\` green locally"
     } > "${BODY_FILE}"
   fi
   echo "auto title: ${TITLE}"
+fi
+
+# --- Branch ---
+if [[ "${CURRENT_BRANCH}" != "${BRANCH}" ]]; then
+  echo ">>> git checkout ${BRANCH}"
+  if [[ "${DRY_RUN}" == "true" ]]; then
+    echo "  (dry-run)"
+  elif git show-ref --verify --quiet "refs/heads/${BRANCH}"; then
+    git checkout "${BRANCH}"
+  else
+    git checkout -b "${BRANCH}"
+  fi
+elif [[ "${CURRENT_BRANCH}" == "${BASE_BRANCH}" && "${AHEAD_COUNT}" -gt 0 && "${BRANCH}" == "${BASE_BRANCH}" ]]; then
+  if [[ "${DRY_RUN}" == "true" ]]; then
+    echo "[acp.pr] WARN: (dry-run) still on ${BASE_BRANCH} with unpushed work — real run needs --branch feature/<name>." >&2
+  else
+    echo "[acp.pr] ERROR: Still on ${BASE_BRANCH} with unpushed work. Pass --branch feature/<name>." >&2
+    exit 1
+  fi
 fi
 
 # --- Local gates (ONLY via acp.ci.sh — single source of gate logic) ---
@@ -182,7 +248,7 @@ if [[ "${SKIP_LOCAL}" == "false" ]]; then
     exit 1
   fi
   CI_TIER="--fast"
-  if [[ "${STRICT_LOCAL}" == "true" || "${BASE_BRANCH}" == "${PRODUCTION_BRANCH}" ]]; then
+  if [[ "${STRICT_LOCAL}" == "true" || ( "${BASE_BRANCH}" == "${PRODUCTION_BRANCH}" && "${DEFAULT_WORKING}" != "${PRODUCTION_BRANCH}" ) ]]; then
     CI_TIER="--full"
   fi
   CI_ARGS=("${CI_TIER}")
@@ -286,23 +352,22 @@ if [[ "${SKIP_LOCAL}" == "false" && ${#PR_LOCAL_GATES[@]} -gt 0 ]]; then
   echo ""
 fi
 
-# --- Branch ---
-if [[ "${CURRENT_BRANCH}" != "${BRANCH}" ]]; then
-  echo ">>> git checkout ${BRANCH}"
+# --- Proof for high-risk areas, only when the project has set up guards ---
+if [[ "${SKIP_LOCAL}" == "false" && -f agent/configurables/guards.local.yml && -f agent/scripts/acp.guard.sh ]]; then
+  echo ">>> guard: proof for high-risk areas"
   if [[ "${DRY_RUN}" == "true" ]]; then
     echo "  (dry-run)"
-  elif git show-ref --verify --quiet "refs/heads/${BRANCH}"; then
-    git checkout "${BRANCH}"
   else
-    git checkout -b "${BRANCH}"
+    bash agent/scripts/acp.guard.sh proof --base "origin/${BASE_BRANCH}" || { echo "[acp.pr] ERROR: stopped by the guard above (agent/configurables/guards.local.yml)" >&2; exit 1; }
   fi
-elif [[ "${CURRENT_BRANCH}" == "${BASE_BRANCH}" && "${AHEAD_COUNT}" -gt 0 && "${BRANCH}" == "${BASE_BRANCH}" ]]; then
-  if [[ "${DRY_RUN}" == "true" ]]; then
-    echo "[acp.pr] WARN: (dry-run) still on ${BASE_BRANCH} with unpushed work — real run needs --branch feature/<name>." >&2
-  else
-    echo "[acp.pr] ERROR: Still on ${BASE_BRANCH} with unpushed work. Pass --branch feature/<name>." >&2
-    exit 1
-  fi
+  echo ""
+fi
+
+# --- The commit that is pushed must be the one that was tested ---
+if [[ "${DRY_RUN}" == "false" && "${SKIP_PUSH}" == "false" && "${ALLOW_DIRTY}" == "false" ]] && ! git diff --quiet HEAD --; then
+  echo "[acp.pr] ERROR: The checks changed files, so the commit is not what was tested. Look at them, commit, and run again:" >&2
+  git diff --name-only HEAD -- | head -10 | sed 's/^/  /' >&2
+  exit 1
 fi
 
 # --- Push ---

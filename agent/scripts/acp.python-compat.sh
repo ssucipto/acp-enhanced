@@ -12,6 +12,12 @@ case "${OSTYPE:-}" in
     ;;
 esac
 
+# Windows looks in System32 first, and the bash there is WSL. Python starts "$ACP_BASH", the one that runs this script.
+if command -v cygpath >/dev/null 2>&1; then
+  ACP_BASH="${BASH%.exe}"; [ ! -f "${ACP_BASH}.exe" ] || ACP_BASH="${ACP_BASH}.exe"
+  ACP_BASH="$(cygpath -w "${ACP_BASH}")"; export ACP_BASH
+fi
+
 # Git Bash converts paths in arguments and variables for native programs, but not on stdin.
 # Pipe a list of paths through this before Python reads it.
 acp_native_paths() {

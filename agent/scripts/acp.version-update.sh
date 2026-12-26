@@ -85,8 +85,8 @@ else
     trap '_rc=$?; rm -rf "$TEMP_DIR"; [ "$ACP_DONE" = true ] || [ "$_rc" -ne 0 ] || { echo "ERROR: acp.version-update.sh stopped before finishing" >&2; _rc=1; }; exit "$_rc"' EXIT
     echo "Fetching latest ACP files..."
     # The history (without old file contents) shows which files a project changed itself.
-    if ! git clone -c core.autocrlf=false --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
-        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
+    if ! git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --filter=blob:none --single-branch --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null \
+        && ! { rm -rf "$TEMP_DIR"; git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 --branch "$BRANCH" "$REPO_URL" "$TEMP_DIR" &>/dev/null; }; then
         echo "${RED}Error: Failed to fetch repository${NC}"
         exit 1
     fi
@@ -315,6 +315,11 @@ echo "${BLUE}Next steps:${NC}"
 echo "1. Review changes: git diff"
 echo "2. Revert if needed: git checkout <file>"
 echo ""
+! command -v acp_install_agents_hook >/dev/null 2>&1 || acp_install_agents_hook --refresh || true
+if [ -f agent/scripts/acp.setup-check.sh ]; then
+    bash agent/scripts/acp.setup-check.sh --quiet || true
+    echo ""
+fi
 display_available_commands
 echo ""
 echo "${BLUE}For AI agents:${NC}"

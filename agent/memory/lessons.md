@@ -726,3 +726,10 @@
   mistake: "Package file names were turned into Bash variable names after replacing only three characters"
   correction: "Encode every character except letters and digits before using outside text in printf -v or an indirect expansion; both can run commands inside square brackets. Prove such a bug with a current Bash too: the 3.2 of macOS hides it"
   priority: high
+
+- date: 2026-12-27
+  task_type: testing
+  trigger: testing
+  mistake: "Scanners were tested on small samples, so false alarms in ordinary projects (file names, worktrees, sample folders) went unnoticed"
+  correction: "Before a release, run the scans on copies of real projects, with their uncommitted files, and explain every finding: the project's own, or a scanner error"
+  priority: high

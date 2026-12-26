@@ -132,14 +132,14 @@ while IFS= read -r project_name; do
     clone_args=()
     if [ -n "$git_branch" ] && [ "$git_branch" != "null" ]; then
         # Check if branch exists on remote before using it
-        if git ls-remote --exit-code --heads -- "$git_origin" "refs/heads/${git_branch}" </dev/null >/dev/null 2>&1; then
+        if git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote --exit-code --heads -- "$git_origin" "refs/heads/${git_branch}" </dev/null >/dev/null 2>&1; then
             clone_args+=(--branch "$git_branch")
         else
             echo "  ${YELLOW}Warning: Branch '$git_branch' not found on remote, using default${NC}"
         fi
     fi
 
-    if clone_output=$(git clone ${clone_args[@]+"${clone_args[@]}"} -- "$git_origin" "$expanded_path" </dev/null 2>&1); then
+    if clone_output=$(git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=300 clone ${clone_args[@]+"${clone_args[@]}"} -- "$git_origin" "$expanded_path" </dev/null 2>&1); then
         echo "  ${GREEN}✓ Cloned${NC}"
         CLONE_COUNT=$((CLONE_COUNT + 1))
 

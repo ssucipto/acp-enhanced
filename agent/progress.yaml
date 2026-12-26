@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.45.0
+  version: 6.46.0
   started: 2026-02-16
   status: active
-  current_milestone: M103
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.45.0.\n\
-    \  M103 — safe for every project.\n\
+  current_milestone: M104
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.46.0.\n\
+    \  M104 — proof and guards.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -604,6 +604,18 @@ milestones:
     tasks_completed: 4
     tasks_total: 4
     file: agent/milestones/milestone-99-maintenance.md
+    notes: ''
+  M104:
+    name: Proof and guards (v6.46.0)
+    priority: 5
+    status: completed
+    progress: 100
+    started: '2026-12-26'
+    completed: '2026-12-27'
+    estimated_weeks: 1
+    tasks_completed: 12
+    tasks_total: 12
+    file: agent/milestones/milestone-104-proof-and-guards.md
     notes: ''
   M103:
     name: Safe for every project (v6.45.0)
@@ -5078,6 +5090,127 @@ tasks:
     actual_hours: null
     estimated_hours: 2
     notes: ''
+  M104:
+  - id: task-468
+    name: "/acp-pr uses branches that exist"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-468-acp-pr-uses-branches-that-exist.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-469
+    name: "Only what was tested is pushed"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-469-only-what-was-tested-is-pushed.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-470
+    name: "The AGENTS.md hook copies what is committed"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-470-the-agents-md-hook-copies-what-is-committed.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-471
+    name: "Guard script with three honest answers"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-471-guard-script-with-three-honest-answers.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-472
+    name: "Open review comments and checks before a merge"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-472-open-review-comments-and-checks-before-a-merge.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-473
+    name: "Ask before a merge, release or deployment"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-473-ask-before-a-merge-release-or-deployment.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-474
+    name: "Proof for high-risk areas"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-474-proof-for-high-risk-areas.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-475
+    name: "Two people can add notes"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-475-two-people-can-add-notes.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-476
+    name: "Twelve core commands first"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-476-twelve-core-commands-first.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-477
+    name: "Commands for Cline"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-477-commands-for-cline.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-478
+    name: "Test and prepare v6.46.0"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-478-test-and-prepare-v6-46-0.md
+    started: '2026-12-26'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-479
+    name: "Tell each project what to decide after an update"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-104-proof-and-guards/task-479-tell-each-project-what-to-decide-after-an-update.md
+    started: '2026-12-26'
+    completed_date: '2026-12-26'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
   M103:
   - id: task-460
     name: "Updates never overwrite customised files"
@@ -5516,6 +5649,13 @@ tasks:
     notes: ''
 recent_work:
 - date: 2026-12-26
+  description: "Proof and guards (v6.46.0, audit 167)"
+  items:
+  - "/acp-pr uses branches that exist and pushes only what was tested"
+  - "Guards before a merge, release or deploy, warnings by default"
+  - "After an update a project is told what to decide; nothing is changed for it"
+  - "Notes of two people can be joined after a conflict"
+- date: 2026-12-26
   description: "Safe for every project (v6.45.0, audits 165 and 166)"
   items:
   - "Updates keep the ACP files a project changed"
@@ -5625,7 +5765,8 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
-- "M104: optional guards that warn first (F-165-01, F-165-07, F-165-08), planned from audit 167."
+- "Release v6.46.0 (M104) after approval."
+- "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."

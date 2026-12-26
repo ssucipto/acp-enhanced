@@ -56,11 +56,31 @@ Quick start: /acp-init → /acp-proceed → /acp-commit
 Details on one command: /acp-help <command-name>
 ```
 
+With no argument, start with "The core commands" and add one line: the other commands are for special cases, by category.
+
 ---
 
 ## Catalog
 
 77 commands (75 `acp.*` + 2 `git.*`).
+
+### The core commands (`core`)
+
+Twelve commands cover almost all daily work. Learn these first.
+
+| When | Command |
+|---|---|
+| Start of a session | `/acp-init` |
+| Plan a milestone and its tasks | `/acp-plan` |
+| Build the next task | `/acp-proceed` |
+| See where you are | `/acp-status` |
+| Check the quality of a change | `/acp-review --diff` |
+| Run the scans and your own tests | `/acp-ci` |
+| Open a pull request | `/acp-pr` |
+| Investigate a problem in depth | `/acp-audit` |
+| Record an important decision | `/acp-decide` |
+| End of a session | `/acp-commit` |
+| Pass work on, and take it over | `/acp-handoff`, `/acp-receive` |
 
 ### Workflow (`workflow`)
 

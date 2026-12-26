@@ -2,7 +2,7 @@
 # This file defines the Agent Context Protocol core package
 
 name: acp-enhanced
-version: 6.45.0
+version: 6.46.0
 description: ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)
 author: Suryo Sucipto
 license: MIT
@@ -163,6 +163,7 @@ contents:
     - name: acp.version-update.md
       description: Update ACP to latest version
       scripts:
+        - acp.setup-check.sh
         - acp.version-update.sh
         - acp.common.sh
         - acp.upgrade-guard.sh
@@ -172,6 +173,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.cline-workflows-sync.sh
         - acp.python-compat.sh
     
     # Entity Creation Commands (LLM-based, no scripts)
@@ -264,6 +266,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.cline-workflows-sync.sh
 
     - name: acp.spec.md
       description: Generate a specification document from a clarification, design, draft, requirements doc, or interactive input
@@ -273,6 +276,7 @@ contents:
     - name: acp.init.md
       description: Initialize agent context
       scripts:
+        - acp.setup-check.sh
         - acp.records.sh
         - acp.records.py
         - acp.python-compat.sh
@@ -346,6 +350,8 @@ contents:
     - name: acp.pr.md
       description: Feature PR prep with gates delegated to /acp-ci
       scripts:
+        - acp.guard.sh
+        - acp.guard.py
         - acp.pr.sh
         - acp.ci.sh
         - acp.common.sh
@@ -437,6 +443,7 @@ contents:
         - acp.claude-commands-sync.sh
         - acp.github-prompts-sync.sh
         - acp.opencode-commands-sync.sh
+        - acp.cline-workflows-sync.sh
 
     # Preferences Commands
     - name: acp.preferences-create.md
@@ -679,6 +686,14 @@ contents:
       description: Shows and sets GitHub branch protection from the project's own branches and checks
       type: utility
 
+    - name: acp.guard.sh
+      description: Checks before a merge, release or deploy, and proof for high-risk areas
+      type: utility
+
+    - name: acp.guard.py
+      description: Implementation of acp.guard.sh
+      type: utility
+
     - name: acp.records.sh
       description: Prints the active plan, checks records and archives finished ones
       type: utility
@@ -701,6 +716,10 @@ contents:
 
     - name: acp.opencode-commands-sync.sh
       description: Generate .opencode/commands wrappers from agent/commands (M96)
+      type: utility
+
+    - name: acp.cline-workflows-sync.sh
+      description: Generate .clinerules/workflows from agent/commands, on request (M104)
       type: utility
 
     - name: acp.pref-resolve.py
@@ -832,6 +851,10 @@ contents:
     - name: acp.m95-name-scan.sh
       description: Encoded deny-list scanner for public-remote field-feedback names (ADR-30)
       type: utility
+
+    - name: acp.setup-check.sh
+      description: List what a project should decide after an update, without changing anything
+      type: internal
 
     - name: acp.upgrade-guard.sh
       description: Assert upstream-delta sentinels survived version-update (P-UG-1)

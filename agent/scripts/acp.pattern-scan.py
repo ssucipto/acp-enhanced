@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-NETWORK = re.compile(r"fetch\s*\(|axios\.|http\.request|WebSocket|XMLHttpRequest|request\s*\(", re.I)
+NETWORK = re.compile(r"fetch\s*\(|axios\.|http\.request|WebSocket|XMLHttpRequest|(?<!pull)(?<!pull_)request\s*\(", re.I)
 ENV = re.compile(r"process\.env|os\.environ|getenv\s*\(", re.I)
 READ_FILE = re.compile(r"fs\.readFile|readFileSync", re.I)
 OPEN_READ = (re.compile(r"open\s*\(", re.I), re.compile(r"['\"]r", re.I))

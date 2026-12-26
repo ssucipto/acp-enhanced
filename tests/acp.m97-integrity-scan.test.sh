@@ -120,6 +120,51 @@ OUT="$(bash "$R/agent/scripts/acp.integrity-scan.sh" --ci --baseline "$WORK/full
 assert_equals "1" "$RC" "a tampered script fails"
 assert_contains "$OUT" "acp.pr.sh IG-42" "names the tampered script"
 
+print_test_header "Only this project's own code is reported"
+P="$WORK/own"; mkdir -p "$P/agent/benchmarks/suite/x" "$P/src"
+cp -R "${PROJECT_ROOT}/agent/scripts" "${PROJECT_ROOT}/agent/core" "${PROJECT_ROOT}/agent/configurables" "$P/agent/"
+printf 'fetch("https://...");\nfetch(`https://www.${name}`);\nfetch("https://example.com/a");\n' > "$P/src/names.js"
+printf 'fetch("https://evil.example./a");\nfetch("https://notexample.com/a");\nfetch("https://www.evil.example/a");\n' > "$P/src/hosts.js"
+echo 'const s = require("sample-only");' > "$P/agent/benchmarks/suite/x/a.js"; echo 'const r = require("really-missing");' > "$P/src/dep.js"
+echo '{"name":"x","dependencies":{}}' > "$P/package.json"; echo '{"lockfileVersion":3,"packages":{}}' > "$P/package-lock.json"
+(cd "$P" && git init -q && git add -A && git -c user.name=t -c user.email=t@example.com commit -qm one \
+    && git worktree add -q .worktrees/other -b other) 2>/dev/null
+echo 'fetch("https://other-branch.example/a"); require("other-only");' > "$P/.worktrees/other/src/b.js"
+OUT="$(cd "$P" && bash agent/scripts/acp.integrity-scan.sh 2>&1)"
+assert_not_contains "$OUT" "names.js" "a placeholder or example.com is not an unknown host"
+assert_equals "3" "$(printf '%s\n' "$OUT" | grep -c 'src/hosts.js.*IG-01')" "real hosts are, also with a dot at the end"
+assert_not_contains "$OUT" "sample-only" "ACP's sample projects do not count as this project's imports"
+assert_contains "$OUT" "really-missing" "the project's own missing package does"
+assert_not_contains "$OUT" "other-branch.example" "another worktree inside the folder is left out"
+assert_not_contains "$OUT" "other-only" "also when looking for missing packages"
+assert_contains "$OUT" "1 other worktree(s)" "and that is said"
+assert_contains "$(cd "$P/.worktrees/other" && bash agent/scripts/acp.integrity-scan.sh 2>&1)" "other-branch.example" "it is checked from its own folder"
+assert_contains "$(cd "$P" && bash agent/scripts/acp.integrity-scan.sh .worktrees/other 2>&1)" "other-branch.example" "or when named"
+
+print_test_header "Ignored files, submodules, built-in modules and path aliases"
+L="$WORK/lib"; mkdir -p "$L"; echo 'exec(`ls ${a}`);' > "$L/s.js"
+(cd "$L" && git init -q && git add -A && git -c user.name=t -c user.email=t@example.com commit -qm lib)
+mkdir -p "$P/dist" "$P/web" "$P/src/shared"
+printf 'exec(`ls ${a}`); require("built-only");\ntry { a() } catch (e) {}\n' > "$P/dist/out.js"; echo 'dist/' >> "$P/.gitignore"
+printf 'require("fs"); require("node:path"); require("@/lib/u"); require("shared/x"); require("@scope/gone/x");\n' > "$P/src/std.js"
+echo '{"compilerOptions":{"baseUrl":"src"}}' > "$P/tsconfig.json"
+echo '{"dependencies":{"inner-only":"1.0.0"}}' > "$P/web/package.json"; echo 'require("inner-only");' > "$P/web/a.js"
+(cd "$P" && git -c protocol.file.allow=always submodule add -q "$L" alib) >/dev/null 2>&1
+OUT="$(cd "$P" && bash agent/scripts/acp.integrity-scan.sh 2>&1)"
+assert_contains "$OUT" "alib/s.js" "a submodule is shipped, so it is reported"
+assert_not_contains "$OUT" "dist/out.js" "ignored build output is left out, also when there is a submodule"
+missing="$(printf '%s\n' "$OUT" | sed -n 's/.*IG-29.*package.json: //p' | sort | xargs)"
+assert_equals "@scope/gone really-missing" "$missing" "only packages that are really missing are named"
+T="$WORK/tiny"; mkdir -p "$T/src" "$T/dist"; echo 'dist/' > "$T/.gitignore"
+printf 'try { a() } catch (e) {}\n' | tee "$T/src/empty.js" > "$T/dist/out.js"
+(cd "$T" && git init -q && git add -A && git -c user.name=t -c user.email=t@example.com commit -qm one && git worktree add -q .worktrees/other -b other) 2>/dev/null
+OUT="$(cd "$T" && bash "$P/agent/scripts/acp.review-scan.sh" . 2>&1)"
+assert_contains "$OUT" "src/empty.js" "the review scan reports the project's code"
+assert_not_contains "$OUT" "dist/out.js" "and leaves out ignored build output"
+assert_not_contains "$OUT" ".worktrees/" "and other worktrees"
+assert_contains "$(cd "$T" && bash "$P/agent/scripts/acp.review-scan.sh" dist 2>&1)" "dist/out.js" "a folder that was named is checked"
+assert_contains "$(cd "$T" && bash "$P/agent/scripts/acp.review-scan.sh" .worktrees/other 2>&1)" "src/empty.js" "also a worktree"
+
 print_test_header "A broken scanner is never reported as clean"
 printf '#!/usr/bin/env bash\nexit 3\n' > "$R/agent/scripts/acp.taint-scan.sh"
 OUT="$(scan)"; RC=$?

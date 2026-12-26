@@ -92,7 +92,7 @@ GITHUB_API="https://api.github.com/search/repositories"
 SEARCH_URL="${GITHUB_API}?q=${SEARCH_QUERY}&sort=${SORT}&per_page=${LIMIT}"
 
 # Make API request
-RESPONSE=$(curl -s -H "Accept: application/vnd.github+json" "$SEARCH_URL")
+RESPONSE=$(curl -s --max-time 30 -H "Accept: application/vnd.github+json" "$SEARCH_URL")
 
 # Check for API errors
 if echo "$RESPONSE" | grep -q '"message"'; then
@@ -142,7 +142,7 @@ while IFS=$'\t' read -r full_name BRANCH STARS DESCRIPTION; do
 
     # Fetch package.yaml to get version and tags
     PACKAGE_YAML_URL="https://raw.githubusercontent.com/$full_name/$BRANCH/package.yaml"
-    PACKAGE_YAML=$(curl -fs "$PACKAGE_YAML_URL" 2>/dev/null || true)
+    PACKAGE_YAML=$(curl -fs --max-time 30 "$PACKAGE_YAML_URL" 2>/dev/null || true)
 
     if [ -n "$PACKAGE_YAML" ]; then
         VERSION=$(echo "$PACKAGE_YAML" | awk '/^version:/ {gsub(/["\047\r]/, "", $2); print $2; exit}')

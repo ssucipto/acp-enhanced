@@ -413,6 +413,7 @@ Generate: `/acp-handoff --mode executor --to {from_executor}` with:
 - [ ] `/acp-commit` run if session produced memory-worthy work
 - [ ] `git_commit` is full SHA (not abbreviated)
 - [ ] `git_branch` captured
+- [ ] "Git state now" says what was tested: the answer of `bash agent/scripts/acp.guard.sh tested`, copied as it is
 - [ ] File saved to `agent/reports/handoff-{to}-{scope-slug}-{YYYY-MM-DD}.md`
 - [ ] YAML frontmatter present with all required fields
 - [ ] All 12 mandatory body sections present (Model/requirements through Reference chain)

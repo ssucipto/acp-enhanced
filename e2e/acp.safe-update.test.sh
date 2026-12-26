@@ -114,6 +114,22 @@ got="$(cd "$P" && unset ACP_PUBLISHED_FILE && export ACP_UPSTREAM_ROOT="$UP" && 
     && acp_detect_customised && echo "$ACP_HISTORY|$ACP_OUTDATED|$ACP_KEEP")"
 assert_equals "known|agent/commands/acp.a.md|agent/commands/acp.b.md" "$got" "old release and own change told apart"
 
+# A version that is no longer in the history, but in the list of early versions
+P="${WORK}/early"; mkdir -p "$P/agent/commands" "$UP/scripts"
+printf 'early\r\n' > "$P/agent/commands/acp.a.md"; echo early-but-mine > "$P/agent/commands/acp.b.md"
+echo "$(printf 'agent/commands/acp.a.md\nearly\n' | python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest()[:20])') agent/commands/acp.a.md" > "$UP/scripts/acp-published-early.txt"
+got="$(cd "$P" && unset ACP_PUBLISHED_FILE && export ACP_UPSTREAM_ROOT="$UP" && . "${PROJECT_ROOT}/agent/scripts/acp.common.sh" \
+    && acp_detect_customised && echo "$ACP_OUTDATED|$ACP_KEEP")"
+assert_equals "agent/commands/acp.a.md|agent/commands/acp.b.md" "$got" "an early version is recognised, a change is not"
+# Its new version was offered by an earlier update: that offer goes, an edited one stays
+P="${WORK}/offer"; mkdir -p "$P/agent/commands"
+for f in a b; do printf 'early\n' > "$P/agent/commands/acp.$f.md"; echo two > "$P/agent/commands/acp.$f.md.acp-new"; done
+echo "$(git -C "$P" hash-object --stdin <<< two) agent/commands/acp.a.md" > "$P/agent/.acp-kept"; sed 's/a\.md/b.md/' "$P/agent/.acp-kept" >> "$P/agent/.acp-kept.2"
+cat "$P/agent/.acp-kept.2" >> "$P/agent/.acp-kept"; echo edited >> "$P/agent/commands/acp.b.md.acp-new"
+(cd "$P" && unset ACP_PUBLISHED_FILE && export ACP_UPSTREAM_ROOT="$UP" && . "${PROJECT_ROOT}/agent/scripts/acp.common.sh" && ACP_KEEP="" && acp_report_customised) >/dev/null
+assert_equals "acp.b.md.acp-new" "$(cd "$P/agent/commands" && ls | grep acp-new)" "an offer that is no longer needed is removed, an edited one is kept"
+assert_equals "" "$(grep -vE '^#|^[0-9a-f]{20} (agent/|AGENT.md)' "${PROJECT_ROOT}/scripts/acp-published-early.txt")" "the list holds only fingerprints and paths"
+
 # A project's own Git settings must not make every file look customised
 found() { (cd "$1" && unset ACP_PUBLISHED_FILE && export ACP_UPSTREAM_ROOT="$UP" && . "${PROJECT_ROOT}/agent/scripts/acp.common.sh" \
     && acp_detect_customised && echo "$ACP_OUTDATED|$ACP_KEEP"); }
