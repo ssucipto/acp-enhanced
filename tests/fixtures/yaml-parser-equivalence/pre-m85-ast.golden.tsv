@@ -4111,7 +4111,7 @@
 56	scalar	description	"Pre-commit ACP rule file scan for Unicode injection"	51	
 @@COUNT 57
 @@FILE agent/progress.yaml
-0	map		root	-1	1,8,15,1188,5962,6092,6098,6099,6100,6181,6191
+0	map		root	-1	1,8,15,1188,5962,6092,6097,6098,6099,6180,6190
 1	map	project		0	2,3,4,5,6,7
 2	scalar	name	agent-context-protocol	1	
 3	scalar	version	6.45.0	1	
@@ -4720,12 +4720,12 @@
 606	map	M103		15	607,608,609,610,611,612,613,614,615,616,617
 607	scalar	name	Safe for every project (v6.45.0)	606	
 608	scalar	priority	5	606	
-609	scalar	status	in_progress	606	
-610	scalar	progress	88	606	
+609	scalar	status	completed	606	
+610	scalar	progress	100	606	
 611	scalar	started	'2026-12-26'	606	
-612	scalar	completed	null	606	
+612	scalar	completed	'2026-12-26'	606	
 613	scalar	estimated_weeks	1	606	
-614	scalar	tasks_completed	7	606	
+614	scalar	tasks_completed	8	606	
 615	scalar	tasks_total	8	606	
 616	scalar	file	agent/milestones/milestone-103-safe-for-every-project.md	606	
 617	scalar	notes	''	606	
@@ -9676,10 +9676,10 @@
 5562	scalar	id	task-467	5561	
 5563	scalar	name	"Test and prepare v6.45.0"	5561	
 5564	scalar	priority	5	5561	
-5565	scalar	status	in_progress	5561	
+5565	scalar	status	completed	5561	
 5566	scalar	file	agent/tasks/milestone-103-safe-for-every-project/task-467-test-and-prepare-v6-45-0.md	5561	
 5567	scalar	started	'2026-12-26'	5561	
-5568	scalar	completed_date	null	5561	
+5568	scalar	completed_date	'2026-12-26'	5561	
 5569	scalar	actual_hours	null	5561	
 5570	scalar	estimated_hours	3	5561	
 5571	scalar	notes	''	5561	
@@ -10203,111 +10203,110 @@
 6089	array	items		6086	6090,6091
 6090	scalar		"acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"	6089	
 6091	scalar		"No consumer-project paths; not added to /acp-ci --fast"	6089	
-6092	array	next_steps		0	6093,6094,6095,6096,6097
-6093	scalar		"M99 COMPLETE v6.43.1; v6.43.2 to v6.43.4 released. v6.43.5 released. M100 COMPLETE v6.43.6. M101 user guides and M102 v6.44.0 COMPLETE."	6092	
-6094	scalar		"Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."	6092	
-6095	scalar		"M96 COMPLETE v6.41.0. Was (route-244): task-403..task-413 done, task-414..task-419 remain (17 tasks): Upstream v7.2.3+ parity, fork specialty preservation, ssucipto/acp-enhanced update isolation, & zero-shortcut hardening (v6.41.0)."	6092	
-6096	scalar		"M95 COMPLETE v6.40.0 (PR #15/#16). No pending M95 carryovers. F-142-08/10 accepted as process (do not rewrite; large golden regen blocked after ADR-30)."	6092	
-6097	scalar		"ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."	6092	
-6098	array	current_blockers		0	
-6099	array	notes		0	
-6100	array	recurring_tasks		0	6101,6111,6121,6131,6141,6151,6161,6171
-6101	map			6100	6102,6103,6104,6105,6106,6107,6108,6109,6110
-6102	scalar	id	weekly-code-review	6101	
-6103	scalar	command	/acp-review --report --carryover	6101	
-6104	scalar	frequency	weekly	6101	
-6105	scalar	executor	copilot	6101	
-6106	scalar	last_run	'2026-12-25'	6101	
-6107	scalar	next_due	'2027-01-01'	6101	
-6108	scalar	last_findings_count	5	6101	
-6109	scalar	status	current	6101	
-6110	scalar	description	Weekly code quality review with carryover tracking	6101	
-6111	map			6100	6112,6113,6114,6115,6116,6117,6118,6119,6120
-6112	scalar	id	weekly-integrity-scan	6111	
-6113	scalar	command	/acp-integrity --self --report --carryover	6111	
-6114	scalar	frequency	weekly	6111	
-6115	scalar	executor	copilot	6111	
-6116	scalar	last_run	'2026-12-25'	6111	
-6117	scalar	next_due	'2027-01-01'	6111	
-6118	scalar	last_findings_count	4	6111	
-6119	scalar	status	current	6111	
-6120	scalar	description	Weekly ACP framework integrity scan	6111	
-6121	map			6100	6122,6123,6124,6125,6126,6127,6128,6129,6130
-6122	scalar	id	pre-commit-rule-audit	6121	
-6123	scalar	command	/acp-integrity --fast --ci	6121	
-6124	scalar	trigger	on-commit	6121	
-6125	scalar	executor	deepseek-v4-pro	6121	
-6126	scalar	last_run	null	6121	
-6127	scalar	next_due	null	6121	
-6128	scalar	last_findings_count	0	6121	
-6129	scalar	status	current	6121	
-6130	scalar	description	Pre-commit ACP rule file scan for Unicode injection	6121	
-6131	map			6100	6132,6133,6134,6135,6136,6137,6138,6139,6140
-6132	scalar	id	pre-commit-integrity-phase1	6131	
-6133	scalar	command	/acp-integrity --fast --ci	6131	
-6134	scalar	trigger	on-commit	6131	
-6135	scalar	executor	deepseek-v4-pro	6131	
-6136	scalar	last_run	null	6131	
-6137	scalar	next_due	null	6131	
-6138	scalar	last_findings_count	0	6131	
-6139	scalar	status	current	6131	
-6140	scalar	description	'Pre-commit integrity phase 1 — fast unicode+entropy scan. Restored	6131	
-6141	map			6100	6142,6143,6144,6145,6146,6147,6148,6149,6150
-6142	scalar	id	ci-npm-ignore-scripts	6141	
-6143	scalar	command	/acp-integrity --rules dependencies --ci	6141	
-6144	scalar	trigger	on-ci	6141	
-6145	scalar	executor	local-script	6141	
-6146	scalar	last_run	null	6141	
-6147	scalar	next_due	null	6141	
-6148	scalar	last_findings_count	0	6141	
-6149	scalar	status	current	6141	
-6150	scalar	description	'CI supply-chain isolation — npm install must run with	6141	
-6151	map			6100	6152,6153,6154,6155,6156,6157,6158,6159,6160
-6152	scalar	id	post-milestone-sweep	6151	
-6153	scalar	command	/acp-validate	6151	
-6154	scalar	trigger	on-milestone-complete	6151	
-6155	scalar	executor	local-script	6151	
-6156	scalar	last_run	null	6151	
-6157	scalar	next_due	null	6151	
-6158	scalar	last_findings_count	0	6151	
-6159	scalar	status	current	6151	
-6160	scalar	description	'Post-milestone deliverables sweep via	6151	
-6161	map			6100	6162,6163,6164,6165,6166,6167,6168,6169,6170
-6162	scalar	id	monthly-dependency-audit	6161	
-6163	scalar	command	/acp-integrity --rules dependencies	6161	
-6164	scalar	frequency	monthly	6161	
-6165	scalar	executor	deepseek-v4-pro	6161	
-6166	scalar	last_run	'2026-12-24'	6161	
-6167	scalar	next_due	'2027-01-23'	6161	
-6168	scalar	last_findings_count	0	6161	
-6169	scalar	status	current	6161	
-6170	scalar	description	Monthly dependency and supply chain audit	6161	
-6171	map			6100	6172,6173,6174,6175,6176,6177,6178,6179,6180
-6172	scalar	id	quarterly-deep-scan	6171	
-6173	scalar	command	/acp-integrity --rules taint-flow,memory --report	6171	
-6174	scalar	frequency	quarterly	6171	
-6175	scalar	executor	claude-sonnet	6171	
-6176	scalar	last_run	'2026-12-26'	6171	
-6177	scalar	next_due	'2027-03-27'	6171	
-6178	scalar	status	current	6171	
-6179	scalar	description	Quarterly deep semantic integrity scan (Phase 2, taint flow and memory)	6171	
-6180	scalar	last_findings_count	1	6171	
-6181	map	observability		0	6182,6189,6190
-6182	map	this_week		6181	6183,6184,6185,6186,6187,6188
-6183	scalar	sessions	1	6182	
-6184	scalar	total_tokens_in	0	6182	
-6185	scalar	total_tokens_out	0	6182	
-6186	scalar	total_cost_usd	0.0	6182	
-6187	scalar	avg_latency_ms	0	6182	
-6188	scalar	top_executor	copilot	6182	
-6189	map	by_executor		6181	
-6190	array	weekly_trend		6181	
-6191	array	team		0	6192
-6192	map			6191	6193,6194,6195
-6193	scalar	role	Lead Developer	6192	
-6194	scalar	name	Agent	6192	
-6195	scalar	focus	'Implementing ACP Commands system with flat structure and dot notation.	6192	
-@@COUNT 6196
+6092	array	next_steps		0	6093,6094,6095,6096
+6093	scalar		"M104: optional guards that warn first (F-165-01, F-165-07, F-165-08), planned from audit 167."	6092	
+6094	scalar		"Weekly review and integrity scan are due on 2027-01-01."	6092	
+6095	scalar		"Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."	6092	
+6096	scalar		"ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."	6092	
+6097	array	current_blockers		0	
+6098	array	notes		0	
+6099	array	recurring_tasks		0	6100,6110,6120,6130,6140,6150,6160,6170
+6100	map			6099	6101,6102,6103,6104,6105,6106,6107,6108,6109
+6101	scalar	id	weekly-code-review	6100	
+6102	scalar	command	/acp-review --report --carryover	6100	
+6103	scalar	frequency	weekly	6100	
+6104	scalar	executor	copilot	6100	
+6105	scalar	last_run	'2026-12-25'	6100	
+6106	scalar	next_due	'2027-01-01'	6100	
+6107	scalar	last_findings_count	5	6100	
+6108	scalar	status	current	6100	
+6109	scalar	description	Weekly code quality review with carryover tracking	6100	
+6110	map			6099	6111,6112,6113,6114,6115,6116,6117,6118,6119
+6111	scalar	id	weekly-integrity-scan	6110	
+6112	scalar	command	/acp-integrity --self --report --carryover	6110	
+6113	scalar	frequency	weekly	6110	
+6114	scalar	executor	copilot	6110	
+6115	scalar	last_run	'2026-12-25'	6110	
+6116	scalar	next_due	'2027-01-01'	6110	
+6117	scalar	last_findings_count	4	6110	
+6118	scalar	status	current	6110	
+6119	scalar	description	Weekly ACP framework integrity scan	6110	
+6120	map			6099	6121,6122,6123,6124,6125,6126,6127,6128,6129
+6121	scalar	id	pre-commit-rule-audit	6120	
+6122	scalar	command	/acp-integrity --fast --ci	6120	
+6123	scalar	trigger	on-commit	6120	
+6124	scalar	executor	deepseek-v4-pro	6120	
+6125	scalar	last_run	null	6120	
+6126	scalar	next_due	null	6120	
+6127	scalar	last_findings_count	0	6120	
+6128	scalar	status	current	6120	
+6129	scalar	description	Pre-commit ACP rule file scan for Unicode injection	6120	
+6130	map			6099	6131,6132,6133,6134,6135,6136,6137,6138,6139
+6131	scalar	id	pre-commit-integrity-phase1	6130	
+6132	scalar	command	/acp-integrity --fast --ci	6130	
+6133	scalar	trigger	on-commit	6130	
+6134	scalar	executor	deepseek-v4-pro	6130	
+6135	scalar	last_run	null	6130	
+6136	scalar	next_due	null	6130	
+6137	scalar	last_findings_count	0	6130	
+6138	scalar	status	current	6130	
+6139	scalar	description	'Pre-commit integrity phase 1 — fast unicode+entropy scan. Restored	6130	
+6140	map			6099	6141,6142,6143,6144,6145,6146,6147,6148,6149
+6141	scalar	id	ci-npm-ignore-scripts	6140	
+6142	scalar	command	/acp-integrity --rules dependencies --ci	6140	
+6143	scalar	trigger	on-ci	6140	
+6144	scalar	executor	local-script	6140	
+6145	scalar	last_run	null	6140	
+6146	scalar	next_due	null	6140	
+6147	scalar	last_findings_count	0	6140	
+6148	scalar	status	current	6140	
+6149	scalar	description	'CI supply-chain isolation — npm install must run with	6140	
+6150	map			6099	6151,6152,6153,6154,6155,6156,6157,6158,6159
+6151	scalar	id	post-milestone-sweep	6150	
+6152	scalar	command	/acp-validate	6150	
+6153	scalar	trigger	on-milestone-complete	6150	
+6154	scalar	executor	local-script	6150	
+6155	scalar	last_run	null	6150	
+6156	scalar	next_due	null	6150	
+6157	scalar	last_findings_count	0	6150	
+6158	scalar	status	current	6150	
+6159	scalar	description	'Post-milestone deliverables sweep via	6150	
+6160	map			6099	6161,6162,6163,6164,6165,6166,6167,6168,6169
+6161	scalar	id	monthly-dependency-audit	6160	
+6162	scalar	command	/acp-integrity --rules dependencies	6160	
+6163	scalar	frequency	monthly	6160	
+6164	scalar	executor	deepseek-v4-pro	6160	
+6165	scalar	last_run	'2026-12-24'	6160	
+6166	scalar	next_due	'2027-01-23'	6160	
+6167	scalar	last_findings_count	0	6160	
+6168	scalar	status	current	6160	
+6169	scalar	description	Monthly dependency and supply chain audit	6160	
+6170	map			6099	6171,6172,6173,6174,6175,6176,6177,6178,6179
+6171	scalar	id	quarterly-deep-scan	6170	
+6172	scalar	command	/acp-integrity --rules taint-flow,memory --report	6170	
+6173	scalar	frequency	quarterly	6170	
+6174	scalar	executor	claude-sonnet	6170	
+6175	scalar	last_run	'2026-12-26'	6170	
+6176	scalar	next_due	'2027-03-27'	6170	
+6177	scalar	status	current	6170	
+6178	scalar	description	Quarterly deep semantic integrity scan (Phase 2, taint flow and memory)	6170	
+6179	scalar	last_findings_count	1	6170	
+6180	map	observability		0	6181,6188,6189
+6181	map	this_week		6180	6182,6183,6184,6185,6186,6187
+6182	scalar	sessions	1	6181	
+6183	scalar	total_tokens_in	0	6181	
+6184	scalar	total_tokens_out	0	6181	
+6185	scalar	total_cost_usd	0.0	6181	
+6186	scalar	avg_latency_ms	0	6181	
+6187	scalar	top_executor	copilot	6181	
+6188	map	by_executor		6180	
+6189	array	weekly_trend		6180	
+6190	array	team		0	6191
+6191	map			6190	6192,6193,6194
+6192	scalar	role	Lead Developer	6191	
+6193	scalar	name	Agent	6191	
+6194	scalar	focus	'Implementing ACP Commands system with flat structure and dot notation.	6191	
+@@COUNT 6195
 @@FILE agent/projects.template.yaml
 0	map		root	-1	1,2,3,4
 1	scalar	current_project	null	0	
