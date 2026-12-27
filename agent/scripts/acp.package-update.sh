@@ -227,7 +227,7 @@ check_package_for_updates() {
     # Clone repository to temp location
     local temp_dir
     temp_dir=$(mktemp -d)
-    trap "rm -rf $temp_dir" RETURN
+    trap "rm -rf '$temp_dir'" RETURN
     
     if ! git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
         warn "Failed to clone repository for $package_name"
@@ -274,7 +274,7 @@ update_package() {
     # Clone latest version
     local temp_dir
     temp_dir=$(mktemp -d)
-    trap "rm -rf $temp_dir" RETURN
+    trap "rm -rf '$temp_dir'" RETURN
     
     if ! git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 "$source_url" "$temp_dir" &>/dev/null; then
         die "Failed to clone repository"

@@ -180,12 +180,12 @@ DOWNLOAD = re.compile(
 SHELL = re.compile(COMMAND_START + r"(?:powershell|pwsh)(?:\.exe)?(?![\w-])", re.I)
 INVOKE_ANY = re.compile(r"(?<![\w$-])(?:Invoke-Expression|iex)(?![\w-])", re.I)
 ASSIGN = re.compile(r"\$(?:\w+:)?(\w+)\s*=(?!=)")
-CERT_CALLBACK = re.compile(r"ServerCertificate(?:Custom)?ValidationCallback\s*=\s*\{\s*(?:param\s*\([^)]*\)\s*)?(?:return\s+)?\$true\s*;?\s*\}", re.I)
+CERT_CALLBACK = re.compile(r"ServerCertificate(?:Custom)?ValidationCallback\s*=\s*\{\s*(?:param\s*\([^)]{0,300}\)\s*)?(?:return\s+)?\$true\s*;?\s*\}", re.I)
 CERT_SKIP = re.compile(r"(?<![\w$-])-SkipCertificateCheck\b(?!\s*:\s*\$false)", re.I)
-CERT_POLICY = re.compile(r"ICertificatePolicy\b.*?\breturn\s+true\b", re.I | re.S)
+CERT_POLICY = re.compile(r"ICertificatePolicy\b.{0,2000}?\breturn\s+true\b", re.I | re.S)
 CATCH = re.compile(r"(?<![\w$.-])catch\s*(?:\[[^\]\n]{1,200}\]\s*,?\s*){0,20}\{", re.I)
 STOP = re.compile(r"\$(?:\w+:)?ErrorActionPreference\s*=\s*(?:['\"]?Stop\b|\[[\w.]*ActionPreference\]\s*::\s*Stop\b)"
-                  r"|\$PSDefaultParameterValues\b[^\n]*:ErrorAction['\"]\s*\]?\s*=\s*['\"]Stop", re.I)
+                  r"|\$PSDefaultParameterValues\b[^\n]{0,200}:ErrorAction['\"]\s*\]?\s*=\s*['\"]Stop", re.I)
 REMOVE = re.compile(COMMAND_START + r"(?:Remove-Item|rm|ri|del|erase|rmdir|rd)(?![\w-])", re.I)
 RECURSE = re.compile(r"\s-r(?:e(?:c(?:u(?:r(?:se?)?)?)?)?)?(?![\w-])(?!\s*:\s*\$false)", re.I)
 FORCE = re.compile(r"\s-fo(?:r(?:ce?)?)?(?![\w-])(?!\s*:\s*\$false)", re.I)
@@ -234,7 +234,7 @@ def checked(name, code, text):
 def runs_commands(code):
     """True when the script does something at its top level, and does not only define functions."""
     out, i = [], 0
-    definition = re.compile(r"(?<![\w$.-])(?:(?:function|filter|class|enum|configuration)\s+[\w:-]+[^{]*\{|param\s*\()", re.I)
+    definition = re.compile(r"(?<![\w$.-])(?:(?:function|filter|class|enum|configuration)\s+[\w:-]+[^{]{0,500}\{|param\s*\()", re.I)
     while True:
         match = definition.search(code, i)
         if not match:

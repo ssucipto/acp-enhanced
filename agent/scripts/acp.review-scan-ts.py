@@ -11,6 +11,7 @@ Cannot reason about scope, types, or control flow; see acp.review.md § Scanner 
 """
 from __future__ import annotations
 
+import functools
 import os
 import re
 import sys
@@ -53,75 +54,78 @@ SC_ASSIGN_PATTERNS = (
 )
 
 
+# A "/" after one of these starts a regular expression; after anything else it divides, or closes a JSX tag
+REGEX_BEFORE = re.compile(r"(?:^|[(,=:\[!&|?{;+\-*%~^]|=>|(?<![\w$.])(?:return|typeof|case|in|of|delete|void|throw|new|else|do|await|yield))$")
+REGEX_LITERAL = re.compile(r"/(?![*/])(?:[^\\/\[\n]|\\[^\n]|\[(?:[^\\\]\n]|\\[^\n]){0,500}\]){1,1000}/[a-z]*")
+QUOTED = {q: re.compile(rf"{q}(?:[^\\\n{q}]|\\[\s\S])*{q}?") for q in "'\""}
+TEMPLATE_TEXT = re.compile(r"(?:[^\\`$]|\\[\s\S]|\$(?!\{))*")
+
+
 def neutralize(src: str, *, strip_strings: bool) -> str:
     """Replace comments (and optionally strings) with spaces; keep newlines/length."""
     out: list[str] = []
-    i = 0
     n = len(src)
+    i = 0
+    open_braces: list[int] = []  # one entry for each ${ that is still open
+    before = ""  # the last code characters, without spaces
+
+    def blank(text: str) -> str:
+        return re.sub(r"[^\n]", " ", text)
+
+    def template(start: int) -> int:
+        """Text of a template literal, up to its end or the next ${...}, which is code."""
+        nonlocal before
+        end = TEMPLATE_TEXT.match(src, start).end()
+        size = 2 if src.startswith("${", end) else 1
+        text = src[start : end + size]
+        out.append(blank(text) if strip_strings else text)
+        if size == 2:
+            open_braces.append(0)
+            before = "{"
+        else:
+            before = ")"
+        return min(end + size, n)
+
     while i < n:
         ch = src[i]
-        nxt = src[i + 1] if i + 1 < n else ""
-
-        if ch == "/" and nxt == "/":
-            out.extend((" ", " "))
-            i += 2
-            while i < n and src[i] != "\n":
-                out.append(" ")
-                i += 1
+        if ch == "/":
+            if src.startswith("//", i) or src.startswith("/*", i):
+                end = src.find("\n", i) if src[i + 1] == "/" else src.find("*/", i + 2)
+                end = n if end < 0 else end + (0 if src[i + 1] == "/" else 2)
+                out.append(blank(src[i:end]))
+                i = end
+                continue
+            literal = REGEX_LITERAL.match(src, i) if REGEX_BEFORE.search(before.rstrip()) else None
+            if literal:
+                out.append(blank(literal.group(0)) if strip_strings else literal.group(0))
+                before = ")"
+                i = literal.end()
+                continue
+        elif ch in QUOTED:
+            # Ends with the line at the latest: an apostrophe in JSX text opens nothing
+            text = QUOTED[ch].match(src, i).group(0)
+            out.append(blank(text) if strip_strings else text)
+            before = ")"
+            i += len(text)
             continue
-
-        if ch == "/" and nxt == "*":
-            out.extend((" ", " "))
-            i += 2
-            while i < n:
-                if src[i] == "*" and i + 1 < n and src[i + 1] == "/":
-                    out.extend((" ", " "))
-                    i += 2
-                    break
-                out.append("\n" if src[i] == "\n" else " ")
-                i += 1
+        elif ch == "`":
+            out.append(" " if strip_strings else ch)
+            i = template(i + 1)
             continue
-
-        if strip_strings and ch in ("'", '"', "`"):
-            quote = ch
-            out.append(" ")
-            i += 1
-            while i < n:
-                c = src[i]
-                if c == "\\" and i + 1 < n:
-                    out.extend((" ", " "))
-                    i += 2
-                    continue
-                if c == quote:
-                    out.append(" ")
-                    i += 1
-                    break
-                # Keep ${...} interpolation as code (real tokens may appear there)
-                if quote == "`" and c == "$" and i + 1 < n and src[i + 1] == "{":
-                    out.extend((" ", " "))
-                    i += 2
-                    depth = 1
-                    while i < n and depth > 0:
-                        if src[i] == "{":
-                            depth += 1
-                            out.append(src[i])
-                            i += 1
-                        elif src[i] == "}":
-                            depth -= 1
-                            out.append(src[i] if depth > 0 else " ")
-                            i += 1
-                        elif src[i] == "\n":
-                            out.append("\n")
-                            i += 1
-                        else:
-                            out.append(src[i])
-                            i += 1
-                    continue
-                out.append("\n" if c == "\n" else " ")
-                i += 1
-            continue
-
+        elif ch == "{" and open_braces:
+            open_braces[-1] += 1
+        elif ch == "}" and open_braces:
+            if open_braces[-1] == 0:
+                open_braces.pop()
+                out.append(" " if strip_strings else ch)
+                i = template(i + 1)
+                continue
+            open_braces[-1] -= 1
         out.append(ch)
+        if not ch.isspace():
+            before = (before + ch)[-12:]
+        elif before[-1:].isalnum():
+            before += " "
         i += 1
     return "".join(out)
 
@@ -144,16 +148,21 @@ def normalize_path(path: str) -> str:
         return file_path.as_posix()
 
 
+@functools.lru_cache(maxsize=4)
+def brace_pairs(text: str) -> dict[int, int]:
+    """Position of each "{" and of the "}" that closes it. Read once, so many open braces stay fast."""
+    pairs: dict[int, int] = {}
+    waiting: list[int] = []
+    for match in re.finditer(r"[{}]", text):
+        if match.group(0) == "{":
+            waiting.append(match.start())
+        elif waiting:
+            pairs[waiting.pop()] = match.start()
+    return pairs
+
+
 def find_matching_brace(text: str, brace_start: int) -> int | None:
-    depth = 0
-    for idx in range(brace_start, len(text)):
-        if text[idx] == "{":
-            depth += 1
-        elif text[idx] == "}":
-            depth -= 1
-            if depth == 0:
-                return idx
-    return None
+    return brace_pairs(text).get(brace_start)
 
 
 def iter_blocks(text: str, pattern: re.Pattern[str]) -> list[tuple[re.Match[str], int, int, str]]:

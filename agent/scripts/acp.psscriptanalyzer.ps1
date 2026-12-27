@@ -25,8 +25,9 @@ $index = 0
 foreach ($path in [System.IO.File]::ReadAllLines($ListFile, $utf8)) {
     $index++
     $text = [System.IO.File]::ReadAllText($path, $utf8)
-    # Reading these loads modules or assemblies that the scanned project names
-    if ($text -match '(?im)^\s*using\s+(module|assembly)\b|^\s*configuration\s+[\w$]') {
+    # Reading these loads modules or assemblies that the scanned project names.
+    # They can follow ";" or a comment, and a backtick or a comment can stand between the words.
+    if ($text -match ('(?im)(?:^|[;{}]|#>)GAP*(?:usingGAP+(?:module|assembly)\b|configurationGAP+[\w$"''])' -replace 'GAP', '(?:\s|`|<#[\s\S]*?#>)')) {
         $lines.Add("$index`t0`tSKIPPED`t-`t-")
         continue
     }

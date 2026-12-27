@@ -279,9 +279,9 @@ const CLAUDE_DIR =
   process.env["ACP_CLAUDE_DIR"] ?? repoPath(".claude", "commands");
 
 function commandStem(filename: string): { prefix: "acp" | "git"; stem: string } | null {
-  const m = filename.match(/^(acp|git)\.(.+)\.md$/);
-  if (!m || filename.endsWith(".template.md")) return null;
-  return { prefix: m[1] as "acp" | "git", stem: m[2] };
+  const parts = filename.match(/^(acp|git)\.(.+)\.md$/);
+  if (!parts || filename.endsWith(".template.md")) return null;
+  return { prefix: parts[1] as "acp" | "git", stem: parts[2] };
 }
 
 function hyphenWrapperName(prefix: "acp" | "git", stem: string): string {
@@ -413,7 +413,6 @@ export function validateParityCheck(options?: {
   }
 
   // Orphan wrappers (hyphen form without command doc)
-  const allCommandStems = new Set([...acpCommands, ...gitCommands]);
   for (const name of promptSet) {
     if (!acpCommands.includes(name)) {
       errors.push({
@@ -932,12 +931,12 @@ function checkStaleness(): boolean {
       console.warn("⚠️  taxonomy.yml: no last_updated field — staleness unknown");
       hasWarnings = true;
     } else {
-      const d = new Date(lastUpdated);
-      if (isNaN(d.getTime())) {
+      const updated = new Date(lastUpdated);
+      if (isNaN(updated.getTime())) {
         console.warn(`⚠️  taxonomy.yml: invalid last_updated value "${lastUpdated}"`);
         hasWarnings = true;
       } else {
-        const days = Math.floor((now - d.getTime()) / DAY_MS);
+        const days = Math.floor((now - updated.getTime()) / DAY_MS);
         if (days > 90) {
           console.warn(`⚠️  taxonomy.yml: last_updated is ${days} days ago — verify task types are current`);
           hasWarnings = true;
@@ -964,12 +963,12 @@ function checkStaleness(): boolean {
           modelWarnings.push(`  ⚠️  ${modelName}: no last_verified date`);
           hasWarnings = true;
         } else {
-          const d = new Date(lastVerified);
-          if (isNaN(d.getTime())) {
+          const verified = new Date(lastVerified);
+          if (isNaN(verified.getTime())) {
             modelWarnings.push(`  ⚠️  ${modelName}: invalid last_verified "${lastVerified}"`);
             hasWarnings = true;
           } else {
-            const days = Math.floor((now - d.getTime()) / DAY_MS);
+            const days = Math.floor((now - verified.getTime()) / DAY_MS);
             if (days > 180) {
               modelWarnings.push(`  ⚠️  routing/config.yml: ${modelName} last_verified ${days} days ago — check pricing/availability`);
               hasWarnings = true;
@@ -1106,8 +1105,8 @@ export function findDuplicateEntryKeys(entry: string, indent = 0): string[] {
   const keyLine = new RegExp(`^(?:${pad}- |${pad}  )([a-z_][a-z0-9_]*):`);
   const counts = new Map<string, number>();
   for (const line of entry.split("\n")) {
-    const m = line.match(keyLine);
-    if (m) counts.set(m[1], (counts.get(m[1]) ?? 0) + 1);
+    const entry = line.match(keyLine);
+    if (entry) counts.set(entry[1], (counts.get(entry[1]) ?? 0) + 1);
   }
   return [...counts.entries()].filter(([, n]) => n > 1).map(([k]) => k);
 }
@@ -1278,7 +1277,7 @@ function validateProgressYamlParses(): boolean {
     yaml.load(raw);
     console.log("✅ progress.yaml: parses as strict YAML (no duplicate keys)");
     return true;
-  } catch (err) {
+  } catch (err: unknown) {
     const first = (err as Error).message.split("\n")[0];
     console.error(`❌ progress.yaml: strict YAML parse failed — ${first}`);
     console.error(
@@ -1301,9 +1300,11 @@ export function validateTaskStatuses(root: string = getRepoRoot()): ValidationEr
   let allowed: unknown;
   let tasks: unknown;
   try {
-    const schema = yaml.load(readFileSync(schemaPath, "utf-8")) as any;
+    const schema = yaml.load(readFileSync(schemaPath, "utf-8")) as
+      | { fields?: { tasks?: { item_fields?: { status?: { enum?: unknown } } } } }
+      | undefined;
     allowed = schema?.fields?.tasks?.item_fields?.status?.enum;
-    tasks = (yaml.load(readFileSync(progressPath, "utf-8")) as any)?.tasks;
+    tasks = (yaml.load(readFileSync(progressPath, "utf-8")) as { tasks?: unknown } | undefined)?.tasks;
   } catch {
     return []; // validateProgressYamlParses() reports a file that does not parse
   }
@@ -1536,8 +1537,8 @@ export function parseGithubOwnerRepo(url: string): string | null {
   } else {
     try {
       const normalized = trimmed.includes("://") ? trimmed : `https://${trimmed}`;
-      const u = new URL(normalized);
-      const parts = u.pathname.replace(/^\/+/, "").replace(/\.git$/i, "").split("/");
+      const parsedUrl = new URL(normalized);
+      const parts = parsedUrl.pathname.replace(/^\/+/, "").replace(/\.git$/i, "").split("/");
       if (parts.length < 2) return null;
       owner = parts[0];
       repo = parts[1];
@@ -1794,8 +1795,8 @@ export function validateIg35RouteDrift(): ValidationError[] {
   const faBlock = routeRaw.match(/files_affected:\s*\n((?:\s+-\s+.+\n?)*)/);
   if (faBlock) {
     for (const line of faBlock[1].split("\n")) {
-      const m = line.match(/^\s+-\s+(.+)$/);
-      if (m) declared.push(m[1].trim());
+      const item = line.match(/^\s+-\s+(.+)$/);
+      if (item) declared.push(item[1].trim());
     }
   }
 
@@ -2104,7 +2105,7 @@ function runSchemaEnforcement(): boolean {
           entryCount > 0 ? `${entryCount} entries valid` : `${dataFile} valid`;
         console.log(`✅ Schema ${schemaFile}: ${label}`);
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(`❌ Schema enforcement error: ${schemaFile} — ${err instanceof Error ? err.message : err}`);
       allOk = false;
     }
@@ -2371,7 +2372,7 @@ function runConsistencyScan(): boolean {
           if (err.severity === "error") allOk = false;
         }
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error(`❌ Consistency check "${name}" failed: ${err instanceof Error ? err.message : err}`);
       allOk = false;
     }

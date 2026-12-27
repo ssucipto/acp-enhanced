@@ -71,12 +71,12 @@
 44	array	steps		41	45,50,55,58,61,70,74,82
 45	map			44	46,47,48
 46	scalar	name	Checkout repository	45	
-47	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	45	
+47	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	45	
 48	map	with		45	49
 49	scalar	persist-credentials	false	48	
 50	map			44	51,52,53
 51	scalar	name	Setup Node.js	50	
-52	scalar	uses	actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	50	
+52	scalar	uses	actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce	50	
 53	map	with		50	54
 54	scalar	node-version	'22'	53	
 55	map			44	56,57
@@ -101,7 +101,7 @@
 74	map			44	75,76,77,78
 75	scalar	name	Upload benchmark reports	74	
 76	scalar	if	always()	74	
-77	scalar	uses	actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08	74	
+77	scalar	uses	actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	74	
 78	map	with		74	79,80,81
 79	scalar	name	benchmark-reports-${{ github.run_number }}	78	
 80	scalar	path	agent/benchmarks/reports/	78	
@@ -137,7 +137,7 @@
 18	scalar	timeout-minutes	10	16	
 19	array	steps		16	20,24,27,30,35,38,41,44,47,50,53,56,59,62
 20	map			19	21,22
-21	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	20	
+21	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	20	
 22	map	with		20	23
 23	scalar	persist-credentials	false	22	
 24	map			19	25,26
@@ -148,7 +148,7 @@
 29	scalar	run	|	27	
 30	map			19	31,32,33
 31	scalar	name	Setup Node.js	30	
-32	scalar	uses	actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	30	
+32	scalar	uses	actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce	30	
 33	map	with		30	34
 34	scalar	node-version	'22'	33	
 35	map			19	36,37
@@ -186,7 +186,7 @@
 67	scalar	timeout-minutes	5	65	
 68	array	steps		65	69,73,76
 69	map			68	70,71
-70	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	69	
+70	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	69	
 71	map	with		69	72
 72	scalar	persist-credentials	false	71	
 73	map			68	74,75
@@ -200,7 +200,7 @@
 81	scalar	timeout-minutes	15	79	
 82	array	steps		79	83,87,90,93,96,99,102,105
 83	map			82	84,85
-84	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	83	
+84	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	83	
 85	map	with		83	86
 86	scalar	persist-credentials	false	85	
 87	map			82	88,89
@@ -229,7 +229,7 @@
 110	scalar	timeout-minutes	10	108	
 111	array	steps		108	112,116,119
 112	map			111	113,114
-113	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	112	
+113	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	112	
 114	map	with		112	115
 115	scalar	persist-credentials	false	114	
 116	map			111	117,118
@@ -271,7 +271,7 @@
 26	scalar	shell	bash	25	
 27	array	steps		17	28,32,35,38,41
 28	map			27	29,30
-29	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	28	
+29	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	28	
 30	map	with		28	31
 31	scalar	persist-credentials	false	30	
 32	map			27	33,34
@@ -306,7 +306,7 @@
 15	scalar	timeout-minutes	30	13	
 16	array	steps		13	17,21,24
 17	map			16	18,19
-18	scalar	uses	actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683	17	
+18	scalar	uses	actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	17	
 19	map	with		17	20
 20	scalar	persist-credentials	false	19	
 21	map			16	22,23

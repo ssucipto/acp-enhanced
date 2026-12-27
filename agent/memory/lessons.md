@@ -7,6 +7,13 @@
 - date: 2026-12-27
   task_type: code-review
   trigger: code-review
+  mistake: "Findings of the own scanner were listed as style points for several releases; six were false, and showed that it stopped reading files partway"
+  correction: "Check a sample of every kind of finding against the code before calling it minor. A false alarm is a defect of the tool"
+  priority: high
+
+- date: 2026-12-27
+  task_type: code-review
+  trigger: code-review
   mistake: "A scan of files it has no rules for ended with 'No findings', which reads as 'checked and clean'"
   correction: "A check must name what it did not look at, with numbers. Test it with a folder that contains only unsupported files"
   priority: high

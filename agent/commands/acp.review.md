@@ -65,8 +65,8 @@ bash agent/scripts/acp.review-measure.sh --ci
 
 | Metric | Current corpus-backed value |
 |-------|-----------------------------|
-| Corpus cases | **33** labelled files in `tests/fixtures/review-corpus/` (positive + negative pairs per rule family; `SH-03` rows run only when `shellcheck` is installed) |
-| Rule-level TP rows | **57** on the current corpus (`acp.review-measure.sh` ALL row) |
+| Corpus cases | **35** labelled files in `tests/fixtures/review-corpus/` (positive + negative pairs per rule family; `SH-03` rows run only when `shellcheck` is installed) |
+| Rule-level TP rows | **60** on the current corpus (`acp.review-measure.sh` ALL row) |
 | Aggregate recall | 100.0% |
 | Aggregate precision | 100.0% |
 | CI floor | Fails below 90.0% recall or 90.0% precision |

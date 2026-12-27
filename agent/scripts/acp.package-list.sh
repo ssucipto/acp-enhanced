@@ -171,7 +171,7 @@ for package in $INSTALLED_PACKAGES; do
     if [ "$OUTDATED" = true ]; then
         # Create temp dir for checking
         temp_dir=$(mktemp -d)
-        trap "rm -rf $temp_dir" RETURN
+        trap "rm -rf '$temp_dir'" RETURN
         
         if git clone -c core.autocrlf=false -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 --depth 1 "$source_url" "$temp_dir" &>/dev/null 2>&1; then
             if [ -f "$temp_dir/package.yaml" ]; then

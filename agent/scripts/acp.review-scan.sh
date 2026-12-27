@@ -849,7 +849,8 @@ scan_gitleaks_batch() {
   [[ ${#inside[@]} -gt 0 ]] || return 0
   work="$(mktemp -d)"
   mkdir "$work/files"
-  printf '%s\n' "${inside[@]}" > "$work/list"
+  # tar would take a name that starts with "-" for an option
+  printf '%s\n' "${inside[@]}" | sed 's|^-|./-|' > "$work/list"
   if tar -cf - -T "$work/list" | tar -xf - -C "$work/files"; then
     [[ ! -f .gitleaks.toml ]] || cp .gitleaks.toml "$work/files/"
     local here="$PWD"

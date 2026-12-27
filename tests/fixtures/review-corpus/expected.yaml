@@ -407,6 +407,27 @@
     {
       "file": "negative/ps-library.psm1",
       "findings": []
+    },
+    {
+      "file": "positive/RegexQuotes.tsx",
+      "findings": [
+        {
+          "rule": "TS-01",
+          "line": 3
+        },
+        {
+          "rule": "TS-01",
+          "line": 10
+        },
+        {
+          "rule": "TS-03",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "file": "negative/RegexQuotes.tsx",
+      "findings": []
     }
   ]
 }

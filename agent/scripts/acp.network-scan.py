@@ -2,6 +2,7 @@
 
 Reads approved hosts on stdin, one per line. `*.example.com` matches subdomains only.
 """
+import importlib.util
 import os
 import re
 import sys
@@ -26,6 +27,7 @@ DNS_ENV = (re.compile(r"dns\.(?:resolve|lookup)", re.I), re.compile(r"process\.e
 
 
 UNREADABLE = []
+_PS = []
 
 
 def decode(data):
@@ -33,6 +35,17 @@ def decode(data):
     if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return data.decode("utf-16", "replace")
     return data.decode("utf-8", "replace")
+
+
+def without_comments(data):
+    """PowerShell without comments: nothing calls an address there. A "#" inside a string starts no comment."""
+    if not _PS:
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location("acp_review_ps", Path(__file__).with_name("acp.review-scan-ps.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PS.append(module)
+    return "".join(_PS[0].Lexer(_PS[0].decode(data)[0]).text)
 
 
 def ordered(line: str, *patterns) -> bool:
@@ -52,17 +65,14 @@ def approved(domain: str, hosts: list) -> bool:
 
 def scan(path: Path, hosts: list) -> None:
     try:
-        lines = decode(path.read_bytes()).splitlines()
+        data = path.read_bytes()
     except OSError as exc:
         print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
         UNREADABLE.append(path)
         return
     previous = ""
-    powershell = path.suffix.lower() in POWERSHELL
-    for i, line in enumerate(lines, 1):
-        if powershell:
-            # Addresses in comments are not called; a signature block is only comments
-            line = re.sub(r"^\s*#.*|\s#\s.*", "", line)
+    text = without_comments(data) if path.suffix.lower() in POWERSHELL else decode(data)
+    for i, line in enumerate(text.splitlines(), 1):
         for match in URL.finditer(line):
             domain = match.group(1).lower().strip(".")
             # "https://..." and "https://www.${name}" name no host that could be checked
