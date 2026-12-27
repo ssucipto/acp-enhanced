@@ -55,7 +55,7 @@ source_yaml_parser
 yaml_parse "$REGISTRY_PATH"
 
 # Get all project names
-PROJECT_NAMES=$(yaml_query ".projects" 2>/dev/null | sed 's/:$//' || true)
+PROJECT_NAMES=$(YAML_PLAIN=1 yaml_query ".projects" 2>/dev/null | sed 's/:$//' || true)
 
 if [ -z "$PROJECT_NAMES" ]; then
     echo "${YELLOW}No projects in registry${NC}"
@@ -81,10 +81,10 @@ while IFS= read -r project_name; do
         SKIP_COUNT=$((SKIP_COUNT + 1))
         continue
     fi
-    project_status=$(yaml_query ".projects.${project_name}.status" 2>/dev/null || echo "active")
-    project_path=$(yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
-    git_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
-    git_branch=$(yaml_query ".projects.${project_name}.git_branch" 2>/dev/null || echo "")
+    project_status=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.status" 2>/dev/null || echo "active")
+    project_path=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
+    git_origin=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
+    git_branch=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.git_branch" 2>/dev/null || echo "")
 
     # Expand tilde
     expanded_path="${project_path/#\~/$HOME}"

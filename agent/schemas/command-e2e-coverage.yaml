@@ -142,6 +142,7 @@ commands:
     tier: 3
     suites:
       - e2e/acp.install.test.sh
+      - e2e/acp.complete-install.test.sh
       - e2e/acp.tier3-memory-knowledge.test.sh
       - e2e/acp.command-docs.test.sh
   acp.integrity:

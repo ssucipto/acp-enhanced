@@ -273,6 +273,19 @@ describe("validateVersionConsistency", () => {
   });
 });
 
+function withRoot(files: Record<string, string>, run: (root: string) => void): void {
+  const root = mkdtempSync(path.join(tmpdir(), "acp-check-"));
+  try {
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+      writeFileSync(path.join(root, name), text);
+    }
+    run(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
 describe("validateNextStepsFreshness", () => {
   it("returns array (pass or warn depending on progress.yaml state)", () => {
     const errors = validateNextStepsFreshness();
@@ -306,12 +319,33 @@ describe("validateMilestoneDocVersion", () => {
     const errors = validateMilestoneDocVersion();
     expect(Array.isArray(errors)).toBe(true);
   });
+
+  it("warns about an older target version and accepts the current one", () => {
+    const files = {
+      "agent/core/identity.yml": "version: 2.10.0\n",
+      "agent/milestones/milestone-1-old.md": "**Target version**: 2.9.0\n",
+      "agent/milestones/milestone-2-now.md": "**Target version**: 2.10.0\n",
+    };
+    withRoot(files, (root) => {
+      const errors = validateMilestoneDocVersion(root);
+      expect(errors.map((e) => [path.basename(e.file), e.severity])).toEqual([["milestone-1-old.md", "warning"]]);
+    });
+  });
 });
 
 describe("validateVerificationGates", () => {
   it("returns array — checks for blank verification gate bullets", () => {
     const errors = validateVerificationGates();
     expect(Array.isArray(errors)).toBe(true);
+  });
+
+  it("names the gate item without a result", () => {
+    const text = "# M\n\n## Industry-Standard Verification\n\n- ✅ tests\n- security scan\n\n## Other\n\n- not a gate\n";
+    withRoot({ "agent/milestones/milestone-1-x.md": text }, (root) => {
+      const errors = validateVerificationGates(root);
+      expect(errors).toHaveLength(1);
+      expect(errors[0].message).toContain("security scan");
+    });
   });
 });
 
@@ -328,6 +362,17 @@ describe("validateGitignoreConflicts", () => {
     expect(Array.isArray(errors)).toBe(true);
     // State-tolerant: may return warnings depending on repo state
   });
+
+  it("warns when a tracked file is ignored", () => {
+    withRoot({ ".gitignore": "docs/\n", "docs/USAGE.md": "x\n" }, (root) => {
+      execFileSync("git", ["init", "-q"], { cwd: root });
+      execFileSync("git", ["add", "-f", "docs/USAGE.md"], { cwd: root });
+      expect(validateGitignoreConflicts(root).map((e) => e.message)).toEqual([
+        'Tracked path "docs/USAGE.md" is blocked by .gitignore — add !pattern to whitelist',
+      ]);
+    });
+    expect(validateGitignoreConflicts()).toEqual([]);
+  });
 });
 
 describe("validateGitattributesCoverage", () => {
@@ -335,6 +380,17 @@ describe("validateGitattributesCoverage", () => {
     const errors = validateGitattributesCoverage();
     expect(Array.isArray(errors)).toBe(true);
     // State-tolerant: may return warnings depending on .gitattributes state
+  });
+
+  it("names the missing line, and a missing file is an error", () => {
+    const all = "*.sh text eol=lf\n*.yml text eol=lf\n*.ts text eol=lf\n";
+    withRoot({ ".gitattributes": all }, (root) => {
+      expect(validateGitattributesCoverage(root).map((e) => e.message)).toEqual([
+        "Missing LF enforcement: *.json text eol=lf — add to .gitattributes",
+      ]);
+    });
+    withRoot({}, (root) => expect(validateGitattributesCoverage(root)[0].severity).toBe("error"));
+    expect(validateGitattributesCoverage()).toEqual([]);
   });
 });
 
@@ -491,6 +547,14 @@ describe("validateCarryoverFreshness (M70)", () => {
     const fixture = path.join(getRepoRoot(), "scripts/fixtures/carryovers-stale.md");
     const errors = validateCarryoverFreshness(fixture);
     expect(errors.some((e) => e.message.includes("FIXTURE-STALE"))).toBe(true);
+  });
+
+  it("reads the ledger in both ways YAML allows a list to be indented", () => {
+    const fixture = readFileSync(path.join(getRepoRoot(), "scripts/fixtures/carryovers-stale.md"), "utf8");
+    withRoot({ "ledger.md": fixture.replace(/^ {2}/gm, "") }, (root) => {
+      const errors = validateCarryoverFreshness(path.join(root, "ledger.md"));
+      expect(errors.some((e) => e.message.includes("FIXTURE-STALE"))).toBe(true);
+    });
   });
 });
 

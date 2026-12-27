@@ -69,7 +69,7 @@ fi
 
 if [ ! -f "agent/core/identity.yml" ] || [ ! -f "agent/core/routing.yml" ]; then
     echo "${YELLOW}Warning: Incomplete ACP installation detected.${NC}"
-    echo "  Run scripts/acp-bootstrap.sh first for a full install."
+    echo "  Run the installer once for a full install: https://github.com/ssucipto/acp-enhanced#install-acp-enhanced-in-a-new-project"
 fi
 
 # Upstream source: offline fixture (E2E) or git clone
@@ -179,7 +179,7 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
     if [ "$ACP_DIFF_ONLY" = true ]; then
         echo "  ↻ would update (tier C): agent/scripts/*.sh, *.py, *.ps1"
     else
-        acp_copy_all_scripts "$(pwd)"
+        acp_copy_all_scripts "$(pwd)" "${UPDATE_EXPERIMENTAL:-false}"
         chmod +x agent/scripts/*.sh 2>/dev/null || true
         echo "  ↻ updated: agent/scripts/*.sh, *.py, *.ps1"
     fi
@@ -215,6 +215,7 @@ if [ "$ACP_DIFF_ONLY" = false ]; then
     [ -f "agent/memory/lessons.md"   ] || echo "# Lessons Log"       > agent/memory/lessons.md
     [ -f "agent/memory/decisions.md" ] || echo "# ADR Log"           > agent/memory/decisions.md
     [ -f "agent/memory/patterns.md"  ] || echo "# Reusable Patterns" > agent/memory/patterns.md
+    if command -v acp_create_findings_file >/dev/null 2>&1; then acp_create_findings_file .; fi
     [ -f "agent/routing/ledger.md"   ] || echo "# Routing Ledger"    > agent/routing/ledger.md
 else
     echo "  ⊘ preserved (tier A): agent/memory/*, agent/progress.yaml"

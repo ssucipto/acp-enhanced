@@ -1,8 +1,8 @@
 - date: 2026-12-27
   executor: claude-code
   branch: fix/dependency-imports
-  tasks: [task-480, task-481, task-482]
-  done: [v6.46.0-released, validation-findings-fixed, import-check-sees-import-from, v6.46.1-prepared]
+  tasks: [task-480, task-481, task-482, task-483]
+  done: [v6.46.0-released, validation-findings-fixed, import-check-sees-import-from, new-projects-complete, quoted-packages-install, v6.46.1-prepared]
   deferred: [merge-and-release-v6.46.1 → awaiting approval]
   key_fact: "A scan that reports nothing may have matched nothing; count what it saw before trusting a clean result"
 

@@ -54,7 +54,7 @@ main() {
   
   # Check if project exists by trying to query it
   local project_type
-  project_type=$(yaml_query ".projects.${project_name}.type" 2>&1 || echo "")
+  project_type=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.type" 2>&1 || echo "")
   
   if [ -z "$project_type" ] || [ "$project_type" = "null" ] || echo "$project_type" | grep -q "Error:"; then
     echo "Error: Project '${project_name}' not found in registry"
@@ -63,7 +63,7 @@ main() {
     
     # List available projects
     local projects
-    projects=$(yaml_query ".projects" 2>/dev/null || echo "")
+    projects=$(YAML_PLAIN=1 yaml_query ".projects" 2>/dev/null || echo "")
     
     if [ -z "$projects" ] || [ "$projects" = "null" ]; then
       echo "  (none)"
@@ -78,28 +78,28 @@ main() {
   
   # Extract project metadata
   local path type description status created last_modified last_accessed
-  path=$(yaml_query ".projects.${project_name}.path")
-  type=$(yaml_query ".projects.${project_name}.type")
+  path=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.path")
+  type=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.type")
   description=$(yaml_plain "$(yaml_query ".projects.${project_name}.description")")
-  status=$(yaml_query ".projects.${project_name}.status")
-  created=$(yaml_query ".projects.${project_name}.created")
-  last_modified=$(yaml_query ".projects.${project_name}.last_modified")
-  last_accessed=$(yaml_query ".projects.${project_name}.last_accessed")
+  status=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.status")
+  created=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.created")
+  last_modified=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.last_modified")
+  last_accessed=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.last_accessed")
   
   # Get git fields
   local git_origin git_branch
-  git_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
-  git_branch=$(yaml_query ".projects.${project_name}.git_branch" 2>/dev/null || echo "")
+  git_origin=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
+  git_branch=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.git_branch" 2>/dev/null || echo "")
 
   # Get optional fields
   local tags related_projects dependencies
-  tags=$(yaml_query ".projects.${project_name}.tags" 2>/dev/null || echo "")
-  related_projects=$(yaml_query ".projects.${project_name}.related_projects" 2>/dev/null || echo "")
-  dependencies=$(yaml_query ".projects.${project_name}.dependencies" 2>/dev/null || echo "")
+  tags=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.tags" 2>/dev/null || echo "")
+  related_projects=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.related_projects" 2>/dev/null || echo "")
+  dependencies=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.dependencies" 2>/dev/null || echo "")
   
   # Check if this is the current project
   local current_project
-  current_project=$(yaml_query ".current_project" 2>/dev/null || echo "")
+  current_project=$(YAML_PLAIN=1 yaml_query ".current_project" 2>/dev/null || echo "")
   local is_current=""
   if [ "$current_project" = "$project_name" ]; then
     is_current=" ⭐ Current"
@@ -170,7 +170,7 @@ main() {
     
     # Check for npm dependencies
     local npm_deps
-    npm_deps=$(yaml_query ".projects.${project_name}.dependencies.npm")
+    npm_deps=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.dependencies.npm")
     if [ -n "$npm_deps" ] && [ "$npm_deps" != "null" ]; then
       echo "  npm:"
       echo "$npm_deps" | grep -v "^$" | sed 's/^/    - /'
@@ -178,7 +178,7 @@ main() {
     
     # Check for pip dependencies
     local pip_deps
-    pip_deps=$(yaml_query ".projects.${project_name}.dependencies.pip")
+    pip_deps=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.dependencies.pip")
     if [ -n "$pip_deps" ] && [ "$pip_deps" != "null" ]; then
       echo "  pip:"
       echo "$pip_deps" | grep -v "^$" | sed 's/^/    - /'
@@ -186,7 +186,7 @@ main() {
     
     # Check for cargo dependencies
     local cargo_deps
-    cargo_deps=$(yaml_query ".projects.${project_name}.dependencies.cargo")
+    cargo_deps=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.dependencies.cargo")
     if [ -n "$cargo_deps" ] && [ "$cargo_deps" != "null" ]; then
       echo "  cargo:"
       echo "$cargo_deps" | grep -v "^$" | sed 's/^/    - /'
@@ -194,7 +194,7 @@ main() {
     
     # Check for go dependencies
     local go_deps
-    go_deps=$(yaml_query ".projects.${project_name}.dependencies.go")
+    go_deps=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.dependencies.go")
     if [ -n "$go_deps" ] && [ "$go_deps" != "null" ]; then
       echo "  go:"
       echo "$go_deps" | grep -v "^$" | sed 's/^/    - /'
@@ -227,7 +227,7 @@ main() {
       if [ -f "${expanded_path}/agent/progress.yaml" ]; then
         local project_version
         yaml_parse "${expanded_path}/agent/progress.yaml"
-        project_version=$(yaml_query ".project.version")
+        project_version=$(YAML_PLAIN=1 yaml_query ".project.version")
         if [ -n "$project_version" ] && [ "$project_version" != "null" ]; then
           echo "   Version: ${project_version}"
         fi

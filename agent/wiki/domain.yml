@@ -576,6 +576,8 @@ test_suites:
     - suite: acp.version-update-preserve.test.sh
       coverage: acp.version-update.sh tier preserve (offline ACP_UPSTREAM_ROOT), --diff, --preserve-project-core
       test_count: 12
+    - suite: acp.complete-install.test.sh
+      coverage: a new project has every script, folder and record its commands need; updates add the same; packages with quoted values
     - suite: acp.install-preserve.test.sh
       coverage: acp.install.sh manifest merge, acp_list_basenames, tier B preserve
     - suite: acp.bootstrap-preserve.test.sh

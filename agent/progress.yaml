@@ -19,12 +19,12 @@ milestones:
     name: Imports and validation (v6.46.1)
     priority: 5
     status: in_progress
-    progress: 67
+    progress: 75
     started: '2026-12-27'
     completed: null
     estimated_weeks: 1
-    tasks_completed: 2
-    tasks_total: 3
+    tasks_completed: 3
+    tasks_total: 4
     file: agent/milestones/milestone-105-imports-and-validation.md
     notes: ''
   M44:
@@ -1232,6 +1232,16 @@ tasks:
     completed_date: '2026-12-27'
     actual_hours: null
     estimated_hours: 2
+    notes: ''
+  - id: task-483
+    name: "New projects are complete, and quoted packages install"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-105-imports-and-validation/task-483-new-projects-are-complete.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 3
     notes: ''
   - id: task-482
     name: "Test and prepare v6.46.1"
@@ -5695,7 +5705,9 @@ recent_work:
   description: "Imports and validation (v6.46.1)"
   items:
   - "The check for undeclared packages sees import ... from, without false alarms on ten real projects"
-  - "Package files with quoted values pass validation; stale next steps are reported"
+  - "Packages with quoted names are installed completely and pass validation"
+  - "New projects are complete; an update adds the same scripts as a new installation"
+  - "Three checks of /acp-validate that could never warn now do"
   - "v6.46.0 released; merged branch deleted"
 - date: 2026-12-26
   description: "Proof and guards (v6.46.0, audit 167)"

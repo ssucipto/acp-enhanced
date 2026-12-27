@@ -632,7 +632,7 @@ Location: ~/dev/experiments/experiment/
 - [`/acp-init`](acp.init.md) - Initialize context in created project
 - [`/acp-plan`](acp.plan.md) - Plan milestones and tasks
 - [`/git-init`](git.init.md) - Initialize git repository
-- [`/acp-projects-restore`](acp.projects-restore.md) - Restore projects from git origins on new machines
+- `/acp-projects-restore` - Restore projects from git origins on new machines (optional command, `--experimental`)
 
 ---
 

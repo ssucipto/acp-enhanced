@@ -308,7 +308,7 @@ generate_preferences() {
   local pref_ids=() pref_id i=0
   yaml_parse "$configurables_file" || return 1
   while [[ "$i" -lt "$count" ]]; do
-    pref_id="$(yaml_query ".${namespace}._index[${i}]" 2>/dev/null || true)"
+    pref_id="$(YAML_PLAIN=1 yaml_query ".${namespace}._index[${i}]" 2>/dev/null || true)"
     [[ -z "$pref_id" ]] || pref_ids+=("$pref_id")
     i=$((i + 1))
   done
@@ -413,7 +413,7 @@ validate_preference() {
 
   # Check that the preference exists in configurables
   local pref_type
-  pref_type="$(yaml_get "$configurables_file" "${namespace}.${pref_path}.type" 2>/dev/null || true)"
+  pref_type="$(YAML_PLAIN=1 yaml_get "$configurables_file" "${namespace}.${pref_path}.type" 2>/dev/null || true)"
   if [[ -z "$pref_type" ]]; then
     echo "Error: Preference '${pref_path}' not found in namespace '${namespace}'" >&2
     return 1
@@ -430,7 +430,7 @@ validate_preference() {
         local i=0
         while [[ "$i" -lt "$opt_count" ]]; do
           local opt_val
-          opt_val="$(yaml_get "$configurables_file" "${namespace}.${pref_path}.options[${i}].value" 2>/dev/null || true)"
+          opt_val="$(YAML_PLAIN=1 yaml_get "$configurables_file" "${namespace}.${pref_path}.options[${i}].value" 2>/dev/null || true)"
           [[ "$opt_val" == "$value" ]] && found=true && break
           i=$((i + 1))
         done
@@ -448,8 +448,8 @@ validate_preference() {
       fi
       # Check min/max
       local min max
-      min="$(yaml_get "$configurables_file" "${namespace}.${pref_path}.min" 2>/dev/null || true)"
-      max="$(yaml_get "$configurables_file" "${namespace}.${pref_path}.max" 2>/dev/null || true)"
+      min="$(YAML_PLAIN=1 yaml_get "$configurables_file" "${namespace}.${pref_path}.min" 2>/dev/null || true)"
+      max="$(YAML_PLAIN=1 yaml_get "$configurables_file" "${namespace}.${pref_path}.max" 2>/dev/null || true)"
       # Use bash integer arithmetic — no bc dependency required
       if [[ -n "$min" ]] && (( value < min )); then
         echo "Error: Value ${value} is below minimum ${min} for '${pref_path}'" >&2

@@ -50,7 +50,7 @@ main() {
   yaml_parse "$registry_path"
   
   # Check if project exists in registry
-  local project_path=$(yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
+  local project_path=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
   
   if [ -z "$project_path" ]; then
     echo "Error: Project '${project_name}' not found in registry"
@@ -58,7 +58,7 @@ main() {
     echo "Available projects:"
     
     # List available projects
-    local projects=$(yaml_query ".projects" 2>/dev/null | grep -E "^[a-zA-Z0-9_-]+:" | sed 's/:$//' || echo "")
+    local projects=$(YAML_PLAIN=1 yaml_query ".projects" 2>/dev/null | grep -E "^[a-zA-Z0-9_-]+:" | sed 's/:$//' || echo "")
     
     if [ -n "$projects" ]; then
       echo "$projects" | while read -r proj; do
@@ -88,7 +88,7 @@ main() {
   fi
   
   # Get project metadata
-  local project_type=$(yaml_query ".projects.${project_name}.type")
+  local project_type=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.type")
   local project_description=$(yaml_plain "$(yaml_query ".projects.${project_name}.description")")
   
   # Re-parse for yaml_set operations (yaml_query cleans up AST)

@@ -100,8 +100,8 @@ bash agent/scripts/acp.coderabbit.sh active
 ### Import findings (when active)
 
 ```bash
-bash agent/scripts/acp.findings-import.sh --input tests/fixtures/coderabbit-findings-sample.json
-bash agent/scripts/acp.findings-import.sh --dry-run --input path/to/export.json
+bash agent/scripts/acp.findings-import.sh --input path/to/findings.json
+bash agent/scripts/acp.findings-import.sh --dry-run --input path/to/findings.json
 ```
 
 v1 is **`--input` file only** (no `--pr` / network). Silent no-op when CodeRabbit is inactive.

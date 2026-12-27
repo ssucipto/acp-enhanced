@@ -15,12 +15,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Updating:** run `/acp-version-update` once from v6.46.0. In projects with `package-lock.json` or `yarn.lock`, `/acp-integrity` may now name packages it used to miss. Add each one to `package.json`, or remove the import.
 
+### Added
+- **New projects get an empty list of findings**, `agent/memory/audit-carryovers.md`, which audits, reviews and scans add to. An update creates it where it is missing and never touches an existing one.
+- **The folders for reports, feedback and sessions stay in Git**, so a colleague who clones the project has them too.
+
+### Changed
+- **An update adds the same scripts as a new installation.** It used to add scripts of optional commands you had not chosen. Scripts you already have stay up to date. Use `--experimental` to add the optional commands with their scripts.
+- **`/acp-help` shows only the commands you have**, and says how to add the optional ones.
+
 ### Fixed
 - **`/acp-integrity` finds every kind of import of an undeclared package** (IG-29). It missed `import a from 'x'` and `export ... from 'x'`, the most common forms. Packages of the same workspace, aliases from `tsconfig.json` or the bundler's settings, `@types` packages and imports in comments are not reported.
 - **The same check no longer reports pieces of code as packages.** Text between two strings could be taken for a name.
 - **It says "not checked"** when Python is missing or fails, instead of reporting nothing.
-- **`/acp-package-validate` accepts values in quotes.** A package with `requires: acp: ">=3.13.0"` always failed, although YAML needs those quotes.
-- **`/acp-validate` warns when the first next step is about a completed milestone.** The check looked in the wrong place and never warned.
+- **Packages with values in quotes are installed completely.** `/acp-package-install` left out the scripts and files of a package whose `package.yaml` has quoted names, and `/acp-package-validate` rejected it. A quoted version requirement such as `">=3.13.0"` always failed, although YAML needs those quotes.
+- **`/acp-validate` reports three things it could never report:** a first next step about a completed milestone, an open finding that seems to be fixed, and a tracked file that `.gitignore` excludes.
+- **Examples in the review guide** no longer use a test file that only ACP's own repository has.
 
 ---
 

@@ -324,16 +324,16 @@ for dir in "${INSTALL_DIRS[@]}"; do
                 if [ "$dir" = "files" ] && [ -f "$TEMP_DIR/package.yaml" ]; then
                     _sel_idx=0
                     while true; do
-                        _sel_name=$(yaml_query ".contents.files[$_sel_idx].name" 2>/dev/null || echo "")
+                        _sel_name=$(YAML_PLAIN=1 yaml_query ".contents.files[$_sel_idx].name" 2>/dev/null || echo "")
                         [ -z "$_sel_name" ] || [ "$_sel_name" = "null" ] && break
                         if [ "$_sel_name" = "$file_name" ]; then
                             HAS_FILE_METADATA=true
-                            _sel_target=$(yaml_query ".contents.files[$_sel_idx].target" 2>/dev/null || echo "")
+                            _sel_target=$(YAML_PLAIN=1 yaml_query ".contents.files[$_sel_idx].target" 2>/dev/null || echo "")
                             [ -n "$_sel_target" ] && [ "$_sel_target" != "null" ] && _aset FILE_TARGETS "files/$file_name" "$_sel_target"
                             _sel_var_idx=0
                             _sel_vars=""
                             while true; do
-                                _sel_var=$(yaml_query ".contents.files[$_sel_idx].variables[$_sel_var_idx]" 2>/dev/null || echo "")
+                                _sel_var=$(YAML_PLAIN=1 yaml_query ".contents.files[$_sel_idx].variables[$_sel_var_idx]" 2>/dev/null || echo "")
                                 [ -z "$_sel_var" ] || [ "$_sel_var" = "null" ] && break
                                 [ -n "$_sel_vars" ] && _sel_vars="$_sel_vars,$_sel_var" || _sel_vars="$_sel_var"
                                 _sel_var_idx=$((_sel_var_idx + 1))
@@ -353,27 +353,27 @@ for dir in "${INSTALL_DIRS[@]}"; do
         # Install all files
         if [ "$dir" = "files" ]; then
             # Check if package.yaml has contents.files metadata
-            _first_file=$(yaml_query ".contents.files[0].name" 2>/dev/null || echo "")
+            _first_file=$(YAML_PLAIN=1 yaml_query ".contents.files[0].name" 2>/dev/null || echo "")
             if [ -f "$TEMP_DIR/package.yaml" ] && [ -n "$_first_file" ] && [ "$_first_file" != "null" ]; then
                 # Use package.yaml contents.files as source of truth
                 HAS_FILE_METADATA=true
                 _file_idx=0
                 while true; do
-                    _fname=$(yaml_query ".contents.files[$_file_idx].name" 2>/dev/null || echo "")
+                    _fname=$(YAML_PLAIN=1 yaml_query ".contents.files[$_file_idx].name" 2>/dev/null || echo "")
                     [ -z "$_fname" ] || [ "$_fname" = "null" ] && break
 
                     if [ -f "$SOURCE_DIR/$_fname" ]; then
                         FILES_TO_PROCESS+=("$SOURCE_DIR/$_fname")
 
                         # Store target metadata
-                        _target=$(yaml_query ".contents.files[$_file_idx].target" 2>/dev/null || echo "")
+                        _target=$(YAML_PLAIN=1 yaml_query ".contents.files[$_file_idx].target" 2>/dev/null || echo "")
                         [ -n "$_target" ] && [ "$_target" != "null" ] && _aset FILE_TARGETS "files/$_fname" "$_target"
 
                         # Collect variable names
                         _var_idx=0
                         _vars=""
                         while true; do
-                            _var=$(yaml_query ".contents.files[$_file_idx].variables[$_var_idx]" 2>/dev/null || echo "")
+                            _var=$(YAML_PLAIN=1 yaml_query ".contents.files[$_file_idx].variables[$_var_idx]" 2>/dev/null || echo "")
                             [ -z "$_var" ] || [ "$_var" = "null" ] && break
                             [ -n "$_vars" ] && _vars="$_vars,$_var" || _vars="$_var"
                             _var_idx=$((_var_idx + 1))
@@ -733,7 +733,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
         # Find the command index in the array
         cmd_index=0
         while true; do
-            cmd_name=$(yaml_get_nested "$TEMP_DIR/package.yaml" "contents.commands[$cmd_index].name" 2>/dev/null || echo "")
+            cmd_name=$(YAML_PLAIN=1 yaml_get_nested "$TEMP_DIR/package.yaml" "contents.commands[$cmd_index].name" 2>/dev/null || echo "")
             if [ -z "$cmd_name" ] || [ "$cmd_name" = "null" ]; then
                 break
             fi
@@ -742,7 +742,7 @@ if [ -f "$TEMP_DIR/package.yaml" ] && [ ${#INSTALLED_COMMANDS[@]} -gt 0 ]; then
                 # Found the command, now get its scripts
                 script_index=0
                 while true; do
-                    script=$(yaml_get_nested "$TEMP_DIR/package.yaml" "contents.commands[$cmd_index].scripts[$script_index]" 2>/dev/null || echo "")
+                    script=$(YAML_PLAIN=1 yaml_get_nested "$TEMP_DIR/package.yaml" "contents.commands[$cmd_index].scripts[$script_index]" 2>/dev/null || echo "")
                     if [ -z "$script" ] || [ "$script" = "null" ]; then
                         break
                     fi

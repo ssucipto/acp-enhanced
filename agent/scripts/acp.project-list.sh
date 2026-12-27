@@ -39,7 +39,7 @@ done
 
 has_wanted_tag() {
     local i=0 tag tags wanted=",${TAGS_FILTER//[[:space:]]/},"
-    tags="$(yaml_query ".projects.$1.tags" 2>/dev/null || true)"
+    tags="$(YAML_PLAIN=1 yaml_query ".projects.$1.tags" 2>/dev/null || true)"
     case "$tags" in
         \[*)
             tags="${tags//[][\"\' ]/}"
@@ -47,7 +47,7 @@ has_wanted_tag() {
             return 1
             ;;
     esac
-    while tag="$(yaml_query ".projects.$1.tags[$i]" 2>/dev/null)" && [ -n "$tag" ] && [ "$tag" != null ]; do
+    while tag="$(YAML_PLAIN=1 yaml_query ".projects.$1.tags[$i]" 2>/dev/null)" && [ -n "$tag" ] && [ "$tag" != null ]; do
         case "$wanted" in *",$(yaml_plain "$tag"),"*) return 0 ;; esac
         i=$((i + 1))
     done
@@ -75,7 +75,7 @@ source_yaml_parser
 yaml_parse "$REGISTRY_PATH"
 
 # Get all project names using yaml_query
-PROJECT_NAMES=$(yaml_query ".projects" | grep -E "^[A-Za-z0-9_-]+:" | sed 's/:$//' || true)
+PROJECT_NAMES=$(YAML_PLAIN=1 yaml_query ".projects" | grep -E "^[A-Za-z0-9_-]+:" | sed 's/:$//' || true)
 
 # Count projects
 TOTAL_COUNT=0
@@ -99,10 +99,10 @@ for project_name in $PROJECT_NAMES; do
     TOTAL_COUNT=$((TOTAL_COUNT + 1))
     
     # Get project metadata
-    project_type=$(yaml_query ".projects.${project_name}.type" || echo "unknown")
-    project_status=$(yaml_query ".projects.${project_name}.status" || echo "unknown")
-    project_desc=$(yaml_query ".projects.${project_name}.description" || echo "No description")
-    project_accessed=$(yaml_query ".projects.${project_name}.last_accessed" || echo "Never")
+    project_type=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.type" || echo "unknown")
+    project_status=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.status" || echo "unknown")
+    project_desc=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.description" || echo "No description")
+    project_accessed=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.last_accessed" || echo "Never")
     
     # Apply filters
     if [ -n "$TYPE_FILTER" ] && [ "$project_type" != "$TYPE_FILTER" ]; then
@@ -129,7 +129,7 @@ for project_name in $PROJECT_NAMES; do
     fi
     
     echo "  $(yaml_plain "$project_desc")"
-    project_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
+    project_origin=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
     if [ -n "$project_origin" ] && [ "$project_origin" != "null" ]; then
         echo "  Git: ${project_origin}"
     fi
