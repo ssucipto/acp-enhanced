@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.46.1] — 2026-12-27
+
+**Updating:** run `/acp-version-update` once from v6.46.0. In projects with `package-lock.json` or `yarn.lock`, `/acp-integrity` may now name packages it used to miss. Add each one to `package.json`, or remove the import.
+
+### Fixed
+- **`/acp-integrity` finds every kind of import of an undeclared package** (IG-29). It missed `import a from 'x'` and `export ... from 'x'`, the most common forms. Packages of the same workspace, aliases from `tsconfig.json` or the bundler's settings, `@types` packages and imports in comments are not reported.
+- **The same check no longer reports pieces of code as packages.** Text between two strings could be taken for a name.
+- **It says "not checked"** when Python is missing or fails, instead of reporting nothing.
+- **`/acp-package-validate` accepts values in quotes.** A package with `requires: acp: ">=3.13.0"` always failed, although YAML needs those quotes.
+- **`/acp-validate` warns when the first next step is about a completed milestone.** The check looked in the wrong place and never warned.
+
+---
+
 ## [6.46.0] — 2026-12-26
 
 **Updating:** run `/acp-version-update` twice from v6.45.0; the first run is done by the old updater, which does not know the new files. From v6.44.0 or older with changed ACP files, run the [installer](README.md#manual-install-alternative-to-bootstrap) once instead. Then read the list "For you to decide".

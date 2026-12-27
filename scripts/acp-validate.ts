@@ -2117,28 +2117,32 @@ function runSchemaEnforcement(): boolean {
 
 const IDENTITY_PATH = repoPath("agent", "core", "identity.yml");
 
-export function validateNextStepsFreshness(): ValidationError[] {
+export function validateNextStepsFreshness(progressPath: string = PROGRESS_PATH): ValidationError[] {
   const errors: ValidationError[] = [];
-  if (!existsSync(PROGRESS_PATH)) return errors;
+  if (!existsSync(progressPath)) return errors;
 
   try {
-    const raw = readFileSync(PROGRESS_PATH, "utf8");
+    const raw = readFileSync(progressPath, "utf8");
     const progress = yaml.load(raw) as Record<string, unknown>;
-    const currentMilestone = (progress["current_milestone"] as string) || "";
+    const milestones = (progress["milestones"] ?? {}) as Record<string, { status?: string } | null>;
     const nextSteps = progress["next_steps"] as string[] | undefined;
 
     if (!nextSteps || nextSteps.length === 0) {
       errors.push({
-        file: PROGRESS_PATH,
+        file: progressPath,
         line: 0,
         message: "next_steps is empty — should reference the next active milestone",
         severity: "warning",
       });
-    } else if (currentMilestone && nextSteps[0].includes(currentMilestone)) {
+      return errors;
+    }
+    const first = String(nextSteps[0]);
+    const done = (first.match(/\bM\d+\b/g) ?? []).find((id) => milestones[id]?.status === "completed");
+    if (done) {
       errors.push({
-        file: PROGRESS_PATH,
+        file: progressPath,
         line: 0,
-        message: `next_steps[0] references current milestone "${currentMilestone}" — should point to the next milestone`,
+        message: `next_steps[0] is about ${done}, which is completed: "${first}"`,
         severity: "warning",
       });
     }

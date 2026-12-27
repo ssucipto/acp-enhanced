@@ -155,6 +155,57 @@ assert_contains "$OUT" "alib/s.js" "a submodule is shipped, so it is reported"
 assert_not_contains "$OUT" "dist/out.js" "ignored build output is left out, also when there is a submodule"
 missing="$(printf '%s\n' "$OUT" | sed -n 's/.*IG-29.*package.json: //p' | sort | xargs)"
 assert_equals "@scope/gone really-missing" "$missing" "only packages that are really missing are named"
+# F-168-01: every kind of import, and nothing that only looks like one
+I="$WORK/imports"; mkdir -p "$I/src" "$I/packages/ui" "$I/config"
+cat > "$I/package.json" <<'J'
+{"name":"root-app","workspaces":["packages/*"],"dependencies":{"declared":"1.0.0","@docusaurus/core":"3.0.0"},"devDependencies":{"@types/geojson":"1.0.0"}}
+J
+echo '{"lockfileVersion":3,"packages":{}}' > "$I/package-lock.json"
+echo '{"name":"@acme/ui"}' > "$I/packages/ui/package.json"
+printf '{\n  // shared settings\n  "extends": "./config/base.json",\n  "compilerOptions": {"paths": {"@app/*": ["src/*"], "exact-alias": ["src/exact.ts"]}}\n}\n' > "$I/tsconfig.json"
+echo '{"compilerOptions":{"paths":{"@base/*":["src/base/*"]}}}' > "$I/config/base.json"
+printf 'export default { resolve: { alias: { "@bundled": "/src/b", plain: "/src/p" } } }\n' > "$I/vite.config.js"
+cat > "$I/src/missing.ts" <<'J'
+import one from 'miss-default';
+import { two,
+  three } from "miss-named/deep/path";
+import * as four from 'miss-star';
+import five, { six } from '@miss/scoped/deep';
+import type { Seven } from 'miss-type';
+export { eight } from 'miss-export';
+export * from 'miss-export-star';
+import{nine}from"miss-tight";
+import 'miss-effect';
+const ten = await import('miss-dynamic');
+const eleven = require('geojson');
+J
+cat > "$I/src/fine.ts" <<'J'
+import a from 'declared/sub';
+import { b } from '@acme/ui';
+import c from 'root-app/c';
+import d from '@app/d';
+import e from 'exact-alias';
+import f from '@base/f';
+import g from '@bundled/g';
+import h from 'plain/h';
+import { i } from '@theme/Layout';
+import { j } from 'virtual:pages';
+import { k } from '$lib/k';
+import { l } from 'node:fs/promises';
+import m from './local';
+/* An old version:
+import n from 'in-a-comment';
+*/
+// import o from 'in-a-line-comment';
+const text = "copied from 'some-text'";
+const verbs = ['import', 'other'];
+el.on('import', async () => { el.set('title', x) });
+J
+echo "import { Feature } from 'geojson';" > "$I/src/types.ts"
+missing="$(bash "$P/agent/scripts/acp.dependency-diff.sh" "$I" 2>&1 | sed -n 's/.*IG-29.*package.json: //p' | LC_ALL=C sort | xargs)"
+assert_equals "@miss/scoped geojson miss-default miss-dynamic miss-effect miss-export miss-export-star miss-named miss-star miss-tight miss-type" "$missing" "every kind of import is found; aliases, own packages, comments and text are not"
+rm "$I/src/missing.ts"
+assert_not_contains "$(bash "$P/agent/scripts/acp.dependency-diff.sh" "$I" 2>&1)" "IG-29" "a declared @types package is enough for import ... from"
 T="$WORK/tiny"; mkdir -p "$T/src" "$T/dist"; echo 'dist/' > "$T/.gitignore"
 printf 'try { a() } catch (e) {}\n' | tee "$T/src/empty.js" > "$T/dist/out.js"
 (cd "$T" && git init -q && git add -A && git -c user.name=t -c user.email=t@example.com commit -qm one && git worktree add -q .worktrees/other -b other) 2>/dev/null

@@ -32,7 +32,7 @@ carryovers:
   finding: "IG-29 finds require('x') and import 'x', but not import a from 'x'"
   description: "Existing gap, found in the review before v6.46.0. Closing it can fail /acp-ci in monorepos, where packages of the workspace are not in package.json"
   fix_target: "Match 'from', after reading workspaces and tsconfig paths; try it on real projects first"
-  status: pending
-  fix_applied_date: null
+  status: fixed
+  fix_applied_date: 2026-12-27
   verified_in_audit: null
   escalated_to: null

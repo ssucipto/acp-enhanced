@@ -4,6 +4,13 @@
 #
 # Optional fields added in v6.8.0:
 
+- date: 2026-12-27
+  task_type: testing
+  trigger: testing
+  mistake: "A check could never warn because it read a field from the wrong place, and its test only asserted that the result is a list"
+  correction: "Test every check with one input that must be reported and one that must not. When a scan of a real project reports nothing, count what it matched before calling it clean"
+  priority: high
+
 - date: 2026-08-29
   task_type: audit-run
   mistake: "M94 v1.1 next_steps still said do not force-push / do not move v6.38.0 while the rewrite requires git push --force origin --tags, so an agent could skip tags and leave IP_REGISTER in history."

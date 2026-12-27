@@ -100,6 +100,23 @@ pkg my-pack 1.2 https://example.com/x.git
 assert_contains "$(cat "$WORK/yv.log")" "X.Y.Z" "a bad version is explained"
 pkg my-pack 1.2.3 https://example.com/x
 assert_contains "$(cat "$WORK/yv.log")" "ending with .git" "a bad repository is explained"
+cat > "$WORK/package.yaml" <<'Y'
+name: "my-pack"
+version: '1.2.3'
+description: "A package used by the tests"
+author: "Someone"
+license: MIT
+repository: "https://example.com/x.git"
+homepage: 'https://example.com'
+requires:
+  acp: ">=3.13.0"
+contents:
+  commands: []
+Y
+OUT="$(bash "$S/acp.yaml-validate.sh" "$WORK/package.yaml" 2>&1)"; RC=$?
+assert_equals "0" "$RC" "quoted values are valid"
+sed 's/>=3.13.0/3.x/' "$WORK/package.yaml" > "$WORK/bad.yaml"
+assert_contains "$(bash "$S/acp.yaml-validate.sh" "$WORK/bad.yaml" 2>&1)" "requires.acp" "a wrong version requirement is explained"
 printf 'name: my-pack\n' > "$WORK/package.yaml"
 OUT="$(bash "$S/acp.yaml-validate.sh" "$WORK/package.yaml" 2>&1)"; RC=$?
 assert_equals "1" "$RC" "missing fields fail"

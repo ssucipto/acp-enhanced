@@ -1,5 +1,13 @@
 - date: 2026-12-27
   executor: claude-code
+  branch: fix/dependency-imports
+  tasks: [task-480, task-481, task-482]
+  done: [v6.46.0-released, validation-findings-fixed, import-check-sees-import-from, v6.46.1-prepared]
+  deferred: [merge-and-release-v6.46.1 → awaiting approval]
+  key_fact: "A scan that reports nothing may have matched nothing; count what it saw before trusting a clean result"
+
+- date: 2026-12-27
+  executor: claude-code
   branch: feature/proof-and-guards
   tasks: [task-478]
   done: [second-review-of-the-whole-change, trial-on-three-consumer-projects, early-files-recognised, integrity-scan-false-alarms-fixed, full-regression, ci-review-integrity]

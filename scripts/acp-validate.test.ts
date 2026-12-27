@@ -278,6 +278,27 @@ describe("validateNextStepsFreshness", () => {
     const errors = validateNextStepsFreshness();
     expect(Array.isArray(errors)).toBe(true);
   });
+
+  it("warns when the first step is about a completed milestone, and only then", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "acp-nextsteps-"));
+    try {
+      const file = path.join(dir, "progress.yaml");
+      const check = (first: string) => {
+        writeFileSync(
+          file,
+          `project:\n  current_milestone: M2\nmilestones:\n  M1:\n    status: completed\n  M2:\n    status: in_progress\nnext_steps:\n- "${first}"\n`
+        );
+        return validateNextStepsFreshness(file).map((e) => e.message);
+      };
+      expect(check("Release v1 (M1) after approval.")).toEqual([
+        'next_steps[0] is about M1, which is completed: "Release v1 (M1) after approval."',
+      ]);
+      expect(check("Finish M2.")).toEqual([]);
+      expect(check("Weekly review")).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("validateMilestoneDocVersion", () => {
