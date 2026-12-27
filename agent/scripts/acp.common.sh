@@ -531,7 +531,7 @@ parse_package_metadata() {
     # Extract metadata
     PACKAGE_NAME=$(yaml_plain "$(yaml_get "$package_yaml" "name" 2>/dev/null || echo "unknown")")
     PACKAGE_VERSION=$(yaml_plain "$(yaml_get "$package_yaml" "version" 2>/dev/null || echo "0.0.0")")
-    PACKAGE_DESCRIPTION=$(yaml_get "$package_yaml" "description" 2>/dev/null || echo "No description")
+    PACKAGE_DESCRIPTION=$(YAML_PLAIN=1 yaml_get "$package_yaml" "description" 2>/dev/null || echo "No description")
     
     info "Package: $PACKAGE_NAME"
     info "Version: $PACKAGE_VERSION"
@@ -1306,7 +1306,7 @@ infer_namespace() {
     
     # Priority 1: Read from package.yaml
     if [ -f "package.yaml" ]; then
-        namespace=$(yaml_get "package.yaml" "name" 2>/dev/null)
+        namespace=$(YAML_PLAIN=1 yaml_get "package.yaml" "name" 2>/dev/null)
         if [ -n "$namespace" ]; then
             echo "$namespace"
             return 0
@@ -1397,7 +1397,7 @@ validate_namespace_consistency() {
         return 0  # Not a package, no consistency to check
     fi
     
-    local from_yaml=$(yaml_get "package.yaml" "name" 2>/dev/null)
+    local from_yaml=$(YAML_PLAIN=1 yaml_get "package.yaml" "name" 2>/dev/null)
     local from_dir=$(basename "$PWD" | sed 's/^acp-//')
     local from_remote=""
     
@@ -2826,12 +2826,61 @@ EOF
 }
 
 # Copy every upstream script, except self-repo tools for a consumer.
+# The scripts a project needs, one per line: those bound to its commands in package.yaml,
+# without the experimental ones unless the third argument is true or the project already
+# has the command. Usage: acp_required_scripts package.yaml path/to/commands/ [true|false]
+acp_required_scripts() {
+    [ -f "$1" ] || return 0
+    awk -v with_exp="${3:-false}" -v dir="$2" '
+    /^  commands:/ { section = "c"; next }
+    /^  scripts:/  { section = "s"; next }
+    /^  [a-z_]+:/  { section = ""; next }
+    /^[a-z]/       { section = "" }
+    $1 == "-" && $2 == "name:" { item = $3; if (section == "c") cmds[++nc] = item; in_list = 0; next }
+    section != "" && $1 == "experimental:" && $2 == "true" { experimental[item] = 1; next }
+    section == "c" && $1 == "scripts:" { in_list = 1; next }
+    section == "c" && in_list && $1 == "-" { bound[item] = bound[item] " " $2; next }
+    section == "c" && NF && $1 !~ /^#/ { in_list = 0 }
+    END {
+        for (i = 1; i <= nc; i++) {
+            allowed = (with_exp == "true")
+            if (experimental[cmds[i]] && !allowed) {
+                if ((getline line < (dir cmds[i])) <= 0) continue
+                close(dir cmds[i])
+                allowed = 1
+            }
+            n = split(bound[cmds[i]], list, " ")
+            for (j = 1; j <= n; j++) {
+                if (experimental[list[j]] && !allowed) continue
+                if (seen[list[j]]++) continue
+                print list[j]
+            }
+        }
+    }
+    ' "$1"
+}
+
+# The empty list of findings that audits, reviews and imports add to
+acp_create_findings_file() {
+    [ ! -e "$1/agent/memory/audit-carryovers.md" ] || return 0
+    mkdir -p "$1/agent/memory"
+    printf '%s\n' '# Open findings of audits, reviews and scans. Read at the start of a session.' \
+        '# Set status to fixed when a fix is applied. The fields are described in agent/commands/acp.audit.md.' \
+        '' 'carryovers: []' > "$1/agent/memory/audit-carryovers.md"
+}
+
+# Framework scripts for an update: the same choice as a new installation, plus those already here.
+# Without package.yaml, all of them. Usage: acp_copy_all_scripts project-folder [with experimental]
 acp_copy_all_scripts() {
-    local target="$1" f self=false files=()
+    local target="$1" f self=false files=() needed=""
     if acp_is_self_repo "$target"; then self=true; fi
+    [ "$self" = true ] || needed=" $(acp_required_scripts "$(acp_upstream_root)/package.yaml" "$target/agent/commands/" "${2:-false}" | tr '\n' ' ')"
     for f in "$(acp_upstream_root)"/agent/scripts/*.{sh,py,ps1}; do
         [ -f "$f" ] || continue
         if [ "$self" = false ] && acp_is_self_repo_artifact "$f"; then continue; fi
+        if [ -n "${needed// /}" ] && [ ! -f "$target/agent/scripts/${f##*/}" ]; then
+            case "$needed" in *" ${f##*/} "*) ;; *) continue ;; esac
+        fi
         if acp_is_kept "agent/scripts/${f##*/}"; then continue; fi
         files+=("$f")
     done

@@ -110,7 +110,7 @@ validate_package_yaml() {
     
     # Validate name field
     if validate_field_exists "$yaml_file" "name"; then
-        local name=$(yaml_get "$yaml_file" "name")
+        local name=$(YAML_PLAIN=1 yaml_get "$yaml_file" "name")
         if ! validate_pattern "$name" "^[a-z0-9-]+$" "name"; then
             add_error "Field 'name': Must be lowercase letters, numbers, and hyphens only (got: '$name')"
         fi
@@ -125,7 +125,7 @@ validate_package_yaml() {
     
     # Validate version field
     if validate_field_exists "$yaml_file" "version"; then
-        local version=$(yaml_get "$yaml_file" "version")
+        local version=$(YAML_PLAIN=1 yaml_get "$yaml_file" "version")
         if ! validate_pattern "$version" "^[0-9]+\\.[0-9]+\\.[0-9]+$" "version"; then
             add_error "Field 'version': Must be semantic version format X.Y.Z (got: '$version')"
         fi
@@ -133,19 +133,19 @@ validate_package_yaml() {
     
     # Validate description field
     if validate_field_exists "$yaml_file" "description"; then
-        local description=$(yaml_get "$yaml_file" "description")
+        local description=$(YAML_PLAIN=1 yaml_get "$yaml_file" "description")
         validate_length "$description" 10 200 "description"
     fi
     
     # Validate author field
     if validate_field_exists "$yaml_file" "author"; then
-        local author=$(yaml_get "$yaml_file" "author")
+        local author=$(YAML_PLAIN=1 yaml_get "$yaml_file" "author")
         validate_length "$author" 2 "" "author"
     fi
     
     # Validate repository field
     if validate_field_exists "$yaml_file" "repository"; then
-        local repository=$(yaml_get "$yaml_file" "repository")
+        local repository=$(YAML_PLAIN=1 yaml_get "$yaml_file" "repository")
         if ! validate_pattern "$repository" "^https?://.*\\.git$" "repository"; then
             add_error "Field 'repository': Must be a git URL ending with .git (got: '$repository')"
         fi
@@ -153,7 +153,7 @@ validate_package_yaml() {
     
     # Validate homepage field (optional)
     if validate_field_exists "$yaml_file" "homepage"; then
-        local homepage=$(yaml_get "$yaml_file" "homepage")
+        local homepage=$(YAML_PLAIN=1 yaml_get "$yaml_file" "homepage")
         if ! validate_pattern "$homepage" "^https?://.*" "homepage"; then
             add_error "Field 'homepage': Must be a valid HTTP/HTTPS URL (got: '$homepage')"
         fi
@@ -166,7 +166,7 @@ validate_package_yaml() {
     
     # Validate requires.acp field (optional)
     if validate_field_exists "$yaml_file" "requires.acp"; then
-        local acp_version=$(yaml_get "$yaml_file" "requires.acp")
+        local acp_version=$(YAML_PLAIN=1 yaml_get "$yaml_file" "requires.acp")
         if ! validate_pattern "$acp_version" "^>=?[0-9]+\\.[0-9]+\\.[0-9]+$" "requires.acp"; then
             add_error "Field 'requires.acp': Must be version constraint like '>=2.0.0' (got: '$acp_version')"
         fi

@@ -89,7 +89,7 @@ validate_yaml_structure() {
         pass "Version format valid ($PACKAGE_VERSION)"
         
         # Check repository URL
-        local repo_url=$(yaml_get "package.yaml" "repository" 2>/dev/null)
+        local repo_url=$(YAML_PLAIN=1 yaml_get "package.yaml" "repository" 2>/dev/null)
         if [ -n "$repo_url" ]; then
             pass "Repository URL valid"
         fi
@@ -125,7 +125,7 @@ validate_file_existence() {
     if yaml_has_key "package.yaml" "contents.patterns"; then
         local pattern_count=$(yaml_get_array "package.yaml" "contents.patterns")
         for i in $(seq 0 $((pattern_count - 1))); do
-            local pattern_name=$(yaml_get_nested "package.yaml" "contents.patterns[$i].name")
+            local pattern_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.patterns[$i].name")
             if [ -n "$pattern_name" ]; then
                 total_files=$((total_files + 1))
                 check
@@ -143,7 +143,7 @@ validate_file_existence() {
     if yaml_has_key "package.yaml" "contents.commands"; then
         local command_count=$(yaml_get_array "package.yaml" "contents.commands")
         for i in $(seq 0 $((command_count - 1))); do
-            local command_name=$(yaml_get_nested "package.yaml" "contents.commands[$i].name")
+            local command_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.commands[$i].name")
             if [ -n "$command_name" ]; then
                 total_files=$((total_files + 1))
                 check
@@ -161,7 +161,7 @@ validate_file_existence() {
     if yaml_has_key "package.yaml" "contents.designs"; then
         local design_count=$(yaml_get_array "package.yaml" "contents.designs")
         for i in $(seq 0 $((design_count - 1))); do
-            local design_name=$(yaml_get_nested "package.yaml" "contents.designs[$i].name")
+            local design_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.designs[$i].name")
             if [ -n "$design_name" ]; then
                 total_files=$((total_files + 1))
                 check
@@ -179,7 +179,7 @@ validate_file_existence() {
     if yaml_has_key "package.yaml" "contents.indices"; then
         local indices_count=$(yaml_get_array "package.yaml" "contents.indices")
         for i in $(seq 0 $((indices_count - 1))); do
-            local index_name=$(yaml_get_nested "package.yaml" "contents.indices[$i].name")
+            local index_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.indices[$i].name")
             if [ -n "$index_name" ]; then
                 total_files=$((total_files + 1))
                 check
@@ -197,7 +197,7 @@ validate_file_existence() {
     if yaml_has_key "package.yaml" "contents.files"; then
         local files_count=$(yaml_get_array "package.yaml" "contents.files")
         for i in $(seq 0 $((files_count - 1))); do
-            local file_name=$(yaml_get_nested "package.yaml" "contents.files[$i].name")
+            local file_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.files[$i].name")
             if [ -n "$file_name" ]; then
                 total_files=$((total_files + 1))
                 check
@@ -356,7 +356,7 @@ validate_namespace_consistency() {
     if yaml_has_key "package.yaml" "contents.commands"; then
         local command_count=$(yaml_get_array "package.yaml" "contents.commands")
         for i in $(seq 0 $((command_count - 1))); do
-            local cmd_name=$(yaml_get_nested "package.yaml" "contents.commands[$i].name")
+            local cmd_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.commands[$i].name")
             [ -n "$cmd_name" ] && package_commands="${package_commands}${cmd_name}"$'\n'
         done
     fi
@@ -365,7 +365,7 @@ validate_namespace_consistency() {
     if yaml_has_key "package.yaml" "contents.patterns"; then
         local pattern_count=$(yaml_get_array "package.yaml" "contents.patterns")
         for i in $(seq 0 $((pattern_count - 1))); do
-            local pat_name=$(yaml_get_nested "package.yaml" "contents.patterns[$i].name")
+            local pat_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.patterns[$i].name")
             [ -n "$pat_name" ] && package_patterns="${package_patterns}${pat_name}"$'\n'
         done
     fi
@@ -374,7 +374,7 @@ validate_namespace_consistency() {
     if yaml_has_key "package.yaml" "contents.designs"; then
         local design_count=$(yaml_get_array "package.yaml" "contents.designs")
         for i in $(seq 0 $((design_count - 1))); do
-            local des_name=$(yaml_get_nested "package.yaml" "contents.designs[$i].name")
+            local des_name=$(YAML_PLAIN=1 yaml_get_nested "package.yaml" "contents.designs[$i].name")
             [ -n "$des_name" ] && package_designs="${package_designs}${des_name}"$'\n'
         done
     fi
@@ -523,7 +523,7 @@ validate_git_repository() {
         pass "Remote configured: $remote_url"
         
         # Compare with package.yaml
-        local package_repo=$(yaml_get "package.yaml" "repository" 2>/dev/null || echo "")
+        local package_repo=$(YAML_PLAIN=1 yaml_get "package.yaml" "repository" 2>/dev/null || echo "")
         check
         if [ "$remote_url" = "$package_repo" ] || [ "${remote_url}.git" = "$package_repo" ]; then
             pass "Remote URL matches package.yaml"
@@ -690,7 +690,7 @@ check_remote_availability() {
     echo "${BLUE}🌐 Remote Availability${NC}"
     echo ""
     
-    local repo_url=$(yaml_get "package.yaml" "repository" 2>/dev/null || echo "")
+    local repo_url=$(YAML_PLAIN=1 yaml_get "package.yaml" "repository" 2>/dev/null || echo "")
     
     if [ -z "$repo_url" ]; then
         check
@@ -907,7 +907,7 @@ validate_script_dependencies() {
     local cmd_count=0
     local cmd_index=0
     while true; do
-        local cmd=$(yaml_query ".contents.commands[$cmd_index].name" 2>/dev/null || echo "")
+        local cmd=$(YAML_PLAIN=1 yaml_query ".contents.commands[$cmd_index].name" 2>/dev/null || echo "")
         if [ -z "$cmd" ] || [ "$cmd" = "null" ]; then
             break
         fi
@@ -943,7 +943,7 @@ validate_script_dependencies() {
         local yaml_scripts=""
         local si=0
         while true; do
-            local s=$(yaml_query ".contents.commands[$cmd_index].scripts[$si]" 2>/dev/null || echo "")
+            local s=$(YAML_PLAIN=1 yaml_query ".contents.commands[$cmd_index].scripts[$si]" 2>/dev/null || echo "")
             if [ -z "$s" ] || [ "$s" = "null" ]; then
                 break
             fi
@@ -977,7 +977,7 @@ $s"
                 local script_found=false
                 local sci=0
                 while true; do
-                    local s_name=$(yaml_query ".contents.scripts[$sci].name" 2>/dev/null || echo "")
+                    local s_name=$(YAML_PLAIN=1 yaml_query ".contents.scripts[$sci].name" 2>/dev/null || echo "")
                     if [ -z "$s_name" ] || [ "$s_name" = "null" ]; then
                         break
                     fi

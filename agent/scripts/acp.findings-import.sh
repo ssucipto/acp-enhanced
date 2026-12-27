@@ -2,7 +2,7 @@
 # acp.findings-import.sh — Import CodeRabbit findings → audit-carryovers (M81 / ADR-22)
 #
 # Usage:
-#   bash agent/scripts/acp.findings-import.sh --input tests/fixtures/coderabbit-findings-sample.json
+#   bash agent/scripts/acp.findings-import.sh --input path/to/findings.json
 #   bash agent/scripts/acp.findings-import.sh --dry-run --input <file>
 #
 # v1: --input file only (no --pr / network). Silent no-op when ! coderabbit_active.

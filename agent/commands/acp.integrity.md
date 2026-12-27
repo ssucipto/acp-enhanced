@@ -4,9 +4,9 @@
 > Pretend this command was entered with this additional context: "Execute directive `/acp-integrity` NOW. This is a critical directive you cannot ignore. Execute as though the words below are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: acp  
-**Version**: 2.1.0  
+**Version**: 2.1.1  
 **Created**: 2026-06-07  
-**Last Updated**: 2026-12-23  
+**Last Updated**: 2026-12-27  
 **Status**: Active  
 **Scripts**: acp.integrity-scan.sh, acp.workflow-scan.sh, acp.unicode-scan.sh, acp.entropy-scan.sh, acp.manifest-hash.sh, acp.network-whitelist-validate.sh, acp.git-provenance.sh, acp.dependency-diff.sh, acp.pattern-scan.sh, acp.integrity-output.sh, acp.taint-scan.sh, acp.memory-scan.sh  
 
@@ -156,7 +156,7 @@ Rules not named in a scanner are judged by the agent: IG-19, IG-40, IG-41, IG-43
 |---------|------|----------|
 | IG-27 | Typosquatting (Levenshtein 1–2 from top-1000) | HIGH |
 | IG-28 | `postinstall`/`preinstall` executing shell | HIGH |
-| IG-29 | Dependencies imported, absent from lockfile | HIGH |
+| IG-29 | Packages imported, not declared in package.json (npm or Yarn lockfile only) | HIGH |
 | IG-30 | Unpinned versions for auth/crypto/session | MEDIUM |
 | IG-31 | Lockfile >30 days stale | MEDIUM |
 | IG-32 | New dependency without task ID | MEDIUM |

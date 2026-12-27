@@ -69,8 +69,8 @@ for project_dir in "$PROJECTS_DIR"/*; do
         yaml_parse "$project_dir/agent/progress.yaml"
         
         # Query metadata
-        project_type=$(yaml_query ".project.type" 2>/dev/null || echo "unknown")
-        project_desc=$(yaml_query ".project.description" 2>/dev/null || echo "No description")
+        project_type=$(YAML_PLAIN=1 yaml_query ".project.type" 2>/dev/null || echo "unknown")
+        project_desc=$(YAML_PLAIN=1 yaml_query ".project.description" 2>/dev/null || echo "No description")
         project_desc=$(yaml_plain "$project_desc")
         
         # Clean up multiline descriptions
@@ -109,16 +109,16 @@ BACKFILL_COUNT=0
 source_yaml_parser
 yaml_parse "$REGISTRY_PATH"
 
-PROJECT_NAMES=$(yaml_query ".projects" 2>/dev/null | grep -E "^[A-Za-z0-9_-]+:" | sed 's/:$//' || true)
+PROJECT_NAMES=$(YAML_PLAIN=1 yaml_query ".projects" 2>/dev/null | grep -E "^[A-Za-z0-9_-]+:" | sed 's/:$//' || true)
 
 for project_name in $PROJECT_NAMES; do
-    existing_origin=$(yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
+    existing_origin=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.git_origin" 2>/dev/null || echo "")
     if [ -n "$existing_origin" ] && [ "$existing_origin" != "null" ]; then
         continue
     fi
 
     # Resolve project path
-    project_path=$(yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
+    project_path=$(YAML_PLAIN=1 yaml_query ".projects.${project_name}.path" 2>/dev/null || echo "")
     expanded_path="${project_path/#\~/$HOME}"
 
     if [ ! -d "$expanded_path" ]; then

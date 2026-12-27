@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-26 (v6.46.0; 77 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-27 (v6.46.1; 77 user commands, 4 wrapper surfaces)
 
 commands:
   count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
@@ -576,6 +576,8 @@ test_suites:
     - suite: acp.version-update-preserve.test.sh
       coverage: acp.version-update.sh tier preserve (offline ACP_UPSTREAM_ROOT), --diff, --preserve-project-core
       test_count: 12
+    - suite: acp.complete-install.test.sh
+      coverage: a new project has every script, folder and record its commands need; updates add the same; packages with quoted values
     - suite: acp.install-preserve.test.sh
       coverage: acp.install.sh manifest merge, acp_list_basenames, tier B preserve
     - suite: acp.bootstrap-preserve.test.sh

@@ -3,9 +3,9 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-version-update` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp  
-**Version**: 1.4.0  
+**Version**: 1.4.1  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-12-26  
+**Last Updated**: 2026-12-27  
 **Status**: Active  
 **Scripts**: acp.version-update.sh, acp.setup-check.sh, acp.common.sh, acp.upgrade-guard.sh, acp.dupehound.sh, acp.atomic-write.sh, acp.cursor-commands-sync.sh, acp.claude-commands-sync.sh, acp.github-prompts-sync.sh, acp.opencode-commands-sync.sh, acp.cline-workflows-sync.sh  
 
@@ -23,7 +23,7 @@
 |------|-------------|
 | `--diff` | Show what files would change without applying any updates |
 | `--preserve-project-core` | Skip overwriting project-specific core files (identity.yml, domain.yml, taxonomy.yml) |
-| `--experimental` | Also add experimental commands the project does not have yet (those it has are always refreshed) |
+| `--experimental` | Also add experimental commands the project does not have yet, with their scripts (those it has are always refreshed) |
 | `--force` | Replace files your project changed too, after saving your version in `agent/.acp-backup/` (never `identity.yml`, `network_whitelist.yml` or your own `project.md`) |
 | `--yes` / `-y` | Auto-confirm prompts (CI / agent runs) |
 
@@ -41,6 +41,8 @@
 | **D — Merge only** | acp-core block in manifest | `agent/manifest.yaml` — other packages untouched |
 
 **Your project's identity is yours**: in `AGENTS.md` only the protocol text is refreshed; your `## Who You Are` section is kept, and `CLAUDE.md` / `.github/copilot-instructions.md` become identical copies where they exist. `identity.yml` and `network_whitelist.yml` are created from neutral templates when absent and never replaced, not even with `--force`. Older installers copied ACP Enhanced's own identity into projects: an untouched copy is replaced with the template, an edited one is reported.
+
+An update adds the scripts that a new installation would have, and restores missing ones. It creates `agent/memory/audit-carryovers.md`, the list of findings, when it is absent.
 
 ### Files your project changed (v6.45.0+)
 
@@ -342,9 +344,9 @@ Review changes: git diff
 
 **Namespace**: acp  
 **Command**: version-update  
-**Version**: 1.4.0  
+**Version**: 1.4.1  
 **Created**: 2026-02-16  
-**Last Updated**: 2026-12-26  
+**Last Updated**: 2026-12-27  
 **Status**: Active  
 **Compatibility**: ACP Enhanced v6.24.0+  
 **Author**: ACP Project  
