@@ -18,12 +18,12 @@ milestones:
   M105:
     name: Imports and validation (v6.46.1)
     priority: 5
-    status: in_progress
-    progress: 75
+    status: completed
+    progress: 100
     started: '2026-12-27'
-    completed: null
+    completed: '2026-12-27'
     estimated_weeks: 1
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 4
     file: agent/milestones/milestone-105-imports-and-validation.md
     notes: ''
@@ -55,7 +55,7 @@ milestones:
     status: completed
     progress: 100
     estimated_weeks: 0.5
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 3
     file: agent/milestones/milestone-46-parallel-test-runner.md
     design: agent/design/local.parallel-test-runner.md
@@ -410,7 +410,7 @@ milestones:
     started: 2026-07-24
     completed: 2026-07-24
     estimated_weeks: 0.2
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 3
     file: agent/milestones/milestone-80-e2e-debt-carryover-closure.md
     notes: ''
@@ -1246,10 +1246,10 @@ tasks:
   - id: task-482
     name: "Test and prepare v6.46.1"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-105-imports-and-validation/task-482-test-and-prepare-v6-46-1.md
     started: '2026-12-27'
-    completed_date: null
+    completed_date: '2026-12-27'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -5826,7 +5826,6 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
-- "Finish M105 and release v6.46.1 after approval."
 - "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
