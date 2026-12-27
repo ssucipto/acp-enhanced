@@ -3,7 +3,7 @@
   branch: feature/powershell-review
   tasks: [task-484, task-485, task-486, task-487, task-488, task-489, task-490]
   done: [v6.46.1-released, audit-169, powershell-rules, psscriptanalyzer-optional, integrity-reads-powershell-and-utf16, unchecked-languages-named, own-scripts-start-in-5.1]
-  deferred: [release-v6.47.0 → awaiting approval]
+  deferred: [release-v6.47.0 → approved, when all required checks pass]
   key_fact: "Compare a hand-written lexer with the real parser on public code: 841 files showed what own samples did not"
 
 - date: 2026-12-27

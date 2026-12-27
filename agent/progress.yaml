@@ -18,12 +18,12 @@ milestones:
   M106:
     name: PowerShell in reviews (v6.47.0)
     priority: 5
-    status: in_progress
-    progress: 86
+    status: completed
+    progress: 100
     started: '2026-12-27'
-    completed: null
+    completed: '2026-12-27'
     estimated_weeks: 1
-    tasks_completed: 6
+    tasks_completed: 7
     tasks_total: 7
     file: agent/milestones/milestone-106-powershell-review.md
     notes: ''
@@ -1288,10 +1288,10 @@ tasks:
   - id: task-490
     name: "Test and release v6.47.0"
     priority: 5
-    status: in_progress
+    status: completed
     file: agent/tasks/milestone-106-powershell-review/task-490-test-and-release-v6-47-0.md
     started: '2026-12-27'
-    completed_date: null
+    completed_date: '2026-12-27'
     actual_hours: null
     estimated_hours: 2
     notes: ''
@@ -5916,7 +5916,6 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
-- "Finish M106 and release v6.47.0."
 - "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
