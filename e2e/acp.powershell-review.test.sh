@@ -121,6 +121,7 @@ if review other.ts | grep -q 'NOT reviewed'; then assert_true "no message withou
 
 print_test_header "PSScriptAnalyzer: found, absent and broken (stand-ins)"
 unset ACP_PSSCRIPTANALYZER
+case "${OSTYPE:-}" in msys*|cygwin*) WINDOWS=yes ;; *) WINDOWS=no ;; esac # Git Bash reports either
 mkdir -p bin
 cat > bin/pwsh <<'SH'
 #!/usr/bin/env bash
@@ -137,7 +138,7 @@ OUT="$(PATH="$W/bin:$PATH" review case.ps1)"
 assert_contains "$OUT" "MEDIUM] case.ps1:3 PS-11" "its findings are PS-11"
 assert_contains "$OUT" "HIGH] case.ps1:4 PS-10" "a parse error is PS-10"
 if grep -q 'PS-01' <<< "$OUT"; then assert_true "one finding for one line" 1; else assert_true "one finding for one line" 0; fi
-if [[ "${OSTYPE:-}" != msys* ]]; then # Windows would go on to its own PowerShell
+if [[ "$WINDOWS" == no ]]; then # Windows would go on to its own PowerShell
   OUT="$(PATH="$W/bin:$PATH" FAKE_PSA=missing review --ci case.ps1)"
   assert_contains "$OUT" "acp.psscriptanalyzer.sh install" "absent: says how to add it"
   assert_contains "$OUT" "PS-02" "absent: the built-in rules run"
@@ -145,7 +146,7 @@ fi
 PATH="$W/bin:$PATH" FAKE_PSA=broken review src > broken.log; RC=$?
 assert_equals "2" "$RC" "broken: the scan fails and does not look clean"
 OUT="$(PATH="$W/bin:$PATH" FAKE_PSA=missing bash "$S/acp.psscriptanalyzer.sh" install < /dev/null 2>&1)"; RC=$?
-if [[ "${OSTYPE:-}" != msys* ]]; then
+if [[ "$WINDOWS" == no ]]; then
   assert_equals "1" "$RC" "installing needs a yes"
   assert_contains "$OUT" "Nothing installed" "and says so"
 fi
