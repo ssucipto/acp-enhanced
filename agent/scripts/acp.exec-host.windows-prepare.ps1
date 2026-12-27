@@ -1,4 +1,4 @@
-# acp.exec-host.windows-prepare.ps1 — generic Windows prepare (M91 / D10)
+# acp.exec-host.windows-prepare.ps1 - generic Windows prepare (M91 / D10)
 # No product paths. Prefer a git bundle over cloning GitHub (404 without a bundle).
 param(
     [string]$BundleFile = ""
@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 if ([string]::IsNullOrWhiteSpace($BundleFile)) {
-    Write-Error "Pass -BundleFile <path> from git bundle create. A GitHub clone that 404s is expected without a bundle — do not treat that as success."
+    Write-Error "Pass -BundleFile <path> from git bundle create. A GitHub clone that 404s is expected without a bundle - do not treat that as success."
     exit 1
 }
 

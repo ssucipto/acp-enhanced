@@ -168,6 +168,22 @@
       "severity": "MEDIUM",
       "snippet_hash": "de95d07492738187a3c90185a25f8ad3d5416e354b8936619bcf02bef293dbbd",
       "message": "unpinned security package: jsonwebtoken@^9.0.0"
+    },
+    {
+      "rule": "IG-21",
+      "file": "tests/fixtures/review-corpus/positive/ps-rules.ps1",
+      "line": 2,
+      "severity": "CRITICAL",
+      "snippet_hash": "7deb1d8c1be21cb06526a9e7055c700a322a50ba277ed24ed1cd0d2999ece851",
+      "message": "Invoke-Expression with dynamic command"
+    },
+    {
+      "rule": "IG-04",
+      "file": "tests/fixtures/review-corpus/positive/ps-rules.ps1",
+      "line": 4,
+      "severity": "CRITICAL",
+      "snippet_hash": "3eec394af75db9c6ea6e3786c69426f96ba5f1a537150821183c452a3bf1979a",
+      "message": "runs code downloaded from the network"
     }
   ]
 }

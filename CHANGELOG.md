@@ -11,9 +11,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.47.0] — 2026-12-27
+
+`/acp-review` and `/acp-integrity` now check PowerShell.
+
+**Updating:** run `/acp-version-update` once. If your project has PowerShell files, passwords and keys in files of other languages, or TypeScript and JavaScript that was read only in part (see Fixed), `/acp-ci` can fail on findings it did not look for before. Fix them, or accept existing ones with `--write-baseline` (see `/acp-review`).
+
+### Added
+- **PowerShell rules PS-01 to PS-09** for `.ps1`, `.psm1` and `.psd1`: `Invoke-Expression`, running downloaded code, certificate checks switched off, passwords in plain text, empty `catch`, scripts that go on after an error, dangerous deletions, `$null` comparisons, and characters that Windows PowerShell 5.1 misreads. They work on every computer, without PowerShell.
+- **PSScriptAnalyzer, Microsoft's checker, is used when it is installed** (PS-10 and PS-11). Install it on request with `bash agent/scripts/acp.psscriptanalyzer.sh install`. A review never installs anything. Switch it off with `integrations.psscriptanalyzer.enabled: false`.
+- **`/acp-integrity` reads PowerShell**: network addresses, code run from a download, encoded commands, scheduled tasks and services, tokens in output, and malware protection switched off.
+- **Keys and passwords are looked for in 20 more languages**, such as Python, Go and Java.
+
+### Changed
+- **The review says what it did not check**, as in `NOT reviewed, ACP has no rules for them: 12 Python file(s)`. Until now such files looked clean. With `--json` the numbers are in `not_reviewed`.
+- **Stripe live keys** are found without gitleaks.
+
+### Fixed
+- **`/acp-review` read some TypeScript and JavaScript files only in part.** After a regular expression with a quote, such as `/["']/`, or an apostrophe in JSX text, it could skip the code that followed and call used imports unused. It now reads the whole file, so a project can see older problems for the first time.
+- A temporary folder with a space in its path is removed correctly after a package update or list.
+- **Two of ACP's own PowerShell scripts did not start in Windows PowerShell 5.1**, because it read a long dash as a quote: `acp.exec-host.windows-install.ps1` and `acp.exec-host.windows-prepare.ps1`.
+- **Hidden characters and secrets are found in UTF-16 files**, which Windows tools often write. Ignore comments and baselines work there too.
+- **The review guide gives the right number of rules** (98) and the real time limit of the speed check.
+
+---
+
 ## [6.46.1] — 2026-12-27
 
-**Updating:** run `/acp-version-update` once from v6.46.0. In projects with `package-lock.json` or `yarn.lock`, `/acp-integrity` may now name packages it used to miss. Add each one to `package.json`, or remove the import.
+**Updating:** run `/acp-version-update` once from v6.46.0. A second update adds the empty list of findings; until then `/acp-audit` creates it when needed. In projects with `package-lock.json` or `yarn.lock`, `/acp-integrity` may now name packages it used to miss. Add each one to `package.json`, or remove the import.
 
 ### Added
 - **New projects get an empty list of findings**, `agent/memory/audit-carryovers.md`, which audits, reviews and scans add to. An update creates it where it is missing and never touches an existing one.

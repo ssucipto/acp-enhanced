@@ -44,7 +44,6 @@ import {
   isGitIgnoredNoIndex,
   shouldReportDanglingProgressPointer,
 } from "./acp-validate.ts";
-import type { ValidationError } from "./acp-validate.ts";
 
 let testDir: string;
 const originalCommandsDir = process.env["ACP_COMMANDS_DIR"];

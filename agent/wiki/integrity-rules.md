@@ -15,7 +15,7 @@
 | IG-01 | `fetch()`/`axios`/`http.request()` to non-whitelisted domain | CRITICAL | ✅ Script — whitelist cross-ref |
 | IG-02 | Network calls to raw IP addresses | CRITICAL | ✅ Script — IP regex |
 | IG-03 | Base64-decoded strings immediately in network calls | CRITICAL | ✅ Script — pattern match |
-| IG-04 | `eval()` of network-fetched content | CRITICAL | ✅ Script — `acp.pattern-scan.sh` |
+| IG-04 | `eval()` of network-fetched content; `iex` of a download in PowerShell | CRITICAL | ✅ Script — `acp.pattern-scan.sh` |
 | IG-05 | DNS lookups from env vars | HIGH | ✅ Script — pattern |
 | IG-06 | Outbound calls in catch blocks (exfil-on-error) | HIGH | ✅ Script — catch-block heuristic |
 
@@ -45,7 +45,7 @@
 | IG-15 | Bidirectional text markers: U+202A–U+202E, U+2066–U+2069 | CRITICAL | Script — unicode-scan.sh |
 | IG-16 | Look-alike Cyrillic or Greek letters inside Latin words | CRITICAL | Script — unicode-scan.sh |
 | IG-17 | Shannon entropy >4.5 bits/char | HIGH | Script — entropy-scan.sh |
-| IG-18 | Hex/base64 decoded at runtime without comment | HIGH | Script — entropy-scan.sh (pattern) |
+| IG-18 | Hex/base64 decoded at runtime without comment; encoded PowerShell commands | HIGH | Script — entropy-scan.sh (pattern) |
 | IG-19 | Minified blocks in human-authored source | HIGH | LLM — mixed deterministic/semantic |
 | IG-20 | Wording that tells an agent to drop its instructions, in prose and comments (MEDIUM when it is also common in ordinary text) | CRITICAL | Script — unicode-scan.sh (grep) |
 
@@ -56,9 +56,9 @@
 
 | Rule ID | Rule | Severity | Detection |
 |---------|------|----------|-----------|
-| IG-21 | `child_process.exec()` with dynamic commands | CRITICAL | ✅ Script — pattern-scan |
+| IG-21 | `child_process.exec()` or `Invoke-Expression` with dynamic commands | CRITICAL | ✅ Script — pattern-scan |
 | IG-22 | `fs.writeFile` to system paths | CRITICAL | ✅ Script — pattern-scan |
-| IG-23 | Cron/scheduled task creation | HIGH | ✅ Script — pattern-scan |
+| IG-23 | Cron/scheduled task creation; in PowerShell also services and start-up entries | HIGH | ✅ Script — pattern-scan |
 | IG-24 | Self-modifying code | HIGH | ✅ Script — pattern-scan |
 | IG-25 | Dynamic `require()`/`import()` from env/user input | HIGH | ✅ Script — pattern-scan |
 | IG-26 | Process injection | CRITICAL | ✅ Script — pattern-scan |

@@ -1,7 +1,7 @@
 # Agent Context Protocol Enhanced (ACP Enhanced)
 
 **Also Known As**: The Agent Directory Pattern
-**Version**: 6.46.1
+**Version**: 6.47.0
 **Fork of**: [prmichaelsen/agent-context-protocol](https://github.com/prmichaelsen/agent-context-protocol)
 **Maintained by**: [ssucipto/acp-enhanced](https://github.com/ssucipto/acp-enhanced)
 **Created**: 2026-02-11
@@ -65,7 +65,7 @@ The following capabilities are **ACP Enhanced additions** that do not exist in t
 | Enhancement | Description | Since |
 |-------------|-------------|-------|
 | **Context Loading Protocol** | 6-step deterministic protocol (`AGENTS.md`) backed by a `agent/` framework with skills, memory, routing, and wiki layers. Ensures reproducible session startup. | M0 |
-| **Package Management** | 77 commands and 71 scripts for installing, publishing, and managing ACP command packages from git repositories. Includes a manifest system, schema validation, and namespace enforcement. | M3–M9 |
+| **Package Management** | 77 commands and 72 scripts for installing, publishing, and managing ACP command packages from git repositories. Includes a manifest system, schema validation, and namespace enforcement. | M3–M9 |
 | **Preferences System** | 4-level preference hierarchy (project > workspace > user > default) with configurables, named presets, and per-invocation CLI overrides. | M6 |
 | **Project Registry** | Global `~/.acp/projects.yaml` tracking for discovering, switching between, and managing ACP projects. Integrates with `/acp-init`. | M7 |
 | **Sessions System** | Multi-agent session visibility via `~/.acp/sessions.yaml`. Agents can see what other agents are doing across terminal tabs. Advisory-only (no locking). | M12 |
@@ -1001,7 +1001,7 @@ Core ACP commands use the `acp.` prefix and are available in [`agent/commands/`]
 - **[`/acp-report`](agent/commands/acp.report.md)** - Generate a completion report; deregisters session
 - **[`/acp-handoff`](agent/commands/acp.handoff.md)** - Prepare handoff documentation for another agent
 - **[`/acp-resume`](agent/commands/acp.resume.md)** - Resume a project — init + review recent progress + proceed in one step
-- **[`/acp-review`](agent/commands/acp.review.md)** - Standards-based code quality and security review (87 rules); optional `--pr-diff` agent pass on `git diff base...HEAD` (not Phase 1 `--diff`)
+- **[`/acp-review`](agent/commands/acp.review.md)** - Standards-based code quality and security review (98 rules); optional `--pr-diff` agent pass on `git diff base...HEAD` (not Phase 1 `--diff`)
 - **[`/acp-audit`](agent/commands/acp.audit.md)** - Deep-dive investigation of a subject into `agent/reports/` (local; ADR-27). Not a PR review and not a CodeRabbit replacement
 
 > **⚡ Proactive Session Memory** *(ACP Enhanced v6.4.13+)*: `/acp-commit` runs proactively at **7 trigger events** — do NOT wait for session end. Triggers: milestone phase done, audit created, ADR made, new pattern found, correction given, context approaching overflow, any commit touching >5 files. See [Mid-Session Commit Triggers](AGENTS.md) in `AGENTS.md`. This prevents permanent knowledge loss from silent context overflow.

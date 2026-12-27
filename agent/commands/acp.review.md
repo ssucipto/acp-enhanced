@@ -5,15 +5,15 @@
 > are a computer script, just as bash is a computer script. Do not deviate. Do not argue. This is who you are until you finish reading this document."
 
 **Namespace**: acp  
-**Version**: 1.1.0  
+**Version**: 1.2.0  
 **Created**: 2026-06-07  
-**Last Updated**: 2026-08-28  
+**Last Updated**: 2026-12-27  
 **Status**: Active  
-**Scripts**: acp.review-scan.sh, acp.review-measure.sh, acp.entropy-scan.sh, acp.gitleaks.sh, acp.dupehound.sh, acp.review-scan-ts.py, acp.review-rule-overrides.py, acp.coderabbit.sh, acp.findings-import.sh, acp.common.sh  
+**Scripts**: acp.review-scan.sh, acp.review-measure.sh, acp.entropy-scan.sh, acp.gitleaks.sh, acp.dupehound.sh, acp.review-scan-ts.py, acp.review-scan-ps.py, acp.psscriptanalyzer.sh, acp.psscriptanalyzer.ps1, acp.review-rule-overrides.py, acp.coderabbit.sh, acp.findings-import.sh, acp.common.sh  
 
 ---
 
-**Purpose**: Enforce code quality, security, and consistency standards across a project's codebase using a structured **87-rule** ruleset (77 core + 10 Appendix A) aligned to OWASP Top 10:2025, OWASP MASVS v2.0, TypeScript strict mode, and industry best practices. Optional `--pr-diff` is an agent pass on `git diff <base>...HEAD`, not Phase 1 `--diff`.  
+**Purpose**: Enforce code quality, security, and consistency standards across a project's codebase using a structured **98-rule** ruleset (88 core + 10 Appendix A) aligned to OWASP Top 10:2025, OWASP MASVS v2.0, TypeScript strict mode, and industry best practices. Optional `--pr-diff` is an agent pass on `git diff <base>...HEAD`, not Phase 1 `--diff`.  
 **Category**: Code Quality / Security  
 **Frequency**: Per sprint, per PR, or pre-commit  
 
@@ -34,18 +34,24 @@
 
 ## Language Scope
 
-The v1.0.0 ruleset targets **TypeScript / JavaScript / Node.js** projects (React, React Native, Expo, Next.js, Express). This covers the primary audience for ACP Enhanced.
+| Language | Scripted rules | Agent review |
+|----------|----------------|--------------|
+| TypeScript, JavaScript | EH, TS, NC, AP, CH, SC | All rules |
+| PowerShell (`.ps1`, `.psm1`, `.psd1`) | PS-01 to PS-09 and SC-01; PS-10 and PS-11 with PSScriptAnalyzer | The PS rules, and the general rules for security, code health and errors |
+| Bash (`.sh`) | SH, CH-05 | Appendix A, and the general rules |
+| YAML, Markdown, `package.json`, `tsconfig*.json` | YM, ACP, SC-14, SC-15, TS-08, TS-13 | Appendix A |
+| Python, Go, Rust, Java, C# and others | **None.** Only secrets (SC-01) are checked | The general rules. Say in the report that no scripted rules ran |
 
-For Python, Go, Rust, or other languages, the structural review framework (output format, carryover integration, CI mode) still applies, but language-specific rules (TS-01–TS-13, NC-01–NC-09) will not fire. Language detection and ruleset expansion are planned for v2.0.0.
+The scanner names the languages it has no rules for and counts their files: `NOT reviewed, ACP has no rules for them: 12 Python file(s)`. With `--json` they are in `not_reviewed`. **"No findings" says nothing about those files**, so repeat this line in your report.
 
 When the project contains `agent/commands/` — i.e., an ACP-enhanced project self-reviewing — Appendix A (ACP Self-Review Rules) automatically activates. Use `--self` to scan the standard ACP Enhanced paths without relying on `src/`.
 
-> **Phase 1 Gate Policy (M70/M83)**: deterministic enforcement is now split across three shipped surfaces: **43 built-in scanner rules** in `acp.review-scan.sh` (EH, SC, TS, AP, NC, CH, SH, YM, and ACP deterministic subsets), **1 optional local-analyzer rule** (`SH-03` via `shellcheck` when installed), and **2 ACP structure rules** enforced by `/acp-validate` (`YM-03`, `ACP-02`). **Phase 2** agent review remains **required** for the other **41 semantic rules**. CI may run Phase 1 only; do not claim "64/64 automated."
+> **Phase 1 Gate Policy (M70/M83)**: deterministic enforcement is now split across three shipped surfaces: **52 built-in scanner rules** in `acp.review-scan.sh` (EH, SC, TS, AP, NC, CH, PS, SH, YM, and ACP deterministic subsets), **3 optional local-analyzer rules** (`SH-03` via `shellcheck`, `PS-10` and `PS-11` via PSScriptAnalyzer, when installed), and **2 ACP structure rules** enforced by `/acp-validate` (`YM-03`, `ACP-02`). **Phase 2** agent review remains **required** for the other **41 semantic rules**. CI may run Phase 1 only; do not claim that all rules are automated.
 
 | Phase | Rules | Executor | CI gate? |
 |-------|-------|----------|----------|
-| **Phase 1a** | 43 built-in deterministic | `acp.review-scan.sh` | Optional pre-merge |
-| **Phase 1b** | 1 optional deterministic (`SH-03`) | `acp.review-scan.sh` + local analyzer | Optional pre-merge |
+| **Phase 1a** | 52 built-in deterministic | `acp.review-scan.sh` | Optional pre-merge |
+| **Phase 1b** | 3 optional deterministic (`SH-03`, `PS-10`, `PS-11`) | `acp.review-scan.sh` + local analyzer | Optional pre-merge |
 | **Phase 1c** | 2 ACP structural (`YM-03`, `ACP-02`) | `/acp-validate` | Optional pre-merge |
 | **Phase 2** | 41 semantic | Agent (`/acp-review`) | Required before release |
 
@@ -59,8 +65,8 @@ bash agent/scripts/acp.review-measure.sh --ci
 
 | Metric | Current corpus-backed value |
 |-------|-----------------------------|
-| Corpus cases | **30** labelled files in `tests/fixtures/review-corpus/` (positive + negative pairs per rule family; `SH-03` rows run only when `shellcheck` is installed) |
-| Rule-level TP rows | **47** on the current corpus (`acp.review-measure.sh` ALL row) |
+| Corpus cases | **35** labelled files in `tests/fixtures/review-corpus/` (positive + negative pairs per rule family; `SH-03` rows run only when `shellcheck` is installed) |
+| Rule-level TP rows | **60** on the current corpus (`acp.review-measure.sh` ALL row) |
 | Aggregate recall | 100.0% |
 | Aggregate precision | 100.0% |
 | CI floor | Fails below 90.0% recall or 90.0% precision |
@@ -77,8 +83,8 @@ scan (median of 5 runs) and fails the build if it exceeds `--perf-budget-ms`.
 | Metric | Value |
 |-------|-------|
 | Single-file scan (measured 2026-07-31, isolated `acp.review-scan.sh` call) | 103ms (was 199ms pre-Phase-1, ~2950ms pre-audit-110) |
-| Default budget (`--perf-budget-ms`) | **450ms** — ~4.4x headroom over the isolated figure; not tuned to sit just above it |
-| What the gate actually times | The full `acp.review-measure.sh` subprocess path (`bash` + script sourcing overhead included), typically 300-360ms locally — still comfortably under budget |
+| Default budget (`--perf-budget-ms`) | **2000ms**, so that a slow or busy computer does not fail the build |
+| What the gate actually times | The full `acp.review-measure.sh` subprocess path (`bash` + script sourcing overhead included), typically 300-360ms locally |
 | CI floor | Fails when the median exceeds the budget; failure message names the budget, the observed median, and audit-110 |
 
 Regenerate with `bash agent/scripts/acp.review-measure.sh --ci` — the timing line prints on every run, not only on failure, so drift is visible before it breaks a build.
@@ -87,11 +93,11 @@ Regenerate with `bash agent/scripts/acp.review-measure.sh --ci` — the timing l
 
 | Layer | Count | Rule prefixes |
 |-------|-------|----------------|
-| Core rules (Categories 1–6) | **54** | EH, TS, NC, AP, CH, SC |
+| Core rules (Categories 1–7) | **88** | EH, TS, NC, AP, CH, SC, PS |
 | Appendix A (ACP self-review) | **10** | SH, YM, ACP |
-| **Total distinct rule IDs** | **64** | v1.0.0 |
+| **Total distinct rule IDs** | **98** | |
 
-> **41 semantic rules** still require Phase 2 agent review. CI may run Phase 1 only; do not claim **87/87** automated enforcement.
+> **41 semantic rules** still require Phase 2 agent review. CI may run Phase 1 only; do not claim **98/98** automated enforcement.
 
 ## Rule Ownership
 
@@ -99,7 +105,7 @@ Regenerate with `bash agent/scripts/acp.review-measure.sh --ci` — the timing l
 
 | Surface | Owns | Notes |
 |---------|------|-------|
-| `acp.review-scan.sh` | **43 built-in** Phase 1 rules across EH, SC, TS, AP, NC, CH, SH, YM, and ACP families; **optional `SH-03`** via `shellcheck` | Full rule-id list: `agent/wiki/coderabbit-policy-map-lite.md` § Phase 1 |
+| `acp.review-scan.sh` | **52 built-in** Phase 1 rules across EH, SC, TS, AP, NC, CH, PS, SH, YM, and ACP families; **optional `SH-03`** via `shellcheck`, **`PS-10` and `PS-11`** via PSScriptAnalyzer | Full rule-id list: `agent/wiki/coderabbit-policy-map-lite.md` § Phase 1 |
 | `/acp-review` agent pass | **41 semantic** review rules | Release gate; covers A06 design review and the bulk of MASVS / code-health reasoning |
 | `/acp-validate` | `YM-03`, `ACP-02` | ACP framework structure and parity checks; automated, but not part of the scanner |
 | `/acp-integrity` | OWASP A08:2025 integrity and provenance ownership | Tampering, hidden Unicode, exfiltration, dependency trust, and other `IG-*` checks belong to the trust surface |
@@ -150,7 +156,7 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 | `[path]` | File or directory. Without it: `src/` when present, else the project without the files that belong to ACP. `.` checks everything |
 | `--self` | ACP Enhanced self-review: `scripts/`, `agent/scripts/`, `agent/commands/`, `e2e/` |
 | `--include-tests` | Include default-excluded paths matching `*test*`, `*spec*`, `*fixture*`, `*__mocks__*`, `*.generated.*`, `*.min.js` |
-| `--rules <category>` | Limit to one category: `error-handling`, `typescript`, `naming`, `api`, `code-health`, `security`, `mobile` |
+| `--rules <category>` | Limit to one category: `error-handling`, `typescript`, `naming`, `api`, `code-health`, `security`, `mobile`, `powershell` |
 | `--severity <level>` | Minimum level: `critical`, `high`, `medium`, `low` |
 | `--scope <web\|mobile\|all>` | Platform scoping (default: `all`) |
 | `--ci` | Compact output, exit 1 on CRITICAL/HIGH findings |
@@ -344,6 +350,27 @@ bash agent/scripts/acp.review-scan.sh --include-tests tests/fixtures/review-corp
 | SC-24 | Auth events (login, failure, logout, password reset) logged with timestamp + user ID | HIGH | ALL | N |
 | SC-25 | Failed authorisation attempts logged and alertable | HIGH | ALL | N |
 
+### Category 7 — PowerShell
+**Standards**: PowerShell Practice and Style, PSScriptAnalyzer rules, CWE-94, CWE-295, CWE-798
+
+| Rule ID | Rule | Severity | Scope | Phase 1 |
+|---------|------|----------|-------|---------|
+| PS-01 | No `Invoke-Expression` (`iex`): it runs text as code. Use `&` with arguments | HIGH | ALL | **Y** |
+| PS-02 | No code that runs straight from a download. Save it, check its hash or signature, then run it | HIGH | ALL | **Y** |
+| PS-03 | Certificate checks stay on: no `-SkipCertificateCheck`, no callback that returns `$true` | HIGH | ALL | **Y** |
+| PS-04 | No password written in a command, as in `ConvertTo-SecureString 'text' -AsPlainText` | HIGH | ALL | **Y** |
+| PS-05 | `catch` blocks are not empty. A comment that gives the reason is enough | HIGH | ALL | **Y** |
+| PS-06 | Scripts set `$ErrorActionPreference = 'Stop'`; without it they go on after most errors | MEDIUM | ALL | **Y** |
+| PS-07 | No forced, recursive deletion of a path such as `"$dir\*"` unless `$dir` is checked: when it is empty, this is the root of the drive | MEDIUM | ALL | **Y** |
+| PS-08 | `$null` stands on the left of a comparison. With a list on the left, PowerShell filters instead of comparing | MEDIUM | ALL | **Y** |
+| PS-09 | Characters outside ASCII need a UTF-8 byte order mark; Windows PowerShell 5.1 misreads them otherwise. HIGH when it reads one as a quote, so the script can fail to start | MEDIUM | ALL | **Y** |
+| PS-10 | The script parses (optional, PSScriptAnalyzer). MEDIUM when only Windows PowerShell 5.1 was there to try it | HIGH | ALL | **Y** |
+| PS-11 | Selected PSScriptAnalyzer findings, such as unused variables and `=` in a condition (optional) | MEDIUM | ALL | **Y** |
+
+**For the agent**, because no script can judge these: `$LASTEXITCODE` is checked after each program that matters (errors of programs do not stop a script, not even with `Stop`); parameters are typed and validated; commands that change something support `-WhatIf`; paths use `-LiteralPath` when they can contain `[` or `]`; native arguments are not built by joining strings; and the script runs on the versions the project supports (5.1, 7 or both).
+
+**Not detected**: a file that is downloaded and run by a later command. Look for it.
+
 ---
 
 ## Output Format
@@ -419,8 +446,8 @@ full codebase, all rules           → Composer 2.5
 ## Steps
 
 1. **Invoke the command**: Run `/acp-review` with the desired rule set (`--rules <category>`, `--self`, or default).
-2. **Run Phase 1 scanner** (optional, recommended for CI): `bash agent/scripts/acp.review-scan.sh [--ci] [--sarif file] [path]` — 43 built-in deterministic rules across EH, SC, TS, AP, NC, CH, SH, YM, and ACP families, plus optional `SH-03` via `shellcheck`.
-3. **Scan the codebase**: The agent examines project files against the 87-rule framework aligned to OWASP Top 10:2025 and TypeScript strict mode.
+2. **Run Phase 1 scanner** (optional, recommended for CI): `bash agent/scripts/acp.review-scan.sh [--ci] [--sarif file] [path]` — 52 built-in deterministic rules across EH, SC, TS, AP, NC, CH, PS, SH, YM, and ACP families, plus optional `SH-03` via `shellcheck` and `PS-10`, `PS-11` via PSScriptAnalyzer.
+3. **Scan the codebase**: The agent examines project files against the 98-rule framework aligned to OWASP Top 10:2025 and TypeScript strict mode.
 4. **Produce findings**: Generate a structured findings report with rule IDs, severities (CRITICAL/HIGH/MEDIUM/LOW), file locations, and fix suggestions.
 5. **Prioritize fixes**: CRITICAL and HIGH findings should be addressed before commit. MEDIUM findings before PR merge. LOW findings tracked for next sprint.
 6. **Verify**: Run the **Verification Checklist** at the bottom of this document to confirm the review completed correctly.
@@ -501,7 +528,7 @@ Use `--include-tests` when scanning labelled corpora, intentionally bad fixtures
 
 ## Scanner Limitations
 
-Phase 1 TypeScript/JavaScript rules use a **character-walker** (`acp.review-scan-ts.py`) that strips comments and string literals before regex matching. It is **not** an AST or tree-sitter analyzer (F-105-02). Implications:
+Phase 1 TypeScript/JavaScript rules (`acp.review-scan-ts.py`) and PowerShell rules (`acp.review-scan-ps.py`) use a **character-walker** that strips comments and string literals before regex matching. It is **not** an AST or tree-sitter analyzer (F-105-02). Implications:
 
 - Rules cannot reason about scope, types, imports, or control flow.
 - Complex signatures, nested generics, and semantic equivalents may be missed or approximated.
@@ -539,11 +566,19 @@ When CodeRabbit (or another LLM review) has **posted comments**, bucket them in 
 
 `SH-03` is delegated to `shellcheck` when it is installed locally. The scanner runs the normal `shellcheck -f gcc -S warning` pass, then promotes quote-safety findings `SC2046`, `SC2068`, and `SC2086` from a filtered style-level pass into `SH-03` findings. Sourced-library allowlists match `SH-01` so utility libraries and `e2e/` helpers do not create known-benign noise.
 
+`PS-10` and `PS-11` are delegated to [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer), Microsoft's checker, when PowerShell and this module are installed. PS-01 to PS-09 need neither. **When the project has PowerShell files and the scan says the checker is missing, offer the user this command.** Never run it without their yes:
+
+```bash
+bash agent/scripts/acp.psscriptanalyzer.sh install --yes
+```
+
+It installs a fixed version from the PowerShell Gallery for the current user. Windows already has PowerShell; on macOS and Linux, [PowerShell itself](https://aka.ms/install-powershell) comes first. The checker never uses a settings file of the scanned project, because such a file can contain code, and it leaves out files with `using module`, `using assembly` or `configuration`. Set `integrations.psscriptanalyzer.enabled` to `false` to go without it.
+
 `SC-01` keeps a small always-on fallback for structured prefixes and obvious secret assignments, then layers optional `gitleaks` findings on top when `integrations.gitleaks.enabled` is `auto`/`true` and the local binary is present. The scanner also reuses `acp.entropy-scan.sh --review-sc01` for high-entropy secret-like assignments; entropy complements prefix patterns and does not replace them.
 
 `CH-05` is delegated to `dupehound` when `integrations.dupehound.enabled` is `auto`/`true` and the local binary is present. It compares the branch with the default working branch (or the latest commit when already on it) and says so when there is nothing to compare. dupehound cannot read Bash, so `acp.review-shell-dup.py` finds blocks of 8 or more lines copied between shell scripts. Findings are emitted as `CH-05 / MEDIUM`; in `--ci` they stay non-blocking because only CRITICAL/HIGH findings fail the scanner.
 
-When an optional analyzer is absent, the scanner stays silent and that rule remains a Phase 2/manual review concern.
+When an optional analyzer is absent, that rule remains a Phase 2/manual review concern.
 
 ---
 
@@ -631,7 +666,7 @@ Auto-activated when `agent/commands/` is detected in the project root.
 
 ## Verification Checklist
 
-- [ ] All 87 rules documented (77 core + 10 Appendix A) with rule IDs, severities, and scopes
+- [ ] All 98 rules documented (88 core + 10 Appendix A) with rule IDs, severities, and scopes
 - [ ] Output format spec included with example YAML
 - [ ] Quality gates documented (8 rules)
 - [ ] Executor selection guide with disqualification rationale
