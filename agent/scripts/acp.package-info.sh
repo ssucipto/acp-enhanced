@@ -8,7 +8,7 @@ trap 'echo "[acp.package-info] Error on line $LINENO" >&2; exit 1' ERR
 trap 'echo "ERROR: $(basename "$0") failed at line $LINENO -- check output above for details." >&2; exit 1' ERR
 
 # Source common utilities
-SCRIPT_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "${SCRIPT_DIR}/acp.common.sh"
 
 # Initialize colors
@@ -60,6 +60,7 @@ if [ ! -f "$MANIFEST_FILE" ]; then
         die "No manifest found. No packages installed."
     fi
 fi
+[ "$GLOBAL_MODE" = false ] || acp_enter_global || exit 1
 
 acp_use_lf "$MANIFEST_FILE" || exit 1
 
@@ -163,12 +164,30 @@ indices_files=$(awk -v pkg="$PACKAGE_NAME" '
     in_indices && /^        - name:/ { print $3 }
 ' "$MANIFEST_FILE")
 
+scripts_files=$(awk -v pkg="$PACKAGE_NAME" '
+    $0 ~ "^  " pkg ":" { in_pkg=1; next }
+    in_pkg && /^  [a-z]/ { in_pkg=0 }
+    in_pkg && /^      [a-z]/ { in_scripts = ($1 == "scripts:"); next }
+    in_pkg && in_scripts && /^        - name:/ { print $3 }
+' "$MANIFEST_FILE")
+
+# Files installed into the project: name|target
+template_entries=$(awk -v pkg="$PACKAGE_NAME" '
+    $0 ~ "^  " pkg ":" { in_pkg=1; next }
+    in_pkg && /^  [a-z]/ { in_pkg=0 }
+    in_pkg && /^      [a-z]/ { in_files = ($1 == "files:"); next }
+    in_pkg && in_files && /^        - name:/ { name=$3 }
+    in_pkg && in_files && /^          target:/ { $1=""; gsub(/^ +/, ""); print name "|" $0 }
+' "$MANIFEST_FILE")
+
 # Count files (grep -c . || echo 0 yields "0\n0" on empty input — avoid)
 if [ -n "$patterns_files" ]; then patterns_count=$(echo "$patterns_files" | wc -l | tr -d ' '); else patterns_count=0; fi
 if [ -n "$commands_files" ]; then commands_count=$(echo "$commands_files" | wc -l | tr -d ' '); else commands_count=0; fi
 if [ -n "$designs_files" ]; then designs_count=$(echo "$designs_files" | wc -l | tr -d ' '); else designs_count=0; fi
 if [ -n "$indices_files" ]; then indices_count=$(echo "$indices_files" | wc -l | tr -d ' '); else indices_count=0; fi
-total_files=$((patterns_count + commands_count + designs_count + indices_count))
+if [ -n "$scripts_files" ]; then scripts_count=$(echo "$scripts_files" | wc -l | tr -d ' '); else scripts_count=0; fi
+if [ -n "$template_entries" ]; then templates_count=$(echo "$template_entries" | wc -l | tr -d ' '); else templates_count=0; fi
+total_files=$((patterns_count + commands_count + designs_count + indices_count + scripts_count + templates_count))
 
 echo "${BLUE}Contents:${NC}"
 echo ""
@@ -248,7 +267,7 @@ if [ "$designs_count" -gt 0 ]; then
         ' "$MANIFEST_FILE")
         
         # Check if modified
-        if is_file_modified "$PACKAGE_NAME" "design" "$file"; then
+        if is_file_modified "$PACKAGE_NAME" "designs" "$file"; then
             echo "    - $file (v$file_version) ${YELLOW}[MODIFIED]${NC}"
         else
             echo "    - $file (v$file_version)"
@@ -260,8 +279,36 @@ fi
 if [ "$indices_count" -gt 0 ]; then
     echo "  ${GREEN}Indices ($indices_count):${NC}"
     for file in $indices_files; do
-        echo "    - $file (agent/index/$file)"
+        if is_file_modified "$PACKAGE_NAME" "indices" "$file"; then
+            echo "    - $file (agent/index/$file) ${YELLOW}[MODIFIED]${NC}"
+        else
+            echo "    - $file (agent/index/$file)"
+        fi
     done
+    echo ""
+fi
+
+if [ "$scripts_count" -gt 0 ]; then
+    echo "  ${GREEN}Scripts ($scripts_count):${NC}"
+    for file in $scripts_files; do
+        if is_file_modified "$PACKAGE_NAME" "scripts" "$file"; then
+            echo "    - $file (agent/scripts/$file) ${YELLOW}[MODIFIED]${NC}"
+        else
+            echo "    - $file (agent/scripts/$file)"
+        fi
+    done
+    echo ""
+fi
+
+if [ "$templates_count" -gt 0 ]; then
+    echo "  ${GREEN}Project files ($templates_count):${NC}"
+    while IFS='|' read -r file target; do
+        if is_template_file_modified "$PACKAGE_NAME" "$file" "$target"; then
+            echo "    - $file ($target) ${YELLOW}[MODIFIED]${NC}"
+        else
+            echo "    - $file ($target)"
+        fi
+    done <<< "$template_entries"
     echo ""
 fi
 
@@ -278,10 +325,27 @@ for file in $commands_files; do
     fi
 done
 for file in $designs_files; do
-    if is_file_modified "$PACKAGE_NAME" "design" "$file"; then
+    if is_file_modified "$PACKAGE_NAME" "designs" "$file"; then
         modified_count=$((modified_count + 1))
     fi
 done
+
+for file in $indices_files; do
+    if is_file_modified "$PACKAGE_NAME" "indices" "$file"; then
+        modified_count=$((modified_count + 1))
+    fi
+done
+for file in $scripts_files; do
+    if is_file_modified "$PACKAGE_NAME" "scripts" "$file"; then
+        modified_count=$((modified_count + 1))
+    fi
+done
+while IFS='|' read -r file target; do
+    [ -n "$file" ] || continue
+    if is_template_file_modified "$PACKAGE_NAME" "$file" "$target"; then
+        modified_count=$((modified_count + 1))
+    fi
+done <<< "$template_entries"
 
 if [ $modified_count -gt 0 ]; then
     echo "${YELLOW}Modified Files: $modified_count${NC}"

@@ -1,5 +1,13 @@
 - date: 2026-12-27
   executor: claude-code
+  branch: fix/package-design-changes
+  tasks: [task-491, task-492]
+  done: [v6.47.0-released, projects-on-v6.47.0, changed-package-files-noticed, global-mode-fixed, cleanup-planned]
+  deferred: [release-v6.47.1 → approved for when all required checks pass]
+  key_fact: "Copied code drifts: five scripts read the package record in their own way, and two of them wrongly"
+
+- date: 2026-12-27
+  executor: claude-code
   branch: feature/powershell-review
   tasks: [task-484, task-485, task-486, task-487, task-488, task-489, task-490]
   done: [v6.46.1-released, audit-169, powershell-rules, psscriptanalyzer-optional, integrity-reads-powershell-and-utf16, unchecked-languages-named, own-scripts-start-in-5.1]

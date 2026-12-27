@@ -8,7 +8,7 @@ trap 'echo "[acp.package-list] Error on line $LINENO" >&2; exit 1' ERR
 trap 'echo "ERROR: $(basename "$0") failed at line $LINENO -- check output above for details." >&2; exit 1' ERR
 
 # Source common utilities
-SCRIPT_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "${SCRIPT_DIR}/acp.common.sh"
 
 # Initialize colors
@@ -53,6 +53,7 @@ if [ "$GLOBAL_MODE" = true ]; then
     }
     
     MANIFEST_FILE="$HOME/.acp/agent/manifest.yaml"
+    acp_enter_global || exit 1
     echo "${BLUE}📦 Global Packages (installed to ~/.acp/agent/):${NC}"
 else
     MANIFEST_FILE="./agent/manifest.yaml"
@@ -164,7 +165,17 @@ for package in $INSTALLED_PACKAGES; do
         END { print count }
     ' "$MANIFEST_FILE")
 
-    total_files=$((patterns_count + commands_count + designs_count + files_count))
+    other_counts=$(awk -v pkg="$package" '
+        $0 ~ "^  " pkg ":" { in_pkg=1; next }
+        in_pkg && /^  [a-z]/ { in_pkg=0 }
+        in_pkg && /^      [a-z]/ { type=$1; next }
+        in_pkg && /^        - name:/ { count[type]++ }
+        END { print count["indices:"] + 0, count["scripts:"] + 0 }
+    ' "$MANIFEST_FILE")
+    indices_count=${other_counts% *}
+    scripts_count=${other_counts#* }
+
+    total_files=$((patterns_count + commands_count + designs_count + indices_count + scripts_count + files_count))
     
     # Check if package has updates (for --outdated filter)
     has_updates=false
@@ -194,7 +205,7 @@ for package in $INSTALLED_PACKAGES; do
     # Check if package has modified files (for --modified filter)
     has_modified=false
     if [ "$MODIFIED" = true ]; then
-        for file_type in patterns commands design; do
+        for file_type in patterns commands designs indices scripts; do
             files=$(awk -v pkg="$package" -v type="$file_type" '
                 BEGIN { in_pkg=0; in_type=0 }
                 $0 ~ "^  " pkg ":" { in_pkg=1; next }
@@ -254,12 +265,14 @@ for package in $INSTALLED_PACKAGES; do
         [ "$patterns_count" -gt 0 ] && echo "    - $patterns_count pattern(s)"
         [ "$commands_count" -gt 0 ] && echo "    - $commands_count command(s)"
         [ "$designs_count" -gt 0 ] && echo "    - $designs_count design(s)"
+        [ "$indices_count" -gt 0 ] && echo "    - $indices_count index file(s)"
+        [ "$scripts_count" -gt 0 ] && echo "    - $scripts_count script(s)"
         [ "$files_count" -gt 0 ] && echo "    - $files_count file(s)"
 
         # Show modified files if any
         if [ "$has_modified" = true ]; then
             echo "  ${YELLOW}Modified files:${NC}"
-            for file_type in patterns commands design; do
+            for file_type in patterns commands designs indices scripts; do
                 files=$(awk -v pkg="$package" -v type="$file_type" '
                     BEGIN { in_pkg=0; in_type=0 }
                     $0 ~ "^  " pkg ":" { in_pkg=1; next }
@@ -271,7 +284,11 @@ for package in $INSTALLED_PACKAGES; do
 
                 for file_name in $files; do
                     if is_file_modified "$package" "$file_type" "$file_name"; then
-                        echo "    - $file_type/$file_name"
+                        case "$file_type" in
+                            designs) echo "    - design/$file_name" ;;
+                            indices) echo "    - index/$file_name" ;;
+                            *) echo "    - $file_type/$file_name" ;;
+                        esac
                     fi
                 done
             done

@@ -8,7 +8,7 @@ trap 'echo "[acp.package-install] Error on line $LINENO" >&2; exit 1' ERR
 trap 'echo "ERROR: $(basename "$0") failed at line $LINENO -- check output above for details." >&2; exit 1' ERR
 
 # Source common utilities
-SCRIPT_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "${SCRIPT_DIR}/acp.common.sh"
 . "${SCRIPT_DIR}/acp.yaml-parser.sh"
 
@@ -186,6 +186,7 @@ if [ "$GLOBAL_INSTALL" = true ]; then
         echo "${RED}Error: Failed to initialize global infrastructure${NC}" >&2
         exit 1
     }
+    acp_enter_global || exit 1
 else
     INSTALL_BASE_DIR="./agent"
     MANIFEST_FILE="./agent/manifest.yaml"

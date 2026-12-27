@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.47.0
+  version: 6.47.1
   started: 2026-02-16
   status: active
-  current_milestone: M106
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.47.0.\n\
-    \  M106 — PowerShell in reviews.\n\
+  current_milestone: M107
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.47.1.\n\
+    \  M107 — fixes for installed packages.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -15,6 +15,18 @@ active_handoff:
   git_commit: 3076cedc768cf15d54de2ff46a5a965bffe2d232
   status: completed
 milestones:
+  M107:
+    name: Fixes for installed packages (v6.47.1)
+    priority: 5
+    status: completed
+    progress: 100
+    started: '2026-12-27'
+    completed: '2026-12-27'
+    estimated_weeks: 1
+    tasks_completed: 2
+    tasks_total: 2
+    file: agent/milestones/milestone-107-package-fixes.md
+    notes: ''
   M106:
     name: PowerShell in reviews (v6.47.0)
     priority: 5
@@ -1224,6 +1236,27 @@ milestones:
     file: agent/milestones/milestone-26-protocol-usability-improvements.md
     notes: ''
 tasks:
+  M107:
+  - id: task-491
+    name: "Package list and info notice every changed file"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-107-package-fixes/task-491-changed-package-files.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 1
+    notes: ''
+  - id: task-492
+    name: "--global works only in ~/.acp"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-107-package-fixes/task-492-global-mode.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 1
+    notes: ''
   M106:
   - id: task-484
     name: "Reviews name the languages they do not check"
@@ -5785,6 +5818,12 @@ tasks:
     notes: ''
 recent_work:
 - date: 2026-12-27
+  description: "Fixes for installed packages (v6.47.1)"
+  items:
+  - "/acp-package-list and /acp-package-info notice changed designs, scripts and index files"
+  - "--global works again, and only in ~/.acp"
+  - "v6.47.0 released"
+- date: 2026-12-27
   description: "PowerShell in reviews (v6.47.0, audit 169)"
   items:
   - "/acp-review and /acp-integrity check PowerShell on every computer; Microsoft's checker adds more when installed"
@@ -5916,6 +5955,7 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
+- "Clean up ACP's own code: 43 medium findings. The plan waits for approval."
 - "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
