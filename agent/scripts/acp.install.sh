@@ -200,6 +200,8 @@ touch "$TARGET_DIR/agent/drafts/.gitkeep"
 touch "$TARGET_DIR/agent/index/.gitkeep"
 touch "$TARGET_DIR/agent/specs/.gitkeep"
 touch "$TARGET_DIR/agent/artifacts/.gitkeep"
+mkdir -p "$TARGET_DIR/agent/sessions"
+touch "$TARGET_DIR/agent/reports/.gitkeep" "$TARGET_DIR/agent/feedback/.gitkeep" "$TARGET_DIR/agent/sessions/.gitkeep"
 
 if command -v acp_create_agent_gitignore >/dev/null 2>&1; then
     acp_create_agent_gitignore "$TARGET_DIR"
@@ -249,6 +251,8 @@ _create_if_absent "$TARGET_DIR/agent/memory/decisions.md" \
     "# Architecture Decision Records (ADR Log)\n# Add entries via /acp-decide command"
 _create_if_absent "$TARGET_DIR/agent/memory/patterns.md" \
     "# Reusable Patterns\n# Created by acp.install.sh — do not delete"
+# The shared functions come from the downloaded release, which can be older than this installer
+if command -v acp_create_findings_file >/dev/null 2>&1; then acp_create_findings_file "$TARGET_DIR"; fi
 _create_if_absent "$TARGET_DIR/agent/routing/ledger.md" \
     "# Routing Cost Ledger\n# Appended by acp-dispatch.ts on each task run"
 
@@ -344,39 +348,10 @@ if [ -d "$TEMP_DIR/agent/scripts" ]; then
             chmod +x "$TARGET_DIR/agent/scripts/acp.common.sh"
         fi
         
-        # One awk pass over package.yaml: the scripts bound to selected commands,
-        # minus experimental ones unless --experimental was given or the project
-        # already has the command.
         REQUIRED_SCRIPTS=()
         while IFS= read -r script; do
             REQUIRED_SCRIPTS+=("$script")
-        done < <(awk -v with_exp="$INSTALL_EXPERIMENTAL" -v dir="$TARGET_DIR/agent/commands/" '
-            /^  commands:/ { section = "c"; next }
-            /^  scripts:/  { section = "s"; next }
-            /^  [a-z_]+:/  { section = ""; next }
-            /^[a-z]/       { section = "" }
-            $1 == "-" && $2 == "name:" { item = $3; if (section == "c") cmds[++nc] = item; in_list = 0; next }
-            section != "" && $1 == "experimental:" && $2 == "true" { experimental[item] = 1; next }
-            section == "c" && $1 == "scripts:" { in_list = 1; next }
-            section == "c" && in_list && $1 == "-" { bound[item] = bound[item] " " $2; next }
-            section == "c" && NF && $1 !~ /^#/ { in_list = 0 }
-            END {
-                for (i = 1; i <= nc; i++) {
-                    allowed = (with_exp == "true")
-                    if (experimental[cmds[i]] && !allowed) {
-                        if ((getline line < (dir cmds[i])) <= 0) continue
-                        close(dir cmds[i])
-                        allowed = 1
-                    }
-                    n = split(bound[cmds[i]], list, " ")
-                    for (j = 1; j <= n; j++) {
-                        if (experimental[list[j]] && !allowed) continue
-                        if (seen[list[j]]++) continue
-                        print list[j]
-                    }
-                }
-            }
-        ' "$TEMP_DIR/package.yaml")
+        done < <(acp_required_scripts "$TEMP_DIR/package.yaml" "$TARGET_DIR/agent/commands/" "$INSTALL_EXPERIMENTAL" 2>/dev/null || true)
 
         FALLBACK_COPY_ALL=false
         MISSING_SCRIPTS=""

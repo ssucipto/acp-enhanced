@@ -3,9 +3,9 @@
 > **🤖 Agent Directive**: If you are reading this file, the command `/acp-help` has been invoked. Follow the steps below to execute this command.
 
 **Namespace**: acp
-**Version**: 1.0.0
+**Version**: 1.1.0
 **Created**: 2026-12-23
-**Last Updated**: 2026-12-23
+**Last Updated**: 2026-12-27
 **Status**: Active
 **Scripts**: None
 
@@ -37,7 +37,9 @@ A category slug from the Catalog headings selects that category. Otherwise treat
 
 ### 2. Show the Catalog or Category
 
-Print the matching table(s) from the Catalog. Run no other command.
+Print the matching table(s) from the Catalog. Leave out a command whose file is not in `agent/commands/`.
+If you left some out, add one line: "Optional commands, not installed: …. Add them with `/acp-version-update --experimental`."
+Run no other command.
 
 **Expected Outcome**: The user sees each command with a one-line description
 
@@ -45,7 +47,7 @@ Print the matching table(s) from the Catalog. Run no other command.
 
 Strip a leading `/`, `acp-`, or `acp.`, then read `agent/commands/acp.<name>.md`. For `git-<name>`, read `agent/commands/git.<name>.md`.
 Report its purpose, arguments, and main steps without executing it.
-If the file does not exist, say so and list the closest names from the Catalog.
+If the file does not exist but the Catalog lists the command, say it is optional and how to add it (step 2). Otherwise say so and list the closest names from the Catalog.
 
 **Expected Outcome**: A short summary of that command, or a not-found message
 

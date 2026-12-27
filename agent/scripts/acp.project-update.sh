@@ -177,7 +177,7 @@ main() {
   
   # Check if project exists by trying to query it
   local project_type_check
-  project_type_check=$(yaml_query ".projects.${PROJECT_NAME}.type" 2>/dev/null || echo "")
+  project_type_check=$(YAML_PLAIN=1 yaml_query ".projects.${PROJECT_NAME}.type" 2>/dev/null || echo "")
   
   if [ -z "$project_type_check" ] || [ "$project_type_check" = "null" ]; then
     echo "Error: Project '${PROJECT_NAME}' not found in registry"

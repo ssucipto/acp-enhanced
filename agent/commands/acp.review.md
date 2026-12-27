@@ -521,10 +521,10 @@ When `bash agent/scripts/acp.coderabbit.sh active` returns true (preference enab
 | **Phase 2** | For policy-map rows with `owner: coderabbit` or `both`, add annotation: “also covered by CodeRabbit — verify via PR review or `bash agent/scripts/acp.findings-import.sh --input …`” |
 | **ACP-owned Phase 2** | Always run — review remains valid standalone when CodeRabbit is inactive |
 
-Import path (M81 — fixture committed at `tests/fixtures/coderabbit-findings-sample.json`):
+Import path, with a file you exported from CodeRabbit (M81):
 
 ```bash
-bash agent/scripts/acp.findings-import.sh --input tests/fixtures/coderabbit-findings-sample.json
+bash agent/scripts/acp.findings-import.sh --input path/to/findings.json
 ```
 
 Phase 1 deterministic rules are **never** deferred to CodeRabbit (F-101-07). Weekly `progress.yaml` recurring task stays `command: /acp-review --report --carryover` — CodeRabbit behavior lives in this doc, not a step list (F-101-02). Do **not** invent `/acp-findings-import` (F-101-06).

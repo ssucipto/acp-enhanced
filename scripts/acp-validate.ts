@@ -1690,7 +1690,7 @@ export function validateCarryoverFreshness(
   if (!existsSync(carryoversPath)) return errors;
 
   const raw = readFileSync(carryoversPath, "utf8");
-  const blocks = raw.split(/\n  - audit_id:/).slice(1);
+  const blocks = raw.split(/\n[ \t]*- audit_id:/).slice(1);
 
   for (const block of blocks) {
     if (!/status:\s*pending/.test(block)) continue;
@@ -1736,7 +1736,7 @@ export function validateCarryoverAuditStamps(
   if (!existsSync(carryoversPath)) return errors;
 
   const raw = readFileSync(carryoversPath, "utf8");
-  const blocks = raw.split(/\n  - audit_id:/).slice(1);
+  const blocks = raw.split(/\n[ \t]*- audit_id:/).slice(1);
   const m72ClosureDay = "2026-07-15";
 
   for (const block of blocks) {
@@ -1881,7 +1881,7 @@ function splitCarryoverEntries(raw: string): string[] {
   if (idx < 0) return [];
   const body = raw.slice(idx);
   return body
-    .split(/\n  - audit_id:/)
+    .split(/\n[ \t]*- audit_id:/)
     .slice(1)
     .map((block) => `  - audit_id:${block}`);
 }
@@ -2117,28 +2117,32 @@ function runSchemaEnforcement(): boolean {
 
 const IDENTITY_PATH = repoPath("agent", "core", "identity.yml");
 
-export function validateNextStepsFreshness(): ValidationError[] {
+export function validateNextStepsFreshness(progressPath: string = PROGRESS_PATH): ValidationError[] {
   const errors: ValidationError[] = [];
-  if (!existsSync(PROGRESS_PATH)) return errors;
+  if (!existsSync(progressPath)) return errors;
 
   try {
-    const raw = readFileSync(PROGRESS_PATH, "utf8");
+    const raw = readFileSync(progressPath, "utf8");
     const progress = yaml.load(raw) as Record<string, unknown>;
-    const currentMilestone = (progress["current_milestone"] as string) || "";
+    const milestones = (progress["milestones"] ?? {}) as Record<string, { status?: string } | null>;
     const nextSteps = progress["next_steps"] as string[] | undefined;
 
     if (!nextSteps || nextSteps.length === 0) {
       errors.push({
-        file: PROGRESS_PATH,
+        file: progressPath,
         line: 0,
         message: "next_steps is empty — should reference the next active milestone",
         severity: "warning",
       });
-    } else if (currentMilestone && nextSteps[0].includes(currentMilestone)) {
+      return errors;
+    }
+    const first = String(nextSteps[0]);
+    const done = (first.match(/\bM\d+\b/g) ?? []).find((id) => milestones[id]?.status === "completed");
+    if (done) {
       errors.push({
-        file: PROGRESS_PATH,
+        file: progressPath,
         line: 0,
-        message: `next_steps[0] references current milestone "${currentMilestone}" — should point to the next milestone`,
+        message: `next_steps[0] is about ${done}, which is completed: "${first}"`,
         severity: "warning",
       });
     }
@@ -2148,16 +2152,17 @@ export function validateNextStepsFreshness(): ValidationError[] {
   return errors;
 }
 
-export function validateMilestoneDocVersion(): ValidationError[] {
+export function validateMilestoneDocVersion(root: string = getRepoRoot()): ValidationError[] {
   const errors: ValidationError[] = [];
-  if (!existsSync(IDENTITY_PATH)) return errors;
+  const identityPath = path.join(root, "agent", "core", "identity.yml");
+  if (!existsSync(identityPath)) return errors;
 
-  const identityRaw = readFileSync(IDENTITY_PATH, "utf8");
+  const identityRaw = readFileSync(identityPath, "utf8");
   const idMatch = identityRaw.match(/^version:\s*([0-9.]+)/m);
   if (!idMatch) return errors;
   const identityVer = idMatch[1];
 
-  const milestonesDir = repoPath("agent", "milestones");
+  const milestonesDir = path.join(root, "agent", "milestones");
   if (!existsSync(milestonesDir)) return errors;
 
   const milestoneFiles = readdirSync(milestonesDir).filter(
@@ -2188,9 +2193,9 @@ export function validateMilestoneDocVersion(): ValidationError[] {
   return errors;
 }
 
-export function validateVerificationGates(): ValidationError[] {
+export function validateVerificationGates(root: string = getRepoRoot()): ValidationError[] {
   const errors: ValidationError[] = [];
-  const milestonesDir = repoPath("agent", "milestones");
+  const milestonesDir = path.join(root, "agent", "milestones");
   if (!existsSync(milestonesDir)) return errors;
 
   const milestoneFiles = readdirSync(milestonesDir).filter(
@@ -2268,7 +2273,7 @@ export function validateGitTagsExist(): ValidationError[] {
   return errors;
 }
 
-export function validateGitignoreConflicts(): ValidationError[] {
+export function validateGitignoreConflicts(root: string = getRepoRoot()): ValidationError[] {
   const errors: ValidationError[] = [];
   // Check known tracked paths that have had .gitignore conflicts
   const trackedPaths = [
@@ -2282,10 +2287,11 @@ export function validateGitignoreConflicts(): ValidationError[] {
     "docs/USAGE.md",
   ];
 
+  // --no-index: without it Git never calls a tracked file ignored
   for (const tp of trackedPaths) {
     try {
-      execFileSync("git", ["check-ignore", tp], {
-        cwd: getRepoRoot(),
+      execFileSync("git", ["check-ignore", "--no-index", tp], {
+        cwd: root,
         encoding: "utf8",
         stdio: ["pipe", "pipe", "pipe"],
       });
@@ -2304,9 +2310,9 @@ export function validateGitignoreConflicts(): ValidationError[] {
   return errors;
 }
 
-export function validateGitattributesCoverage(): ValidationError[] {
+export function validateGitattributesCoverage(root: string = getRepoRoot()): ValidationError[] {
   const errors: ValidationError[] = [];
-  const attrPath = repoPath(".gitattributes");
+  const attrPath = path.join(root, ".gitattributes");
   if (!existsSync(attrPath)) {
     errors.push({
       file: attrPath,

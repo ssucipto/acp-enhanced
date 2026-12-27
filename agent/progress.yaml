@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.46.0
+  version: 6.46.1
   started: 2026-02-16
   status: active
-  current_milestone: M104
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.46.0.\n\
-    \  M104 — proof and guards.\n\
+  current_milestone: M105
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.46.1.\n\
+    \  M105 — imports and validation.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -15,6 +15,18 @@ active_handoff:
   git_commit: 3076cedc768cf15d54de2ff46a5a965bffe2d232
   status: completed
 milestones:
+  M105:
+    name: Imports and validation (v6.46.1)
+    priority: 5
+    status: completed
+    progress: 100
+    started: '2026-12-27'
+    completed: '2026-12-27'
+    estimated_weeks: 1
+    tasks_completed: 4
+    tasks_total: 4
+    file: agent/milestones/milestone-105-imports-and-validation.md
+    notes: ''
   M44:
     name: Feedback-Driven Improvements (v6.9.0)
     priority: 5
@@ -43,7 +55,7 @@ milestones:
     status: completed
     progress: 100
     estimated_weeks: 0.5
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 3
     file: agent/milestones/milestone-46-parallel-test-runner.md
     design: agent/design/local.parallel-test-runner.md
@@ -398,7 +410,7 @@ milestones:
     started: 2026-07-24
     completed: 2026-07-24
     estimated_weeks: 0.2
-    tasks_completed: 3
+    tasks_completed: 4
     tasks_total: 3
     file: agent/milestones/milestone-80-e2e-debt-carryover-closure.md
     notes: ''
@@ -1200,6 +1212,47 @@ milestones:
     file: agent/milestones/milestone-26-protocol-usability-improvements.md
     notes: ''
 tasks:
+  M105:
+  - id: task-480
+    name: "The import check finds import-from statements"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-105-imports-and-validation/task-480-import-check-finds-from.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-481
+    name: "Validators report what is really wrong"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-105-imports-and-validation/task-481-validators-report-what-is-wrong.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-483
+    name: "New projects are complete, and quoted packages install"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-105-imports-and-validation/task-483-new-projects-are-complete.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 3
+    notes: ''
+  - id: task-482
+    name: "Test and prepare v6.46.1"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-105-imports-and-validation/task-482-test-and-prepare-v6-46-1.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
   M1:
   - id: task-1
     name: Create Commands Directory Structure
@@ -5648,6 +5701,14 @@ tasks:
     estimated_hours: 2
     notes: ''
 recent_work:
+- date: 2026-12-27
+  description: "Imports and validation (v6.46.1)"
+  items:
+  - "The check for undeclared packages sees import ... from, without false alarms on ten real projects"
+  - "Packages with quoted names are installed completely and pass validation"
+  - "New projects are complete; an update adds the same scripts as a new installation"
+  - "Three checks of /acp-validate that could never warn now do"
+  - "v6.46.0 released; merged branch deleted"
 - date: 2026-12-26
   description: "Proof and guards (v6.46.0, audit 167)"
   items:
@@ -5765,7 +5826,6 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
-- "Release v6.46.0 (M104) after approval."
 - "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."

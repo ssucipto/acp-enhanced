@@ -638,6 +638,8 @@ find_child_by_index() {
 }
 
 # Print a value; the lines of a longer one are joined, except those of a "|" text.
+# Prints a value as it is written, with its quotes. YAML_PLAIN=1 before yaml_get or
+# yaml_query removes them: name=$(YAML_PLAIN=1 yaml_get package.yaml name)
 _yaml_print_value() {
     local id="$1" text line first="" joint=" "
     _yaml_split_node "${_YR[$((id))]:-}"
@@ -652,6 +654,7 @@ _yaml_print_value() {
             text="${text:+$text$joint}$line"
         done <<< "${_YPOST[$id]%$'\n'}"
     fi
+    if [ -n "${YAML_PLAIN:-}" ]; then yaml_plain "$text"; return 0; fi
     printf '%s\n' "$text"
 }
 
@@ -680,7 +683,8 @@ yaml_query() {
                 _yaml_split_node "${_YR[$((id))]:-}"
                 if [ "$_YN_TYPE" = "scalar" ] && [ -z "$_YN_KEY" ]; then
                     # Bare array scalar item (e.g. "- production") — return value
-                    _yaml_pct_decode "$_YN_VALUE"; printf '%s\n' "$_YD"
+                    _yaml_pct_decode "$_YN_VALUE"
+                    if [ -n "${YAML_PLAIN:-}" ]; then yaml_plain "$_YD"; else printf '%s\n' "$_YD"; fi
                 else
                     _yaml_pct_decode "$_YN_KEY"; printf '%s:\n' "$_YD"
                 fi

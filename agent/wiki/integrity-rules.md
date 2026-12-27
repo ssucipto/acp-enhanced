@@ -74,7 +74,7 @@
 |---------|------|----------|
 | IG-27 | Typosquatting (Levenshtein 1–2 from top-1000) | HIGH |
 | IG-28 | `postinstall`/`preinstall` scripts executing shell | HIGH |
-| IG-29 | Dependencies imported but absent from lockfile | HIGH |
+| IG-29 | Packages imported but not declared in package.json (npm or Yarn lockfile only) | HIGH |
 | IG-30 | Unpinned versions for auth/crypto/session packages | MEDIUM |
 | IG-31 | Lockfile >30 days stale vs source changes | MEDIUM |
 | IG-32 | New dependency without task ID in commit | MEDIUM |

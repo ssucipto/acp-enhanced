@@ -115,19 +115,25 @@ print('\\n'.join(sorted(deps)))
 
     # IG-29: shadow dependencies — import in src not in package.json
     if [[ -d "${PROJECT_ROOT}/src" || -d "${PROJECT_ROOT}/scripts" ]]; then
-      shadow=$(ACP_ROOT="$PROJECT_ROOT" python3 -c "
+      if ! shadow=$(ACP_ROOT="$PROJECT_ROOT" python3 -c "
 import json, os, re, subprocess
 from pathlib import Path
 root=Path(os.environ['ACP_ROOT'])
 pj=root/'package.json'
 lock_names=set()
+data={}
 try:
     data=json.loads(pj.read_text(encoding='utf-8-sig'))
     for sec in ['dependencies','devDependencies','peerDependencies','optionalDependencies']:
         lock_names.update((data.get(sec) or {}).keys())
 except Exception: pass
 imports=set()
-pat=re.compile(r\"(?:import|require)\\s*\\(?['\\\"]([^./][^'\\\"]*)['\\\"]\")
+# A package name has no spaces or quotes, so text between two strings is never one
+spec=r'\s*[\x22\x27]([^\s\x22\x27]+)[\x22\x27]'
+name=re.compile(r'(?:@[\w~-][\w.~-]*/)?[\w~-][\w.~-]*')
+pat=re.compile(r'(?<![\w\$.\x22\x27-])(?:import|require)\s*\(?'+spec)
+frm=re.compile(r'^[ \t]*(?:import\s*(?:(?:type|defer)\s+)?(?:[\w\$]+\s*,?\s*)?(?:\{[^}]*\}|\*\s*as\s+[\w\$]+)?|export\s*(?:type\s*)?(?:\{[^}]*\}|\*(?:\s*as\s+[\w\$]+)?))\s*from'+spec,re.M)
+notes=re.compile(r'^[ \t]*(?:/\*.*?\*/|//[^\n]*)',re.M|re.S)
 # The project's own files: not what Git ignores, not other checkouts inside the folder
 try:
     done=subprocess.run(['git','-C',str(root),'ls-files','-co','--exclude-standard','-z'],capture_output=True)
@@ -137,28 +143,61 @@ if names is None: names=[f.relative_to(root).as_posix() for f in root.rglob('*')
 names=[n for n in names if n and 'node_modules' not in n.split('/')]
 # A folder with its own package.json declares its own packages. ACP ships sample projects.
 inner=tuple(n[:-len('package.json')] for n in names if n.endswith('/package.json'))+('agent/benchmarks/',)
+def read(f):
+    try: return f.read_text(encoding='utf-8',errors='ignore')
+    except OSError: return ''
+# Packages of the same workspace need no entry in package.json
+if data.get('name'): lock_names.add(data['name'])
+if data.get('workspaces') or (root/'pnpm-workspace.yaml').exists() or (root/'lerna.json').exists():
+    for n in names:
+        if n.endswith('/package.json') and not n.startswith('agent/benchmarks/'):
+            try: lock_names.add(json.loads((root/n).read_text(encoding='utf-8-sig')).get('name') or '')
+            except (OSError,ValueError,AttributeError): pass
+# Aliases: paths in tsconfig, also in the files it extends, and alias in the settings of a bundler
 paths=False
-for c in ('tsconfig.json','jsconfig.json'):
-    try: paths=paths or bool(re.search('(baseUrl|paths)[^:]?:',(root/c).read_text(encoding='utf-8',errors='ignore')))
-    except OSError: pass
+alias=set()
+if '@docusaurus/core' in lock_names: alias.update(('@theme/','@theme-original/','@theme-init/','@site/','@generated/','@docusaurus/'))
+if 'next' in lock_names: alias.update(('server-only','client-only'))
+todo=[f for g in ('tsconfig*.json','jsconfig*.json') for f in sorted(root.glob(g))]
+seen=set()
+while todo:
+    f=todo.pop()
+    if f in seen: continue
+    seen.add(f)
+    text=read(f)
+    paths=paths or bool(re.search('(baseUrl|paths)[^:]?:',text))
+    for block in re.findall(r'\x22paths\x22\s*:\s*\{([^}]*)\}',text): alias.update(re.findall(r'\x22([^\x22]+)\x22\s*:',block))
+    more=re.search(r'\x22extends\x22\s*:\s*(\[[^]]*\]|\x22[^\x22]*\x22)',text)
+    for e in re.findall(r'\x22(\.[^\x22]*)\x22',more.group(1) if more else ''):
+        todo.append(Path(os.path.normpath(f.parent/(e if e.endswith('.json') else e+'.json'))))
+for f in [f for g in ('*.config.*','.babelrc*') for f in sorted(root.glob(g))]:
+    for block in re.findall(r'\balias\w*[\x22\x27]?\s*:\s*\{([^}]*)\}',read(f)):
+        alias.update(re.findall(r'(?:^|[,\n{])\s*[\x22\x27]?([\w@~\$./-]+)[\x22\x27]?\s*:',block))
+alias={a.rstrip('*') for a in alias}-{''}
 builtin=set('assert async_hooks buffer child_process cluster console constants crypto dgram diagnostics_channel dns domain events fs http http2 https inspector module net os path perf_hooks process punycode querystring readline repl stream string_decoder sys timers tls trace_events tty url util v8 vm wasi worker_threads zlib'.split())
 def known(pkg):
-    if pkg in lock_names or pkg in builtin or pkg.startswith(('node:','bun:','@/','~','#','/')): return True
+    # Not a package name: node:fs, virtual:pages, \$lib, #inside, @/lib, ./file
+    if pkg in lock_names or pkg in builtin or pkg.startswith('~') or not name.fullmatch(pkg): return True
     # With baseUrl or paths, a first part that is a folder here is not a package
     return paths and ((root/pkg).exists() or (root/'src'/pkg).exists())
 for n in sorted(set(names)):
         f=root/n
         if f.suffix not in {'.ts','.tsx','.js','.jsx'} or n.startswith(inner): continue
-        try: text=f.read_text(encoding='utf-8',errors='ignore')
-        except OSError: continue
-        for m in pat.finditer(text):
-            pkg=m.group(1).split('/')[0]
-            if pkg.startswith('@'): pkg='/'.join(m.group(1).split('/')[:2])
-            if not known(pkg) and not pkg.startswith('.'):
+        text=notes.sub('',read(f))
+        for kind in (pat,frm):
+            for m in kind.finditer(text):
+                full=m.group(1)
+                pkg='/'.join(full.split('/')[:2 if full.startswith('@') else 1])
+                if known(pkg) or any(full==a or full.startswith(a if a.endswith('/') else a+'/') for a in alias): continue
+                # Types only: import { Feature } from 'geojson' needs just @types/geojson
+                if kind is frm and '@types/'+pkg.lstrip('@').replace('/','__') in lock_names: continue
                 imports.add(pkg)
 for s in sorted(imports):
     print(s)
-" 2>/dev/null || true)
+" 2>/dev/null); then
+        shadow=""
+        echo "[acp.dependency-diff] not checked: IG-29, Python 3 is missing or failed" >&2
+      fi
       while IFS= read -r pkg; do
         [[ -z "$pkg" ]] && continue
         ig_emit_finding "${PROJECT_ROOT}" "0" "IG-29" "shadow dependency imported but not in package.json: ${pkg}"
