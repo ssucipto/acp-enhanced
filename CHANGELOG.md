@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.47.1] — 2026-12-27
+
+Two fixes for installed packages.
+
+**Updating:** run `/acp-version-update` once.
+
+### Fixed
+- **Changed package files are noticed.** `/acp-package-list --modified` and `/acp-package-info` overlooked changes to design documents, scripts and index files. `/acp-package-info` also lists scripts and project files now, and both count every file.
+- **`--global` works again, and only in `~/.acp`.** `/acp-package-install --global` copied the files, recorded the package in the current project and stopped with an error. With a global record from an older version, `/acp-package-remove --global` could delete files of the current project that have the same name. If an earlier attempt left a package you did not install in `agent/manifest.yaml`, delete that entry.
+
+---
+
 ## [6.47.0] — 2026-12-27
 
 `/acp-review` and `/acp-integrity` now check PowerShell.

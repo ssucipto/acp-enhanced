@@ -223,6 +223,13 @@ acp_resolve_global_manifest() {
     echo "$current"
 }
 
+# Work in ~/.acp from here on. The functions below read and write "agent/..." in the current folder,
+# so without this a --global command would change the project it was started in.
+# Usage: acp_enter_global || exit 1
+acp_enter_global() {
+    cd "$HOME/.acp" 2>/dev/null || { echo "${RED}Error: cannot open ~/.acp${NC}" >&2; return 1; }
+}
+
 # Check if global manifest exists
 # Usage: if global_manifest_exists; then ...
 # Returns: 0 if exists, 1 if not

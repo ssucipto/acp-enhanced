@@ -5,6 +5,13 @@
 # Optional fields added in v6.8.0:
 
 - date: 2026-12-27
+  task_type: shell-script
+  trigger: shell-script
+  mistake: "--global install was broken, because its tests wrote the global record by hand and never installed anything"
+  correction: "Test every mode of a command from beginning to end with the real commands: install, look, change, update, remove. Check that nothing outside changed"
+  priority: high
+
+- date: 2026-12-27
   task_type: code-review
   trigger: code-review
   mistake: "Findings of the own scanner were listed as style points for several releases; six were false, and showed that it stopped reading files partway"
