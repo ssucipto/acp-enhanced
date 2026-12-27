@@ -2,7 +2,8 @@
 # acp.review-scan.sh — Deterministic Phase 1 scanner for /acp-review (audit-085 F-085-07, M70 task-225)
 #
 # Covered rules: EH-01, EH-02, SC-01, TS-01, TS-02, AP-01, NC-01, SH-01
-# Optional local analyzers: SH-03 via shellcheck, SC-01 via gitleaks,
+# PowerShell (PS-01 to PS-09) is in acp.review-scan-ps.py. Languages without rules are named in the result.
+# Optional local analyzers: SH-03 via shellcheck, PS-10 and PS-11 via PSScriptAnalyzer, SC-01 via gitleaks,
 # CH-05 via dupehound (ADR-23 / Variant B helpers).
 # Usage: acp.review-scan.sh [--ci] [--json] [--baseline file] [--write-baseline file] [--self] [--include-tests] [file|dir ...]
 # M83 task-280: accumulate all paths (F-102-01); implement --self (F-102-02);
@@ -18,6 +19,8 @@ source "${SCRIPT_DIR}/acp.integrity-output.sh"
 source "${SCRIPT_DIR}/acp.gitleaks.sh"
 # shellcheck source=acp.dupehound.sh
 source "${SCRIPT_DIR}/acp.dupehound.sh"
+# shellcheck source=acp.psscriptanalyzer.sh
+source "${SCRIPT_DIR}/acp.psscriptanalyzer.sh"
 
 TARGETS=()
 SELF_MODE=false
@@ -25,6 +28,10 @@ INCLUDE_TESTS=false
 IG_REMAINING_ARGS=()
 REVIEW_FINDING_KEYS=$'\n'
 SCANNED_FILES=()
+PS_FILES=()
+OTHER_FILES=()
+OTHER_LANGUAGES=""
+GITLEAKS_BATCH=()
 DUPEHOUND_ANNOUNCED=false
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -638,6 +645,101 @@ scan_dir_level_rules() {
   done < <(find "$dir" -maxdepth 2 -type f -name 'tsconfig*.json' 2>/dev/null || true)
 }
 
+# Source code that has no rules here. Prints the language; fails for any other file.
+other_language() {
+  case "$1" in
+    *.py|*.pyw) echo "Python" ;;
+    *.go) echo "Go" ;;
+    *.rs) echo "Rust" ;;
+    *.java) echo "Java" ;;
+    *.kt|*.kts) echo "Kotlin" ;;
+    *.swift) echo "Swift" ;;
+    *.cs) echo "C#" ;;
+    *.rb) echo "Ruby" ;;
+    *.php) echo "PHP" ;;
+    *.c|*.h|*.cc|*.cpp|*.cxx|*.hpp) echo "C/C++" ;;
+    *.m|*.mm) echo "Objective-C" ;;
+    *.dart) echo "Dart" ;;
+    *.scala) echo "Scala" ;;
+    *.lua) echo "Lua" ;;
+    *.pl|*.pm) echo "Perl" ;;
+    *.r|*.R) echo "R" ;;
+    *.ex|*.exs) echo "Elixir" ;;
+    *.vue) echo "Vue" ;;
+    *.svelte) echo "Svelte" ;;
+    *.sql) echo "SQL" ;;
+    *.tf) echo "Terraform" ;;
+    *.bat|*.cmd) echo "Windows batch" ;;
+    *.bash|*.zsh|*.fish) echo "other shells" ;;
+    *) return 1 ;;
+  esac
+}
+OTHER_NAMES=(py pyw go rs java kt kts swift cs rb php c h cc cpp cxx hpp m mm dart scala lua pl pm r R ex exs vue svelte sql tf bat cmd bash zsh fish)
+
+emit_tsv_findings() {
+  local out_file line_num rule message severity
+  while IFS=$'\t' read -r out_file line_num rule message severity; do
+    [[ -n "$out_file" ]] || continue
+    emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
+  done <<< "$1"
+}
+
+# One process for all files: PowerShell rules, then secrets, then the optional checker.
+scan_powershell() {
+  [[ ${#PS_FILES[@]} -gt 0 ]] || return 0
+  local found rc=0 out_file line_num rule message severity
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "Warning: python3 required for PowerShell rules; ${#PS_FILES[@]} PowerShell file(s) NOT checked" >&2
+    return 0
+  fi
+  found="$(printf '%s\n' "${PS_FILES[@]}" | acp_native_paths | python3 "${SCRIPT_DIR}/acp.review-scan-ps.py")" \
+    || { echo "Error: acp.review-scan-ps.py failed" >&2; exit 2; }
+  emit_tsv_findings "$found"
+  scan_secrets_entropy "${PS_FILES[@]}"
+  psa_enabled || return 0
+  # Only files of this scan reach the checker, and its settings are ours.
+  found="$(printf '%s\n' "${PS_FILES[@]}" | psa_scan)" || rc=$?
+  case "$rc" in
+    0) ;;
+    4) echo "[ACP] PowerShell: the built-in rules ran. For more checks: bash agent/scripts/acp.psscriptanalyzer.sh install" >&2; return 0 ;;
+    *) echo "Error: PSScriptAnalyzer failed; set integrations.psscriptanalyzer.enabled to false to go without it" >&2; exit 2 ;;
+  esac
+  while IFS=$'\t' read -r out_file line_num rule message severity; do
+    [[ -n "$out_file" ]] || continue
+    # PS-02 says more about the same line than PS-01
+    case "$rule|$REVIEW_FINDING_KEYS" in
+      PS-01*$'\n'"${out_file}:${line_num}:PS-02"$'\n'*) continue ;;
+    esac
+    emit_review_finding "$out_file" "$line_num" "$rule" "$message" "$severity"
+  done <<< "$found"
+}
+
+scan_secrets_entropy() {
+  local found
+  found="$(printf '%s\n' "$@" | acp_native_paths | ACP_THRESHOLD=4.2 ACP_REVIEW_SC01_MODE=true ACP_REVIEW_SC01_STRICT=true python3 "${SCRIPT_DIR}/acp.entropy-scan.py")" \
+    || { echo "Error: acp.entropy-scan.py failed" >&2; exit 2; }
+  emit_tsv_findings "$found"
+}
+
+# Languages without rules: look for secrets, and say that nothing else was checked.
+scan_other_languages() {
+  [[ ${#OTHER_FILES[@]} -gt 0 ]] || return 0
+  local counts names found secrets="Only secrets were checked."
+  counts="$(printf '%s' "$OTHER_LANGUAGES" | LC_ALL=C sort | uniq -c | sort -k1,1nr -k2)"
+  names="$(printf '%s\n' "$counts" | awk '{ n = $1; $1 = ""; sub(/^ /, ""); printf "%s%s %s", (NR > 1 ? ", " : ""), n, $0 }')"
+  # shellcheck disable=SC2034 # read by ig_print_json_payload
+  IG_NOT_CHECKED="$(printf '%s\n' "$counts" | awk '{ n = $1; $1 = ""; sub(/^ /, ""); printf "%s\"%s\": %s", (NR > 1 ? ", " : ""), $0, n }')"
+  if command -v python3 >/dev/null 2>&1; then
+    found="$(printf '%s\n' "${OTHER_FILES[@]}" | acp_native_paths | python3 "${SCRIPT_DIR}/acp.review-scan-ps.py" --secrets)" \
+      || { echo "Error: acp.review-scan-ps.py failed" >&2; exit 2; }
+    emit_tsv_findings "$found"
+    scan_secrets_entropy "${OTHER_FILES[@]}"
+  else
+    secrets="python3 is missing, so secrets were not checked either."
+  fi
+  echo "[ACP] NOT reviewed, ACP has no rules for them: ${names} file(s). ${secrets}" >&2
+}
+
 should_skip_path() {
   local path="$1"
   if [[ "$SKIP_ACP_FILES" == "true" ]]; then
@@ -674,36 +776,20 @@ should_skip_path() {
   return 1
 }
 
-scan_gitleaks_file() {
-  local file="$1"
-  local report_path rc=0
-  if [[ "$INCLUDE_TESTS" == "true" ]] || ([[ "$INCLUDE_TESTS" != "true" ]] && should_skip_path "$file"); then
-    return 0
-  fi
-  if ! gitleaks_active; then
-    return 0
-  fi
-  if ! command -v python3 >/dev/null 2>&1; then
-    echo "Warning: python3 required to parse gitleaks JSON; skipping $file" >&2
-    return 0
-  fi
-  report_path="$(mktemp)"
-  gitleaks dir "$file" --no-banner --report-format json --report-path "$report_path" >/dev/null 2>&1 || rc=$?
-  case "$rc" in
-    0|1) ;;
-    *)
-      rm -f "$report_path"
-      return 0
-      ;;
-  esac
-  while IFS=$'\t' read -r out_file line_num rule message severity || [[ -n "${out_file:-}" ]]; do
-    [[ -z "${out_file:-}" ]] && continue
-    emit_review_finding "${out_file:-$file}" "${line_num:-1}" "$rule" "$message" "$severity"
-  done < <(python3 - "$report_path" <<'PY'
+# Usage: emit_gitleaks_report REPORT [LIST OF PATHS]
+emit_gitleaks_report() {
+  local found
+  found="$(python3 - "$@" <<'PY'
 import json
+import os
 import sys
 
 path = sys.argv[1]
+# A list of the paths as they were named: "./src/a.py" is reported as "src/a.py"
+named = {}
+if len(sys.argv) > 2:
+    with open(sys.argv[2], encoding="utf-8") as fh:
+        named = {os.path.normpath(p).replace(os.sep, "/"): p for p in fh.read().splitlines() if p}
 try:
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
@@ -718,13 +804,65 @@ for item in items:
     if not isinstance(item, dict):
         continue
     file = item.get("File") or item.get("file") or item.get("Path") or ""
+    file = named.get(os.path.normpath(file).replace(os.sep, "/"), file)
     line = item.get("StartLine") or item.get("line") or item.get("Line") or 1
     rule_id = item.get("RuleID") or item.get("rule") or "gitleaks"
     desc = item.get("Description") or item.get("Message") or "hardcoded secret pattern"
     print(f"{file}\t{line}\tSC-01\tgitleaks {rule_id}: {desc}\tCRITICAL")
 PY
-)
+)"
+  emit_tsv_findings "$found"
+}
+
+scan_gitleaks_file() {
+  local file="$1"
+  local report_path rc=0
+  if [[ "$INCLUDE_TESTS" == "true" ]] || should_skip_path "$file"; then
+    return 0
+  fi
+  if ! gitleaks_active; then
+    return 0
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "Warning: python3 required to parse gitleaks JSON; skipping $file" >&2
+    return 0
+  fi
+  report_path="$(mktemp)"
+  gitleaks dir "$file" --no-banner --report-format json --report-path "$report_path" >/dev/null 2>&1 || rc=$?
+  case "$rc" in
+    0|1) emit_gitleaks_report "$report_path" ;;
+  esac
   rm -f "$report_path"
+}
+
+# gitleaks takes one path and starts slowly, so many files are copied to one folder and checked together.
+scan_gitleaks_batch() {
+  [[ ${#GITLEAKS_BATCH[@]} -gt 0 && "$INCLUDE_TESTS" != "true" ]] || return 0
+  gitleaks_active && command -v python3 >/dev/null 2>&1 || return 0
+  local file work rc=0 inside=()
+  for file in "${GITLEAKS_BATCH[@]}"; do
+    case "$file" in
+      /*|[A-Za-z]:*|../*|*/../*) scan_gitleaks_file "$file" ;;
+      *) inside+=("$file") ;;
+    esac
+  done
+  [[ ${#inside[@]} -gt 0 ]] || return 0
+  work="$(mktemp -d)"
+  mkdir "$work/files"
+  # tar would take a name that starts with "-" for an option
+  printf '%s\n' "${inside[@]}" | sed 's|^-|./-|' > "$work/list"
+  if tar -cf - -T "$work/list" | tar -xf - -C "$work/files"; then
+    [[ ! -f .gitleaks.toml ]] || cp .gitleaks.toml "$work/files/"
+    local here="$PWD"
+    (cd "$work/files" && gitleaks dir . --no-banner --gitleaks-ignore-path "$here" --report-format json --report-path ../report >/dev/null 2>&1) || rc=$?
+  else
+    rc=3
+  fi
+  case "$rc" in
+    0|1) emit_gitleaks_report "$work/report" "$work/list" ;;
+    *) echo "Warning: gitleaks failed; the built-in secret rules checked these files" >&2 ;;
+  esac
+  rm -rf "$work"
 }
 
 scan_dupehound() {
@@ -816,10 +954,22 @@ scan_path() {
     return 0
   fi
   if [[ -f "$path" ]]; then
+    local language
+    if language="$(other_language "$path")"; then
+      OTHER_FILES+=("$path")
+      OTHER_LANGUAGES+="${language}"$'\n'
+      GITLEAKS_BATCH+=("$path")
+      return 0
+    fi
     remember_scanned_file "$path"
     case "$path" in
       *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs) scan_ts_js "$path" ;;
       *.sh) scan_sh "$path" ;;
+      *.[pP][sS]1|*.[pP][sS][mM]1|*.[pP][sS][dD]1)
+        PS_FILES+=("$path")
+        GITLEAKS_BATCH+=("$path")
+        return 0
+        ;;
       *.md) scan_md "$path" ;;
       *.yaml|*.yml) scan_yaml_file "$path" ;;
       */package.json|package.json)
@@ -833,8 +983,9 @@ scan_path() {
   fi
   if [[ -d "$path" ]]; then
     scan_dir_level_rules "$path"
-    local list not_own
-    list="$(find "$path" -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.sh' -o -name '*.md' -o -name '*.yaml' -o -name '*.yml' -o -name 'tsconfig*.json' -o -name 'package.json' \) \
+    local list not_own extension other=()
+    for extension in "${OTHER_NAMES[@]}"; do other+=(-o -name "*.${extension}"); done
+    list="$(find "$path" -type f \( -iname '*.ps1' -o -iname '*.psm1' -o -iname '*.psd1' "${other[@]}" -o -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.sh' -o -name '*.md' -o -name '*.yaml' -o -name '*.yml' -o -name 'tsconfig*.json' -o -name 'package.json' \) \
       ! -path '*/node_modules/*' ! -path '*/.git/*' \
       ! -path '*/.venv/*' ! -path '*/venv/*' ! -path '*/site-packages/*' ! -path '*/Pods/*' 2>/dev/null || true)"
     # Build output that Git ignores and other worktrees are not the project's own code.
@@ -849,6 +1000,10 @@ scan_path() {
 for _t in "${TARGETS[@]}"; do
   scan_path "$_t"
 done
+
+scan_powershell
+scan_other_languages
+scan_gitleaks_batch
 
 scan_dupehound
 

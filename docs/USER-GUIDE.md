@@ -419,6 +419,8 @@ flowchart TD
 | Will the automatic checks pass? | `/acp-ci` |
 
 - **Name your code folder** if it is not called `src/`, as in `/acp-review app/`. Without a name, the review takes `src/`, or else your whole project without ACP's own files.
+- **The review has scripted rules for TypeScript, JavaScript, Bash and PowerShell.** For other languages it says `NOT reviewed` with the number of files: the scripts then look only for passwords and keys, and the rest is up to the agent.
+- **For PowerShell on any computer** the rules need nothing extra. Microsoft's own checker adds more when you want it: `bash agent/scripts/acp.psscriptanalyzer.sh install`.
 - `/acp-review --diff` looks only at files changed since the last commit. Use it often; do the full review before a release.
 - **Part of each check is done by scripts, part by the agent.** The script part gives the same answer every time. Treat the agent's part as advice from a careful colleague.
 - `/acp-ci` in your own project runs ACP's security and quality scans and skips the steps that only exist in the ACP repository. **Add your own tests** by copying `agent/configurables/ci.local.template.yml` to `ci.local.yml` in the same folder and filling in your commands. `/acp-pr` then runs them too.

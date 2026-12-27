@@ -2,7 +2,7 @@
 # This file defines the Agent Context Protocol core package
 
 name: acp-enhanced
-version: 6.46.1
+version: 6.47.0
 description: ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)
 author: Suryo Sucipto
 license: MIT
@@ -202,6 +202,9 @@ contents:
         - acp.gitleaks.sh
         - acp.dupehound.sh
         - acp.review-scan-ts.py
+        - acp.review-scan-ps.py
+        - acp.psscriptanalyzer.sh
+        - acp.psscriptanalyzer.ps1
         - acp.review-rule-overrides.py
         - acp.coderabbit.sh
         - acp.findings-import.sh
@@ -221,6 +224,8 @@ contents:
         - acp.dependency-diff.sh
         - acp.pattern-scan.sh
         - acp.pattern-scan.py
+        - acp.review-scan-ps.py
+        - acp.review-scan-ts.py
         - acp.integrity-output.sh
         - acp.review-rule-overrides.py
         - acp.taint-scan.sh
@@ -728,6 +733,18 @@ contents:
 
     - name: acp.review-scan-ts.py
       description: TypeScript rule back-end for acp.review-scan.sh
+      type: internal
+
+    - name: acp.review-scan-ps.py
+      description: PowerShell rule back-end for acp.review-scan.sh
+      type: internal
+
+    - name: acp.psscriptanalyzer.sh
+      description: Optional PSScriptAnalyzer checks for PowerShell, and their installation on request
+      type: utility
+
+    - name: acp.psscriptanalyzer.ps1
+      description: Runs PSScriptAnalyzer for acp.psscriptanalyzer.sh
       type: internal
 
     - name: acp.exec-host.windows.ps1

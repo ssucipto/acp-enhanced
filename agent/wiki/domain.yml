@@ -1,6 +1,6 @@
 # Domain Entity Model — ACP Protocol project
 # Load ONE section at a time — never load the entire file
-# last_verified: 2026-12-27 (v6.46.1; 77 user commands, 4 wrapper surfaces)
+# last_verified: 2026-12-27 (v6.47.0; 77 user commands, 4 wrapper surfaces)
 
 commands:
   count: 77  # 75 acp.* + 2 git.*; command.template.md not counted
@@ -226,7 +226,7 @@ commands:
       purpose: Verify AI-generated code trustworthiness and provenance — detect malicious patterns, hidden Unicode, exfiltration, supply chain risks, and CI injection surfaces across 71 rules; acp.integrity-scan.sh runs every scripted check.
     - command: acp.review
       category: core
-      purpose: Enforce code quality, security, and consistency standards — 87 rules (77 core + 10 Appendix A) across OWASP Top 10:2025, TypeScript strictness, API conventions, and mobile MASVS v2.0; Phase 1 combines acp.review-scan.sh, optional local analyzers, and validate-owned structural checks.
+      purpose: Enforce code quality, security, and consistency standards — 98 rules (88 core + 10 Appendix A) across OWASP Top 10:2025, TypeScript strictness, API conventions, and mobile MASVS v2.0; Phase 1 combines acp.review-scan.sh, optional local analyzers, and validate-owned structural checks.
     - command: git.commit
       category: git
       purpose: Automate version detection, changelog updates, and git commits with proper semantic versioning.
@@ -346,7 +346,7 @@ scripts:
     - script: acp.yaml-validate.sh
       implements: Validates YAML files against ACP schema definitions, reporting typed errors and warnings with pass/fail counts.
     - script: acp.review-scan.sh
-      implements: Deterministic Phase 1 scanner for /acp-review — 8 built-in rules plus optional shellcheck/gitleaks/dupehound delegation, with --ci, --json, baseline, and inline-suppression support.
+      implements: Deterministic Phase 1 scanner for /acp-review — 52 built-in rules plus optional shellcheck/gitleaks/dupehound/PSScriptAnalyzer delegation; names languages without rules, with --ci, --json, baseline, and inline-suppression support.
     - script: acp.manifest-hash.sh
       implements: Generates and verifies SHA-256 hashes in agent/integrity-manifest.yaml for integrity gateway tamper detection.
     - script: acp.entropy-scan.sh
@@ -427,6 +427,12 @@ scripts:
       implements: "Mark a recurring task complete and advance next_due (F-068-03 / F-062-03)."
     - script: acp.review-rule-overrides.py
       implements: "Load merged review.rule_overrides for acp.integrity-output.sh (M84 / F-105-01)."
+    - script: acp.review-scan-ps.py
+      implements: "PowerShell rules PS-01 to PS-09 for acp.review-scan.sh, and secrets in files of other languages (M106)."
+    - script: acp.psscriptanalyzer.sh
+      implements: "Optional PSScriptAnalyzer checks (PS-10, PS-11) and their installation on request (M106)."
+    - script: acp.psscriptanalyzer.ps1
+      implements: "Runs PSScriptAnalyzer with ACP's own settings for acp.psscriptanalyzer.sh (M106)."
     - script: acp.review-scan-ts.py
       implements: "TS/JS rule engine for acp.review-scan.sh (M83 task-282)."
     - script: acp.taint-scan.py
@@ -556,8 +562,10 @@ test_suites:
       coverage: M57 recurring tasks scheduler — schema validation, protocol Step 4.5, hooks block, template
       test_count: 16
     - suite: acp.review.test.sh
-      coverage: /acp-review — 87 rules (77 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)
+      coverage: /acp-review — 98 rules (88 core + 10 Appendix A), code quality + security enforcement doc assertions, OWASP 2025 coverage, rule-ownership/FP-control documentation, review.rule_overrides, scanner limitations, and CodeRabbit augmentation (M83/M84)
       test_count: 71
+    - suite: acp.powershell-review.test.sh
+      coverage: PowerShell rules PS-01 to PS-11, UTF-16, PSScriptAnalyzer present, absent and broken, languages without rules, IG patterns, and ACP's own scripts in PowerShell 5.1 and 7
     - suite: acp.review-scan.test.sh
       coverage: acp.review-scan.sh behavioral fixtures — multi-path, --self, .mjs/.cjs, --ci/--json exit codes, SH-01 allowlist, lexing/EH-01 token match, shellcheck SH-03, baseline/inline suppression, rule_overrides (B30–B33), dupehound wiring, and entropy reuse (M83/M84)
       test_count: 59

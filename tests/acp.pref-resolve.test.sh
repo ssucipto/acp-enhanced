@@ -31,6 +31,7 @@ REAL_KEYS=(
     integrations.coderabbit.enabled
     integrations.coderabbit.config_path
     integrations.gitleaks.enabled
+    integrations.psscriptanalyzer.enabled
     integrations.dupehound.enabled
     integrations.dupehound.min_tokens
     integrations.dupehound.install_prompt_version

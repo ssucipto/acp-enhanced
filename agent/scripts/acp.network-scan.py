@@ -2,13 +2,15 @@
 
 Reads approved hosts on stdin, one per line. `*.example.com` matches subdomains only.
 """
+import importlib.util
 import os
 import re
 import sys
 from pathlib import Path
 
 SKIP = {"node_modules", ".git"}
-EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+POWERSHELL = {".ps1", ".psm1", ".psd1"}
+EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"} | POWERSHELL
 # Reserved for documentation (RFC 2606); nobody can own them.
 RESERVED = {"example.com", "example.net", "example.org", "www.example.com"}
 # Text before "@" is a user name, not the host: https://github.com@evil.example
@@ -25,6 +27,25 @@ DNS_ENV = (re.compile(r"dns\.(?:resolve|lookup)", re.I), re.compile(r"process\.e
 
 
 UNREADABLE = []
+_PS = []
+
+
+def decode(data):
+    """Windows tools often write UTF-16, marked by its first two bytes."""
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    return data.decode("utf-8", "replace")
+
+
+def without_comments(data):
+    """PowerShell without comments: nothing calls an address there. A "#" inside a string starts no comment."""
+    if not _PS:
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location("acp_review_ps", Path(__file__).with_name("acp.review-scan-ps.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PS.append(module)
+    return "".join(_PS[0].Lexer(_PS[0].decode(data)[0]).text)
 
 
 def ordered(line: str, *patterns) -> bool:
@@ -44,13 +65,14 @@ def approved(domain: str, hosts: list) -> bool:
 
 def scan(path: Path, hosts: list) -> None:
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        data = path.read_bytes()
     except OSError as exc:
         print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
         UNREADABLE.append(path)
         return
     previous = ""
-    for i, line in enumerate(lines, 1):
+    text = without_comments(data) if path.suffix.lower() in POWERSHELL else decode(data)
+    for i, line in enumerate(text.splitlines(), 1):
         for match in URL.finditer(line):
             domain = match.group(1).lower().strip(".")
             # "https://..." and "https://www.${name}" name no host that could be checked
@@ -76,7 +98,7 @@ def main() -> int:
         scan(target, hosts)
         return 3 if UNREADABLE else 0
     for path in sorted(target.rglob("*")):
-        if path.suffix in EXT and path.is_file() and not path.name.endswith(".min.js"):
+        if path.suffix.lower() in EXT and path.is_file() and not path.name.endswith(".min.js"):
             if not any(part in SKIP for part in path.parts):
                 scan(path, hosts)
     return 3 if UNREADABLE else 0

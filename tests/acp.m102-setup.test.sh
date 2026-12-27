@@ -72,7 +72,7 @@ cp -R . "$W/again"; cp -R . "$W/update"; cp -R . "$W/review"
   run agent/scripts/acp.review-scan.sh > "$W/src.log"
   # A dot means everything; a small project keeps this quick.
   find agent -name '*.md' ! -name 'acp.init.md' -delete; find agent -name '*.sh' ! -name 'acp.review*' ! -name 'acp.integrity-output.sh' \
-    ! -name 'acp.gitleaks.sh' ! -name 'acp.dupehound.sh' ! -name 'acp.common.sh' ! -name 'acp.entropy-scan.sh' ! -name 'acp.py*' ! -name 'acp.pref*' ! -name 'acp.yaml*' -delete
+    ! -name 'acp.gitleaks.sh' ! -name 'acp.dupehound.sh' ! -name 'acp.psscriptanalyzer.sh' ! -name 'acp.common.sh' ! -name 'acp.entropy-scan.sh' ! -name 'acp.py*' ! -name 'acp.pref*' ! -name 'acp.yaml*' -delete
   cp app/a.js agent/scripts/x.js
   run agent/scripts/acp.review-scan.sh . > "$W/dot.log"
 ) &

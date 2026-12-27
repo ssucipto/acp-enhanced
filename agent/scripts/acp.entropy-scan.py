@@ -5,6 +5,8 @@ import re
 import sys
 
 threshold = float(os.environ.get("ACP_THRESHOLD", "4.5"))
+# Only unbroken random text, not sentences that mention a password
+strict_mode = os.environ.get("ACP_REVIEW_SC01_STRICT", "false") == "true"
 review_mode = os.environ.get("ACP_REVIEW_SC01_MODE", "false") == "true"
 
 
@@ -66,8 +68,10 @@ UNREADABLE = []
 
 def scan(filepath: str) -> None:
     try:
-        with open(filepath, "r", encoding="utf-8", errors="ignore") as fh:
-            lines = fh.readlines()
+        with open(filepath, "rb") as fh:
+            data = fh.read()
+        utf16 = data[:2] in (b"\xff\xfe", b"\xfe\xff")  # written by Windows tools
+        lines = data.decode("utf-16" if utf16 else "utf-8", "ignore").splitlines()
     except OSError as exc:
         print(f"Error: cannot read {filepath}: {exc}", file=sys.stderr)
         UNREADABLE.append(filepath)
@@ -81,6 +85,9 @@ def scan(filepath: str) -> None:
             if entropy <= threshold:
                 continue
             if review_mode:
+                value = string_literal[1:-1]
+                if strict_mode and not (token_like.match(value) and mixed(value) and not is_path(value)):
+                    continue
                 if secret_context.search(line):
                     emit_review(filepath, line_num, entropy)
             elif token_like.match(string_literal[1:-1]) and mixed(string_literal) and not is_path(string_literal[1:-1]):

@@ -41,6 +41,7 @@ acp:
     - integrations.coderabbit.config_path
     - integrations.gitleaks.enabled
     - integrations.workflow_linters.enabled
+    - integrations.psscriptanalyzer.enabled
     - integrations.dupehound.enabled
     - integrations.dupehound.min_tokens
     - integrations.dupehound.install_prompt_version
@@ -260,6 +261,23 @@ acp:
             value: auto
           - name: false
             description: Use only the built-in workflow checks.
+            value: false
+
+    psscriptanalyzer:
+      enabled:
+        id: 'integrations.psscriptanalyzer.enabled'
+        description: |
+          Control optional use of PSScriptAnalyzer for PowerShell files (PS-10, PS-11).
+          `auto` (default) uses it when PowerShell and the module are installed.
+          `false` disables it even when installed.
+        default: auto
+        type: string
+        options:
+          - name: auto
+            description: Use PSScriptAnalyzer when it is installed locally.
+            value: auto
+          - name: false
+            description: Use only the built-in PowerShell rules.
             value: false
 
     dupehound:

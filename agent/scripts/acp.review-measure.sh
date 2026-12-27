@@ -72,6 +72,8 @@ if ! command -v python3 >/dev/null 2>&1; then
   exit 2
 fi
 
+# Only the built-in rules are measured, so the figures are the same on every computer
+ACP_PSSCRIPTANALYZER=false \
 SCAN_SCRIPT="${SCAN_SCRIPT}" \
 CORPUS_DIR="${CORPUS_DIR}" \
 EXPECTED_FILE="${EXPECTED_FILE}" \

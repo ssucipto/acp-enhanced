@@ -149,7 +149,7 @@ resolve_runner() {
   local runner="$1"
   case "$runner" in
     /*) printf '%s' "$runner" ;;
-    ./*|/*/*|*/*) printf '%s' "${REPO_ROOT}/${runner#./}" ;;
+    */*) printf '%s' "${REPO_ROOT}/${runner#./}" ;;
     *) printf '%s' "$runner" ;;
   esac
 }

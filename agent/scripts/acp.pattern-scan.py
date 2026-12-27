@@ -1,4 +1,5 @@
 """Pattern scanner for /acp-integrity — exfiltration & persistence rules (M64)."""
+import importlib.util
 import os
 import re
 import sys
@@ -36,11 +37,65 @@ DYN_CMD = re.compile(r"\$\{|`\$\{|\+\s*[^\"']", re.I)
 
 SKIP = {"node_modules", ".git"}
 # Scanner sources contain pattern literals for documentation — skip self-scan (INT-004)
-SELF_SCANNER_NAMES = {"acp.pattern-scan.py", "acp.taint-scan.py", "acp.network-scan.py", "acp.review-scan-ts.py"}
-EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py"}
+SELF_SCANNER_NAMES = {"acp.pattern-scan.py", "acp.taint-scan.py", "acp.network-scan.py", "acp.review-scan-ts.py",
+                      "acp.review-scan-ps.py"}
+POWERSHELL = {".ps1", ".psm1", ".psd1"}
+EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py"} | POWERSHELL
+PS_RULES = (
+    ("IG-18", re.compile(r"(?:powershell|pwsh)(?:\.exe)?\b[^|;\n]{0,300}\s-e(?:nc?|ncodedcommand)?\s+['\"]?[A-Za-z0-9+/=$(]|\s-EncodedCommand\b", re.I),
+     "encoded PowerShell command"),
+    ("IG-22", re.compile(r"(?:Set-Content|Add-Content|Out-File|Copy-Item|Move-Item|New-Item)\b[^|;\n]{0,300}(?:C:\\Windows\b|\$env:(?:windir|SystemRoot)\b|\\System32\b)", re.I),
+     "write to a system folder"),
+    ("IG-23", re.compile(r"\b(?:Register-ScheduledTask|Register-ScheduledJob|New-ScheduledTask|New-Service|schtasks)\b|\\CurrentVersion\\Run\b", re.I),
+     "scheduled task, service or start-up entry creation"),
+    ("IG-26", re.compile(r"\b(?:CreateRemoteThread|VirtualAllocEx|WriteProcessMemory|AmsiUtils|amsiInitFailed)\b", re.I),
+     "process injection or malware protection switched off"),
+    ("IG-26", re.compile(r"Set-MpPreference\b[^|;\n]{0,300}-Disable\w+\s+(?:\$true|1)|Add-MpPreference\b[^|;\n]{0,300}-Exclusion", re.I),
+     "malware protection weakened"),
+    ("IG-11", re.compile(r"\bWrite-(?:Host|Output|Verbose|Information|Warning)\b[^|;\n]{0,300}\$[\w:.]*(?:token|api_?key|password|secret)\b(?![.\[(])", re.I),
+     "auth token in log output"),
+)
 
 
 UNREADABLE = []
+_PS = []
+
+
+def decode(data):
+    """Windows tools often write UTF-16, marked by its first two bytes."""
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    return data.decode("utf-8", "replace")
+
+
+def powershell_rules():
+    """The reader for PowerShell that /acp-review uses. Loaded only when there is a PowerShell file."""
+    if not _PS:
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location("acp_review_ps", Path(__file__).with_name("acp.review-scan-ps.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PS.append(module)
+    return _PS[0]
+
+
+def scan_powershell(path: Path, data: bytes, findings: list):
+    """The other patterns are for JavaScript and Python."""
+    name = path.as_posix()
+    reader = powershell_rules()
+    text = "".join(reader.Lexer(reader.decode(data)[0]).text)  # without comments
+    lines = text.split("\n")
+    for number, rule, _message, _severity in sorted(set(reader.scan(name, data))):
+        if rule == "PS-02":
+            findings.append((name, number, "IG-04", "runs code downloaded from the network"))
+        elif rule == "PS-01" and "$" in lines[number - 1]:
+            findings.append((name, number, "IG-21", "Invoke-Expression with dynamic command"))
+    for i, line in enumerate(lines, 1):
+        for rule, pattern, message in PS_RULES:
+            if pattern.search(line):
+                findings.append((name, i, rule, message))
+        if any(TOKEN_PARAM.search(m.group(1)) for m in URL_TEXT.finditer(line)):
+            findings.append((name, i, "IG-11", "auth token in URL"))
 
 
 def ordered(line: str, *patterns) -> bool:
@@ -70,11 +125,15 @@ def iter_files(root: Path):
 
 def scan_file(path: Path, findings: list):
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        data = path.read_bytes()
     except OSError as exc:
         print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
         UNREADABLE.append(path)
         return
+    if path.suffix.lower() in POWERSHELL:
+        scan_powershell(path, data, findings)
+        return
+    lines = decode(data).splitlines()
     block = "\n".join(lines)
 
     for i, line in enumerate(lines, 1):

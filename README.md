@@ -1,6 +1,6 @@
 # ACP Enhanced — Agent Context Protocol
 
-[![Version](https://img.shields.io/badge/version-6.46.1-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-6.47.0-blue)](https://github.com/ssucipto/acp-enhanced/blob/mainline/CHANGELOG.md)
 [![Status](https://img.shields.io/badge/status-production%20pattern-brightgreen)](https://github.com/ssucipto/acp-enhanced)
 [![Milestones](https://img.shields.io/badge/milestones-95%20shipped-blue)](https://github.com/ssucipto/acp-enhanced)
 [![Commands](https://img.shields.io/badge/commands-77%20slash%20commands-blue)](https://github.com/ssucipto/acp-enhanced)
@@ -284,7 +284,7 @@ Weekly: `/acp-cost-report` — reviews ledger, suggests taxonomy corrections, re
 | Install | `curl \| bash` from original repo | Single bootstrap script from this fork |
 | Light mode | Full protocol every session | Default ~200-token light mode; full mode for architecture sessions |
 | Skill invocation | None | 9 skills invocable via `@{skill-name}` in chat |
-| Code review | None | `/acp-review` — 87-rule quality + security enforcement (OWASP, MASVS); `--diff` vs `--pr-diff` are distinct |
+| Code review | None | `/acp-review` — 98-rule quality + security enforcement (OWASP, MASVS); `--diff` vs `--pr-diff` are distinct |
 | Local CI / PR / device | None | `/acp-ci` local gate predictor; `/acp-pr` delegates gates only; optional `/acp-smoke --host` exec-host preflight (unconfigured exits 2) |
 | Code integrity | None | `/acp-integrity` — 71-rule trust scan; `acp.integrity-scan.sh` runs every scripted check |
 | Scheduled audits | None | `recurring_tasks` in progress.yaml + Step 4.5 session-start due check |
@@ -895,7 +895,7 @@ This will:
 - **`/acp-smoke`** - Optional device preflight (`--host` overrides `ACP_EXEC_HOST`; unconfigured exits 2; not a CI step)
 - **`acp.findings-import.sh`** - Import CodeRabbit findings JSON → carryovers when `coderabbit_active` (script; no slash command)
 - **`/acp-audit`** - Deep-dive investigation into `agent/reports/` (local; ADR-27). Not a PR review and not a CodeRabbit replacement
-- **`/acp-review`** - Standards-based code quality and security review (87 rules); optional `--pr-diff` agent pass (not Phase 1 `--diff`)
+- **`/acp-review`** - Standards-based code quality and security review (98 rules); optional `--pr-diff` agent pass (not Phase 1 `--diff`)
 - **`/acp-integrity`** - AI code integrity scan — Unicode, entropy, supply chain (71 rules)
 - **`/acp-report`** - Generate session report
 - **`/acp-index`** - Manage the key file index (list, add, remove, explore, show)
