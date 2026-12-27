@@ -42,6 +42,7 @@ SC_PREFIX_PATTERNS = (
     re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     re.compile(r"\bxox(?:a|b|p|r|s)-[A-Za-z0-9-]{10,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{10,}\b"),
+    re.compile(r"\b[rs]k_live_[A-Za-z0-9]{16,}\b"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 )
 SC_ASSIGN_PATTERNS = (

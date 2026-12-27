@@ -5,6 +5,13 @@
 # Optional fields added in v6.8.0:
 
 - date: 2026-12-27
+  task_type: code-review
+  trigger: code-review
+  mistake: "A scan of files it has no rules for ended with 'No findings', which reads as 'checked and clean'"
+  correction: "A check must name what it did not look at, with numbers. Test it with a folder that contains only unsupported files"
+  priority: high
+
+- date: 2026-12-27
   task_type: testing
   trigger: testing
   mistake: "A check could never warn because it read a field from the wrong place, and its test only asserted that the result is a list"

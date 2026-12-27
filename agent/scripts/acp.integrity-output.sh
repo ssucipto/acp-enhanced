@@ -14,6 +14,7 @@ IG_CI_MODE="${IG_CI_MODE:-false}"
 IG_BASELINE_FILE="${IG_BASELINE_FILE:-}"
 IG_WRITE_BASELINE_FILE="${IG_WRITE_BASELINE_FILE:-}"
 IG_SARIF_FILE=""
+IG_NOT_CHECKED="${IG_NOT_CHECKED:-}"
 IG_FINDINGS_TOTAL=0
 IG_FINDINGS_CRITICAL=0
 IG_FINDINGS_HIGH=0
@@ -115,6 +116,18 @@ ig_read_source_line() {
   if [[ -z "$file" || "$line" == "0" || ! -f "$file" ]]; then
     return 0
   fi
+  case "$file" in
+    # PowerShell files are often UTF-16, which awk cannot read
+    *.[pP][sS]1|*.[pP][sS][mM]1|*.[pP][sS][dD]1)
+      case "$(head -c 2 "$file" 2>/dev/null | od -An -tx1 | tr -d ' \n')" in
+        fffe|feff)
+          python3 -c 'import sys
+lines = open(sys.argv[1], encoding="utf-16", errors="replace").read().split("\n")
+n = int(sys.argv[2])
+sys.stdout.buffer.write((lines[n - 1] if n <= len(lines) else "").encode("utf-8"))' "$file" "$line" 2>/dev/null || true
+          return 0 ;;
+      esac ;;
+  esac
   awk -v target="$line" 'NR == target { print; exit }' "$file" 2>/dev/null || true
 }
 
@@ -400,6 +413,7 @@ ig_print_json_payload() {
     printf '%s' "$body" | ig_format_json_array_body
   fi
   printf '\n  ],\n'
+  [[ -z "$IG_NOT_CHECKED" ]] || printf '  "not_reviewed": {%s},\n' "$IG_NOT_CHECKED"
   printf '  "summary": {\n'
   printf '    "active_total": %s,\n' "$IG_FINDINGS_TOTAL"
   printf '    "critical": %s,\n' "$IG_FINDINGS_CRITICAL"

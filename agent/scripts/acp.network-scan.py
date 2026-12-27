@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 SKIP = {"node_modules", ".git"}
-EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+POWERSHELL = {".ps1", ".psm1", ".psd1"}
+EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"} | POWERSHELL
 # Reserved for documentation (RFC 2606); nobody can own them.
 RESERVED = {"example.com", "example.net", "example.org", "www.example.com"}
 # Text before "@" is a user name, not the host: https://github.com@evil.example
@@ -25,6 +26,13 @@ DNS_ENV = (re.compile(r"dns\.(?:resolve|lookup)", re.I), re.compile(r"process\.e
 
 
 UNREADABLE = []
+
+
+def decode(data):
+    """Windows tools often write UTF-16, marked by its first two bytes."""
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    return data.decode("utf-8", "replace")
 
 
 def ordered(line: str, *patterns) -> bool:
@@ -44,13 +52,17 @@ def approved(domain: str, hosts: list) -> bool:
 
 def scan(path: Path, hosts: list) -> None:
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = decode(path.read_bytes()).splitlines()
     except OSError as exc:
         print(f"Error: cannot read {path}: {exc}", file=sys.stderr)
         UNREADABLE.append(path)
         return
     previous = ""
+    powershell = path.suffix.lower() in POWERSHELL
     for i, line in enumerate(lines, 1):
+        if powershell:
+            # Addresses in comments are not called; a signature block is only comments
+            line = re.sub(r"^\s*#.*|\s#\s.*", "", line)
         for match in URL.finditer(line):
             domain = match.group(1).lower().strip(".")
             # "https://..." and "https://www.${name}" name no host that could be checked
@@ -76,7 +88,7 @@ def main() -> int:
         scan(target, hosts)
         return 3 if UNREADABLE else 0
     for path in sorted(target.rglob("*")):
-        if path.suffix in EXT and path.is_file() and not path.name.endswith(".min.js"):
+        if path.suffix.lower() in EXT and path.is_file() and not path.name.endswith(".min.js"):
             if not any(part in SKIP for part in path.parts):
                 scan(path, hosts)
     return 3 if UNREADABLE else 0

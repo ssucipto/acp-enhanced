@@ -69,7 +69,7 @@ list_files() {
         [[ "$REVIEW_SC01_MODE" == "true" ]] || continue ;;
     esac
     case "$file" in
-      *.ts|*.tsx|*.js|*.jsx|*.py|*.sh|*.yml|*.yaml|*.md|*.json) printf '%s\n' "${file#./}" ;;
+      *.ts|*.tsx|*.js|*.jsx|*.py|*.sh|*.ps1|*.psm1|*.psd1|*.yml|*.yaml|*.md|*.json) printf '%s\n' "${file#./}" ;;
     esac
   done < <(find "$TARGET" -type f 2>/dev/null | LC_ALL=C sort)
 }

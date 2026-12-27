@@ -25,7 +25,8 @@ WORD = re.compile(r"\w+")
 LATIN = re.compile(r"[A-Za-z]")
 
 PROSE = {".md", ".mdc", ".txt", ".yml", ".yaml"}
-TEXT = PROSE | {".sh", ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".toml", ".html", ".css"}
+TEXT = PROSE | {".sh", ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".toml", ".html", ".css",
+                ".ps1", ".psm1", ".psd1"}
 COMMENT = re.compile(r"^\s*(//|#|/\*|\*|<!--)")
 MD_COMMENT = re.compile(r"^\s*<!--")
 # The wording patterns below are read everywhere in prose files, and in comments of code files.
@@ -180,9 +181,10 @@ def scan(path: Path, findings: list) -> None:
         UNREADABLE.append(path)
         return
     # A stray NUL byte must not hide a text file from the scan.
-    if b"\0" in data[:8192] and path.suffix.lower() not in TEXT and path.name not in RULE_FILES:
+    utf16 = data[:2] in (b"\xff\xfe", b"\xfe\xff")
+    if b"\0" in data[:8192] and not (utf16 and len(data) % 2 == 0) and path.suffix.lower() not in TEXT and path.name not in RULE_FILES:
         return
-    encoding = "utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    encoding = "utf-16" if utf16 else "utf-8-sig"
     prose = path.suffix.lower() in PROSE
     markdown = path.suffix.lower() in {".md", ".mdc"}
     # A byte order mark at the very start marks the encoding and hides nothing.

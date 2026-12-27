@@ -1,5 +1,13 @@
 - date: 2026-12-27
   executor: claude-code
+  branch: feature/powershell-review
+  tasks: [task-484, task-485, task-486, task-487, task-488, task-489, task-490]
+  done: [v6.46.1-released, audit-169, powershell-rules, psscriptanalyzer-optional, integrity-reads-powershell-and-utf16, unchecked-languages-named, own-scripts-start-in-5.1]
+  deferred: [release-v6.47.0 → awaiting approval]
+  key_fact: "Compare a hand-written lexer with the real parser on public code: 841 files showed what own samples did not"
+
+- date: 2026-12-27
+  executor: claude-code
   branch: fix/dependency-imports
   tasks: [task-480, task-481, task-482, task-483]
   done: [v6.46.0-released, validation-findings-fixed, import-check-sees-import-from, new-projects-complete, quoted-packages-install, v6.46.1-prepared]

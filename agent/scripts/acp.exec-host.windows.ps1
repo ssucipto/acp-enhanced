@@ -1,4 +1,4 @@
-# acp.exec-host.windows.ps1 — generic Windows run (M91 / D10)
+# acp.exec-host.windows.ps1 - generic Windows run (M91 / D10)
 # Git Bash: write a temp script file (not bash -lc).
 # Do not put && inside PowerShell 5.1 double-quoted strings.
 # Export ANDROID_HOME / JAVA_HOME / ANDROID_SERIAL when those tools are used.

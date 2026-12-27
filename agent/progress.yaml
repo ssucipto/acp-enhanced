@@ -1,11 +1,11 @@
 project:
   name: agent-context-protocol
-  version: 6.46.1
+  version: 6.47.0
   started: 2026-02-16
   status: active
-  current_milestone: M105
-  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.46.1.\n\
-    \  M105 — imports and validation.\n\
+  current_milestone: M106
+  description: "Agent Context Protocol Enhanced (ACP Enhanced) — v6.47.0.\n\
+    \  M106 — PowerShell in reviews.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
   path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
@@ -15,6 +15,18 @@ active_handoff:
   git_commit: 3076cedc768cf15d54de2ff46a5a965bffe2d232
   status: completed
 milestones:
+  M106:
+    name: PowerShell in reviews (v6.47.0)
+    priority: 5
+    status: in_progress
+    progress: 86
+    started: '2026-12-27'
+    completed: null
+    estimated_weeks: 1
+    tasks_completed: 6
+    tasks_total: 7
+    file: agent/milestones/milestone-106-powershell-review.md
+    notes: ''
   M105:
     name: Imports and validation (v6.46.1)
     priority: 5
@@ -1212,6 +1224,77 @@ milestones:
     file: agent/milestones/milestone-26-protocol-usability-improvements.md
     notes: ''
 tasks:
+  M106:
+  - id: task-484
+    name: "Reviews name the languages they do not check"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-106-powershell-review/task-484-reviews-name-unchecked-languages.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-485
+    name: "PowerShell rules PS-01 to PS-09"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-106-powershell-review/task-485-powershell-rules.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-486
+    name: "PSScriptAnalyzer is used when present, and installed on request"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-106-powershell-review/task-486-psscriptanalyzer.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-487
+    name: "/acp-integrity reads PowerShell and UTF-16"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-106-powershell-review/task-487-integrity-powershell-utf16.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-488
+    name: "ACP's PowerShell scripts start in Windows PowerShell 5.1"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-106-powershell-review/task-488-own-powershell-scripts.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-489
+    name: "Rule tables, guides and counts"
+    priority: 5
+    status: completed
+    file: agent/tasks/milestone-106-powershell-review/task-489-review-docs-and-counts.md
+    started: '2026-12-27'
+    completed_date: '2026-12-27'
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
+  - id: task-490
+    name: "Test and release v6.47.0"
+    priority: 5
+    status: in_progress
+    file: agent/tasks/milestone-106-powershell-review/task-490-test-and-release-v6-47-0.md
+    started: '2026-12-27'
+    completed_date: null
+    actual_hours: null
+    estimated_hours: 2
+    notes: ''
   M105:
   - id: task-480
     name: "The import check finds import-from statements"
@@ -5702,6 +5785,13 @@ tasks:
     notes: ''
 recent_work:
 - date: 2026-12-27
+  description: "PowerShell in reviews (v6.47.0, audit 169)"
+  items:
+  - "/acp-review and /acp-integrity check PowerShell on every computer; Microsoft's checker adds more when installed"
+  - "A review names the languages it did not check, and looks there for keys and passwords"
+  - "UTF-16 files are read; two ACP scripts start again in Windows PowerShell 5.1"
+  - "v6.46.1 released"
+- date: 2026-12-27
   description: "Imports and validation (v6.46.1)"
   items:
   - "The check for undeclared packages sees import ... from, without false alarms on ten real projects"
@@ -5826,6 +5916,7 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
+- "Finish M106 and release v6.47.0."
 - "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."

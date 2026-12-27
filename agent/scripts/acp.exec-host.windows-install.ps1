@@ -1,4 +1,4 @@
-# acp.exec-host.windows-install.ps1 — generic OpenSSH host prep (M91 / D10)
+# acp.exec-host.windows-install.ps1 - generic OpenSSH host prep (M91 / D10)
 # When elevated, write BOTH admin and user authorized_keys locations.
 # AVD name is $env:ACP_AVD_NAME (optional default), not a product constant.
 
@@ -21,7 +21,7 @@ try {
     $isAdmin = $false
 }
 
-Write-Host "[acp.exec-host] install: AVD name from ACP_AVD_NAME or default ($avd) — pin by name, not first emulator-*"
+Write-Host "[acp.exec-host] install: AVD name from ACP_AVD_NAME or default ($avd) - pin by name, not first emulator-*"
 Write-Host "[acp.exec-host] detach emulator from the SSH job object; adb stderr must not Stop PowerShell"
 
 if ($isAdmin) {
@@ -33,7 +33,7 @@ if ($isAdmin) {
 if (Test-Path -LiteralPath $identity) {
     Write-Host "[acp.exec-host] public key file present (not printed)"
 } else {
-    Write-Host "[acp.exec-host] no id_ed25519.pub yet — generate before copying to authorized_keys"
+    Write-Host "[acp.exec-host] no id_ed25519.pub yet - generate before copying to authorized_keys"
 }
 
 exit 0

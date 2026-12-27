@@ -2,7 +2,7 @@
 
 **Status**: active  
 **Updated**: 2026-07-27  
-**Source**: `/acp-review` 87-rule ruleset + M83 deterministic expansion  
+**Source**: `/acp-review` 98-rule ruleset + M83 deterministic expansion  
 **Purpose**: Assign owners for CodeRabbit-aware `/acp-review` annotations. Does **not** replace ACP review.
 
 ## Binding rules
@@ -52,6 +52,15 @@
 | CH-05 | acp | 1 | Copied shell built in; other languages via `dupehound` when installed |
 | CH-06 | acp | 1 | Phase 1 never deferred |
 | CH-07 | acp | 1 | Phase 1 never deferred |
+| PS-01 | acp | 1 | Phase 1 never deferred |
+| PS-02 | acp | 1 | Phase 1 never deferred |
+| PS-03 | acp | 1 | Phase 1 never deferred |
+| PS-04 | acp | 1 | Phase 1 never deferred |
+| PS-05 | acp | 1 | Phase 1 never deferred |
+| PS-06 | acp | 1 | Phase 1 never deferred |
+| PS-07 | acp | 1 | Phase 1 never deferred |
+| PS-08 | acp | 1 | Phase 1 never deferred |
+| PS-09 | acp | 1 | Phase 1 never deferred |
 | SH-01 | acp | 1 | Phase 1 never deferred |
 | SH-02 | acp | 1 | Phase 1 never deferred |
 | SH-04 | acp | 1 | Phase 1 never deferred |
@@ -65,6 +74,8 @@
 | rule_id | owner | phase | notes |
 |---------|-------|-------|-------|
 | SH-03 | acp | 1b | Optional local analyzer via `shellcheck` when installed |
+| PS-10 | acp | 1b | Optional local analyzer via PSScriptAnalyzer when installed |
+| PS-11 | acp | 1b | Optional local analyzer via PSScriptAnalyzer when installed |
 
 ## Phase 2 — overlap candidates (annotation when `coderabbit_active`)
 
@@ -77,7 +88,7 @@
 
 **A08 note**: Software/data integrity failures map to `/acp-integrity` (`IG-*`), not this CodeRabbit-aware `/acp-review` ownership map.
 
-**Count**: 43 built-in Phase 1 + 1 optional analyzer + 4 Phase 2 rows = **48** mapped.
+**Count**: 52 built-in Phase 1 + 3 optional analyzer + 4 Phase 2 rows = **59** mapped.
 
 ## How `/acp-review` uses this map
 
@@ -95,5 +106,5 @@ bash agent/scripts/acp.findings-import.sh --input <export.json>
 - [ADR-22](../memory/decisions.md) — CodeRabbit-only carve-out  
 - [ADR-21](../memory/decisions.md) — optionality foundation  
 - [ADR-23](../memory/decisions.md) — local deterministic analyzers  
-- `agent/commands/acp.review.md` — full 87-rule table  
+- `agent/commands/acp.review.md` — full 98-rule table  
 - `agent/wiki/coderabbit-integration.md` — enablement guide  

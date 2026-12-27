@@ -354,6 +354,59 @@
       "file": "negative/errors-batch",
       "target": "negative/errors-batch",
       "findings": []
+    },
+    {
+      "file": "positive/ps-rules.ps1",
+      "findings": [
+        {
+          "rule": "PS-06",
+          "line": 1
+        },
+        {
+          "rule": "PS-01",
+          "line": 2
+        },
+        {
+          "rule": "PS-02",
+          "line": 4
+        },
+        {
+          "rule": "PS-03",
+          "line": 5
+        },
+        {
+          "rule": "PS-04",
+          "line": 6
+        },
+        {
+          "rule": "PS-05",
+          "line": 7
+        },
+        {
+          "rule": "PS-07",
+          "line": 8
+        },
+        {
+          "rule": "PS-08",
+          "line": 9
+        },
+        {
+          "rule": "SC-01",
+          "line": 10
+        },
+        {
+          "rule": "PS-09",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "file": "negative/ps-rules.ps1",
+      "findings": []
+    },
+    {
+      "file": "negative/ps-library.psm1",
+      "findings": []
     }
   ]
 }
