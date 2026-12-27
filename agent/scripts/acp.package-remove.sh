@@ -8,7 +8,7 @@ trap 'echo "[acp.package-remove] Error on line $LINENO" >&2; exit 1' ERR
 trap 'echo "ERROR: $(basename "$0") failed at line $LINENO -- check output above for details." >&2; exit 1' ERR
 
 # Source common utilities
-SCRIPT_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "${SCRIPT_DIR}/acp.common.sh"
 
 # Initialize colors
@@ -86,6 +86,7 @@ if [ ! -f "$MANIFEST_FILE" ]; then
         die "No manifest found. No packages installed."
     fi
 fi
+[ "$GLOBAL_MODE" = false ] || acp_enter_global || exit 1
 
 acp_use_lf "$MANIFEST_FILE" || exit 1
 

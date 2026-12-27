@@ -1699,7 +1699,7 @@
 29	scalar	test_coverage	every command must have an E2E test file	28	
 30	scalar	fork_of	github.com/prmichaelsen/agent-context-protocol	0	
 31	scalar	repo	github.com/ssucipto/acp-enhanced	0	
-32	scalar	version	6.47.0	0	
+32	scalar	version	6.47.1	0	
 33	map	git_workflow		0	34,35,36
 34	scalar	default_working_branch	develop	33	
 35	scalar	production_branch	mainline	33	
@@ -5942,7 +5942,7 @@
 @@FILE package.yaml
 0	map		root	-1	1,2,3,4,5,6,7,8,12,14,891,893
 1	scalar	name	acp-enhanced	0	
-2	scalar	version	6.47.0	0	
+2	scalar	version	6.47.1	0	
 3	scalar	description	ACP Enhanced - Agent Context Protocol with structured context management layer (agent/ framework)	0	
 4	scalar	author	Suryo Sucipto	0	
 5	scalar	license	MIT	0	

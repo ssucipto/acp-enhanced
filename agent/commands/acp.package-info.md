@@ -129,9 +129,12 @@ Contents:
   Designs (1):
     - firebase-architecture.md (v1.0.0)
 
+  Scripts (1):
+    - firebase.deploy.sh (agent/scripts/firebase.deploy.sh)
+
 Modified Files: 1
 
-Total Files: 6
+Total Files: 7
 ```
 
 ---
