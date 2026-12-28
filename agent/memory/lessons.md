@@ -4,6 +4,13 @@
 #
 # Optional fields added in v6.8.0:
 
+- date: 2026-12-28
+  task_type: all
+  trigger: backup
+  mistake: "Each history rewrite and project update left its own backups, mirrors, clones and scratch copies (about 2.8 GB, 25+ git copies outside the project); none were ever removed"
+  correction: "When a backup or throwaway clone is made, plan its removal in the same task: remove it once the change is verified and the owner agrees, keep at most the newest, and keep local-only files inside the project folder"
+  priority: high
+
 - date: 2026-12-27
   task_type: shell-script
   trigger: shell-script

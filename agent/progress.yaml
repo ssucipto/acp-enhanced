@@ -8,12 +8,12 @@ project:
     \  M107 — fixes for installed packages.\n\
     \  Aikido track ADR-19 gated.\n"
 active_handoff:
-  path: agent/reports/handoff-claude-m96-wave4-2026-12-23.md
-  date: "2026-12-23"
-  to_executor: claude
+  path: agent/reports/handoff-cursor-after-v6-47-1-2026-12-28.md
+  date: "2026-12-28"
+  to_executor: cursor
   from_executor: claude
-  git_commit: 3076cedc768cf15d54de2ff46a5a965bffe2d232
-  status: completed
+  git_commit: c69e9b0d58a7c4f47c273ea7e155e9a1c93017b8
+  status: active
 milestones:
   M107:
     name: Fixes for installed packages (v6.47.1)
@@ -5955,9 +5955,9 @@ recent_work:
   - "acp.exec-host-ssh.sh git bundle + scp plan; Windows prepare/run/install PS1"
   - "No consumer-project paths; not added to /acp-ci --fast"
 next_steps:
-- "Clean up ACP's own code: 43 medium findings. The plan waits for approval."
-- "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Weekly review and integrity scan are due on 2027-01-01."
+- "Then clean up ACP's own code (43 medium findings) as M108, approved 2026-12-28: two releases, shell scripts first, then TypeScript."
+- "Find someone who uses Cline to try the workflows from acp.install.sh --cline."
 - "Make e2e (macos-latest) a required check on mainline again when GitHub reliably has Macs free."
 - "ADR-19 gated: Aikido + M76/M77 stay plan-only until operational CR+Aikido gate clears."
 current_blockers: []
