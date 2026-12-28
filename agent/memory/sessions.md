@@ -1,3 +1,19 @@
+- date: 2026-12-28
+  executor: cursor
+  branch: develop
+  tasks: [acp-receive, acp-proceed]
+  done: [handoff-received, owner-approved-four-questions, fix-package-design-changes-deleted-local-and-github, three-projects-updated-to-v6.47.1-with-backup, records-updated, local-remote-develop-mainline-in-sync, extra-acp-copies-removed-one-project-folder-left, package-list-finding-logged]
+  deferred: [weekly-review-and-integrity-scan → due 2027-01-01, m108-cleanup-two-releases → after the weekly review]
+  key_fact: "The handoff's full git_commit pin was not a real object; only its 8-character prefix matched HEAD. Check a pin with git rev-parse --verify, not by eye"
+
+- date: 2026-12-28
+  executor: claude-code
+  branch: develop
+  tasks: [acp-handoff]
+  done: [v6.47.1-released, public-installer-and-update-verified, handoff-to-cursor]
+  deferred: [delete-fix-package-design-changes-branch → needs a yes, update-three-projects-to-v6.47.1 → needs a yes, cleanup-of-43-medium-findings → plan waits for approval, weekly-review-and-integrity-scan → due 2027-01-01]
+  key_fact: "v6.47.1 is released and tagged; all required checks passed on mainline; macOS gave no result there"
+
 - date: 2026-12-27
   executor: claude-code
   branch: fix/package-design-changes

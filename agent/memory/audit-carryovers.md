@@ -36,3 +36,14 @@ carryovers:
   fix_applied_date: 2026-12-27
   verified_in_audit: null
   escalated_to: null
+- audit_id: "none"
+  finding_id: F-OBS-2026-12-28-01
+  severity: low
+  file: agent/scripts/acp.package-list.sh
+  finding: "/acp-package-list shows 'acp-core (6.47.1) - 0 file(s)' in installed projects"
+  description: "Seen after updating three projects to v6.47.1; v6.47.0 was the same. The manifest records no file list for acp-core, so the core package reads as empty"
+  fix_target: "Name core differently (for example 'core, files not listed') or count its files; fold into M108 task 1 (shared package file list)"
+  status: pending
+  fix_applied_date: null
+  verified_in_audit: null
+  escalated_to: null
